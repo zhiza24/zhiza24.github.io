@@ -43,7 +43,7 @@ function insights(P){P=P||load();var out=[],D=P.diary||{};
  return out}
 function heroSum(P,cb){need([['GIMD','inner-mirror-data.js?v=im1'],['GBW','betraywheel.js?v=contact1'],['GHeroSum','hero-sum.js?v=hs1']],function(){var s=null;try{s=window.GHeroSum?GHeroSum.build(P):null}catch(e){}cb(s)})}
 function firstOwn(P){var I=((P.diary||{}).ins||[]).filter(function(e){return e&&e.x&&String(e.x).trim().length>3});return I.length?short(I[0].x,200):''}
-function dailyQuestion(P){return gx('Где сегодня ты отнесся{|лась} к себе как к человеку, чьи желания и потребности имеют значение?',P)}
+function dailyQuestion(P){return gx('Где сегодня ты отнес{ся|лась} к себе как к человеку, чьи желания и потребности имеют значение?',P)}
 
 /* ---------- Вау-моменты маршрута: текст только из реальных ответов ---------- */
 function M(P){var name=String(P.name||'').trim(),f=fem(P);return {
