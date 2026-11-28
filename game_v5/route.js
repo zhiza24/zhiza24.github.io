@@ -14,8 +14,7 @@ function relocate(p){p=p||{};const f=p.flow;if(!f)return p;let ch=false;if(f.cur
   'slot.html?id=km':'res.html','scene.html?k=ego':'res.html','ego.html':'res.html',
   'betray.html':'res.html','slot.html?id=arch_b':'res.html','slot.html?id=im':'res.html',
   'swipe.html':'res.html','breath.html':'fin.html',
-  'slot.html?id=arch_v':'slot.html?id=pa_end',
-  'slot.html?id=lab_d':'wish.html','slot.html?id=arch_p':'slot.html?id=eraser',
+  'slot.html?id=lab_d':'wish.html',
   'slot.html?id=vsort':'slot.html?id=guard','slot.html?id=wish_back':'slot.html?id=guard'
  };
  if(MOVED[f.current]){f.current=MOVED[f.current];ch=true}
