@@ -274,6 +274,11 @@ function render0(){
 function portrait(P){
   var L=[],vals=((P.valuesCore&&P.valuesCore.top3)||(P.values&&P.values.order)||[]).slice(0,3).filter(function(v){return typeof v==='string'&&v});
   if(vals.length)L.push('<p><b>Тебе важно:</b> '+esc(vals.join(', '))+'. Шаги будут сверяться с этим.</p>');
+  var bg=P.backgroundProfile&&P.backgroundProfile.interpretation&&P.backgroundProfile.interpretation.head;
+  if(bg)L.push('<p><b>Ведущий фон, который ты заметил:</b> '+esc(bg)+'. В ежедневных записях можно наблюдать, в каких обстоятельствах он проявляется, а где уже появляется другой выбор.</p>');
+  var wheel=Array.isArray(P.wheel)&&P.wheel.length===8?P.wheel.map(Number):null;
+  if(wheel&&window.SPHERES){var low=0;wheel.forEach(function(v,i){if(v<wheel[low])low=i});L.push('<p><b>Сфера, которой сейчас может требоваться внимание:</b> '+esc((SPHERES[low]&&SPHERES[low].n)||'')+'. Это исходная отметка, а не оценка тебя.</p>');}
+  L.push('<p>Самоценность не зависит от числа выполненных пунктов. Трекер не оценивает тебя — он помогает замечать, как ты живешь и какие решения действительно учитывают тебя.</p>');
   if(window.GCapacity){var pr=GCapacity.profile(P,{},{calc:window.GNature&&GNature.calc});
     if(pr.route){var nm='';try{nm=pr.source==='nature'&&pr.natureKey?GNature.name(pr.natureKey,window.GGender?GGender(P)==='f':false):''}catch(e){}
       L.push('<p><b>'+esc(gx('Тебе может быть проще начинать, когда'))+'</b> '+esc(gx(GCapacity.you?GCapacity.you(pr.route):GCapacity.label(GCapacity.start,pr.route)))+'.'+(nm?' <span class="mute">Основа: механика природы, '+esc(nm)+(pr.agree?', и с ней совпадает твоя стратегия выбора':'')+'.</span>':(pr.source==='pocherk'?' <span class="mute">Основа: твоя стратегия выбора.</span>':''))+'</p>')}
