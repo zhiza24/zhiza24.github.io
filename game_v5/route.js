@@ -12,7 +12,7 @@ function relocate(p){p=p||{};const f=p.flow;if(!f)return p;let ch=false;if(f.cur
     на ближайшую смысловую точку, чтобы после обновления не открывался скрытый экран. */
  const MOVED={
 'scene.html?k=ego':'res.html','ego.html':'res.html',
-'slot.html?id=arch_b':'res.html','slot.html?id=im':'res.html',
+undefined
   'swipe.html':'res.html','breath.html':'fin.html',
 
 'slot.html?id=wish_back':'slot.html?id=guard'
