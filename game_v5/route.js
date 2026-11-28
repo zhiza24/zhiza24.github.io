@@ -11,11 +11,11 @@ function relocate(p){p=p||{};const f=p.flow;if(!f)return p;let ch=false;if(f.cur
  let seen=null;try{seen=localStorage.getItem('alch_v5_cutscene_iam')}catch(e){}if(seen&&f.completed[B]&&!f.completed[C]&&f.current!==B&&f.current!==C){f.completed[C]=+seen||Date.now();ch=true}/* Служебные лаборатории убраны из обязательного пути. Старый незавершенный указатель переводим
     на ближайшую смысловую точку, чтобы после обновления не открывался скрытый экран. */
  const MOVED={
-  'slot.html?id=km':'res.html','scene.html?k=ego':'res.html','ego.html':'res.html',
-  'betray.html':'res.html','slot.html?id=arch_b':'res.html','slot.html?id=im':'res.html',
+'scene.html?k=ego':'res.html','ego.html':'res.html',
+'slot.html?id=arch_b':'res.html','slot.html?id=im':'res.html',
   'swipe.html':'res.html','breath.html':'fin.html',
-  'slot.html?id=lab_d':'wish.html',
-  'slot.html?id=vsort':'slot.html?id=guard','slot.html?id=wish_back':'slot.html?id=guard'
+
+'slot.html?id=wish_back':'slot.html?id=guard'
  };
  if(MOVED[f.current]){f.current=MOVED[f.current];ch=true}
  if(MOVED[f.last]){f.last=MOVED[f.last];ch=true}
