@@ -50,9 +50,16 @@ const SKF={'slot.html?id=arch_b':'archB','slot.html?id=arch_v':'archV','slot.htm
 const SK=GFLOW.map(x=>x.u).filter(u=>((p.flow||{}).archSkipped||{})[u]&&SKF[u]&&!(p[SKF[u]]&&p[SKF[u]].v));
 if(SK.length){const sk=el('section',undefined,'task-block task-skipped');sk.id='skipped';sk.append(el('h2','Пропущенные тесты'));para(sk,'Эти испытания появились в игре позже, и ты '+(window.GG?GG('прошел','прошла'):'прошел')+' дальше без них. Их можно пройти сейчас: прогресс не сбросится, а результаты добавятся в Карту героя и Дневник.','muted');SK.forEach(u=>{const st=GFLOW.find(x=>x.u===u),card=el('article',undefined,'task-card skipped');card.dataset.step=u;card.append(el('span','○ Пропущено','task-status'),el('h3',title(st)));link(card,'Пройти',u+(u.includes('?')?'&':'?')+'retake=1');sk.append(card)});host.append(sk);}
 para(host,'Пройденное открывается только для просмотра. Текущий шаг выделен. Следующие этапы откроются по порядку.','muted');
+const POINT_COPY={
+ '0':'Знакомство с собой: увидеть исходное состояние, заметить свои ресурсы и собрать первый портрет.',
+ 'А':'Посмотреть на повседневную жизнь, важные сферы, желания и то, что сейчас действительно имеет значение.',
+ 'Б':'Проследить повторяющуюся схему, понять внутреннее правило и найти место, где можно выбрать другой ход.',
+ 'С':'Перевести новое понимание в конкретные решения и проверить их в жизни.',
+ 'Финал':'Сравнить исходную и новую картину и собрать личную карту пройденного пути.'
+};
 let block=null,point=null;
 GFLOW.forEach((step,i)=>{
- if(point!==step.pt){point=step.pt;block=el('section',undefined,'task-block');block.id='block-'+point;block.append(el('h2',point==='Финал'?'Финал':'Точка '+point));host.append(block);}
+ if(point!==step.pt){point=step.pt;block=el('section',undefined,'task-block');block.id='block-'+point;block.append(el('h2',point==='Финал'?'Финал':'Точка '+point));para(block,POINT_COPY[point]||'','muted');host.append(block);}
  const status=GRoute.status(step.u,p),card=el('article',undefined,'task-card '+status);card.dataset.step=step.u;card.dataset.status=status;
  if(status==='current'&&!state.finished)card.setAttribute('aria-current','step');
  card.append(el('span',status==='done'?'✓ Пройдено':status==='current'?'◆ Актуальный шаг':'🔒 Пока закрыто','task-status'),el('h3',title(step)));
