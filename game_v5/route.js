@@ -8,7 +8,20 @@ function relocate(p){p=p||{};const f=p.flow;if(!f)return p;let ch=false;if(f.cur
  /* Фонари убраны из маршрута, их место заняла дыхательная пауза. Выданный «Фонарь» остается.
     Заставка «Я есмь» стала шагом маршрута после дыхания; уже просмотренная считается пройденной. */
  const B='breath.html?at=p0',C='cutscene.html';f.completed=f.completed||{};if(f.current==='lanterns.html'){f.current=B;ch=true}if(f.last==='lanterns.html'){f.last=B;ch=true}if(f.completed['lanterns.html']&&!f.completed[B]){f.completed[B]=f.completed['lanterns.html'];ch=true}
- let seen=null;try{seen=localStorage.getItem('alch_v5_cutscene_iam')}catch(e){}if(seen&&f.completed[B]&&!f.completed[C]&&f.current!==B&&f.current!==C){f.completed[C]=+seen||Date.now();ch=true}/* Новые шаги большого теста: если игрок уже прошел что-то дальше по маршруту, шаг не возвращает его назад. */
+ let seen=null;try{seen=localStorage.getItem('alch_v5_cutscene_iam')}catch(e){}if(seen&&f.completed[B]&&!f.completed[C]&&f.current!==B&&f.current!==C){f.completed[C]=+seen||Date.now();ch=true}/* Служебные лаборатории убраны из обязательного пути. Старый незавершенный указатель переводим
+    на ближайшую смысловую точку, чтобы после обновления не открывался скрытый экран. */
+ const MOVED={
+  'slot.html?id=km':'res.html','scene.html?k=ego':'res.html','ego.html':'res.html',
+  'betray.html':'res.html','slot.html?id=arch_b':'res.html','slot.html?id=im':'res.html',
+  'swipe.html':'res.html','breath.html':'fin.html',
+  'slot.html?id=arch_v':'slot.html?id=pa_end',
+  'slot.html?id=lab_d':'wish.html','slot.html?id=arch_p':'slot.html?id=eraser',
+  'slot.html?id=vsort':'slot.html?id=guard','slot.html?id=wish_back':'slot.html?id=guard'
+ };
+ if(MOVED[f.current]){f.current=MOVED[f.current];ch=true}
+ if(MOVED[f.last]){f.last=MOVED[f.last];ch=true}
+ /* Если игрок уже прошел более позднюю точку, старые лаборатории считаются пропущенными,
+    но их сохраненные результаты не затрагиваются. */
  const FL=window.GFLOW||[];['slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=km','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=bg16','slot.html?id=mechanism','slot.html?id=im'].forEach(u=>{const i=FL.findIndex(x=>x.u===u);if(i<0||f.completed[u])return;const currentIndex=FL.findIndex(x=>x.u===f.current),laterSeen=currentIndex>i||FL.slice(i+1).some(x=>f.completed[x.u]||f.visited&&f.visited[x.u]);if(laterSeen){f.completed[u]=Date.now();f.archSkipped=f.archSkipped||{};f.archSkipped[u]=1;ch=true}});
  if(ch){try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}}return p}
 function load(){try{return relocate(JSON.parse(localStorage.getItem(K))||{})}catch(e){return {}}}
