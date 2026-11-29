@@ -307,8 +307,8 @@ function mount(box){
   var insightLine=egoSeen.length
    ?'Чаще всего тебе знакомо: '+(wounds.length?wounds.map(function(k){return WOUND_INFO[k].name}).join(' и '):'несколько разных привычных способов')+'.'
    :'';
-  var insightMore=egoSeen.length?'<p>Эти способы когда-то помогали справляться. Сейчас полезно просто замечать, когда они включаются сами, и спрашивать себя: это еще нужно, или я могу выбрать иначе?</p>':'';
-  wounds.forEach(function(k){insightMore+='<p><b>'+esc(WOUND_INFO[k].name.charAt(0).toUpperCase()+WOUND_INFO[k].name.slice(1))+':</b> '+esc(WOUND_INFO[k].note)+'</p>'});
+  var insightMore='';
+  if(wounds.length)insightMore='<p>'+esc(WOUND_INFO[wounds[0]].note)+'</p>';
   var chosenList=[];
   var nextStep=null;
   if(window.GFLOW){var ci=GFLOW.findIndex(function(x){return x.u==='slot.html?id=dialog'});if(ci>=0&&GFLOW[ci+1])nextStep=GFLOW[ci+1]}
