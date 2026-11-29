@@ -19,10 +19,10 @@ var hero={x:220,y:520,r:26,bob:0,moving:false,aura:0};
 var obstacles=[],crystals=[],coins=[],carrying={cr:0,cn:0};
 var dragging=false,home={x:180,y:520};
 var imgs={map:new Image(),hero:new Image(),stone:new Image(),branch:new Image(),crystal:new Image(),coin:new Image(),home:new Image()};
-imgs.map.src='img/path/map2.jpg';imgs.hero.src='img/path/hero_light.png';
-imgs.stone.src='img/path/stone.png';imgs.branch.src='img/path/branch.png';
-imgs.crystal.src='img/path/crystal_blue.png';imgs.coin.src='img/path/coins.png';
-imgs.home.src='img/path/home.png';
+imgs.map.src='img/path/map2.jpg?v=5';imgs.hero.src='img/path/hero_light.png?v=5';
+imgs.stone.src='img/path/stone.png?v=5';imgs.branch.src='img/path/branch.png?v=5';
+imgs.crystal.src='img/path/crystal_blue.png?v=5';imgs.coin.src='img/path/coins.png?v=5';
+imgs.home.src='img/path/home.png?v=5';
 function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
 addEventListener('resize',resize);resize();
 function pathY(x){return 520+Math.sin(x/200)*60}
