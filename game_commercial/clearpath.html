@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Расчисти путь</title>
 <style>
-html,body{margin:0;background:#0d0905;overflow:hidden;height:100%;touch-action:none}
+html,body{margin:0;background:#1a1208;overflow:hidden;height:100%;touch-action:none}
 #c{display:block;width:100%;height:100%}
 .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;color:#ffe9a8;font:600 14px Manrope,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
 .hud b{color:#e0a940}
@@ -10,52 +10,54 @@ html,body{margin:0;background:#0d0905;overflow:hidden;height:100%;touch-action:n
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&display=swap" rel="stylesheet">
 </head><body>
 <canvas id="c"></canvas>
-<div class="hud"><span>Камней: <b id="st">0</b></span><span>Кристаллов: <b id="cr">0</b>/5</span><span>В сумке: <b id="bg">0</b></span></div>
+<div class="hud"><span>Помех: <b id="st">0</b></span><span>Кристаллов: <b id="cr">0</b></span><span>Монет: <b id="cn">0</b></span></div>
 <script>
 var cv=document.getElementById('c'),ctx=cv.getContext('2d');
 var W,H,cam={x:0,y:0};
-var mapW=1600,mapH=900;
-var hero={x:200,y:450,r:28,aura:0};
-var stones=[],crystals=[],carrying=0,home={x:200,y:450};
-var dragging=false,mapImg=new Image(),heroImg=new Image();
-mapImg.src='img/path/map.jpg';heroImg.src='img/path/hero.jpg';
+var mapW=1800,mapH=1000;
+var hero={x:250,y:500,r:32,bob:0,moving:false};
+var obstacles=[],crystals=[],coins=[],carrying={cr:0,cn:0};
+var dragging=false,home={x:250,y:500};
+var imgs={map:new Image(),hero:new Image(),stone:new Image(),branch:new Image(),crystal:new Image(),coin:new Image()};
+imgs.map.src='img/path/map2.jpg';imgs.hero.src='img/path/hero2.jpg';
+imgs.stone.src='img/path/stone.jpg';imgs.branch.src='img/path/branch.jpg';
+imgs.crystal.src='img/path/crystal.jpg';imgs.coin.src='img/path/coin.jpg';
 function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
 addEventListener('resize',resize);resize();
-for(var i=0;i<18;i++)stones.push({x:300+Math.random()*(mapW-400),y:100+Math.random()*(mapH-200),r:18+Math.random()*10});
-for(var i=0;i<8;i++)crystals.push({x:400+Math.random()*(mapW-500),y:150+Math.random()*(mapH-300),r:10,got:false});
+for(var i=0;i<12;i++)obstacles.push({x:350+Math.random()*(mapW-450),y:120+Math.random()*(mapH-240),kind:Math.random()<.5?'stone':'branch',r:22});
+for(var i=0;i<6;i++)crystals.push({x:400+Math.random()*(mapW-500),y:150+Math.random()*(mapH-300),got:false});
+for(var i=0;i<8;i++)coins.push({x:380+Math.random()*(mapW-480),y:140+Math.random()*(mapH-280),got:false});
 function pos(e){var r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left+cam.x,y:t.clientY-r.top+cam.y}}
-cv.addEventListener('pointerdown',function(e){var p=pos(e);if(Math.hypot(p.x-hero.x,p.y-hero.y)<50){dragging=true;cv.setPointerCapture(e.pointerId)}});
-cv.addEventListener('pointermove',function(e){if(!dragging)return;var p=pos(e);hero.x=Math.max(40,Math.min(mapW-40,p.x));hero.y=Math.max(40,Math.min(mapH-40,p.y))});
-cv.addEventListener('pointerup',function(){dragging=false});
+cv.addEventListener('pointerdown',function(e){var p=pos(e);if(Math.hypot(p.x-hero.x,p.y-hero.y)<60){dragging=true;cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',function(e){
+ if(!dragging)return;
+ var p=pos(e),dx=p.x-hero.x,dy=p.y-hero.y,d=Math.hypot(dx,dy);
+ if(d>4){var sp=Math.min(d,3.2);hero.x+=dx/d*sp;hero.y+=dy/d*sp;hero.moving=true}
+ else hero.moving=false;
+ hero.x=Math.max(50,Math.min(mapW-50,hero.x));hero.y=Math.max(50,Math.min(mapH-50,hero.y));
+});
+cv.addEventListener('pointerup',function(){dragging=false;hero.moving=false});
 function loop(){
- hero.aura+=0.08;
- // clear stones in aura
- stones=stones.filter(function(s){if(Math.hypot(s.x-hero.x,s.y-hero.y)<hero.r+36)return false;return true});
- // collect crystals if not full
- if(carrying<5)crystals.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+20){c.got=true;carrying++}});
- // drop at home
- if(carrying&&Math.hypot(hero.x-home.x,hero.y-home.y)<40){carrying=0}
- // camera follow
+ if(hero.moving)hero.bob+=0.25;else hero.bob*=0.9;
+ obstacles=obstacles.filter(function(o){return Math.hypot(o.x-hero.x,o.y-hero.y)>hero.r+28});
+ crystals.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+18){c.got=true;carrying.cr++}});
+ coins.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+16){c.got=true;carrying.cn++}});
+ if((carrying.cr||carrying.cn)&&Math.hypot(hero.x-home.x,hero.y-home.y)<50){carrying.cr=0;carrying.cn=0}
  cam.x=Math.max(0,Math.min(mapW-W,hero.x-W/2));
  cam.y=Math.max(0,Math.min(mapH-H,hero.y-H/2));
- // draw
- ctx.fillStyle='#0d0905';ctx.fillRect(0,0,W,H);
- if(mapImg.complete)ctx.drawImage(mapImg,-cam.x,-cam.y,mapW,mapH);
- // home marker
- ctx.strokeStyle='rgba(224,169,64,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(home.x-cam.x,home.y-cam.y,30,0,6.28);ctx.stroke();
- // stones
- stones.forEach(function(s){ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.arc(s.x-cam.x,s.y-cam.y,s.r,0,6.28);ctx.fill();ctx.strokeStyle='#1a1008';ctx.stroke()});
- // crystals
- crystals.forEach(function(c){if(c.got)return;ctx.fillStyle='#7ec8e3';ctx.beginPath();ctx.arc(c.x-cam.x,c.y-cam.y,c.r,0,6.28);ctx.fill()});
- // aura
- ctx.strokeStyle='rgba(255,220,140,'+(0.4+Math.sin(hero.aura)*0.2)+')';ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,hero.r+20+Math.sin(hero.aura)*6,0,6.28);ctx.stroke();
- // hero
- if(heroImg.complete){ctx.save();ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,hero.r,0,6.28);ctx.clip();ctx.drawImage(heroImg,hero.x-cam.x-hero.r,hero.y-cam.y-hero.r,hero.r*2,hero.r*2);ctx.restore()}
+ ctx.fillStyle='#1a1208';ctx.fillRect(0,0,W,H);
+ if(imgs.map.complete)ctx.drawImage(imgs.map,-cam.x,-cam.y,mapW,mapH);
+ ctx.strokeStyle='rgba(224,169,64,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(home.x-cam.x,home.y-cam.y,36,0,6.28);ctx.stroke();
+ obstacles.forEach(function(o){var im=o.kind==='stone'?imgs.stone:imgs.branch;if(im.complete)ctx.drawImage(im,o.x-cam.x-20,o.y-cam.y-20,40,40);else{ctx.fillStyle='#4a3428';ctx.beginPath();ctx.arc(o.x-cam.x,o.y-cam.y,o.r,0,6.28);ctx.fill()}});
+ crystals.forEach(function(c){if(c.got)return;if(imgs.crystal.complete)ctx.drawImage(imgs.crystal,c.x-cam.x-16,c.y-cam.y-16,32,32);else{ctx.fillStyle='#7ec8e3';ctx.beginPath();ctx.arc(c.x-cam.x,c.y-cam.y,10,0,6.28);ctx.fill()}});
+ coins.forEach(function(c){if(c.got)return;if(imgs.coin.complete)ctx.drawImage(imgs.coin,c.x-cam.x-12,c.y-cam.y-12,24,24);else{ctx.fillStyle='#e0a940';ctx.beginPath();ctx.arc(c.x-cam.x,c.y-cam.y,8,0,6.28);ctx.fill()}});
+ ctx.strokeStyle='rgba(255,220,140,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,hero.r+16,0,6.28);ctx.stroke();
+ var by=Math.sin(hero.bob)*3;
+ if(imgs.hero.complete)ctx.drawImage(imgs.hero,hero.x-cam.x-28,hero.y-cam.y-36+by,56,72);
  else{ctx.fillStyle='#e0a940';ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,hero.r,0,6.28);ctx.fill()}
- document.getElementById('st').textContent=stones.length;
- document.getElementById('cr').textContent=crystals.filter(function(c){return c.got}).length;
- document.getElementById('bg').textContent=carrying;
+ document.getElementById('st').textContent=obstacles.length;
+ document.getElementById('cr').textContent=carrying.cr;
+ document.getElementById('cn').textContent=carrying.cn;
  requestAnimationFrame(loop);
 }
 loop();
