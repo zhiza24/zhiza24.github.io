@@ -73,6 +73,7 @@ window.GFLOW=[
 {u:'slot.html?id=sort',pt:'Б',t:'Проверка внутреннего правила'},
 {u:'slot.html?id=eraser',pt:'Б',t:'Перенастройка привычного правила'},
 {u:'slot.html?id=lab_d',pt:'Б',t:'Лабиринт желаний'},
+{u:'clearpath.html',pt:'Б',t:'Расчисти путь'},
 {u:'wish.html',pt:'Б',t:'Звездное небо и карта желаний'},
 {u:'slot.html?id=leverage',pt:'Б',t:'Точка влияния'},
 {u:'slot.html?id=pb_end',pt:'Б',t:'Итог Точки Б'},

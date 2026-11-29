@@ -1,0 +1,70 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расчисти путь</title>
+<style>
+html,body{margin:0;background:#0c0804;color:#f4ecdf;font-family:Manrope,sans-serif;height:100%}
+body{display:flex;flex-direction:column;align-items:center;padding:12px;box-sizing:border-box}
+h2{font:700 22px/1.2 'Cormorant Garamond',serif;color:#ffe9a8;margin:8px 0}
+#c{border-radius:12px;background:#1a1208;touch-action:none}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;max-width:400px;justify-content:center}
+.tag{padding:8px 12px;border-radius:999px;background:#2a1c0e;border:1px solid #c9a46a;color:#f4ecdf;font-size:14px;cursor:pointer}
+.tag.on{background:#6e4314;border-color:#e0a940}
+.btn{margin-top:8px;padding:12px 24px;border:0;border-radius:999px;background:linear-gradient(180deg,#f5d68a,#cfa046);color:#261606;font:800 16px Manrope;cursor:pointer}
+.info{font-size:14px;color:#c9a46a;margin:6px 0}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@600;800&display=swap" rel="stylesheet">
+</head><body>
+<h2>Расчисти путь</h2>
+<p class="info">Нажми фразы внизу — на поле появятся камни. Герой бегает и стирает их.</p>
+<canvas id="c" width="360" height="280"></canvas>
+<div class="tags" id="tags"></div>
+<button class="btn" id="go">Пустить героя</button>
+<p class="info" id="st">Камней: 0</p>
+<script>
+var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+var stones=[],hero={x:180,y:140,a:0},running=false,cleared=0;
+var phrases=['надо все успеть','сначала другие','пока не идеально','а вдруг не получится','я должен','потом отдохну'];
+var tags=document.getElementById('tags');
+phrases.forEach(function(p,i){
+ var b=document.createElement('button');b.className='tag';b.textContent=p;
+ b.onclick=function(){
+  if(b.classList.contains('on'))return;
+  b.classList.add('on');
+  stones.push({x:60+Math.random()*240,y:50+Math.random()*180,r:14+Math.random()*8,c:'#5a4030'});
+  upd();
+ };
+ tags.appendChild(b);
+});
+function upd(){document.getElementById('st').textContent='Камней: '+stones.length+(cleared?' · стерто: '+cleared:'')}
+function draw(){
+ ctx.fillStyle='#1a1208';ctx.fillRect(0,0,360,280);
+ // path
+ ctx.strokeStyle='rgba(224,169,64,.3)';ctx.lineWidth=40;ctx.beginPath();ctx.moveTo(30,140);ctx.lineTo(330,140);ctx.stroke();
+ stones.forEach(function(s){ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill()});
+ // hero
+ ctx.save();ctx.translate(hero.x,hero.y);ctx.rotate(hero.a);
+ ctx.fillStyle='#e0a940';ctx.beginPath();ctx.arc(0,0,10,0,6.28);ctx.fill();
+ ctx.fillStyle='#3a2410';ctx.fillRect(-3,-14,6,8);
+ ctx.restore();
+}
+function loop(){
+ if(running){
+  hero.a+=0.08;
+  hero.x+=Math.cos(hero.a)*1.8;hero.y+=Math.sin(hero.a)*1.2;
+  if(hero.x<20||hero.x>340)hero.a=Math.PI-hero.a;
+  if(hero.y<20||hero.y>260)hero.a=-hero.a;
+  stones=stones.filter(function(s){
+   var d=Math.hypot(s.x-hero.x,s.y-hero.y);
+   if(d<s.r+12){cleared++;return false}
+   return true;
+  });
+  if(!stones.length&&cleared){running=false;document.getElementById('st').textContent='Путь расчищен. Кристалл твой.'}
+  else upd();
+ }
+ draw();
+ requestAnimationFrame(loop);
+}
+document.getElementById('go').onclick=function(){if(stones.length)running=true};
+loop();
+</script>
+</body></html>
