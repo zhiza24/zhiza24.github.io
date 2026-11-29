@@ -1,88 +1,63 @@
 <!doctype html><html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Расчисти путь</title>
 <style>
-html,body{margin:0;background:#0d0905;color:#f4ecdf;font-family:Manrope,sans-serif;height:100%}
-body{display:flex;flex-direction:column;align-items:center;padding:16px;box-sizing:border-box}
-h2{font:700 26px/1.2 'Cormorant Garamond',serif;color:#ffe9a8;margin:4px 0 8px;text-shadow:0 0 12px rgba(255,200,90,.3)}
-#c{border-radius:16px;background:linear-gradient(180deg,#1a1208,#0d0905);border:1px solid #3a2a18;box-shadow:0 8px 32px rgba(0,0,0,.5);touch-action:none}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;max-width:420px;justify-content:center}
-.tag{padding:8px 14px;border-radius:999px;background:#2a1c0e;border:1px solid #6e5028;color:#e8dcc8;font-size:14px;cursor:pointer;transition:all .2s}
-.tag:hover{border-color:#c9a46a}
-.tag.on{background:#6e4314;border-color:#e0a940;color:#fff8e8}
-.btn{margin-top:6px;padding:12px 28px;border:0;border-radius:999px;background:linear-gradient(180deg,#f5d68a,#cfa046);color:#261606;font:800 16px Manrope;cursor:pointer;box-shadow:0 4px 16px rgba(224,169,64,.3)}
-.btn:disabled{opacity:.5;cursor:default}
-.info{font-size:14px;color:#c9a46a;margin:8px 0;min-height:20px}
+html,body{margin:0;background:#0d0905;overflow:hidden;height:100%;touch-action:none}
+#c{display:block;width:100%;height:100%}
+.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;color:#ffe9a8;font:600 14px Manrope,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
+.hud b{color:#e0a940}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&display=swap" rel="stylesheet">
 </head><body>
-<h2>Расчисти путь</h2>
-<p class="info">Нажми фразы — появятся камни. Герой пойдет и сотрет их.</p>
-<canvas id="c" width="380" height="300"></canvas>
-<div class="tags" id="tags"></div>
-<button class="btn" id="go">Пустить героя</button>
-<p class="info" id="st">Камней: 0</p>
+<canvas id="c"></canvas>
+<div class="hud"><span>Камней: <b id="st">0</b></span><span>Кристаллов: <b id="cr">0</b>/5</span><span>В сумке: <b id="bg">0</b></span></div>
 <script>
 var cv=document.getElementById('c'),ctx=cv.getContext('2d');
-var W=380,H=300;
-var stones=[],hero={x:W/2,y:H/2,tx:W/2,ty:H/2},running=false,cleared=0,sparks=[];
-var phrases=['надо все успеть','сначала другие','пока не идеально','а вдруг не получится','я должен','потом отдохну'];
-var tags=document.getElementById('tags'),goBtn=document.getElementById('go');
-phrases.forEach(function(p){
- var b=document.createElement('button');b.className='tag';b.textContent=p;
- b.onclick=function(){
-  if(b.classList.contains('on')||running)return;
-  b.classList.add('on');
-  stones.push({x:50+Math.random()*(W-100),y:40+Math.random()*(H-80),r:16,c:'#4a3428'});
-  upd();
- };
- tags.appendChild(b);
-});
-function upd(){document.getElementById('st').textContent=running?'Герой идет...':'Камней: '+stones.length+(cleared?' · стерто: '+cleared:'')}
-function nearest(){
- var best=null,bd=1e9;
- stones.forEach(function(s){var d=Math.hypot(s.x-hero.x,s.y-hero.y);if(d<bd){bd=d;best=s}});
- return best;
-}
-function draw(){
- // bg
- var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1208');g.addColorStop(1,'#0d0905');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // path glow
- ctx.strokeStyle='rgba(224,169,64,.15)';ctx.lineWidth=50;ctx.beginPath();ctx.moveTo(20,H/2);ctx.lineTo(W-20,H/2);ctx.stroke();
- // stones
- stones.forEach(function(s){
-  ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();
-  ctx.strokeStyle='#2a1c10';ctx.lineWidth=2;ctx.stroke();
- });
- // sparks
- sparks=sparks.filter(function(sp){sp.life-=0.03;sp.y-=1;return sp.life>0});
- sparks.forEach(function(sp){ctx.fillStyle='rgba(255,220,140,'+sp.life+')';ctx.beginPath();ctx.arc(sp.x,sp.y,3,0,6.28);ctx.fill()});
- // hero
- ctx.fillStyle='#e0a940';ctx.beginPath();ctx.arc(hero.x,hero.y,12,0,6.28);ctx.fill();
- ctx.fillStyle='#3a2410';ctx.beginPath();ctx.arc(hero.x,hero.y-16,6,0,6.28);ctx.fill();
- ctx.strokeStyle='#c9a46a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hero.x,hero.y-10);ctx.lineTo(hero.x,hero.y+8);ctx.stroke();
-}
+var W,H,cam={x:0,y:0};
+var mapW=1600,mapH=900;
+var hero={x:200,y:450,r:28,aura:0};
+var stones=[],crystals=[],carrying=0,home={x:200,y:450};
+var dragging=false,mapImg=new Image(),heroImg=new Image();
+mapImg.src='img/path/map.jpg';heroImg.src='img/path/hero.jpg';
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+addEventListener('resize',resize);resize();
+for(var i=0;i<18;i++)stones.push({x:300+Math.random()*(mapW-400),y:100+Math.random()*(mapH-200),r:18+Math.random()*10});
+for(var i=0;i<8;i++)crystals.push({x:400+Math.random()*(mapW-500),y:150+Math.random()*(mapH-300),r:10,got:false});
+function pos(e){var r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left+cam.x,y:t.clientY-r.top+cam.y}}
+cv.addEventListener('pointerdown',function(e){var p=pos(e);if(Math.hypot(p.x-hero.x,p.y-hero.y)<50){dragging=true;cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',function(e){if(!dragging)return;var p=pos(e);hero.x=Math.max(40,Math.min(mapW-40,p.x));hero.y=Math.max(40,Math.min(mapH-40,p.y))});
+cv.addEventListener('pointerup',function(){dragging=false});
 function loop(){
- if(running&&stones.length){
-  var t=nearest();
-  if(t){
-   var dx=t.x-hero.x,dy=t.y-hero.y,d=Math.hypot(dx,dy);
-   if(d<t.r+14){
-    sparks.push({x:t.x,y:t.y,life:1});
-    stones=stones.filter(function(s){return s!==t});
-    cleared++;
-   }else{
-    hero.x+=dx/d*2.2;hero.y+=dy/d*2.2;
-   }
-  }
-  if(!stones.length){running=false;document.getElementById('st').textContent='Путь расчищен. Кристалл твой.';goBtn.disabled=true}
-  else upd();
- }
- draw();
+ hero.aura+=0.08;
+ // clear stones in aura
+ stones=stones.filter(function(s){if(Math.hypot(s.x-hero.x,s.y-hero.y)<hero.r+36)return false;return true});
+ // collect crystals if not full
+ if(carrying<5)crystals.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+20){c.got=true;carrying++}});
+ // drop at home
+ if(carrying&&Math.hypot(hero.x-home.x,hero.y-home.y)<40){carrying=0}
+ // camera follow
+ cam.x=Math.max(0,Math.min(mapW-W,hero.x-W/2));
+ cam.y=Math.max(0,Math.min(mapH-H,hero.y-H/2));
+ // draw
+ ctx.fillStyle='#0d0905';ctx.fillRect(0,0,W,H);
+ if(mapImg.complete)ctx.drawImage(mapImg,-cam.x,-cam.y,mapW,mapH);
+ // home marker
+ ctx.strokeStyle='rgba(224,169,64,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(home.x-cam.x,home.y-cam.y,30,0,6.28);ctx.stroke();
+ // stones
+ stones.forEach(function(s){ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.arc(s.x-cam.x,s.y-cam.y,s.r,0,6.28);ctx.fill();ctx.strokeStyle='#1a1008';ctx.stroke()});
+ // crystals
+ crystals.forEach(function(c){if(c.got)return;ctx.fillStyle='#7ec8e3';ctx.beginPath();ctx.arc(c.x-cam.x,c.y-cam.y,c.r,0,6.28);ctx.fill()});
+ // aura
+ ctx.strokeStyle='rgba(255,220,140,'+(0.4+Math.sin(hero.aura)*0.2)+')';ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,hero.r+20+Math.sin(hero.aura)*6,0,6.28);ctx.stroke();
+ // hero
+ if(heroImg.complete){ctx.save();ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,hero.r,0,6.28);ctx.clip();ctx.drawImage(heroImg,hero.x-cam.x-hero.r,hero.y-cam.y-hero.r,hero.r*2,hero.r*2);ctx.restore()}
+ else{ctx.fillStyle='#e0a940';ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,hero.r,0,6.28);ctx.fill()}
+ document.getElementById('st').textContent=stones.length;
+ document.getElementById('cr').textContent=crystals.filter(function(c){return c.got}).length;
+ document.getElementById('bg').textContent=carrying;
  requestAnimationFrame(loop);
 }
-goBtn.onclick=function(){if(stones.length&&!running){running=true;upd()}};
 loop();
 </script>
 </body></html>
