@@ -103,7 +103,7 @@ function run(){setTimeout(trackerEntry,0);setTimeout(trackerEntry,600);if(review
  var chain={
   'hero.html':function(){voice('hero');heroPanel()},
   'slot.html?id=dialog':function(){voice('iam')},
-  'slot.html?id=bg16':function(){wow('dialog_support')},
+  'slot.html?id=bg16':function(){try{var P=load();if(P.self&&P.self.wow)delete P.self.wow.dialog_support;save(P)}catch(e){}wow('dialog_support')},
   'res.html':function(){wow('good_taken')},
   'fin.html':function(){wow('portrait_link',function(){voice('portrait')})},
   'wish.html':function(){wow('desire_seed')},
