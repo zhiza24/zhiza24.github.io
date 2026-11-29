@@ -65,16 +65,16 @@ function clickSnd(){
  var nw=Date.now();if(nw-lastHum<180)return;lastHum=nw;
  unlock();
  var c=ensureCtx();if(!c||c.state==='suspended')return;
- var now=c.currentTime,dur=0.24;
+ var now=c.currentTime,dur=0.18;
  var master=c.createGain();
  master.gain.setValueAtTime(0.0001,now);
- master.gain.linearRampToValueAtTime(0.038,now+0.012);
+ master.gain.linearRampToValueAtTime(0.022,now+0.008);
  master.gain.exponentialRampToValueAtTime(0.0001,now+dur);
  master.connect(c.destination);
- [[392,0.72],[523.25,0.55],[659.25,0.22]].forEach(function(x){
+ [[440,0.6],[554,0.3]].forEach(function(x){
   var o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(x[0],now);
   var g=c.createGain();g.gain.value=x[1];
-  o.connect(g);g.connect(master);o.start(now);o.stop(now+dur+0.02);
+  o.connect(g);g.connect(master);o.start(now);o.stop(now+dur+0.01);
  });
 }
 /* Только главные кнопки: «Дальше»/«Далее», СТАРТ, солнечные кнопки, выбор ответа. */
