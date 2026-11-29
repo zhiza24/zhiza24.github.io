@@ -13,66 +13,77 @@ html,body{margin:0;background:#1a1208;overflow:hidden;height:100%;touch-action:n
 <div class="hud"><span>Помех: <b id="st">0</b></span><span>Кристаллов: <b id="cr">0</b></span><span>Монет: <b id="cn">0</b></span></div>
 <script>
 var cv=document.getElementById('c'),ctx=cv.getContext('2d');
-var W,H,cam={x:0,y:0};
+var W,H,cam={x:0,y:0},zoom=1;
 var mapW=1800,mapH=1000;
-var hero={x:220,y:520,r:26,bob:0,moving:false,aura:0};
-var obstacles=[],crystals=[],coins=[],carrying={cr:0,cn:0};
-var dragging=false,home={x:180,y:520};
+var hero={x:220,y:520,r:26,bob:0,moving:false,aura:0,breaking:false};
+var obstacles=[],crystals=[],coins=[],particles=[],carrying={cr:0,cn:0};
+var dragging=false,home={x:160,y:500},pinch=null;
 var imgs={map:new Image(),hero:new Image(),stone:new Image(),branch:new Image(),crystal:new Image(),coin:new Image(),home:new Image()};
-imgs.map.src='img/path/map2.jpg?v=5';imgs.hero.src='img/path/hero_light.png?v=5';
-imgs.stone.src='img/path/stone.png?v=5';imgs.branch.src='img/path/branch.png?v=5';
-imgs.crystal.src='img/path/crystal_blue.png?v=5';imgs.coin.src='img/path/coins.png?v=5';
-imgs.home.src='img/path/home.png?v=5';
+imgs.map.src='img/path/map2.jpg?v=6';imgs.hero.src='img/path/hero_light.png?v=6';
+imgs.stone.src='img/path/stone.png?v=6';imgs.branch.src='img/path/branch.png?v=6';
+imgs.crystal.src='img/path/crystal_blue.png?v=6';imgs.coin.src='img/path/coins.png?v=6';
+imgs.home.src='img/path/home.png?v=6';
 function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
 addEventListener('resize',resize);resize();
 function pathY(x){return 520+Math.sin(x/200)*60}
-function onPath(x,y){return Math.abs(y-pathY(x))<90 && x>100 && x<mapW-100}
+function onPath(x,y){return Math.abs(y-pathY(x))<100 && x>80 && x<mapW-80}
 function placeNear(cx,cy,n,arr,extra,spread){
  for(var i=0;i<n;i++){
-  var a=Math.random()*6.28,r=30+Math.random()*spread;
+  var a=Math.random()*6.28,r=40+Math.random()*spread;
   var x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
   if(onPath(x,y))arr.push(Object.assign({x:x,y:y},extra||{}));
  }
 }
-placeNear(home.x+80,home.y,8,obstacles,{kind:'stone',r:18},60);
-placeNear(home.x+200,home.y,4,obstacles,{kind:'branch',r:16},40);
-for(var i=0;i<5;i++){var x=600+i*180;crystals.push({x:x,y:pathY(x)+ (Math.random()-.5)*40,got:false})}
-for(var i=0;i<6;i++){var x=550+i*160;coins.push({x:x,y:pathY(x)+(Math.random()-.5)*50,got:false})}
-function pos(e){var r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left+cam.x,y:t.clientY-r.top+cam.y}}
-cv.addEventListener('pointerdown',function(e){var p=pos(e);if(Math.hypot(p.x-hero.x,p.y-hero.y)<55){dragging=true;cv.setPointerCapture(e.pointerId)}});
+placeNear(home.x+100,home.y,10,obstacles,{kind:'stone',r:20},80);
+placeNear(home.x+250,home.y,5,obstacles,{kind:'branch',r:18},50);
+for(var i=0;i<5;i++){var x=700+i*180;crystals.push({x:x,y:pathY(x)+(Math.random()-.5)*40,got:false})}
+for(var i=0;i<6;i++){var x=650+i*160;coins.push({x:x,y:pathY(x)+(Math.random()-.5)*50,got:false})}
+function pos(e){var r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/zoom+cam.x,y:(t.clientY-r.top)/zoom+cam.y}}
+cv.addEventListener('pointerdown',function(e){var p=pos(e);if(Math.hypot(p.x-hero.x,p.y-hero.y)<60){dragging=true;cv.setPointerCapture(e.pointerId)}});
 cv.addEventListener('pointermove',function(e){
  if(!dragging)return;
  var p=pos(e),dx=p.x-hero.x,dy=p.y-hero.y,d=Math.hypot(dx,dy);
- if(d>2){var sp=Math.min(d*0.18,2.8);var nx=hero.x+dx/d*sp,ny=hero.y+dy/d*sp;
+ if(d>2){var sp=Math.min(d*0.2,3);var nx=hero.x+dx/d*sp,ny=hero.y+dy/d*sp;
   if(onPath(nx,ny)){hero.x=nx;hero.y=ny;hero.moving=true}else hero.moving=false}
  else hero.moving=false;
 });
 cv.addEventListener('pointerup',function(){dragging=false;hero.moving=false});
+cv.addEventListener('touchstart',function(e){if(e.touches.length===2){var t=e.touches;pinch={d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),z:zoom}}}, {passive:false});
+cv.addEventListener('touchmove',function(e){if(e.touches.length===2&&pinch){var t=e.touches,d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);zoom=Math.max(0.6,Math.min(2.2,pinch.z*(d/pinch.d)));e.preventDefault()}}, {passive:false});
+cv.addEventListener('touchend',function(){pinch=null});
+function shatter(x,y){
+ for(var i=0;i<8;i++)particles.push({x:x,y:y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6-1,life:20+Math.random()*15,col:'#6a5040'});
+}
 function loop(){
- hero.aura+=0.06;
- if(hero.moving)hero.bob+=0.18;else hero.bob*=0.8;
- var cleared=false;
- obstacles=obstacles.filter(function(o){if(Math.hypot(o.x-hero.x,o.y-hero.y)<hero.r+22){cleared=true;return false}return true});
+ hero.aura+=0.08;hero.breaking=false;
+ if(hero.moving)hero.bob+=0.16;else hero.bob*=0.75;
+ obstacles=obstacles.filter(function(o){if(Math.hypot(o.x-hero.x,o.y-hero.y)<hero.r+20){shatter(o.x,o.y);hero.breaking=true;return false}return true});
  crystals.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+14){c.got=true;carrying.cr++}});
  coins.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+12){c.got=true;carrying.cn++}});
- if((carrying.cr||carrying.cn)&&Math.hypot(hero.x-home.x,hero.y-home.y)<45){carrying.cr=0;carrying.cn=0}
- cam.x=Math.max(0,Math.min(mapW-W,hero.x-W/2));
- cam.y=Math.max(0,Math.min(mapH-H,hero.y-H/2));
- ctx.fillStyle='#1a1208';ctx.fillRect(0,0,W,H);
- if(imgs.map.complete)ctx.drawImage(imgs.map,-cam.x,-cam.y,mapW,mapH);
- if(imgs.home.complete)ctx.drawImage(imgs.home,home.x-cam.x-30,home.y-cam.y-40,60,50);
- ctx.strokeStyle='rgba(224,169,64,.3)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(home.x-cam.x,home.y-cam.y,34,0,6.28);ctx.stroke();
- obstacles.forEach(function(o){var im=o.kind==='stone'?imgs.stone:imgs.branch;if(im.complete)ctx.drawImage(im,o.x-cam.x-16,o.y-cam.y-16,32,32)});
- crystals.forEach(function(c){if(!c.got&&imgs.crystal.complete){ctx.save();ctx.shadowColor='#4af';ctx.shadowBlur=12;ctx.drawImage(imgs.crystal,c.x-cam.x-16,c.y-cam.y-16,32,32);ctx.restore()}});
- coins.forEach(function(c){if(!c.got&&imgs.coin.complete)ctx.drawImage(imgs.coin,c.x-cam.x-12,c.y-cam.y-12,24,24)});
- // underfoot glow
- ctx.fillStyle='rgba(255,220,140,.35)';ctx.beginPath();ctx.ellipse(hero.x-cam.x,hero.y-cam.y+8,18,8,0,0,6.28);ctx.fill();
- // aura
- var ar=hero.r+12+Math.sin(hero.aura)*4;
- ctx.strokeStyle=cleared?'rgba(255,200,80,.8)':'rgba(255,220,140,.4)';ctx.lineWidth=cleared?3:2;
- ctx.beginPath();ctx.arc(hero.x-cam.x,hero.y-cam.y,ar,hero.aura,hero.aura+4);ctx.stroke();
+ if((carrying.cr||carrying.cn)&&Math.hypot(hero.x-home.x,hero.y-home.y)<50){carrying.cr=0;carrying.cn=0}
+ particles.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;p.life--});
+ particles=particles.filter(function(p){return p.life>0});
+ var vw=W/zoom,vh=H/zoom;
+ cam.x=Math.max(0,Math.min(mapW-vw,hero.x-vw/2));
+ cam.y=Math.max(0,Math.min(mapH-vh,hero.y-vh/2));
+ ctx.setTransform(zoom,0,0,zoom,-cam.x*zoom,-cam.y*zoom);
+ ctx.fillStyle='#1a1208';ctx.fillRect(cam.x,cam.y,vw,vh);
+ if(imgs.map.complete)ctx.drawImage(imgs.map,0,0,mapW,mapH);
+ if(imgs.home.complete)ctx.drawImage(imgs.home,home.x-50,home.y-60,100,80);
+ ctx.strokeStyle='rgba(224,169,64,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(home.x,home.y,50,0,6.28);ctx.stroke();
+ obstacles.forEach(function(o){var im=o.kind==='stone'?imgs.stone:imgs.branch;if(im.complete)ctx.drawImage(im,o.x-18,o.y-18,36,36)});
+ crystals.forEach(function(c){if(!c.got&&imgs.crystal.complete){ctx.save();ctx.shadowColor='#4af';ctx.shadowBlur=14;ctx.drawImage(imgs.crystal,c.x-18,c.y-18,36,36);ctx.restore()}});
+ coins.forEach(function(c){if(!c.got&&imgs.coin.complete)ctx.drawImage(imgs.coin,c.x-14,c.y-14,28,28)});
+ particles.forEach(function(p){ctx.fillStyle=p.col;ctx.globalAlpha=p.life/30;ctx.fillRect(p.x-2,p.y-2,4,4);ctx.globalAlpha=1});
+ // underfoot glow always
+ ctx.fillStyle='rgba(255,220,140,.4)';ctx.beginPath();ctx.ellipse(hero.x,hero.y+10,20,9,0,0,6.28);ctx.fill();
+ // aura only when breaking
+ if(hero.breaking){
+  ctx.strokeStyle='rgba(255,180,60,.9)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(hero.x,hero.y,hero.r+16+Math.sin(hero.aura*2)*6,hero.aura,hero.aura+5);ctx.stroke();
+ }
  var by=Math.sin(hero.bob)*2;
- if(imgs.hero.complete)ctx.drawImage(imgs.hero,hero.x-cam.x-22,hero.y-cam.y-30+by,44,58);
+ if(imgs.hero.complete)ctx.drawImage(imgs.hero,hero.x-24,hero.y-32+by,48,64);
  document.getElementById('st').textContent=obstacles.length;
  document.getElementById('cr').textContent=carrying.cr;
  document.getElementById('cn').textContent=carrying.cn;
