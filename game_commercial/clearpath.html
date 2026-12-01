@@ -40,6 +40,8 @@
 //  с двумя отсеками (кристаллы ↔ монеты).
 // ============================================================
 
+const mapImg = new Image(); mapImg.src = 'img/path/map_iso.jpg?v=10';
+const heroImg = new Image(); heroImg.src = 'img/path/hero_light.png?v=10';
 const cv  = document.getElementById('game');
 const ctx = cv.getContext('2d');
 const DPR = Math.min(window.devicePixelRatio||1, 2);
@@ -134,9 +136,6 @@ const PAL = {
   rug:'#8a2a2a',
   sack:'#5a3a1a', sackHi:'#7a5230',
 };
-const mapImg = new Image(); mapImg.src = 'img/path/map_iso.jpg?v=9';
-const heroImg = new Image(); heroImg.src = 'img/path/hero_light.png?v=9';
-
 
 // ---------- Карта ----------
 const TW=64, TH=32;
@@ -833,7 +832,7 @@ function render(){
   ctx.translate(-camFX, -camFY);
   // ctx в мировых координатах: 1 мировая ед. = zoom экранных px
 
-  if(mapImg.complete && mapImg.naturalWidth){ ctx.drawImage(mapImg, mapMinX, mapMinY, mapPixW, mapPixH); } else { ctx.drawImage(mapCanvas, 0,0, mapCanvas.width, mapCanvas.height, mapMinX, mapMinY, mapPixW, mapPixH); }
+  if(mapImg.complete && mapImg.naturalWidth>0){ ctx.drawImage(mapImg, mapMinX, mapMinY, mapPixW, mapPixH); } else { ctx.drawImage(mapCanvas, 0,0, mapCanvas.width, mapCanvas.height, mapMinX, mapMinY, mapPixW, mapPixH); }
 
   drawGroundDecals();
 
@@ -1231,7 +1230,7 @@ function drawHero(){
   ctx.save();
   ctx.translate(x, y+bob);
   ctx.scale(hero.facing*1.15,1.15);
-  if(heroImg.complete && heroImg.naturalWidth){ ctx.drawImage(heroImg, -28, -48, 56, 72); } else { drawHeroBody(t); }
+  if(heroImg.complete && heroImg.naturalWidth>0){ ctx.drawImage(heroImg, -32, -52, 64, 82); } else { drawHeroBody(t); }
   ctx.restore();
   drawAura(x, y-14+bob, t, false, hero.charge);
   // стопка над головой — поверх ауры, чтобы кристаллы не смывались золотом
