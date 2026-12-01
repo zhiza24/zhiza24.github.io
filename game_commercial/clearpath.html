@@ -40,8 +40,8 @@
 //  с двумя отсеками (кристаллы ↔ монеты).
 // ============================================================
 
-const mapImg = new Image(); mapImg.src = 'img/path/map_iso.jpg?v=10';
-const heroImg = new Image(); heroImg.src = 'img/path/hero_light.png?v=10';
+const mapImg = new Image(); mapImg.src = 'img/path/map_iso.jpg?v=11';
+const heroImg = new Image(); heroImg.src = 'img/path/hero_light.png?v=11';
 const cv  = document.getElementById('game');
 const ctx = cv.getContext('2d');
 const DPR = Math.min(window.devicePixelRatio||1, 2);
@@ -1230,7 +1230,7 @@ function drawHero(){
   ctx.save();
   ctx.translate(x, y+bob);
   ctx.scale(hero.facing*1.15,1.15);
-  if(heroImg.complete && heroImg.naturalWidth>0){ ctx.drawImage(heroImg, -32, -52, 64, 82); } else { drawHeroBody(t); }
+  if(heroImg.complete && heroImg.naturalWidth>0){ ctx.drawImage(heroImg, -40, -64, 80, 100); } else { drawHeroBody(t); }
   ctx.restore();
   drawAura(x, y-14+bob, t, false, hero.charge);
   // стопка над головой — поверх ауры, чтобы кристаллы не смывались золотом
