@@ -2,88 +2,70 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Расчисти путь</title>
 <style>
-html,body{margin:0;background:#1a1208;overflow:hidden;height:100%;touch-action:none}
+html,body{margin:0;background:#14110c;overflow:hidden;height:100%;touch-action:none;font-family:system-ui,sans-serif}
 #c{display:block;width:100%;height:100%}
-.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;color:#ffe9a8;font:600 14px Manrope,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
-.hud b{color:#e0a940}
+.hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
+.pill{background:rgba(30,24,16,.9);border:1px solid rgba(232,184,48,.5);color:#e8d9a0;padding:6px 12px;border-radius:999px;font-size:13px}
+.pill b{color:#f5d060}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&display=swap" rel="stylesheet">
 </head><body>
 <canvas id="c"></canvas>
-<div class="hud"><span>Помех: <b id="st">0</b></span><span>Кристаллов: <b id="cr">0</b></span><span>Монет: <b id="cn">0</b></span></div>
+<div class="hud"><div class="pill">Помех: <b id="st">0</b></div><div class="pill">Кристаллов: <b id="cr">0</b></div><div class="pill">Монет: <b id="cn">0</b></div></div>
 <script>
 var cv=document.getElementById('c'),ctx=cv.getContext('2d');
 var W,H,cam={x:0,y:0},zoom=1;
-var mapW=1800,mapH=1000;
-var hero={x:220,y:520,r:26,bob:0,moving:false,aura:0,breaking:false};
+var mapW=1400,mapH=1400;
+var hero={x:700,y:700,r:28,bob:0,moving:false};
 var obstacles=[],crystals=[],coins=[],particles=[],carrying={cr:0,cn:0};
-var dragging=false,home={x:160,y:500},pinch=null;
-var imgs={map:new Image(),hero:new Image(),stone:new Image(),branch:new Image(),crystal:new Image(),coin:new Image(),home:new Image()};
-imgs.map.src='img/path/map2.jpg?v=6';imgs.hero.src='img/path/hero_light.png?v=6';
-imgs.stone.src='img/path/stone.png?v=6';imgs.branch.src='img/path/branch.png?v=6';
-imgs.crystal.src='img/path/crystal_blue.png?v=6';imgs.coin.src='img/path/coins.png?v=6';
-imgs.home.src='img/path/home.png?v=6';
+var dragging=false,home={x:700,y:650},pinch=null;
+var mapImg=new Image(),heroImg=new Image();
+mapImg.src='img/path/map_iso.jpg?v=8';heroImg.src='img/path/hero_light.png?v=8';
 function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
 addEventListener('resize',resize);resize();
-function pathY(x){return 520+Math.sin(x/200)*60}
-function onPath(x,y){return Math.abs(y-pathY(x))<100 && x>80 && x<mapW-80}
 function placeNear(cx,cy,n,arr,extra,spread){
  for(var i=0;i<n;i++){
-  var a=Math.random()*6.28,r=40+Math.random()*spread;
-  var x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
-  if(onPath(x,y))arr.push(Object.assign({x:x,y:y},extra||{}));
+  var a=Math.random()*6.28,r=50+Math.random()*spread;
+  arr.push(Object.assign({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r},extra||{}));
  }
 }
-placeNear(home.x+100,home.y,10,obstacles,{kind:'stone',r:20},80);
-placeNear(home.x+250,home.y,5,obstacles,{kind:'branch',r:18},50);
-for(var i=0;i<5;i++){var x=700+i*180;crystals.push({x:x,y:pathY(x)+(Math.random()-.5)*40,got:false})}
-for(var i=0;i<6;i++){var x=650+i*160;coins.push({x:x,y:pathY(x)+(Math.random()-.5)*50,got:false})}
+placeNear(home.x+60,home.y+40,8,obstacles,{kind:'stone'},70);
+for(var i=0;i<5;i++)crystals.push({x:400+Math.random()*600,y:300+Math.random()*500,got:false});
+for(var i=0;i<6;i++)coins.push({x:350+Math.random()*700,y:250+Math.random()*550,got:false});
 function pos(e){var r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/zoom+cam.x,y:(t.clientY-r.top)/zoom+cam.y}}
-cv.addEventListener('pointerdown',function(e){var p=pos(e);if(Math.hypot(p.x-hero.x,p.y-hero.y)<60){dragging=true;cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointerdown',function(e){var p=pos(e);if(Math.hypot(p.x-hero.x,p.y-hero.y)<70){dragging=true;cv.setPointerCapture(e.pointerId)}});
 cv.addEventListener('pointermove',function(e){
  if(!dragging)return;
  var p=pos(e),dx=p.x-hero.x,dy=p.y-hero.y,d=Math.hypot(dx,dy);
- if(d>2){var sp=Math.min(d*0.2,3);var nx=hero.x+dx/d*sp,ny=hero.y+dy/d*sp;
-  if(onPath(nx,ny)){hero.x=nx;hero.y=ny;hero.moving=true}else hero.moving=false}
+ if(d>2){var sp=Math.min(d*0.22,3.5);hero.x+=dx/d*sp;hero.y+=dy/d*sp;hero.moving=true}
  else hero.moving=false;
+ hero.x=Math.max(80,Math.min(mapW-80,hero.x));hero.y=Math.max(80,Math.min(mapH-80,hero.y));
 });
 cv.addEventListener('pointerup',function(){dragging=false;hero.moving=false});
 cv.addEventListener('touchstart',function(e){if(e.touches.length===2){var t=e.touches;pinch={d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),z:zoom}}}, {passive:false});
-cv.addEventListener('touchmove',function(e){if(e.touches.length===2&&pinch){var t=e.touches,d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);zoom=Math.max(0.6,Math.min(2.2,pinch.z*(d/pinch.d)));e.preventDefault()}}, {passive:false});
+cv.addEventListener('touchmove',function(e){if(e.touches.length===2&&pinch){var t=e.touches,d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);zoom=Math.max(0.5,Math.min(2.5,pinch.z*(d/pinch.d)));e.preventDefault()}}, {passive:false});
 cv.addEventListener('touchend',function(){pinch=null});
-function shatter(x,y){
- for(var i=0;i<8;i++)particles.push({x:x,y:y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6-1,life:20+Math.random()*15,col:'#6a5040'});
-}
+function shatter(x,y){for(var i=0;i<6;i++)particles.push({x:x,y:y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5-1,life:18})}
 function loop(){
- hero.aura+=0.08;hero.breaking=false;
- if(hero.moving)hero.bob+=0.16;else hero.bob*=0.75;
- obstacles=obstacles.filter(function(o){if(Math.hypot(o.x-hero.x,o.y-hero.y)<hero.r+20){shatter(o.x,o.y);hero.breaking=true;return false}return true});
- crystals.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+14){c.got=true;carrying.cr++}});
- coins.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<hero.r+12){c.got=true;carrying.cn++}});
- if((carrying.cr||carrying.cn)&&Math.hypot(hero.x-home.x,hero.y-home.y)<50){carrying.cr=0;carrying.cn=0}
- particles.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;p.life--});
+ if(hero.moving)hero.bob+=0.15;else hero.bob*=0.7;
+ obstacles=obstacles.filter(function(o){if(Math.hypot(o.x-hero.x,o.y-hero.y)<hero.r+18){shatter(o.x,o.y);return false}return true});
+ crystals.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<22){c.got=true;carrying.cr++}});
+ coins.forEach(function(c){if(!c.got&&Math.hypot(c.x-hero.x,c.y-hero.y)<18){c.got=true;carrying.cn++}});
+ if((carrying.cr||carrying.cn)&&Math.hypot(hero.x-home.x,hero.y-home.y)<40){carrying.cr=0;carrying.cn=0}
+ particles.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.12;p.life--});
  particles=particles.filter(function(p){return p.life>0});
  var vw=W/zoom,vh=H/zoom;
  cam.x=Math.max(0,Math.min(mapW-vw,hero.x-vw/2));
  cam.y=Math.max(0,Math.min(mapH-vh,hero.y-vh/2));
  ctx.setTransform(zoom,0,0,zoom,-cam.x*zoom,-cam.y*zoom);
- ctx.fillStyle='#1a1208';ctx.fillRect(cam.x,cam.y,vw,vh);
- if(imgs.map.complete)ctx.drawImage(imgs.map,0,0,mapW,mapH);
- if(imgs.home.complete)ctx.drawImage(imgs.home,home.x-50,home.y-60,100,80);
- ctx.strokeStyle='rgba(224,169,64,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(home.x,home.y,50,0,6.28);ctx.stroke();
- obstacles.forEach(function(o){var im=o.kind==='stone'?imgs.stone:imgs.branch;if(im.complete)ctx.drawImage(im,o.x-18,o.y-18,36,36)});
- crystals.forEach(function(c){if(!c.got&&imgs.crystal.complete){ctx.save();ctx.shadowColor='#4af';ctx.shadowBlur=14;ctx.drawImage(imgs.crystal,c.x-18,c.y-18,36,36);ctx.restore()}});
- coins.forEach(function(c){if(!c.got&&imgs.coin.complete)ctx.drawImage(imgs.coin,c.x-14,c.y-14,28,28)});
- particles.forEach(function(p){ctx.fillStyle=p.col;ctx.globalAlpha=p.life/30;ctx.fillRect(p.x-2,p.y-2,4,4);ctx.globalAlpha=1});
- // underfoot glow always
- ctx.fillStyle='rgba(255,220,140,.4)';ctx.beginPath();ctx.ellipse(hero.x,hero.y+10,20,9,0,0,6.28);ctx.fill();
- // aura only when breaking
- if(hero.breaking){
-  ctx.strokeStyle='rgba(255,180,60,.9)';ctx.lineWidth=4;
-  ctx.beginPath();ctx.arc(hero.x,hero.y,hero.r+16+Math.sin(hero.aura*2)*6,hero.aura,hero.aura+5);ctx.stroke();
- }
+ ctx.fillStyle='#14110c';ctx.fillRect(cam.x,cam.y,vw,vh);
+ if(mapImg.complete)ctx.drawImage(mapImg,0,0,mapW,mapH);
+ obstacles.forEach(function(o){ctx.fillStyle='#5a4030';ctx.beginPath();ctx.arc(o.x,o.y,14,0,6.28);ctx.fill()});
+ crystals.forEach(function(c){if(!c.got){ctx.fillStyle='#56c8e6';ctx.beginPath();ctx.arc(c.x,c.y,10,0,6.28);ctx.fill()}});
+ coins.forEach(function(c){if(!c.got){ctx.fillStyle='#e8b830';ctx.beginPath();ctx.arc(c.x,c.y,8,0,6.28);ctx.fill()}});
+ particles.forEach(function(p){ctx.globalAlpha=p.life/18;ctx.fillStyle='#8a7060';ctx.fillRect(p.x-2,p.y-2,4,4);ctx.globalAlpha=1});
+ ctx.fillStyle='rgba(255,220,140,.45)';ctx.beginPath();ctx.ellipse(hero.x,hero.y+8,22,10,0,0,6.28);ctx.fill();
  var by=Math.sin(hero.bob)*2;
- if(imgs.hero.complete)ctx.drawImage(imgs.hero,hero.x-24,hero.y-32+by,48,64);
+ if(heroImg.complete)ctx.drawImage(heroImg,hero.x-26,hero.y-34+by,52,68);
  document.getElementById('st').textContent=obstacles.length;
  document.getElementById('cr').textContent=carrying.cr;
  document.getElementById('cn').textContent=carrying.cn;
