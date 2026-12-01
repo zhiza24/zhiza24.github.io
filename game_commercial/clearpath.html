@@ -40,8 +40,8 @@
 //  с двумя отсеками (кристаллы ↔ монеты).
 // ============================================================
 
-const mapImg = new Image(); mapImg.src = 'img/path/map_iso.jpg?v=11';
-const heroImg = new Image(); heroImg.src = 'img/path/hero_light.png?v=11';
+const mapImg = new Image(); mapImg.src = 'img/path/map_iso.jpg?v=12';
+const heroImg = new Image(); heroImg.src = 'img/path/hero_light.png?v=12';
 const cv  = document.getElementById('game');
 const ctx = cv.getContext('2d');
 const DPR = Math.min(window.devicePixelRatio||1, 2);
@@ -932,7 +932,7 @@ function drawGroundDecals(){
 }
 
 // ---------- Декор ----------
-function drawDecor(d){
+function drawDecor(d){ return; // disabled
   const bx=isoX(d.tx,d.ty), by=isoY(d.tx,d.ty);
   ctx.save(); ctx.translate(bx,by);
   if(d.type==='pine') drawPine();
@@ -1132,7 +1132,7 @@ function drawDestructible(d){
   ctx.save(); ctx.translate(x,y);
   ctx.globalCompositeOperation='lighter';
   const gg=ctx.createRadialGradient(0,0,2,0,0,22);
-  gg.addColorStop(0,'rgba(255,200,80,0.45)'); gg.addColorStop(1,'rgba(232,149,48,0)');
+  gg.addColorStop(0,'rgba(255,220,100,0.7)'); gg.addColorStop(1,'rgba(232,149,48,0)');
   ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(0,0,22,0,6.3); ctx.fill();
   ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='rgba(20,16,10,0.30)';
@@ -1141,7 +1141,7 @@ function drawDestructible(d){
   ctx.strokeStyle=`rgba(245,208,96,${a})`;
   ctx.lineWidth=2.6;
   ctx.setLineDash([5,4]); ctx.lineDashOffset=-d.phase*14;
-  ctx.beginPath(); ctx.ellipse(0,2,28,14,0,0,6.3); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0,2,36,18,0,0,6.3); ctx.stroke();
   ctx.setLineDash([]);
   for(const c of d.cubes){
     const cy=c.oy + Math.sin(d.phase+c.ox*0.1)*1.2;
