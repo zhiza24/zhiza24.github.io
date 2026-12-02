@@ -172,7 +172,7 @@
   .pathbar .pb-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}
   .pathbar .pb-bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#a96c2e,#f3d99b);box-shadow:0 0 8px rgba(243,217,155,.7)}
   .pathbar .pb-all{flex:none;border:0;background:none;padding:2px 0;color:#f3d99b;font:600 13px Manrope,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(243,217,155,.5);cursor:pointer}
-  .node .lab{position:absolute;left:calc(100% + 9px);top:50%;transform:translateY(-50%);white-space:normal;width:max-content;max-width:118px;overflow-wrap:break-word;pointer-events:none;padding:2px 9px;border-radius:9px;background:rgba(14,9,4,.72);border:1px solid rgba(240,209,140,.25);font:600 11px/1.25 Manrope,Arial,sans-serif;color:#d9c9a4;text-align:left}
+  .node .lab{display:none!important;position:absolute;left:calc(100% + 9px);top:50%;transform:translateY(-50%);white-space:normal;width:max-content;max-width:118px;overflow-wrap:break-word;pointer-events:none;padding:2px 9px;border-radius:9px;background:rgba(14,9,4,.72);border:1px solid rgba(240,209,140,.25);font:600 11px/1.25 Manrope,Arial,sans-serif;color:#d9c9a4;text-align:left}
   .node .lab.flip{left:auto;right:calc(100% + 9px);text-align:right}
   .node .lab small{display:block;font:800 10px/1.2 Manrope,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
   .node .lab em{font-style:normal;color:#9a8c6c;margin-left:5px}
@@ -249,7 +249,7 @@
     <img class="map-img" src="img/map_axis.webp?v=ax1" alt="Карта пути" decoding="async">
     <svg class="axis-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="apg" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path id="apGlow" d=""/><path id="apDots" d=""/></svg>
     <div class="crown" aria-hidden="true"></div>
-    <div class="hero-pin" id="heroPin" hidden><img data-hero-img="portrait" alt="" decoding="async"></div>
+    <div class="hero-pin" id="heroPin" hidden style="display:none"><img data-hero-img="portrait" alt="" decoding="async"></div>
     <button class="node" data-id="1" aria-label="Открыть Ворота рождения"><span class="num">I</span><span class="name">Ворота рождения</span><span class="state">Текущая</span></button>
     <button class="node" data-id="2" aria-label="Открыть Землю отражений"><span class="num">II</span><span class="name">Земля отражений</span><span class="state">Пройдена</span></button>
     <button class="node" data-id="3" aria-label="Открыть Долину проявлений"><span class="num">III</span><span class="name">Долина проявлений</span><span class="state">Доступна</span></button>
@@ -436,14 +436,15 @@
   const beginning='form.html';
   if(!formReady){
     start.href='form.html';
-    start.setAttribute('aria-label','Ввести имя и дату');
+    start.setAttribute('aria-label','Старт');
+    var lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='СТАРТ';
   }else if(started){
     start.href=cta.href;
     start.setAttribute('aria-label','Продолжить игру');
-    cta.textContent='Начать сначала';
-    cta.href=beginning;
+    var lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='ПРОДОЛЖИТЬ';
   }else{
     start.href='form.html';
+    start.setAttribute('aria-label','Старт');
   }
   const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Закрыта"};
   const overlay=document.getElementById("overlay");
