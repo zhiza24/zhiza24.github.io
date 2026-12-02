@@ -422,7 +422,7 @@
   const started=position>1||Object.keys(saved.completed||{}).length>0||
     ['name','birth','points','mapStyle','ego','wheel','wheelTest','mirrors','passport'].some(key=>profile[key]&&(!(Array.isArray(profile[key]))||profile[key].length))||
     Number(profile.reactor?.day)>0||Object.keys(profile.reactor?.days||{}).length>0;
-  cta.hidden=false;
+  cta.hidden=true;
   // Если инициация не завершена — всегда ведём на форму, даже если в профиле есть другие следы.
   const nextUrl=!formReady?'form.html':checkpoint.finished?'tasks.html':checkpoint.url;
   cta.textContent=!formReady?'Ввести имя и дату':checkpoint.finished?'Посмотреть пройденное':'Продолжить игру';
