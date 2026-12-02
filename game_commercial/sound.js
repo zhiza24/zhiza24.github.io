@@ -54,7 +54,7 @@ function rustle(){
  }
  var src=c.createBufferSource();src.buffer=buf;
  var filt=c.createBiquadFilter();filt.type='bandpass';filt.frequency.value=1700;filt.Q.value=0.65;
- var g=c.createGain();g.gain.value=0.11;
+ var g=c.createGain();g.gain.value=0.22;
  src.connect(filt);filt.connect(g);g.connect(c.destination);
  try{src.start()}catch(e){}
 }
@@ -78,7 +78,7 @@ function clickSnd(){
  });
 }
 /* Только главные кнопки: «Дальше»/«Далее», СТАРТ, солнечные кнопки, выбор ответа. */
-var MAIN_SEL='.sun-btn,.next,.go,.nxs,.pc-next,.bottom-next,.btn-primary,.samost-primary,.primary,.opt,.opts button,.samost-choices button,[class*="choice"],[class*="answer"],[class*="option"],[data-snd]';
+var MAIN_SEL='.sun-btn,.next,.go,.nxs,.pc-next,.bottom-next,.btn-primary,.samost-primary,.primary,.opt,.opts button,.samost-choices button,.a,.choice,.answer,.option,[class*="choice"],[class*="answer"],[class*="option"],[data-snd],button';
 var MAIN_TXT=/^\s*(дальше|далее|продолжить|старт|готово|вперед|принять|сохранить|к заданиям)/i;
 function isMain(t){
  if(t.matches&&t.matches(MAIN_SEL))return true;
