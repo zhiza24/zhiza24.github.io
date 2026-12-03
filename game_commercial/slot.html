@@ -315,7 +315,7 @@ var KIT9={reactorIn:'Реактор не оценивает тебя и не т�
  finalAsk:'Что из этого описания действительно совпадает с твоим опытом? Ты можешь подтвердить весь вывод, выбрать только часть или написать свою формулировку. Твой ответ важнее автоматической интерпретации системы.'};
 (function(){var PC=R.pc_intro;R.pc_intro=function(){var P=GPro.load(),v3=(P.valuesCore&&P.valuesCore.top3)||(P.values&&P.values.order)||[],vb=v3.length?'<p class="pt">Твои три ориентира: '+v3.slice(0,3).map(GEsc).join(', ')+'.</p>':'';return PC().replace('<button class="next" id="nx">','<p>'+KIT9.reactorIn+'</p>'+vb+'<button class="next" id="nx">')}})();
 function FOBS(P){var o=[],E=GEsc,arr=function(a){return (Array.isArray(a)?a:[]).map(function(x){return typeof x==='string'?x:(x&&(x.t||x.name||x.title))||''}).filter(Boolean)};
- var r=arr(P.res);if(r.length)o.push({k:'res',l:'Опоры',t:r.slice(0,4).join(', ')});
+ var r=arr(P.res),pk=(function(P){var N={act:'Действие',obs:'Наблюдение',cre:'Созидание',sup:'Опора на других'},k=P.pocherk;if(!k||!k.doneAt)return '';var a=[];if(k.lead&&N[k.lead])a.push(N[k.lead]);if(k.second&&N[k.second]&&k.second!==k.lead)a.push(N[k.second]);if(!a.length&&Array.isArray(k.leads))k.leads.forEach(function(x){if(N[x])a.push(N[x])});return a.join(', ')})(P);if(r.length)o.push({k:'res',l:'Опоры',t:r.slice(0,4).join(', ')});else if(pk)o.push({k:'res',l:'Твоя опора',t:pk});
  if(P.ego&&P.ego.top)o.push({k:'ego',l:'Первый слой',t:P.ego.top});
  if(P.archB&&P.archB.top)o.push({k:'archB',l:'Второй слой',t:P.archB.top});
  var v=(P.valuesCore&&P.valuesCore.top3)||(P.values&&P.values.order||[]).slice(0,3);if(v.length)o.push({k:'values',l:P.valuesCore?'Три ориентира':'Ценности',t:v.join(', ')});
