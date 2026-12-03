@@ -51,12 +51,14 @@ const SK=GFLOW.map(x=>x.u).filter(u=>((p.flow||{}).archSkipped||{})[u]&&SKF[u]&&
 if(SK.length){const sk=el('section',undefined,'task-block task-skipped');sk.id='skipped';sk.append(el('h2','Пропущенные тесты'));para(sk,'Эти испытания появились в игре позже, и ты '+(window.GG?GG('прошел','прошла'):'прошел')+' дальше без них. Их можно пройти сейчас: прогресс не сбросится, а результаты добавятся в Карту героя и Дневник.','muted');SK.forEach(u=>{const st=GFLOW.find(x=>x.u===u),card=el('article',undefined,'task-card skipped');card.dataset.step=u;card.append(el('span','○ Пропущено','task-status'),el('h3',title(st)));link(card,'Пройти',u+(u.includes('?')?'&':'?')+'retake=1');sk.append(card)});host.append(sk);}
 para(host,'Пройденное открывается только для просмотра. Текущий шаг выделен. Следующие этапы откроются по порядку.','muted');
 let block=null,point=null;
+let lastCard=null;
 GFLOW.forEach((step,i)=>{
+ if(step.sub){const st=GRoute.status(step.u,p);if(lastCard&&st==='current'){lastCard.className='task-card current';lastCard.dataset.status='current';lastCard.innerHTML='';lastCard.append(el('span','◆ Актуальный шаг','task-status'),el('h3',title(GFLOW[i-1].sub?GFLOW[i-2]:GFLOW[i-1])));link(lastCard,'Продолжить',step.u,true)}return}
  if(point!==step.pt){point=step.pt;block=el('section',undefined,'task-block');block.id='block-'+point;block.append(el('h2',point==='Финал'?'Финал':'Точка '+point));host.append(block);}
  const status=GRoute.status(step.u,p),card=el('article',undefined,'task-card '+status);card.dataset.step=step.u;card.dataset.status=status;
  if(status==='current'&&!state.finished)card.setAttribute('aria-current','step');
  card.append(el('span',status==='done'?'✓ Пройдено':status==='current'?'◆ Актуальный шаг':'🔒 Пока закрыто','task-status'),el('h3',title(step)));
  if(status==='done')link(card,'Посмотреть',GRoute.reviewUrl(step.u));else if(status==='current')link(card,'Продолжить',step.u,true);else para(card,'Откроется после предыдущих шагов.','muted');
- block.append(card);
+ block.append(card);lastCard=card;
 });
 })();

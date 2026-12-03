@@ -46,6 +46,7 @@ function mount(box){
   if(preview){saved=r;root.GBackgroundState16PreviewResult=r;return}
   var p=root.GProfile?GProfile.load():(G.load?G.load():{}),b=p.backgroundProfile&&typeof p.backgroundProfile==='object'?p.backgroundProfile:{};
   if(b.backgroundState){b.backgroundStateHistory=arr(b.backgroundStateHistory);b.backgroundStateHistory.push(b.backgroundState);if(b.backgroundStateHistory.length>5)b.backgroundStateHistory.shift()}
+  try{var pl=(r.groups&&r.groups.protective&&r.groups.protective.leaders||[])[0];if(pl&&D.PROFILES[pl]&&!(p.ego&&p.ego.v===2))p.ego={top:D.PROFILES[pl].title,src:'bg16',at:Date.now()}}catch(e){}
   b.backgroundState=r;b.algoVersion=3;delete b.backgroundStateDraft16;p.backgroundProfile=b;
   if(root.GProfile)GProfile.saveResult('backgroundProfile',b,null,{profile:p,save:true});else localStorage.setItem('alch_v5_profile',JSON.stringify(p));
   if(root.GTests&&GTests.reactorIn){var current=root.GProfile?GProfile.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}');current.reactorIn=GTests.reactorIn(current);if(root.GProfile)GProfile.save(current);else localStorage.setItem('alch_v5_profile',JSON.stringify(current));p=current;b=current.backgroundProfile||b}
@@ -58,7 +59,7 @@ function mount(box){
   var count=Object.keys(draft&&draft.answers||{}).filter(function(k){var a=draft.answers[k];return a&&(a.primary!=null||a.skipped)}).length;
   shell('<span class="tag">Точка 0 · Исследование</span><div class="bg16-kicker">Ведущее фоновое состояние</div><h1>Куда ты обычно приходишь внутри?</h1>'+
    '<p>Это исследование не определяет тип личности и не оценивает, каким человеком ты должен быть. Оно помогает заметить, какие внутренние реакции повторяются в разных жизненных обстоятельствах.</p>'+
-   '<p>В каждой ситуации выбери то, что чаще всего возникает первым. Затем, если узнаешь себя еще в одном варианте, отметь его как дополнительный. Выбирай не самый правильный ответ, а тот, который действительно похож на твою обычную реакцию.</p>'+
+   '<p>В каждой ситуации выбери то, что чаще всего возникает первым. Выбирай не самый правильный ответ, а тот, который действительно похож на твою обычную реакцию.</p>'+
    '<div class="bg16-card"><b>Что мы будем различать</b><p>Четыре защитные посадки: Отвержение, Дефектность, Контроль / Опасность и Разочарование / Дистанция. Отдельно посмотрим на ресурсную опору — способность оставаться на своей стороне и выбирать, как поступить.</p><p class="bg16-muted">16 ситуаций · 8 жизненных сфер · примерно 8–10 минут</p></div>'+
    (count?'<p class="bg16-muted">Сохранено: '+count+' из 16 ситуаций. Можно продолжить с того же места.</p>':'')+
    (legacyResult?'<p class="bg16-muted">В профиле сохранен результат предыдущей версии. Он останется в истории; новая версия использует другой набор ситуаций, поэтому ее нужно пройти отдельно.</p>':'')+
@@ -72,7 +73,7 @@ function mount(box){
   var qid=draft.order[step],q=qById(qid),a=draft.answers[qid]||{},indices=draft.optionOrder[qid]||[0,1,2,3,4],primary=a.primary,opts=indices.map(function(i){return q[3][i]});
   var html=opts.map(function(o){return '<button type="button" class="bg16-choice '+(primary===o[1]?'selected':'')+'" data-bg16-primary="'+o[1]+'">'+esc(tx(o[0]))+'</button>'}).join('');
   var secondary='';
-  if(primary){
+  if(false){
    secondary='<div class="bg16-secondary"><b>Есть еще одна реакция, которая тебе знакома?</b><p class="bg16-muted">Это необязательно. Выбери один дополнительный вариант, если он тоже бывает у тебя. Он будет учитываться с меньшим весом.</p><div class="bg16-choices">'+opts.filter(function(o){return o[1]!==primary}).map(function(o){return '<button type="button" class="bg16-choice '+(a.secondary===o[1]?'selected':'')+'" data-bg16-secondary="'+o[1]+'">'+esc(tx(o[0]))+'</button>'}).join('')+'<button type="button" class="bg16-special '+(!a.secondary?'selected':'')+'" data-bg16-secondary="">Без дополнительного ответа</button></div></div>';
   }
   shell('<span class="tag">Ситуация '+(step+1)+' из 16</span><div class="bg16-kicker">'+esc(D.SPHERES[q[1]])+'</div><progress max="16" value="'+(step+1)+'"></progress><h2>'+esc(tx(q[2]))+'</h2><p>Какая мысль или реакция возникает у тебя первой?</p><div class="bg16-choices">'+html+'</div>'+secondary+
