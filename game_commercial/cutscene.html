@@ -84,7 +84,7 @@ function start(){
 st.addEventListener('click',start);
 v.addEventListener('play',function(){requestAnimationFrame(tick)});
 v.addEventListener('seeked',tick);
-v.addEventListener('ended',function(){tick();var fin=function(){nx.classList.add('on')};try{if(window.GSelf&&GSelf.voice)GSelf.voice('iam',{everyTime:true,onClose:fin})}catch(e){}setTimeout(function(){if(!window.Scroll)fin()},2500)});
+v.addEventListener('ended',function(){tick();var fin=function(){nx.classList.add('on')};try{if(window.GSelf&&GSelf.voice)GSelf.voice('iam',{everyTime:true,onClose:go})}catch(e){}setTimeout(function(){if(!window.Scroll)fin()},2500)});
 v.addEventListener('error',function(){nx.classList.add('on')});
 nx.onclick=go;
 document.getElementById('skip').onclick=go;document.getElementById('skip0').onclick=function(e){e.stopPropagation();go()};
