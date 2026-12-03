@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4ecdf;-we
 @media(min-width:600px){body{background:#000}.sc,.st{left:50%;right:auto;width:430px;transform:translateX(-50%)}.skip{position:fixed;right:calc(50% - 201px)}}
 </style><link rel="stylesheet" href="scroll.css?v=d5"><script src="scroll.js?v=self1" defer></script></head><body data-page="cutscene">
 <div class="sc">
-  <video id="v" src="media/pravo.mp4?v=p1" poster="img/cutscene/pravo_poster.jpg?v=p1" playsinline webkit-playsinline preload="auto"></video>
+  <video id="v" poster="img/cutscene/pravo_poster.jpg?v=p1" playsinline webkit-playsinline preload="none"></video>
   
   <div class="tx" id="tx"></div>
   <button class="nx" id="nx" type="button">Далее</button>
@@ -75,12 +75,14 @@ function go(){
  var url=window.GOpening&&GOpening.active?GOpening.url(NEXT):NEXT;
  setTimeout(function(){location.href=url},700);
 }
+var SRC='media/pravo.mp4?v=p1',ready=false,want=false;
+function useSrc(s){if(ready)return;ready=true;v.src=s;if(want)play()}
+fetch(SRC).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){useSrc(URL.createObjectURL(b))}).catch(function(){useSrc(SRC)});
+setTimeout(function(){useSrc(SRC)},15000);
+function play(){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){go()})})}
 function start(){
  if(started)return;started=true;st.classList.add('off');document.getElementById('skip').classList.add('on');
- v.muted=false;
- var p=v.play();
- if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){nx.classList.add('on')})});
-}
+ want=true;if(ready)play()}
 st.addEventListener('click',start);
 v.addEventListener('play',function(){requestAnimationFrame(tick)});
 v.addEventListener('seeked',tick);
