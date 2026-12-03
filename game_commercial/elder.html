@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4ecdf}
 .tx p{margin:0 0 .35em;font:600 clamp(24px,3.8vh,32px)/1.18 'Cormorant Garamond',serif;color:#fbe6b4;text-shadow:0 2px 10px #000;opacity:0;transform:translateY(10px);transition:opacity 1.2s,transform 1.2s;text-wrap:balance;-webkit-text-wrap:balance}
 .tx p.on{opacity:1;transform:none}
 .edone{position:absolute;left:0;right:0;bottom:48px;z-index:3;text-align:center;opacity:0;pointer-events:none;transition:opacity 1s}.edone h2{font:700 30px/1.2 'Cormorant Garamond',serif;color:#f4ecdf;margin:0 0 14px;text-shadow:0 2px 14px rgba(0,0,0,.7)}.edone .go{min-width:220px;padding:15px 28px;font:700 17px Manrope,sans-serif;border:0;border-radius:999px;background:linear-gradient(180deg,#f6c768,#d98a2b);color:#3a1d06;box-shadow:0 6px 24px rgba(240,170,60,.35)}
-.edone.on{opacity:1;pointer-events:auto}
+.edone.on{opacity:1;pointer-events:auto}.sc:has(.edone.on) .tx{opacity:0;transition:opacity 1s}
 
 .snd{position:absolute;z-index:3;right:16px;bottom:clamp(30px,5vh,48px);width:46px;height:46px;border-radius:50%;border:2px solid #d9b46a;background:rgba(20,12,6,.65);color:#cbb68e;font-size:20px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:.3s}
 .snd.on{background:radial-gradient(#fff1c8,#d9a54e);color:#2a1606;box-shadow:0 0 16px rgba(255,205,120,.8)}
@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4ecdf}
 <button class="snd" id="snd" type="button" aria-label="Озвучка" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sw" d="M17 9l4 6M21 9l-4 6"/></svg></button>
 <div class="tx" id="tx"><p>Вот твой&nbsp;мир,</p><p>и все здесь для&nbsp;тебя<br>по праву рождения.</p><p>Это право дали тебе<br>высшие&nbsp;силы.</p></div>
 <div class="hint" id="hint">Коснись экрана, чтобы слушать</div>
-<div class="edone" id="nx"><h2>Персонаж создан</h2><button type="button" class="go" id="nxb">Продолжить</button></div>
+<div class="edone" id="nx"><button type="button" class="go" id="nxb">Персонаж создан</button></div>
 </div>
 <div class="ztm" id="ztm"></div>
 <audio id="au" src="media/voice.mp3" preload="auto"></audio>
