@@ -54,6 +54,7 @@ function mount(box){
   P=p;bp=b;saved=r;
  }
  function shell(html){box.innerHTML='<div class="bg16">'+html+'</div>';bind()}
+ function bg16Top(){try{var y=box.getBoundingClientRect().top+window.pageYOffset-12;window.scrollTo({top:Math.max(0,y),behavior:'auto'});var sc=box.closest('#m');if(sc&&sc.scrollHeight>sc.clientHeight)sc.scrollTop=0}catch(e){}}
  function qById(id){for(var i=0;i<D.Q.length;i++)if(D.Q[i][0]===id)return D.Q[i];return null}
  function firstMissing(){if(!draft)return 0;for(var i=0;i<draft.order.length;i++){var a=draft.answers[draft.order[i]];if(!a||a.primary==null&&!a.skipped)return i}return draft.order.length}
  function intro(){
@@ -78,8 +79,7 @@ function mount(box){
    secondary='<div class="bg16-secondary"><b>Есть еще одна реакция, которая тебе знакома?</b><p class="bg16-muted">Это необязательно. Выбери один дополнительный вариант, если он тоже бывает у тебя. Он будет учитываться с меньшим весом.</p><div class="bg16-choices">'+opts.filter(function(o){return o[1]!==primary}).map(function(o){return '<button type="button" class="bg16-choice '+(a.secondary===o[1]?'selected':'')+'" data-bg16-secondary="'+o[1]+'">'+esc(tx(o[0]))+'</button>'}).join('')+'<button type="button" class="bg16-special '+(!a.secondary?'selected':'')+'" data-bg16-secondary="">Без дополнительного ответа</button></div></div>';
   }
   shell('<span class="tag">Ситуация '+(step+1)+' из '+N+'</span><div class="bg16-kicker">'+esc(D.SPHERES[q[1]])+'</div><progress max="'+N+'" value="'+(step+1)+'"></progress>'+(q[4]?'<h2>'+esc(tx(q[4]))+'</h2>':'')+'<p class="bg16-sit">'+esc(tx(q[2]))+'</p><p class="bg16-muted">Отвечай быстро: первый отклик честнее обдуманного.</p><div class="bg16-choices">'+html+'</div>'+secondary+
-   '<div class="bg16-card"><b>Если ни один вариант не подходит</b><p class="bg16-muted">Можешь пропустить ситуацию. Пропуск ни на что не влияет.</p></div>'+
-   '<div class="bg16-actions"><button type="button" id="bg16Next" '+(primary==null?'disabled':'')+'>'+(step===N-1?'Перейти к уточнениям':'Далее')+'</button><button type="button" class="gh" id="bg16Back" '+(step===0?'disabled':'')+'>Назад</button><button type="button" class="gh" id="bg16Skip">Пропустить ситуацию</button></div>');
+   '<div class="bg16-actions">'+(primary!=null?'<button type="button" id="bg16Next">'+(step===N-1?'Перейти к уточнениям':'Далее')+'</button>':'')+'<button type="button" class="gh" id="bg16Back" '+(step===0?'disabled':'')+'>Назад</button><button type="button" class="gh" id="bg16Skip">Ни один не подходит</button></div>');
  }
  function radios(key,opts,current){
   return '<div class="bg16-choices">'+opts.map(function(o){return '<label class="bg16-option"><input type="radio" name="'+key+'" value="'+esc(o)+'" '+(current===o?'checked':'')+' data-bg16-follow="'+key+'">'+esc(tx(o))+'</label>'}).join('')+'</div>';
@@ -140,11 +140,11 @@ function mount(box){
  function bind(){
   var start=box.querySelector('#bg16Start');if(start)start.onclick=function(){if(!draft)draft=freshDraft();step=firstMissing();if(step>=N)followup();else question()};
   var show=box.querySelector('#bg16Show');if(show)show.onclick=function(){result()};
-  box.querySelectorAll('[data-bg16-primary]').forEach(function(b){b.onclick=function(){var qid=draft.order[step],a=draft.answers[qid]||{};a.primary=b.dataset.bg16Primary;if(a.secondary===a.primary)a.secondary=null;delete a.skipped;draft.answers[qid]=a;saveDraft();question()}});
+  box.querySelectorAll('[data-bg16-primary]').forEach(function(b){b.onclick=function(){var qid=draft.order[step],a=draft.answers[qid]||{};a.primary=b.dataset.bg16Primary;if(a.secondary===a.primary)a.secondary=null;delete a.skipped;draft.answers[qid]=a;saveDraft();box.querySelectorAll('[data-bg16-primary]').forEach(function(x){x.classList.toggle('selected',x===b);x.disabled=true});setTimeout(function(){step++;saveDraft();if(step>=N)followup();else question();bg16Top()},380)}});
   box.querySelectorAll('[data-bg16-secondary]').forEach(function(b){b.onclick=function(){var qid=draft.order[step],a=draft.answers[qid]||{};a.secondary=b.dataset.bg16Secondary||null;draft.answers[qid]=a;saveDraft();question()}});
-  var back=box.querySelector('#bg16Back');if(back)back.onclick=function(){if(step>0){step--;question()}};
-  var skip=box.querySelector('#bg16Skip');if(skip)skip.onclick=function(){var qid=draft.order[step];draft.answers[qid]={primary:null,secondary:null,skipped:true};saveDraft();step++;if(step>=N)followup();else question()};
-  var next=box.querySelector('#bg16Next');if(next)next.onclick=function(){var qid=draft.order[step],a=draft.answers[qid];if(!a||a.primary==null)return;step++;saveDraft();if(step>=N)followup();else question()};
+  var back=box.querySelector('#bg16Back');if(back)back.onclick=function(){if(step>0){step--;question();bg16Top()}};
+  var skip=box.querySelector('#bg16Skip');if(skip)skip.onclick=function(){var qid=draft.order[step];draft.answers[qid]={primary:null,secondary:null,skipped:true};saveDraft();step++;if(step>=N)followup();else question();bg16Top()};
+  var next=box.querySelector('#bg16Next');if(next)next.onclick=function(){var qid=draft.order[step],a=draft.answers[qid];if(!a||a.primary==null)return;step++;saveDraft();if(step>=N)followup();else question();bg16Top()};
   box.querySelectorAll('[data-bg16-follow]').forEach(function(b){b.onchange=function(){draft.followup[b.dataset.bg16Follow]=b.value;saveDraft()}});
   var backQ=box.querySelector('#bg16BackToQuestions');if(backQ)backQ.onclick=function(){step=N-1;question()};
   var finish=box.querySelector('#bg16Finish');if(finish)finish.onclick=function(){var r=E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});saveResult(r);result()};
