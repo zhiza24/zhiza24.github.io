@@ -67,20 +67,20 @@ function clickSnd(){
  var nw=Date.now();if(nw-lastHum<180)return;lastHum=nw;
  unlock();
  var c=ensureCtx();if(!c||c.state==='suspended')return;
- var now=c.currentTime,dur=0.35;
+ var now=c.currentTime,dur=0.26;
  var master=c.createGain();
  master.gain.setValueAtTime(0.0001,now);
- master.gain.exponentialRampToValueAtTime(0.18,now+0.01);
+ master.gain.linearRampToValueAtTime(0.05,now+0.012);
  master.gain.exponentialRampToValueAtTime(0.0001,now+dur);
  master.connect(c.destination);
- [[880,0.6],[1320,0.35]].forEach(function(x){
+ [[392,0.72],[523.25,0.55],[659.25,0.22]].forEach(function(x){
   var o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(x[0],now);
   var g=c.createGain();g.gain.value=x[1];
-  o.connect(g);g.connect(master);o.start(now);o.stop(now+dur+0.01);
+  o.connect(g);g.connect(master);o.start(now);o.stop(now+dur+0.02);
  });
 }
 /* Только главные кнопки: «Дальше»/«Далее», СТАРТ, солнечные кнопки, выбор ответа. */
-var MAIN_SEL='.sun-btn,.next,.go,.nxs,.pc-next,.bottom-next,.btn-primary,.samost-primary,.primary,.opt,.opts button,.samost-choices button,.a,.choice,.answer,.option,[class*="choice"],[class*="answer"],[class*="option"],[data-snd],button';
+var MAIN_SEL='.sun-btn,.next,.go,.nxs,.pc-next,.bottom-next,.btn-primary,.samost-primary,.primary,.opt,.opts button,.samost-choices button,.a,.choice,.answer,.option,[class*="choice"],[class*="answer"],[class*="option"],[data-snd]';
 var MAIN_TXT=/^\s*(дальше|далее|продолжить|старт|готово|вперед|принять|сохранить|к заданиям)/i;
 function isMain(t){
  if(t.matches&&t.matches(MAIN_SEL))return true;
