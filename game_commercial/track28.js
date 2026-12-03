@@ -633,7 +633,7 @@ function viewCycle(P,T){
   h+='<button type="button" class="quiet-btn" data-act="space" data-s="mirror">Зеркало прожитой жизни</button>';
   return h+'</div>';
 }
-var MIRROR_SPHERES=[{k:'health',n:'Здоровье и энергия'},{k:'money',n:'Финансы и карьера'},{k:'work',n:'Вклад в общество, творчество, миссия'},{k:'relationships',n:'Отношения и любовь'},{k:'family',n:'Окружение и быт'},{k:'friends',n:'Духовность, внутренний мир'},{k:'growth',n:'Личностный рост и развитие'},{k:'rest',n:'Отдых и развлечения'}];
+var MIRROR_SPHERES=[{k:'health',n:'Здоровье и энергия'},{k:'money',n:'Финансы и карьера'},{k:'work',n:'Вклад в общество, творчество'},{k:'relationships',n:'Отношения и любовь'},{k:'family',n:'Окружение и быт'},{k:'friends',n:'Духовность, внутренний мир'},{k:'growth',n:'Личностный рост и развитие'},{k:'rest',n:'Отдых и развлечения'}];
 function mirrorWheelSvg(values,label,maxValue){
  var cx=180,cy=150,r=94,max=maxValue||10,pts=[],all=true,labels=MIRROR_SPHERES.map(function(x){return x.n});
  var svg='<div class="mirror-wheel-card"><b>'+esc(label)+'</b><svg viewBox="0 0 360 310" role="img" aria-label="'+esc(label)+'">';
@@ -882,7 +882,7 @@ function chooseBody(d,T,n){
 function day24Fmt(v){v=Math.max(0,Math.round(v));if(v===1440)return '24:00';v=v%1440;return ('0'+Math.floor(v/60)).slice(-2)+':'+('0'+(v%60)).slice(-2)}
 function day24Names(){
  return {type:{activity:'Занятие',sleep:'Сон',travel:'Дорога',care:'Забота',rest:'Отдых и развлечения',other:'Другое'},
- sphere:{health:'Здоровье и энергия',money:'Финансы и карьера',work:'Вклад в общество, творчество, миссия',relationships:'Отношения и любовь',family:'Окружение и быт',friends:'Духовность, внутренний мир',growth:'Личностный рост и развитие',rest:'Отдых и развлечения',other:'Другое'},
+ sphere:{health:'Здоровье и энергия',money:'Финансы и карьера',work:'Вклад в общество, творчество',relationships:'Отношения и любовь',family:'Окружение и быт',friends:'Духовность, внутренний мир',growth:'Личностный рост и развитие',rest:'Отдых и развлечения',other:'Другое'},
  motive:{own:'Собственное желание',important:'Осознанный выбор по важности',need:'Необходимость',care:'Забота / любовь',duty:'Чувство долга',external:'Внешнее требование',habit:'Привычка / автоматизм',avoid:'Избегание / откладывание',restore:'Восстановление по потребности',mixed:'Смешанный мотив',other:'Другое'},
  emotion:{calm:'Спокойствие',joy:'Радость',interest:'Интерес',satisfaction:'Удовлетворение',neutral:'Нейтральность',tension:'Напряжение',anxiety:'Тревога',sadness:'Грусть',irritation:'Раздражение',fatigue:'Усталость',emptiness:'Опустошение'},completion:{done:'Выполнено',partial:'Частично',not_done:'Не выполнено',ongoing:'Продолжается',na:'Не применимо'},after:{better:'Стало лучше',same:'Без заметных изменений',worse:'Стало хуже',unknown:'Не определено'},focus:{self:'Для себя',other:'Для другого',shared:'Общее / совместное',both:'И для себя, и для других',unknown:'Не могу определить'}};
 }
@@ -900,7 +900,7 @@ function events24Body(T,n){
  html+='<div class="d24-times"><label>Начало<input type="time" data-act="event-field" data-key="start" value="'+esc(draft.start||'')+'"></label><label>Окончание<input type="time" data-act="event-field" data-key="end" value="'+esc(draft.end||'')+'"></label></div>';
  function opts(key,items){var titles={type:'Тип события',sphere:'Сфера жизни',motive:'Что побудило?',emotion:'Эмоциональный фон',focus:'Для кого это было?',planned:'План или спонтанность',completion:'Степень выполнения',after:'Последействие'};return '<label>'+(titles[key]||key)+'<select data-act="event-field" data-key="'+key+'">'+items.map(function(x){return '<option value="'+x[0]+'" '+((draft[key]||'')===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'}
  html+=opts('type',[['activity','Занятие'],['sleep','Сон'],['travel','Дорога'],['care','Забота'],['rest','Отдых и развлечения'],['other','Другое']]);
- html+=opts('sphere',[['','Сферу можно не указывать'],['health','Здоровье и энергия'],['money','Финансы и карьера'],['work','Вклад в общество, творчество, миссия'],['relationships','Отношения и любовь'],['family','Окружение и быт'],['friends','Духовность, внутренний мир'],['growth','Личностный рост и развитие'],['rest','Отдых и развлечения'],['other','Другое']]);
+ html+=opts('sphere',[['','Сферу можно не указывать'],['health','Здоровье и энергия'],['money','Финансы и карьера'],['work','Вклад в общество, творчество'],['relationships','Отношения и любовь'],['family','Окружение и быт'],['friends','Духовность, внутренний мир'],['growth','Личностный рост и развитие'],['rest','Отдых и развлечения'],['other','Другое']]);
  html+=opts('motive',[['','Мотив можно не указывать'],['own','Собственное желание'],['important','Осознанный выбор по важности'],['care','Забота / любовь'],['duty','Чувство долга'],['need','Необходимость'],['habit','Привычка / автоматизм'],['avoid','Избегание / откладывание'],['restore','Восстановление по потребности'],['mixed','Смешанный мотив'],['other','Другое']]);
  html+=opts('emotion',[['','Эмоцию можно не указывать'],['joy','Радость'],['calm','Спокойствие'],['interest','Интерес'],['satisfaction','Удовлетворение'],['neutral','Нейтральность'],['tension','Напряжение'],['irritation','Раздражение'],['anxiety','Тревога'],['fatigue','Усталость'],['emptiness','Опустошение']]);
  html+=opts('focus',[['','Для кого — по желанию'],['self','Для себя'],['other','Для другого'],['shared','Общее / совместное'],['both','И для себя, и для других'],['unknown','Не могу определить']]);
@@ -1118,7 +1118,7 @@ function finaleBlock(P,T){
   var wish=wishText(T);
   var fate=(T.finale&&T.finale.fate)||'';
   var w0=P.wheel||[], w1=(P.retest&&P.retest.wheel)||(T.finale&&T.finale.wheel)||[];
-  var names=['Здоровье и энергия','Финансы и карьера','Вклад в общество, творчество, миссия','Отношения и любовь','Окружение и быт','Духовность, внутренний мир','Личностный рост и развитие','Отдых и развлечения'];
+  var names=['Здоровье и энергия','Финансы и карьера','Вклад в общество, творчество','Отношения и любовь','Окружение и быт','Духовность, внутренний мир','Личностный рост и развитие','Отдых и развлечения'];
   var wheelH='';
   if(w0.length===8){
     wheelH='<div class="card"><b>Колесо</b>'+names.map(function(n,i){
