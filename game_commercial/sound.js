@@ -67,17 +67,14 @@ function clickSnd(){
  var nw=Date.now();if(nw-lastHum<180)return;lastHum=nw;
  unlock();
  var c=ensureCtx();if(!c||c.state==='suspended')return;
- var now=c.currentTime,dur=0.26;
- var master=c.createGain();
- master.gain.setValueAtTime(0.0001,now);
- master.gain.linearRampToValueAtTime(0.05,now+0.012);
- master.gain.exponentialRampToValueAtTime(0.0001,now+dur);
- master.connect(c.destination);
- [[392,0.72],[523.25,0.55],[659.25,0.22]].forEach(function(x){
-  var o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(x[0],now);
-  var g=c.createGain();g.gain.value=x[1];
-  o.connect(g);g.connect(master);o.start(now);o.stop(now+dur+0.02);
- });
+ /* 03.12: мягкий деревянный «тук» — короткий, низкий, тихий */
+ var now=c.currentTime,dur=0.12;
+ var o=c.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(520,now);o.frequency.exponentialRampToValueAtTime(300,now+dur);
+ var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;
+ var g=c.createGain();g.gain.setValueAtTime(0.0001,now);
+ g.gain.linearRampToValueAtTime(0.07,now+0.006);g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+ o.connect(f);f.connect(g);g.connect(c.destination);o.start(now);o.stop(now+dur+0.02);
 }
 /* Только главные кнопки: «Дальше»/«Далее», СТАРТ, солнечные кнопки, выбор ответа. */
 var MAIN_SEL='.sun-btn,.next,.go,.nxs,.pc-next,.bottom-next,.btn-primary,.samost-primary,.primary,.opt,.opts button,.samost-choices button,.a,.choice,.answer,.option,[class*="choice"],[class*="answer"],[class*="option"],[data-snd]';

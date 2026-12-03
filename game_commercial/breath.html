@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script src="theme.js?v=13"></script><script src="sound.js?v=5"></script>
+<!doctype html><html lang="ru"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script src="theme.js?v=13"></script><script src="sound.js?v=6"></script>
 <script src="flow.js?v=breath3"></script>
 <script src="opening.js?v=opening2"></script>
 <script src="route.js?v=im1"></script>
@@ -26,12 +26,6 @@ h2{font:700 26px/1.2 'Cormorant Garamond',serif;color:#ffe9a8;margin:8px 0 8px}
 .bottom-next{position:fixed;right:16px;bottom:calc(116px + env(safe-area-inset-bottom));z-index:60;min-height:40px;min-width:104px;padding:8px 18px;border:0;border-radius:999px;background:linear-gradient(180deg,#f5d68a,#cfa046);color:#261606;font:800 15px Manrope,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.42)}
 </style>
 <link rel="stylesheet" href="nav.css?v=map1">
-<style>/* 03.12: аккуратный экран паузы */
-h2{font-size:28px;letter-spacing:.3px;margin:14px 0 6px;text-shadow:0 0 18px rgba(255,207,90,.35)}
-.stage{position:relative}.stage:before{content:"";position:absolute;inset:34px;border-radius:50%;border:1px solid rgba(255,216,119,.35);box-shadow:0 0 40px rgba(255,207,90,.18) inset;animation:bRing 6s ease-in-out infinite}
-@keyframes bRing{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.06);opacity:1}}
-.bottom-next{position:static!important;margin:22px auto 0;min-width:180px;min-height:48px;padding:12px 30px;font-size:16px;box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 18px rgba(255,207,90,.28)}
-</style>
 </head>
 <body data-page="task">
 <div class="t" id="t"></div>
@@ -40,15 +34,14 @@ h2{font-size:28px;letter-spacing:.3px;margin:14px 0 6px;text-shadow:0 0 18px rgb
 <div class="s" id="s">Зажми сферу и дыши в своем ритме</div>
 <button class="bottom-next" id="bottomNext" type="button">Далее</button>
 <script>
-/* Зажал сферу — сфера плавно дышит (вдох 4с / выдох 5с) пока держишь. Кнопка «Далее» всегда доступна. */
+/* Зажал сферу — сфера плавно дышит (вдох 4с / выдох 5с, без подписей) пока держишь. Кнопка «Далее» всегда доступна. */
 var c=document.getElementById('c'),t=document.getElementById('t'),s=document.getElementById('s');
 var holding=false,touched=false,timer=null,phase=0;
-var PH=[['Вдох',4000,1.6],['Выдох',5000,1.0]];
+var PH=[['',4000,1.42],['',5000,1.0]];
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 function step(){
   if(!holding)return;
   var p=PH[phase];
-  t.textContent=p[0];
   c.style.transitionTimingFunction='ease-in-out';
   c.style.transitionDuration=(p[1]/1000)+'s';
   c.style.transform='scale('+p[2]+')';
