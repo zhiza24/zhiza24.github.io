@@ -8,7 +8,7 @@ const CORE=["./index.html","./map.html","./form.html","./elder.html","./offline.
 async function fill(list,cache,step){
  for(let i=0;i<list.length;i+=step){
   await Promise.all(list.slice(i,i+step).map(async path=>{
-   try{const url=new URL(path,self.registration.scope);if(await cache.match(url.href))return;const response=await fetch(url.href);if(response.ok)await cache.put(url.href,response.clone())}catch(e){}
+   try{const url=new URL(path,self.registration.scope);if(await cache.match(url.href))return;const response=await fetch(url.href,{cache:'no-cache'});if(response.ok)await cache.put(url.href,response.clone())}catch(e){}
   }));
  }
 }
