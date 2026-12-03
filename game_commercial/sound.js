@@ -44,7 +44,9 @@ function button(){var b=document.createElement('button');b.type='button';b.class
 function rustle(){
  if(off())return;
  unlock();
- var c=ensureCtx();if(!c||c.state==='suspended')return;
+ var c=ensureCtx();if(!c)return;
+ if(c.state==='suspended'){try{c.resume()}catch(e){}}
+ if(c.state==='suspended')return;
  var dur=0.42,sr=c.sampleRate,n=Math.floor(sr*dur),buf=c.createBuffer(1,n,sr),d=buf.getChannelData(0);
  for(var i=0;i<n;i++){
   var t=i/sr;
