@@ -34,10 +34,10 @@ h2{font:700 26px/1.2 'Cormorant Garamond',serif;color:#ffe9a8;margin:8px 0 8px}
 <div class="s" id="s">Зажми сферу и дыши в своем ритме</div>
 <button class="bottom-next" id="bottomNext" type="button">Далее</button>
 <script>
-/* Зажал сферу — сфера плавно дышит (вдох 1.8с / выдох 2.2с) пока держишь. Кнопка «Далее» всегда доступна. */
+/* Зажал сферу — сфера плавно дышит (вдох 4с / выдох 5с) пока держишь. Кнопка «Далее» всегда доступна. */
 var c=document.getElementById('c'),t=document.getElementById('t'),s=document.getElementById('s');
 var holding=false,touched=false,timer=null,phase=0;
-var PH=[['Вдох',1800,1.45],['Выдох',2200,1.0]];
+var PH=[['Вдох',4000,1.4],['Выдох',5000,1.0]];
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 function step(){
   if(!holding)return;
