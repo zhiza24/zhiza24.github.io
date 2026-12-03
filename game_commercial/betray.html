@@ -28,6 +28,7 @@
 .bw-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
 .bw-actions button{border:1px solid rgba(201,164,106,.45);background:rgba(33,23,14,.85);color:#f4ecdf;border-radius:14px;padding:15px 16px;font:500 17px/1.5 Manrope,sans-serif;text-align:left;min-height:58px;transition:border-color .2s,background .2s}
 .bw-actions button.sel{border-color:#f0c870;background:rgba(240,200,112,.16);box-shadow:0 0 18px rgba(240,200,112,.22)}
+.bw-res-card{border:1px solid rgba(201,164,106,.45);border-radius:16px;padding:16px 18px;margin:14px 0;background:rgba(33,23,14,.8)}.bw-res-card h2{font:700 22px/1.25 'Cormorant Garamond',serif;margin:0 0 8px;color:#f0c870}.bw-res-bad{border-color:#b97870}.bw-res-bad h2{color:#e8a397}.bw-short{margin:0;padding-left:20px}.bw-short li{font:500 18px/1.55 Manrope,sans-serif;color:#f4ecdf;margin:4px 0}.bw-res-card p{font-size:17px;color:#f4ecdf;margin:0}.bw-res-key{font:500 17px/1.55 Manrope,sans-serif;color:#f4ecdf;margin:6px 0 14px}.bw-more{margin:10px 0 16px}.bw-more summary{color:#c9a46a;font:600 15px Manrope,sans-serif;cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:3px;list-style:none}
 .bw-mid{display:block;margin:10px auto 0;background:none;border:0;color:#c9a46a;font:500 14px Manrope;padding:8px}
 .bw-progress{height:6px;background:#3a2a18;border-radius:8px;overflow:hidden;margin:8px 0 12px}.bw-progress i{display:block;height:100%;background:#e0a940}
 .bw-sector{margin:20px 0}.bw-sector article{padding:12px 0;border-top:1px solid #6a4e28}
@@ -70,9 +71,9 @@ function intro(){
 function choose(value,btn){var q=current();if(!q||choosing)return;choosing=true;box.querySelectorAll('[data-v]').forEach(function(x){x.classList.toggle('sel',x===btn)});if(window.GSound&&GSound.rustle)GSound.rustle();else tick();setTimeout(function(){answers[q.id]=value;index++;persist();draw();window.scrollTo(0,0)},380)}
 function step(){
  choosing=false;
- var q=current(),n=progress(),html='<p class="mute">Ситуация '+(index+1)+' из '+order.length+'</p><div class="bw-progress"><i style="width:'+(n/order.length*100)+'%"></i></div><!--Q-->'+wheel(false,210,false)+'<p class="mute">Названия секторов пока скрыты — они откроются, когда ответишь на все ситуации.</p>';
+ var q=current(),n=progress(),html='<p class="mute">Ситуация '+(index+1)+' из '+order.length+'</p><div class="bw-progress"><i style="width:'+(n/order.length*100)+'%"></i></div>'+wheel(false,220,false)+'<!--Q-->';
  var prev=answers[q.id],ab=[['left',q.left],['right',q.right]],hs=0;String(q.id).split('').forEach(function(c){hs=(hs*31+c.charCodeAt(0))>>>0});if(hs%2)ab.reverse();
- var qh='<section class="bw-card"><p style="color:#c9a46a;font-size:15px;text-align:center;margin:0 0 6px">Вспомни, как обычно бывает в реальной жизни</p><h1 style="font-size:22px;line-height:1.4">'+GBW.gf(q.text)+'</h1><div class="bw-actions">'+ab.map(function(o){return '<button type="button" data-v="'+o[0]+'"'+(prev===o[0]?' class="sel"':'')+'>'+GBW.gf(o[1])+'</button>'}).join('')+'</div><button type="button" class="bw-mid" data-v="both">Бывает по-разному</button><button type="button" class="bw-mid" data-v="none">Ни один не подходит</button></section>';
+ var qh='<section class="bw-card"><h1 style="font-size:22px;line-height:1.4">'+GBW.gf(q.text)+'</h1><div class="bw-actions">'+ab.map(function(o){return '<button type="button" data-v="'+o[0]+'"'+(prev===o[0]?' class="sel"':'')+'>'+GBW.gf(o[1])+'</button>'}).join('')+'<button type="button" data-v="both"'+(prev==='both'?' class="sel"':'')+'>Бывает по-разному</button><button type="button" data-v="none"'+(prev==='none'?' class="sel"':'')+'>Ни один не подходит</button></div></section>';
  html=html.replace('<!--Q-->',qh);
  if(index>0)html+='<button type="button" class="quiet" id="back">Назад</button>';
  box.innerHTML=html;
@@ -89,9 +90,12 @@ function result(){
  var html='<p class="mute">Все ситуации пройдены</p><h1>Твоя карта способов реагирования</h1>'+wheel(true,360,true);
  html+='<p class="bw-reveal-status" id="bwRevealStatus">Проявляем надписи на обеих половинах колеса… <button type="button" class="bw-skip-anim" id="bwSkipAnim">Показать выводы</button></p>';
  html+='<div class="bw-reveal-body" id="bwRevealBody">';
- html+='<p class="bw-result-intro">Левая половина показывает способы, которыми ты можешь отодвигать себя или искать безопасность через привычную защиту. Правая — твои опоры. Обе стороны могут быть частью твоей жизни одновременно.</p>';
- html+=GBW.legend()+GBW.detailsHtml(rec,GBW.gf);
- html+='<p class="bw-result-intro">Для каждого из 12 способов учитываются две конкретные ситуации. Процент показывает долю выбранных ответов: 0%, 50% или 100%. Если ситуация пропущена, она не входит в расчет. Это не процент личности и не оценка характера.</p>';
+ var bad=[],good=[];(rec.sectors||[]).forEach(function(sec){(sec.forms||[]).forEach(function(f){if(f.shadow.score>=50)bad.push([f.shadow.score,GBW.gf(f.shadow.title),GBW.gf(f.shadow.how)]);if(f.support.score>=50)good.push([f.support.score,GBW.gf(f.support.title)])})});bad.sort(function(a,b){return b[0]-a[0]});good.sort(function(a,b){return b[0]-a[0]});
+ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var li=function(a){return '<ul class="bw-short">'+a.map(function(x){return '<li>'+esc(x[1])+'</li>'}).join('')+'</ul>'};
+ html+='<section class="bw-res-card bw-res-bad"><h2>Здесь ты себя предаешь</h2>'+(bad.length?li(bad):'<p>Явных мест, где ты отодвигаешь себя, не видно.</p>')+'</section>';
+ html+='<section class="bw-res-card bw-res-good"><h2>Здесь ты опираешься на себя</h2>'+(good.length?li(good):'<p>Опоры пока только складываются, и путь поможет их укрепить.</p>')+'</section>';
+ if(bad.length)html+='<p class="bw-res-key">Главное сейчас: '+esc(bad[0][2].charAt(0).toLowerCase()+bad[0][2].slice(1))+'</p>';
+ html+='<details class="bw-more"><summary>Подробнее по каждой ситуации</summary>'+GBW.legend()+GBW.detailsHtml(rec,GBW.gf)+'</details>';
  html+='<button class="go" id="go">'+(AGAIN?'Вернуться к итогам':'Дальше')+'</button></div>';
  box.innerHTML=html;
  var bodyEl=document.getElementById('bwRevealBody'),statusEl=document.getElementById('bwRevealStatus');
