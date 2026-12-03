@@ -71,13 +71,13 @@ function mount(box){
  }
  function question(){
   stage='questions';
-  var qid=draft.order[step],q=qById(qid),a=draft.answers[qid]||{},indices=draft.optionOrder[qid]||q[3].map(function(_,i){return i}),primary=a.primary,opts=indices.map(function(i){return q[3][i]});
+  var qid=draft.order[step],q=qById(qid),a=draft.answers[qid]||{},indices=draft.optionOrder[qid]&&draft.optionOrder[qid].length===q[3].length?draft.optionOrder[qid]:q[3].map(function(_,i){return i}),primary=a.primary,opts=indices.map(function(i){return q[3][i]});
   var html=opts.map(function(o){return '<button type="button" class="bg16-choice '+(primary===o[1]?'selected':'')+'" data-bg16-primary="'+o[1]+'">'+esc(tx(o[0]))+'</button>'}).join('');
   var secondary='';
   if(false){
    secondary='<div class="bg16-secondary"><b>Есть еще одна реакция, которая тебе знакома?</b><p class="bg16-muted">Это необязательно. Выбери один дополнительный вариант, если он тоже бывает у тебя. Он будет учитываться с меньшим весом.</p><div class="bg16-choices">'+opts.filter(function(o){return o[1]!==primary}).map(function(o){return '<button type="button" class="bg16-choice '+(a.secondary===o[1]?'selected':'')+'" data-bg16-secondary="'+o[1]+'">'+esc(tx(o[0]))+'</button>'}).join('')+'<button type="button" class="bg16-special '+(!a.secondary?'selected':'')+'" data-bg16-secondary="">Без дополнительного ответа</button></div></div>';
   }
-  shell('<span class="tag">Ситуация '+(step+1)+' из '+N+'</span><div class="bg16-kicker">'+esc(D.SPHERES[q[1]])+'</div><progress max="'+N+'" value="'+(step+1)+'"></progress>'+(q[4]?'<h2>'+esc(tx(q[4]))+'</h2>':'')+'<p class="bg16-sit">'+esc(tx(q[2]))+'</p><p class="bg16-muted">Выбери свою первую естественную реакцию, а не самую правильную.</p><div class="bg16-choices">'+html+'</div>'+secondary+
+  shell('<span class="tag">Ситуация '+(step+1)+' из '+N+'</span><div class="bg16-kicker">'+esc(D.SPHERES[q[1]])+'</div><progress max="'+N+'" value="'+(step+1)+'"></progress>'+(q[4]?'<h2>'+esc(tx(q[4]))+'</h2>':'')+'<p class="bg16-sit">'+esc(tx(q[2]))+'</p><p class="bg16-muted">Отвечай быстро: первый отклик честнее обдуманного.</p><div class="bg16-choices">'+html+'</div>'+secondary+
    '<div class="bg16-card"><b>Если ни один вариант не подходит</b><p class="bg16-muted">Можешь пропустить ситуацию. Пропуск ни на что не влияет.</p></div>'+
    '<div class="bg16-actions"><button type="button" id="bg16Next" '+(primary==null?'disabled':'')+'>'+(step===N-1?'Перейти к уточнениям':'Далее')+'</button><button type="button" class="gh" id="bg16Back" '+(step===0?'disabled':'')+'>Назад</button><button type="button" class="gh" id="bg16Skip">Пропустить ситуацию</button></div>');
  }
