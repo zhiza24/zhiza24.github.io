@@ -219,7 +219,7 @@ function showElderCutscene(R){
   elderAu.onended=function(){updateBtn(false)};
   elderAu.onpause=function(){updateBtn(false)};
   elderAu.onplay=function(){updateBtn(true)};
-  if(soundEnabled()){elderAu.play().catch(function(){updateBtn(false)})}
+  updateBtn(false);
   auBtn.onclick=function(){
    if(!elderAu)return;
    if(elderAu.paused){elderAu.play().catch(function(){})}else{elderAu.pause()}
