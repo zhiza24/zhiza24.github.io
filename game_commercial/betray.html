@@ -25,9 +25,9 @@
 .bt .go{display:block;width:100%;box-sizing:border-box;margin:16px 0 0;padding:15px 18px;border:0;border-radius:999px;background:linear-gradient(#ffe9a8,#e0a940 55%,#a8692a);color:#2a1606;font:800 17px Manrope,sans-serif}
 .bt .quiet{display:block;margin:14px auto 0;background:none;border:0;color:#c9a46a;text-decoration:underline;text-underline-offset:3px;font:600 14px Manrope,sans-serif;text-align:center;width:100%}
 .bw-card{touch-action:pan-y;transition:transform .22s ease,opacity .22s ease,border-color .22s ease,box-shadow .22s ease;will-change:transform,opacity}.bw-card.bw-swipe-left{transform:translateX(-42px) rotate(-2deg);opacity:.28;border-color:#b97870;box-shadow:0 0 24px rgba(185,120,112,.24)}.bw-card.bw-swipe-right{transform:translateX(42px) rotate(2deg);opacity:.28;border-color:#d9c58f;box-shadow:0 0 24px rgba(217,197,143,.28)}.bw-choice{cursor:pointer}.bw-choice:active{border-color:#f0c870;background:rgba(240,200,112,.12)}
-.bw-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.bw-actions button{border:1px solid #9e783a;background:#21170e;color:#f4ecdf;border-radius:13px;padding:12px;font:600 15px/1.45 Manrope,sans-serif;min-height:58px}
-.bw-actions button:first-child{border-color:#8a7a72}.bw-actions button:last-child{border-color:#d9a441}
+.bw-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.bw-actions button{border:1px solid rgba(201,164,106,.45);background:rgba(33,23,14,.85);color:#f4ecdf;border-radius:14px;padding:15px 16px;font:500 17px/1.5 Manrope,sans-serif;text-align:left;min-height:58px;transition:border-color .2s,background .2s}
+.bw-actions button.sel{border-color:#f0c870;background:rgba(240,200,112,.16);box-shadow:0 0 18px rgba(240,200,112,.22)}
 .bw-mid{display:block;margin:10px auto 0;background:none;border:0;color:#c9a46a;font:500 14px Manrope;padding:8px}
 .bw-progress{height:6px;background:#3a2a18;border-radius:8px;overflow:hidden;margin:8px 0 12px}.bw-progress i{display:block;height:100%;background:#e0a940}
 .bw-sector{margin:20px 0}.bw-sector article{padding:12px 0;border-top:1px solid #6a4e28}
@@ -67,17 +67,16 @@ function intro(){
  document.getElementById('go').onclick=function(){tick();persist();draw()};
  var sk=document.getElementById('skip');if(sk)sk.onclick=function(){finish(true)};
 }
-function choose(value){var q=current();if(!q||choosing)return;var directional=value==='left'||value==='right';if(directional){choosing=true;var card=document.getElementById('swipeCard');if(card)card.classList.add(value==='left'?'bw-swipe-left':'bw-swipe-right');if(window.GSound&&GSound.rustle)GSound.rustle();else tick();setTimeout(function(){answers[q.id]=value;index++;persist();draw();window.scrollTo(0,0)},220);return}answers[q.id]=value;index++;persist();tick();draw();window.scrollTo(0,0)}
+function choose(value,btn){var q=current();if(!q||choosing)return;choosing=true;box.querySelectorAll('[data-v]').forEach(function(x){x.classList.toggle('sel',x===btn)});if(window.GSound&&GSound.rustle)GSound.rustle();else tick();setTimeout(function(){answers[q.id]=value;index++;persist();draw();window.scrollTo(0,0)},380)}
 function step(){
  choosing=false;
- var q=current(),n=progress(),html='<p class="mute">Ситуация '+(index+1)+' из '+order.length+'</p><div class="bw-progress"><i style="width:'+(n/order.length*100)+'%"></i></div>'+wheel(false,230,false)+'<p class="mute">Названия секторов пока скрыты — они откроются, когда ответишь на все ситуации.</p>';
- html+='<section class="bw-card" id="swipeCard"><p style="color:#c9a46a;font-size:14px;text-align:center">Вспомни, как обычно бывает в реальной жизни</p><h1 style="font-size:24px">'+GBW.gf(q.text)+'</h1><div class="bw-actions"><button type="button" data-v="left"><small>Свайп влево</small><br>'+GBW.gf(q.left)+'</button><button type="button" data-v="right"><small>Свайп вправо</small><br>'+GBW.gf(q.right)+'</button></div><button type="button" class="bw-mid" data-v="both">Оба варианта бывают</button><button type="button" class="bw-mid" data-v="skip">Ни один не подходит</button></section>';
+ var q=current(),n=progress(),html='<p class="mute">Ситуация '+(index+1)+' из '+order.length+'</p><div class="bw-progress"><i style="width:'+(n/order.length*100)+'%"></i></div><!--Q-->'+wheel(false,210,false)+'<p class="mute">Названия секторов пока скрыты — они откроются, когда ответишь на все ситуации.</p>';
+ var prev=answers[q.id],ab=[['left',q.left],['right',q.right]],hs=0;String(q.id).split('').forEach(function(c){hs=(hs*31+c.charCodeAt(0))>>>0});if(hs%2)ab.reverse();
+ var qh='<section class="bw-card"><p style="color:#c9a46a;font-size:15px;text-align:center;margin:0 0 6px">Вспомни, как обычно бывает в реальной жизни</p><h1 style="font-size:22px;line-height:1.4">'+GBW.gf(q.text)+'</h1><div class="bw-actions">'+ab.map(function(o){return '<button type="button" data-v="'+o[0]+'"'+(prev===o[0]?' class="sel"':'')+'>'+GBW.gf(o[1])+'</button>'}).join('')+'</div><button type="button" class="bw-mid" data-v="both">Бывает по-разному</button><button type="button" class="bw-mid" data-v="none">Ни один не подходит</button></section>';
+ html=html.replace('<!--Q-->',qh);
  if(index>0)html+='<button type="button" class="quiet" id="back">Назад</button>';
  box.innerHTML=html;
- box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){var x=b.getAttribute('data-v');if(x==='skip'){answers[q.id]='none';index++;persist();draw();return}choose(x)}});
- var card=document.getElementById('swipeCard'),sx=null,sy=null;
- card.addEventListener('touchstart',function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
- card.addEventListener('touchend',function(e){if(sx===null||!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.25)choose(dx<0?'left':'right')},{passive:true});
+ box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){choose(b.getAttribute('data-v'),b)}});
  var bk=document.getElementById('back');if(bk)bk.onclick=function(){index=Math.max(0,index-1);persist();draw();window.scrollTo(0,0)};
 }
 function legacyFields(rec){
