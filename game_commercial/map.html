@@ -585,6 +585,7 @@ var SCROLL_HTML='<p>Приветствую вас, господа пробужд
     document.body.classList.add('scrolling');
     o.classList.add('ready');
     scl.classList.add('op');
+    try{if(window.GSound&&GSound.rustle)GSound.rustle()}catch(e){}
     requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add('on')})});
   }
   // first visit: unroll by itself after a short pause
