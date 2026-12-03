@@ -80,6 +80,7 @@ self.addEventListener('fetch',event=>{
   return;
  }
  if(isHeavy(url)){event.respondWith(swr(req,RUNTIME,true));return}
+ if(/\.(js|css)$/i.test(url.pathname)&&!/sw\.js$/.test(url.pathname)){event.respondWith((async()=>{const shell=await caches.open(CACHE);const netP=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(async r=>{if(r&&r.ok)await shell.put(req,r.clone());return r}).catch(()=>null);const net=await Promise.race([netP,new Promise(r=>setTimeout(()=>r('slow'),3000))]);if(net&&net!=='slow'&&net.ok)return net;const hit=await shell.match(req,{ignoreSearch:true});if(hit)return hit;const n2=await netP;return n2||fetch(req)})());return}
  event.respondWith((async()=>{
   const shell=await caches.open(CACHE);
   const hit=await shell.match(req,{ignoreSearch:true});
