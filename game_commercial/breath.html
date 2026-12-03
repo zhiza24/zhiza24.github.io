@@ -37,12 +37,12 @@ h2{font:700 26px/1.2 'Cormorant Garamond',serif;color:#ffe9a8;margin:8px 0 8px}
 /* Зажал сферу — сфера плавно дышит (вдох 4с / выдох 5с) пока держишь. Кнопка «Далее» всегда доступна. */
 var c=document.getElementById('c'),t=document.getElementById('t'),s=document.getElementById('s');
 var holding=false,touched=false,timer=null,phase=0;
-var PH=[['Вдох',4000,1.4],['Выдох',5000,1.0]];
+var PH=[['',4500,1.35],['',5500,1.0]];
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 function step(){
   if(!holding)return;
   var p=PH[phase];
-  t.textContent=p[0];
+  // label removed
   c.style.transitionTimingFunction='ease-in-out';
   c.style.transitionDuration=(p[1]/1000)+'s';
   c.style.transform='scale('+p[2]+')';
@@ -59,7 +59,7 @@ function onDown(e){
   holding=true;touched=true;phase=0;
   clearTimeout(timer);
   c.classList.add('hold');
-  s.textContent='Отпусти, когда будешь '+(window.GG?GG('готов','готова'):'готов');
+  s.textContent='Отпусти, когда будешь '+(window.GG?GG('готов','готова'):'готов')+' продолжить путь';
   try{if(e&&e.pointerId!=null&&e.pointerType!=='mouse'&&c.setPointerCapture)c.setPointerCapture(e.pointerId)}catch(err){}
   step();
 }
