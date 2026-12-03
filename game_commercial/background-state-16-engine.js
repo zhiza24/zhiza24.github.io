@@ -1,5 +1,5 @@
 /* Подсчет ведущего фонового состояния v4.
-   Первая мысль в ситуации = 2 балла; баллы выравниваются по числу появлений посадки в ситуациях (к 5).
+   Первая мысль в ситуации = 2 балла; баллы мягко выравниваются по числу появлений состояния в ключе (корень из 5/появлений), чтобы редкие состояния не терялись. Редкое состояние (1–2 появления) может стать ведущим, если сверка подтвердила его.
    Сверка признаков: «очень похоже» +3, «иногда» +1. Защитные посадки и ресурсные считаются отдельно. */
 (function(root){
 'use strict';
@@ -13,7 +13,7 @@ function picks(answers){
   var sphere=D.SPHERES[q[1]],f=fam[a.primary];sph[sphere]=(sph[sphere]||0)+1;f.picks++;f.primaryCount++;f.situations.push(q[0]);if(f.spheres.indexOf(sphere)<0)f.spheres.push(sphere);
   var opt=q[3].filter(function(x){return x[1]===a.primary})[0],e={qid:q[0],sphere:sphere,prompt:q[2],optionText:opt?opt[0]:'',role:'primary',points:2};f.evidence.push(e);ev.push(Object.assign({family:a.primary},e));
  });
- Object.keys(fam).forEach(function(id){var f=fam[id];f.base=f.occurrences?round(f.picks*2*5/f.occurrences):0});
+ Object.keys(fam).forEach(function(id){var f=fam[id];f.base=f.occurrences?round(f.picks*2*Math.sqrt(5/f.occurrences)):0});
  return {fam:fam,answered:answered,skipped:skipped,sph:sph,ev:ev};
 }
 var PROT=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='protective'}),RES=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='resource'});
@@ -33,7 +33,7 @@ function calculate(answers,followup,meta){
  var x=picks(answers),fam=x.fam;
  Object.keys(fam).forEach(function(id){var f=fam[id],v=followup['c_'+id];f.echo=v&&D.ECHO_PTS[v]!=null?D.ECHO_PTS[v]:0;f.points=round(f.base+f.echo);f.sphereCount=f.spheres.length;f.situationCount=f.situations.length;f.share=round(f.points/13);f.repeatLabel=f.sphereCount?('Проявилось в '+f.sphereCount+' из '+D.SPHERES.length+' сфер'):'В ответах пока не проявилось'});
  function group(ids){
-  var list=rank(fam,ids),ok=list.filter(function(f){return f.picks>=2&&f.sphereCount>=2}),leaders=[],status='no_clear_leader',gap=null;
+  var list=rank(fam,ids),ok=list.filter(function(f){return f.picks>=2&&f.sphereCount>=2||f.picks>=1&&f.occurrences<=2&&f.echo>=3}),leaders=[],status='no_clear_leader',gap=null;
   if(ok.length){leaders=[ok[0]];status='leading';if(ok.length>1){gap=round(ok[0].points-ok[1].points);if(gap<=ok[0].points*.1){leaders.push(ok[1]);status='two_close'}}}
   return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,share:f.share,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
  }

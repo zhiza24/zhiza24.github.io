@@ -20,7 +20,7 @@ function collect(P){
  if(window.GTests&&GTests.preview&&window.GBackgroundPreviewResult){P.backgroundProfile=P.backgroundProfile||{};P.backgroundProfile.backgroundState=window.GBackgroundPreviewResult}
  var background=P.backgroundProfile&&P.backgroundProfile.backgroundState;
  if(background&&background.version>=2){
-  source('backgroundState','Ведущее фоновое состояние','18 бытовых ситуаций в 6 сферах; ресурсные и защитные сигналы рассматриваются отдельно');
+  source('backgroundState','Ведущее фоновое состояние','21 жизненная ситуация в 5 сферах; ресурсные и защитные сигналы рассматриваются отдельно');
   arr(background.families).forEach(function(f){
    if(!f.situationCount)return;
    var ev=arr(f.evidence).map(function(x){return x.sphere+' · '+genderText(x.prompt)+' → '+genderText(x.optionText)+(x.role==='secondary'?' (дополнительный сигнал)':'')});
