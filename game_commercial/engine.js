@@ -203,10 +203,10 @@ window.GLead=function(){
 };
 
 // Противоречие одной фразой
-var WN=['Здоровье','Финансы','Карьера','Отношения','Семья','Друзья','Рост','Отдых'];
+var WN=['Здоровье и энергия','Финансы и карьера','Вклад в общество, творчество, миссия','Отношения и любовь','Окружение и быт','Духовность, внутренний мир','Личностный рост и развитие','Отдых и развлечения'];
 window.GContra=function(){
  var P=load(),L=GLead(),p=PAT[L.lead],v=(P.valuesCore&&P.valuesCore.top3&&P.valuesCore.top3[0])||(P.values&&P.values.order||[])[0]||'свобода';
- var E=(P.fractal&&P.fractal.evidence)||[],names={health:'Здоровье',money:'Финансы',work:'Карьера',relationships:'Отношения',family:'Семья',environment:'Друзья',self_development:'Рост',rest:'Отдых'};
+ var E=(P.fractal&&P.fractal.evidence)||[],names={health:'Здоровье и энергия',money:'Финансы и карьера',work:'Вклад в общество, творчество, миссия',relationships:'Отношения и любовь',family:'Окружение и быт',environment:'Духовность, внутренний мир',self_development:'Личностный рост и развитие',rest:'Отдых и развлечения'};
  var spheres=E.map(function(x){return names[x.sphere]}).filter(Boolean),basis='';
  if(P.lab&&P.lab.foundStatus==='insufficient')basis='Основание пока не определилось — это открытый вопрос.';
  else if(P.lab&&P.lab.foundFeedback==='no')basis='Предложенное объяснение основания не откликнулось; его не нужно принимать.';
