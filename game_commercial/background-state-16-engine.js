@@ -1,78 +1,52 @@
-/* Подсчет ведущих фоновых состояний.
-   Первая реакция = 2 балла, дополнительная = 1.
-   Четыре защитные посадки считаются отдельно от ресурсной опоры. */
+/* Подсчет ведущего фонового состояния v4.
+   Первая мысль в ситуации = 2 балла; баллы выравниваются по числу появлений посадки в ситуациях (к 5).
+   Сверка признаков: «очень похоже» +3, «иногда» +1. Защитные посадки и ресурсные считаются отдельно. */
 (function(root){
 'use strict';
 var D=root.GBGS16;
-function round(n){return Math.round(n*100)/100}
+function round(n){return Math.round(n*10)/10}
+function occ(){var c={};D.Q.forEach(function(q){q[3].forEach(function(o){c[o[1]]=(c[o[1]]||0)+1})});return c}
+function picks(answers){
+ var fam={},answered=0,skipped=0,sph={},ev=[],c=occ();
+ Object.keys(D.PROFILES).forEach(function(id){var p=D.PROFILES[id];fam[id]={id:id,group:p.group,cat:p.cat,title:p.title,formula:p.formula,summary:p.summary,description:p.description,mechanism:p.mechanism,manifestations:p.manifestations,cost:p.cost,direction:p.direction,question:p.question,occurrences:c[id]||0,picks:0,primaryCount:0,secondaryCount:0,echo:0,points:0,situations:[],spheres:[],evidence:[]}});
+ D.Q.forEach(function(q){var a=answers[q[0]];if(!a||typeof a!=='object')return;if(a.skipped){skipped++;return}if(a.primary==null||!fam[a.primary])return;answered++;
+  var sphere=D.SPHERES[q[1]],f=fam[a.primary];sph[sphere]=(sph[sphere]||0)+1;f.picks++;f.primaryCount++;f.situations.push(q[0]);if(f.spheres.indexOf(sphere)<0)f.spheres.push(sphere);
+  var opt=q[3].filter(function(x){return x[1]===a.primary})[0],e={qid:q[0],sphere:sphere,prompt:q[2],optionText:opt?opt[0]:'',role:'primary',points:2};f.evidence.push(e);ev.push(Object.assign({family:a.primary},e));
+ });
+ Object.keys(fam).forEach(function(id){var f=fam[id];f.base=f.occurrences?round(f.picks*2*5/f.occurrences):0});
+ return {fam:fam,answered:answered,skipped:skipped,sph:sph,ev:ev};
+}
+var PROT=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='protective'}),RES=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='resource'});
+function rank(fam,ids){return ids.map(function(id){return fam[id]}).sort(function(a,b){return b.points-a.points||b.picks-a.picks||b.spheres.length-a.spheres.length||a.id.localeCompare(b.id)})}
+/* Кандидаты для сверки признаков: три защитные и одна ресурсная с наибольшими баллами. */
+function candidates(answers){var x=picks(answers);Object.keys(x.fam).forEach(function(k){x.fam[k].points=x.fam[k].base});return rank(x.fam,PROT).filter(function(f){return f.picks>0}).slice(0,3).map(function(f){return f.id}).concat(rank(x.fam,RES).filter(function(f){return f.picks>0}).slice(0,1).map(function(f){return f.id}))}
+function style(fu){
+ var s={ex:0,in:0,amb:0,body:0,mind:0,feel:0},n=0;
+ (D.STYLE||[]).forEach(function(q){var v=fu&&fu[q[0]];if(!v)return;var o=q[2].filter(function(x){return x[0]===v})[0];if(o){s[o[1]]++;n++}});
+ if(!n)return null;
+ var social=s.ex-s.in>=2?'ex':s.in-s.ex>=2?'in':'amb',ch=['body','mind','feel'].sort(function(a,b){return s[b]-s[a]}),channel=s[ch[0]]>0?ch[0]:null;
+ return {social:social,channel:channel,second:channel&&s[ch[1]]>0&&s[ch[1]]===s[ch[0]]?ch[1]:null,scores:s,answered:n};
+}
 function calculate(answers,followup,meta){
  if(!D)throw new Error('GBGS16 is not loaded');
- answers=answers&&typeof answers==='object'?answers:{};
- followup=followup&&typeof followup==='object'?followup:{};
- meta=meta&&typeof meta==='object'?meta:{};
- var families={},answered=0,skipped=0,evidence=[],sphereCoverage={};
- Object.keys(D.PROFILES).forEach(function(id){
-  var p=D.PROFILES[id];
-  families[id]={id:id,group:p.group,title:p.title,formula:p.formula,summary:p.summary,mechanism:p.mechanism,manifestations:p.manifestations,cost:p.cost,direction:p.direction,question:p.question,points:0,primaryCount:0,secondaryCount:0,situations:[],spheres:[],evidence:[]};
- });
- D.Q.forEach(function(q){
-  var a=answers[q[0]];
-  if(!a||typeof a!=='object')return;
-  if(a.skipped){skipped++;return}
-  if(a.primary==null)return;
-  answered++;
-  var sphere=D.SPHERES[q[1]];
-  sphereCoverage[sphere]=(sphereCoverage[sphere]||0)+1;
-  function add(id,role){
-   if(!families[id])return;
-   var f=families[id],pts=role==='primary'?2:1;
-   f.points+=pts;
-   if(role==='primary')f.primaryCount++;else f.secondaryCount++;
-   if(f.situations.indexOf(q[0])<0)f.situations.push(q[0]);
-   if(f.spheres.indexOf(sphere)<0)f.spheres.push(sphere);
-   var opt=q[3].filter(function(x){return x[1]===id})[0];
-   var ev={qid:q[0],sphere:sphere,prompt:q[2],optionText:opt?opt[0]:'',role:role,points:pts};
-   f.evidence.push(ev);evidence.push(Object.assign({family:id},ev));
-  }
-  add(a.primary,'primary');
-  if(a.secondary&&a.secondary!==a.primary)add(a.secondary,'secondary');
- });
- var familyList=Object.keys(families).map(function(id){
-  var f=families[id];
-  f.points=round(f.points);f.sphereCount=f.spheres.length;f.situationCount=f.situations.length;
-  f.share=round(f.points/48);
-  f.repeatLabel=f.sphereCount?('Проявилось в '+f.sphereCount+' из 8 сфер'):'В выбранных ответах пока не проявилось';
-  return f;
- });
+ answers=answers&&typeof answers==='object'?answers:{};followup=followup&&typeof followup==='object'?followup:{};meta=meta||{};
+ var x=picks(answers),fam=x.fam;
+ Object.keys(fam).forEach(function(id){var f=fam[id],v=followup['c_'+id];f.echo=v&&D.ECHO_PTS[v]!=null?D.ECHO_PTS[v]:0;f.points=round(f.base+f.echo);f.sphereCount=f.spheres.length;f.situationCount=f.situations.length;f.share=round(f.points/13);f.repeatLabel=f.sphereCount?('Проявилось в '+f.sphereCount+' из '+D.SPHERES.length+' сфер'):'В ответах пока не проявилось'});
  function group(ids){
-  var list=familyList.filter(function(f){return ids.indexOf(f.id)>=0}).sort(function(a,b){return b.points-a.points||b.sphereCount-a.sphereCount||a.id.localeCompare(b.id)});
-  var eligible=list.filter(function(f){return f.sphereCount>=3&&f.points>0});
-  var leaders=[],status='no_clear_leader',gap=null;
-  if(eligible.length){
-   leaders=[eligible[0]];status='leading';
-   if(eligible.length>1){
-    gap=round(eligible[0].points-eligible[1].points);
-    if(gap<=eligible[0].points*.10){leaders=[eligible[0],eligible[1]];status='two_close'}
-   }
-  }
-  return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,share:f.share,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:f.secondaryCount}})};
+  var list=rank(fam,ids),ok=list.filter(function(f){return f.picks>=2&&f.sphereCount>=2}),leaders=[],status='no_clear_leader',gap=null;
+  if(ok.length){leaders=[ok[0]];status='leading';if(ok.length>1){gap=round(ok[0].points-ok[1].points);if(gap<=ok[0].points*.1){leaders.push(ok[1]);status='two_close'}}}
+  return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,share:f.share,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
  }
- var protective=group(['O','D','K','R']),resource=group(['S']);
- var r={
-  version:3,algoVersion:3,type:'background-state',status:answered>=12?'reviewable':'preliminary',
-  at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
-  answers:Object.assign({},answers),followup:Object.assign({},followup),
-  coverage:{answered:answered,total:D.Q.length,skipped:skipped,spheres:Object.keys(sphereCoverage).length,sphereAnswers:sphereCoverage},
-  groups:{protective:protective,resource:resource},families:familyList,evidence:evidence,
+ var protective=group(PROT),resource=group(RES),cats={};
+ Object.keys(D.CATS).forEach(function(c){cats[c]=round(PROT.concat(RES).filter(function(id){return fam[id].cat===c}).reduce(function(s,id){return s+fam[id].points},0))});
+ var list=Object.keys(fam).map(function(k){return fam[k]});
+ return {version:4,algoVersion:4,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
+  answers:Object.assign({},answers),followup:Object.assign({},followup,{protectiveContext:followup.context||null,protectiveRecovery:followup.recovery||null}),
+  coverage:{answered:x.answered,total:D.Q.length,skipped:x.skipped,spheres:Object.keys(x.sph).length,sphereAnswers:x.sph},
+  groups:{protective:protective,resource:resource},cats:cats,style:style(followup),families:list,evidence:x.ev,
   followupNeeded:{protective:protective.leaders.length>0,resource:resource.leaders.length>0},
-  methodology:{primary:2,secondary:1,maxPerFamily:48,minSpheresForLead:3,closeGap:'10% от баллов лидера',note:'Рабочие правила авторского инструмента самонаблюдения; не являются валидированными психометрическими нормативами.'},
-  note:'Карта показывает повторяющиеся ответы в предложенных ситуациях. Она не является диагнозом и не объясняет причины автоматически. Реальные ограничения, опасность и неравное отношение требуют отдельной оценки.'
- };
- return r;
+  methodology:{primary:2,normalizedTo:5,echo:{yes:3,sometimes:1},minPicksForLead:2,minSpheresForLead:2,closeGap:'10% от баллов лидера',note:'Авторский инструмент самонаблюдения, не валидированная шкала.'},
+  note:'Карта показывает повторяющиеся первые реакции в бытовых ситуациях. Это не диагноз.'};
 }
-function needsFollowup(result){
- var n=result&&result.followupNeeded||{};
- return {protective:!!n.protective,resource:!!n.resource,any:!!(n.protective||n.resource)};
-}
-root.GBackgroundState16={calculate:calculate,needsFollowup:needsFollowup};
+root.GBackgroundState16={calculate:calculate,candidates:candidates,style:style,needsFollowup:function(r){var n=r&&r.followupNeeded||{};return {protective:!!n.protective,resource:!!n.resource,any:!!(n.protective||n.resource)}}};
 })(window);

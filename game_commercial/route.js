@@ -21,7 +21,7 @@ function isVisualReview(){if(window.GOpening&&GOpening.active)return false;const
 function ready(u,p){
  if(isVisualReview())return false;
  if(u==='slot.html?id=mirrors')return !mirrorReadonly()&&!((p.mirrors||{}).draft)&&!!(p.mirror_exercise&&p.mirror_exercise.completed_at);
- if(u==='slot.html?id=bg16')return !!(p.backgroundProfile&&p.backgroundProfile.backgroundState&&p.backgroundProfile.backgroundState.version===2&&p.backgroundProfile.backgroundState.completedAt);
+ if(u==='slot.html?id=bg16')return !!(p.backgroundProfile&&p.backgroundProfile.backgroundState&&p.backgroundProfile.backgroundState.version>=2&&p.backgroundProfile.backgroundState.completedAt);
  if(u==='slot.html?id=mechanism')return !!(p.innerMechanism&&p.innerMechanism.completedAt);
  if(u==='form.html')return !!(p.name&&window.GPassport&&GPassport.parse(p.birth)&&['m','f'].includes(p.gender)&&p.points);
  if((p.flow||{}).completed&&p.flow.completed[u])return true;

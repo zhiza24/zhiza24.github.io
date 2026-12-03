@@ -19,8 +19,8 @@ function collect(P){
  var out={sources:[],fragments:[],links:[],tensions:[],unknown:[]};
  if(window.GTests&&GTests.preview&&window.GBackgroundPreviewResult){P.backgroundProfile=P.backgroundProfile||{};P.backgroundProfile.backgroundState=window.GBackgroundPreviewResult}
  var background=P.backgroundProfile&&P.backgroundProfile.backgroundState;
- if(background&&background.version===2){
-  source('backgroundState','Ведущее фоновое состояние','16 сцен в 8 сферах; ресурсные и защитные сигналы рассматриваются отдельно');
+ if(background&&background.version>=2){
+  source('backgroundState','Ведущее фоновое состояние','18 бытовых ситуаций в 6 сферах; ресурсные и защитные сигналы рассматриваются отдельно');
   arr(background.families).forEach(function(f){
    if(!f.situationCount)return;
    var ev=arr(f.evidence).map(function(x){return x.sphere+' · '+genderText(x.prompt)+' → '+genderText(x.optionText)+(x.role==='secondary'?' (дополнительный сигнал)':'')});

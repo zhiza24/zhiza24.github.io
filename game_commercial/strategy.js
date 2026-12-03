@@ -252,7 +252,7 @@ function practRec(P){
    .some(function(x){var id=practiceByState[x.id];if(!id)return false;add(id,'Ты выбрал(а) ослабить повторяющуюся тему «'+x.name+'». Это необязательная практика; проверь, подходит ли она.');return out.length>=2});
  }
  var bg16=bp&&bp.backgroundState;
- if(bg16&&bg16.version===2&&bg16.groups){
+ if(bg16&&bg16.version>=2&&bg16.groups){
   var familyById={};(bg16.families||[]).forEach(function(x){familyById[x.id]=x});
   var practiceByFamily={S1:'keepgood',S2:'create',S3:'mydecision',S4:'contact',S5:'risk',S6:'mine',S7:'contact',S8:'myzone'};
   var context=bg16.followup&&bg16.followup.protectiveContext;
@@ -260,7 +260,7 @@ function practRec(P){
   ['resource','protective'].forEach(function(kind){
    if(kind==='protective'&&!contextSupportsExperiment)return;
    var g=bg16.groups[kind],id=g&&g.leaders&&g.leaders[0],f=id&&familyById[id],practice=id&&practiceByFamily[id];
-   if(f&&practice)add(practice,'В 16 сценах сигнал «'+f.title+'» повторился в '+f.sphereCount+' сферах. Это необязательная практика для проверки, подходит ли она тебе.');
+   if(f&&practice)add(practice,'В ситуациях теста сигнал «'+f.title+'» повторился в '+f.sphereCount+' сферах. Это необязательная практика для проверки, подходит ли она тебе.');
   });
  }
  if(bp&&bp.unstableJoy)add('keepgood','После хороших событий быстро возвращается ощущение нехватки.');
@@ -290,7 +290,7 @@ function testsLayer(P,f){
   if(!bp.positive)(bp.vulnerabilities||[]).slice(0,2).forEach(function(s){if(F[s])obst.push({t:F[s].t,x:gx(F[s].g,f)})});
  }
  var bg16=bp&&bp.backgroundState;
- if(bg16&&bg16.version===2){
+ if(bg16&&bg16.version>=2){
   var fm={};(bg16.families||[]).forEach(function(x){fm[x.id]=x});
   var rg=bg16.groups&&bg16.groups.resource,pg=bg16.groups&&bg16.groups.protective;
   (rg&&rg.leaders||[]).slice(0,2).forEach(function(id){var x=fm[id];if(x)res.push({t:x.title,x:x.description+' Повторилось в '+x.sphereCount+' сферах.'})});
