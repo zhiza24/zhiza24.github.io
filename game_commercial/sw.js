@@ -16,7 +16,7 @@ self.addEventListener('message',event=>{
  const t=event.data&&event.data.type;
  if(t==='SKIP_WAITING')self.skipWaiting();
  /* Остальные файлы докачиваются позже, когда первый экран уже показан. */
- if(t==='WARM')event.waitUntil((async()=>{const c=await caches.open(CACHE);await fill(ASSETS.filter(p=>CORE.indexOf(p)<0),c,3)})());
+ if(t==='WARM')event.waitUntil((async()=>{const c=await caches.open(CACHE);await fill(ASSETS.filter(p=>CORE.indexOf(p)<0),c,3);const mc=await caches.open(MEDIA);for(const p of ['media/elder.mp4','media/pravo.mp4']){try{const k=new URL(p,self.registration.scope);const key=k.origin+k.pathname;if(!(await mc.match(key))){const r=await fetch(key);if(r.ok&&!r.redirected)await mc.put(key,r)}}catch(e){}}})());
 });
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{

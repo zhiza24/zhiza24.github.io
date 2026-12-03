@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4ecdf;-we
 .tx.out p{opacity:0;transition:opacity .7s ease}
 .nx{position:absolute;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom) + 44px);transform:translateX(-50%);width:min(70%,300px);height:54px;border-radius:999px;border:2px solid #f5dca0;background:radial-gradient(ellipse at 50% 30%,#fff1c8,#e2b45e 55%,#9a6a28);color:#2a1606;font:700 24px 'Cormorant Garamond',serif;box-shadow:0 0 18px rgba(255,205,120,.45);opacity:0;pointer-events:none;transition:opacity 1s;cursor:pointer}
 .nx.on{opacity:1;pointer-events:auto}
-.st{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,rgba(60,38,10,.35),rgba(0,0,0,.82) 70%),url(img/cutscene/iam_poster.jpg?v=cs2) center 40%/cover;cursor:pointer;transition:opacity .8s ease}
+.st{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,rgba(60,38,10,.35),rgba(0,0,0,.82) 70%),url(img/cutscene/pravo_poster.jpg?v=p1) center 40%/cover;cursor:pointer;transition:opacity .8s ease}
 .st.off{opacity:0;pointer-events:none}
 .st small{font:700 15px/1 Manrope,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e9c97f}
 .st h1{margin:0;font:700 54px/1 'Cormorant Garamond',serif;color:#fbe6b4;text-shadow:0 0 24px rgba(255,205,120,.6),0 2px 10px #000}
@@ -30,14 +30,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4ecdf;-we
 .ztm{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}.ztm.on{opacity:1}
 </style></head><body data-page="cutscene">
 <div class="sc">
-  <video id="v" src="media/iam.mp4?v=cs2" poster="img/cutscene/iam_poster.jpg?v=cs2" playsinline webkit-playsinline preload="auto"></video>
-  <div class="ttl">Точка 0 · Я есмь</div>
+  <video id="v" src="media/pravo.mp4?v=p1" poster="img/cutscene/pravo_poster.jpg?v=p1" playsinline webkit-playsinline preload="auto"></video>
+  
   <div class="tx" id="tx"></div>
   <button class="nx" id="nx" type="button">Далее</button>
 </div>
 <div class="st" id="st" role="button" aria-label="Начать">
-  <small>Ворота рождения</small>
-  <h1>Я есмь</h1>
+  <h1>Право выбора<br>никто не отменял</h1>
   <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#3a1a05"/></svg></div>
   <p>Нажми, чтобы начать · со звуком</p>
 </div>
@@ -48,12 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4ecdf;-we
 'use strict';
 var SEEN='alch_v5_cutscene_iam', NEXT='slot.html?id=dialog';
 /* Captions follow the voice: [show, hide, [[text, at], ...]] */
-var CAP=[
- [1.0,6.4,[['Весь мир принадлежит тебе',1.1],['по праву рождения.',3.85]]],
- [10.6,15.6,[['Это право дали высшие силы,',10.6],['а не люди.',13.95]]],
- [29.9,37.2,[['Мир всегда говорит «да».',29.9],['Право выбора всегда за тобой.',33.2]]],
- [49.9,999,[['Каким будет твой путь,',49.9],['твоя вера и твой выбор,',52.28],['зависит от тебя.',55.0]]]
-];
+var CAP=[];
 var v=document.getElementById('v'),tx=document.getElementById('tx'),st=document.getElementById('st'),nx=document.getElementById('nx'),cur=-1,ps=[],started=false,leaving=false;
 function setGroup(i){
  if(i===cur)return;cur=i;
