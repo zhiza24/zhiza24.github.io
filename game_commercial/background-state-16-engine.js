@@ -1,4 +1,5 @@
-/* Подсчет ведущего фонового состояния v4.
+/* Подсчет ведущего фонового состояния v6 (04.12.2026): ведущее = итоговое состояние; подвиды считаются отдельно.
+   Баллы выравниваются линейно внутри группы (мин. число появлений / появления состояния), Жертва с подвидом «усталость» встречается в ключе дважды.
    Первая мысль в ситуации = 2 балла; баллы мягко выравниваются по числу появлений состояния в ключе (корень из 5/появлений), чтобы редкие состояния не терялись. Редкое состояние (1–2 появления) может стать ведущим, если сверка подтвердила его.
    Сверка признаков: «очень похоже» +3, «иногда» +1. Защитные посадки и ресурсные считаются отдельно. */
 (function(root){
@@ -6,18 +7,19 @@
 var D=root.GBGS16;
 function round(n){return Math.round(n*10)/10}
 function occ(){var c={};D.Q.forEach(function(q){q[3].forEach(function(o){c[o[1]]=(c[o[1]]||0)+1})});return c}
+function minOcc(g){var c=occ(),m=1e9;Object.keys(D.PROFILES).forEach(function(k){if(D.PROFILES[k].group===g&&c[k])m=Math.min(m,c[k])});return m<1e9?m:1}
 function picks(answers){
  var fam={},answered=0,skipped=0,sph={},ev=[],c=occ();
- Object.keys(D.PROFILES).forEach(function(id){var p=D.PROFILES[id];fam[id]={id:id,group:p.group,cat:p.cat,title:p.title,formula:p.formula,summary:p.summary,description:p.description,mechanism:p.mechanism,manifestations:p.manifestations,cost:p.cost,direction:p.direction,question:p.question,occurrences:c[id]||0,picks:0,primaryCount:0,secondaryCount:0,echo:0,points:0,situations:[],spheres:[],evidence:[]}});
+ Object.keys(D.PROFILES).forEach(function(id){var p=D.PROFILES[id];fam[id]={id:id,group:p.group,cat:p.cat,title:p.title,formula:p.formula,summary:p.summary,description:p.description,mechanism:p.mechanism,manifestations:p.manifestations,cost:p.cost,direction:p.direction,question:p.question,occurrences:c[id]||0,subs:{},subsDef:p.subs||[],methods:p.methods||[],picks:0,primaryCount:0,secondaryCount:0,echo:0,points:0,situations:[],spheres:[],evidence:[]}});
  D.Q.forEach(function(q){var a=answers[q[0]];if(!a||typeof a!=='object')return;if(a.skipped){skipped++;return}if(a.primary==null||!fam[a.primary])return;answered++;
   var sphere=D.SPHERES[q[1]],f=fam[a.primary];sph[sphere]=(sph[sphere]||0)+1;f.picks++;f.primaryCount++;f.situations.push(q[0]);if(f.spheres.indexOf(sphere)<0)f.spheres.push(sphere);
-  var opt=q[3].filter(function(x){return x[1]===a.primary})[0],e={qid:q[0],sphere:sphere,prompt:q[2],optionText:opt?opt[0]:'',role:'primary',points:2};f.evidence.push(e);ev.push(Object.assign({family:a.primary},e));
+  var opt=(a.opt!=null&&q[3][a.opt]&&q[3][a.opt][1]===a.primary)?q[3][a.opt]:q[3].filter(function(x){return x[1]===a.primary&&(!a.sub||x[2]===a.sub)})[0]||q[3].filter(function(x){return x[1]===a.primary})[0];if(opt&&opt[2])f.subs[opt[2]]=(f.subs[opt[2]]||0)+1;var e={qid:q[0],sphere:sphere,prompt:q[2],optionText:opt?opt[0]:'',role:'primary',points:2};f.evidence.push(e);ev.push(Object.assign({family:a.primary},e));
   if(a.secondary&&a.secondary!==a.primary&&fam[a.secondary]){var g=fam[a.secondary],o2=q[3].filter(function(x){return x[1]===a.secondary})[0];g.sec=(g.sec||0)+1;if(g.spheres.indexOf(sphere)<0)g.spheres.push(sphere);var e2={qid:q[0],sphere:sphere,prompt:q[2],optionText:o2?o2[0]:'',role:'secondary',points:1};g.evidence.push(e2);ev.push(Object.assign({family:a.secondary},e2))}
  });
- Object.keys(fam).forEach(function(id){var f=fam[id];f.base=f.occurrences?round((f.picks*2+(f.sec||0))*Math.sqrt(5/f.occurrences)):0});
+ Object.keys(fam).forEach(function(id){var f=fam[id];var mo=minOcc(f.group);f.base=f.occurrences?round((f.picks*2+(f.sec||0))*mo/f.occurrences):0});
  return {fam:fam,answered:answered,skipped:skipped,sph:sph,ev:ev};
 }
-var STRAT={DS:['OT','RZ','OB'],SS:['OT','ST','VN'],SV:['OT','PU'],SL:['TR','RZ'],YA:['TR','MZ'],PR:['OS','ND'],SO:['ND','ST']},DEEPF={beck:{fail:'RZ',self:'ND',guilt:'VN',others:'OS',world:'TR',helpless:'MZ'},ro:{reject:'OT',judge:'ST',ignore:'OS',betray:'RZ',use:'OB',control:'TR'}},SIDS=Object.keys(STRAT),PROT=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='protective'&&!STRAT[k]}),RES=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='resource'});
+var STRAT={},DEEPF={beck:{fail:'RZ',self:'NT',guilt:'ZS',others:'ZH',world:'SR',helpless:'ZH'},ro:{reject:'NT',judge:'NT',ignore:'NT',betray:'RZ',use:'ZH',control:'TI'}},SIDS=Object.keys(STRAT),PROT=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='protective'&&!STRAT[k]}),RES=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='resource'});
 function rank(fam,ids){return ids.map(function(id){return fam[id]}).sort(function(a,b){return b.points-a.points||b.picks-a.picks||b.spheres.length-a.spheres.length||a.id.localeCompare(b.id)})}
 /* Кандидаты для сверки признаков: три защитные и одна ресурсная с наибольшими баллами. */
 function candidates(answers){var x=picks(answers);Object.keys(x.fam).forEach(function(k){x.fam[k].points=x.fam[k].base});return rank(x.fam,PROT).filter(function(f){return f.picks>0}).slice(0,3).map(function(f){return f.id}).concat(rank(x.fam,RES).filter(function(f){return f.picks>0}).slice(0,1).map(function(f){return f.id}))}
@@ -46,7 +48,7 @@ function calculate(answers,followup,meta){
  var protective=group(PROT),resource=group(RES),strategy=group(SIDS),cats={};
  Object.keys(D.CATS).forEach(function(c){cats[c]=round(PROT.concat(RES).filter(function(id){return fam[id].cat===c}).reduce(function(s,id){return s+fam[id].points},0))});
  var list=Object.keys(fam).map(function(k){return fam[k]});
- return {version:5,algoVersion:5,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
+ return {version:5,algoVersion:6,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
   answers:Object.assign({},answers),followup:Object.assign({},followup,{protectiveContext:followup.context||null,protectiveRecovery:followup.recovery||null}),
   coverage:{answered:x.answered,total:D.Q.length,skipped:x.skipped,spheres:Object.keys(x.sph).length,sphereAnswers:x.sph},
   groups:{protective:protective,resource:resource,strategy:strategy},stratTo:stratTo,cats:cats,style:style(followup),families:list,evidence:x.ev,
