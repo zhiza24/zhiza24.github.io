@@ -64,7 +64,7 @@ function open(h,t){$('chT').textContent=t;$('chB').innerHTML=h;$('chB').scrollTo
 function insights(c){return ((P.diary||{}).ins||[]).filter(function(e){var a=String(e.at||'');return a==='Герой · '+c.name||(c.old&&a==='Герой · '+c.old)||a==='Герой · Точка '+c.pt||(c.pt==='А'&&a==='Герой · Исходная точка')||(c.pt==='Б'&&a==='Герой · Перекресток')||(c.pt==='0'&&a==='Герой · Начало пути')||(c.pt==='С'&&a==='Герой · Путь к цели')})}
 function chapter(i){var c=CH[i],s=status(c),st=steps(c.pt),D=st.filter(function(x){return comp[x.u]});
  if(s==='lock'||s==='ahead')return open('<p class="pnotice">Эта глава откроется, когда ты до нее дойдешь.</p><p>'+esc(c.desc)+'</p>',c.name);
- var B=(P.diary||{}).blocks||[],h='<p class="pmuted">'+esc(c.sub)+' · '+SL[s]+'</p>';
+ var B=(P.diary||{}).blocks||[],h='<p class="pmuted">'+esc(c.sub)+' · '+SL[s]+'</p>';if(s==='now'&&window.GRoute){try{var cs=GRoute.state(GRoute.load());if(!cs.finished&&cs.url)h+='<p><a class="go" style="display:block;text-align:center;text-decoration:none" href="'+esc(cs.url)+'">Продолжить с места остановки →</a></p>'}catch(e){}}
  h+='<h3>Что ты исследовал'+g('','а')+'</h3>'+(D.length?'<ul class="ptl">'+D.map(function(x){return '<li>'+esc(x.t)+'</li>'}).join('')+'</ul>':'<p class="pmuted">Пока ничего не пройдено.</p>');
  var found=[];if(c.pt==='0'&&nat&&window.GNature){var A0=GNature.A[nat.primary];found.push(['Твоя ведущая механика: '+GNature.name(nat.primary,female),A0.lead])}
  D.forEach(function(x){var b=B.find(function(b){return b.step===x.u});if(b){var t=b.insight||b.lead||b.strong;if(t)found.push([b.title||x.t,String(t)])}});

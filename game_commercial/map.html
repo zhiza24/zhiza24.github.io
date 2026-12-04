@@ -533,7 +533,7 @@
     const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'закрыто';
     const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+ss+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
     if(o.st==='locked'){li.innerHTML=inner;li.querySelector('.nm').textContent=o.t;return li;}
-    const a=document.createElement('a');a.href=o.st==='done'?GRoute.reviewUrl(o.x.u):o.x.u;a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
+    const a=document.createElement('a');a.href=o.st==='done'?GRoute.reviewUrl(o.x.u):o.st==='current'?nextUrl:o.x.u;a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
   }
   function stepsOf(id){const ul=document.createElement('ul');ul.className='steps';items.filter(o=>o.terr===id).forEach(o=>ul.append(stepLi(o)));return ul;}
   function terrSummary(id){const a=items.filter(o=>o.terr===id),d=a.filter(o=>o.st==='done').length;return d+' из '+a.length;}
