@@ -23,7 +23,7 @@ function save(){var s=current();if(s)s.updatedAt=Date.now();try{localStorage.set
 function field(key,label,type){
  var s=current(),a=s.answers||{},v=a[key];
  if(type==='select'){
-  var opts=['Деньги и работа','Здоровье и энергия','Отношения','Семья','Друзья и окружение','Личное развитие','Отдых и качество жизни','Другое'];
+  var opts=['Деньги и работа','Здоровье и Энергия','Отношения','Семья','Друзья и окружение','Личное развитие','Отдых и качество жизни','Другое'];
   return '<div class="question"><label class="field" for="f-'+key+'">'+esc(label)+'</label><select id="f-'+key+'" data-field="'+key+'"><option value="">Выбери, если это помогает</option>'+opts.map(function(x){return '<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></div>';
  }
  if(type==='checks'){

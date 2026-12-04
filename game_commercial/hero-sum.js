@@ -3,7 +3,7 @@
    Нет данных — блок не показывается. Связь показывается, только если на нее указывают 2+ модуля. Методики не называются. */
 (function(){
 'use strict';
-var WN=['Здоровье и энергия','Финансы и карьера','Вклад в общество, творчество','Отношения и любовь','Окружение и быт','Духовность, внутренний мир','Личностный рост и развитие','Отдых и развлечения'];
+var WN=['Здоровье и Энергия','Финансы','Карьера/Работа/Бизнес','Отношения/Любовь','Семья','Друзья/Социальная жизнь','Личностный рост/Развитие','Отдых и Хобби'];
 function gx(s,f){return String(s==null?'':s).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,function(_,m,w){return f?w:m})}
 function sc(P,fld){var x=P[fld];if(!x||!x.scales||x.status==='insufficient')return null;return x}
 function lv(x,id){if(!x)return null;var q=x.scales.filter(function(z){return z.id===id})[0];return q&&q.level!=null?q.level:null}

@@ -12,7 +12,7 @@ var OPTIONS={
  feeling:{anx:'Тревога',anger:'Раздражение',shame:'Неловкость',tired:'Усталость',calm:'Спокойствие'},
  thought:{bother:'Не хочу мешать',wrong:'Вдруг я ошибаюсь',later:'Потом будет лучше момент',must:'Так надо',none:'Не заметил{|а} мысли'}
 };
-var SPHERES={health:'Здоровье и энергия',money:'Финансы и карьера',work:'Вклад в общество, творчество',relationships:'Отношения и любовь',family:'Окружение и быт',friends:'Духовность, внутренний мир',growth:'Личностный рост и развитие',rest:'Отдых и развлечения'};
+var SPHERES={health:'Здоровье и Энергия',money:'Финансы',work:'Карьера/Работа/Бизнес',relationships:'Отношения/Любовь',family:'Семья',friends:'Друзья/Социальная жизнь',growth:'Личностный рост/Развитие',rest:'Отдых и Хобби'};
 function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
 function arr(x){return Array.isArray(x)?x:[]}
 function parse(key){try{var x=JSON.parse(g.localStorage.getItem(key)||'null');return obj(x)}catch(e){return {}}}

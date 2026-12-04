@@ -203,10 +203,10 @@ window.GLead=function(){
 };
 
 // Противоречие одной фразой
-var WN=['Здоровье и энергия','Финансы и карьера','Вклад в общество, творчество','Отношения и любовь','Окружение и быт','Духовность, внутренний мир','Личностный рост и развитие','Отдых и развлечения'];
+var WN=['Здоровье и Энергия','Финансы','Карьера/Работа/Бизнес','Отношения/Любовь','Семья','Друзья/Социальная жизнь','Личностный рост/Развитие','Отдых и Хобби'];
 window.GContra=function(){
  var P=load(),L=GLead(),p=PAT[L.lead],v=(P.valuesCore&&P.valuesCore.top3&&P.valuesCore.top3[0])||(P.values&&P.values.order||[])[0]||'свобода';
- var E=(P.fractal&&P.fractal.evidence)||[],names={health:'Здоровье и энергия',money:'Финансы и карьера',work:'Вклад в общество, творчество',relationships:'Отношения и любовь',family:'Окружение и быт',environment:'Духовность, внутренний мир',self_development:'Личностный рост и развитие',rest:'Отдых и развлечения'};
+ var E=(P.fractal&&P.fractal.evidence)||[],names={health:'Здоровье и Энергия',money:'Финансы',work:'Карьера/Работа/Бизнес',relationships:'Отношения/Любовь',family:'Семья',environment:'Друзья/Социальная жизнь',self_development:'Личностный рост/Развитие',rest:'Отдых и Хобби'};
  var spheres=E.map(function(x){return names[x.sphere]}).filter(Boolean),basis='';
  if(P.lab&&P.lab.foundStatus==='insufficient')basis='Основание пока не определилось — это открытый вопрос.';
  else if(P.lab&&P.lab.foundFeedback==='no')basis='Предложенное объяснение основания не откликнулось; его не нужно принимать.';
