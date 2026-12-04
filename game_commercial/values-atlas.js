@@ -12,7 +12,16 @@ var VALUES=[
 {id:'fairness',name:'Справедливость',desc:'Честные правила, равное достоинство, взаимность и соразмерность.'},
 {id:'care',name:'Забота',desc:'Поддержка благополучия других и бережный вклад без вынужденного спасательства.'},
 {id:'aliveness',name:'Живость',desc:'Интерес, удовольствие, новизна, включенность и ощущение жизни.'},
-{id:'meaning',name:'Смысл',desc:'Внутреннее «ради чего», творчество, призвание и значимый вклад.'}
+{id:'meaning',name:'Смысл',desc:'Внутреннее «ради чего», творчество, призвание и значимый вклад.'},
+{id:'family',name:'Семья',desc:'Родные люди, дом, забота друг о друге.'},
+{id:'health',name:'Здоровье',desc:'Сила тела, энергия, хорошее самочувствие.'},
+{id:'wealth',name:'Достаток',desc:'Деньги, комфорт и возможность не считать каждую копейку.'},
+{id:'creativity',name:'Творчество',desc:'Создавать свое, выражать себя.'},
+{id:'calm',name:'Спокойствие',desc:'Внутренняя тишина, равновесие, отсутствие суеты.'},
+{id:'beauty',name:'Красота',desc:'Эстетика, гармония, красивое вокруг и в себе.'},
+{id:'honesty',name:'Честность',desc:'Говорить и жить по правде, без масок.'},
+{id:'spirit',name:'Духовность',desc:'Связь с чем-то большим, вера, внутренний путь.'},
+{id:'friendship',name:'Дружба',desc:'Свои люди рядом, поддержка и общие радости.'}
 ];
 var BARRIERS=[{id:'judgment',name:'Страх чужой оценки'},{id:'guilt',name:'Чувство вины или запрет'},{id:'time',name:'Не хватает времени'},{id:'resources',name:'Не хватает денег или других ресурсов'},{id:'obligations',name:'Обязательства перед другими'},{id:'uncertainty',name:'Страх неопределенности или ошибки'},{id:'skills',name:'Не хватает знаний или навыков'},{id:'permission',name:'Не разрешаю себе'},{id:'energy',name:'Не хватает сил или энергии'},{id:'access',name:'Нет подходящей возможности'},{id:'relationship',name:'Опасаюсь последствий для отношений'},{id:'other',name:'Другое / пока не понимаю'}];
 var D=[
@@ -45,14 +54,22 @@ card.replaceChildren();
 var l=A.layer||1;
 if(l===7){renderResult(A.result&&A.result.dilemmas?A.result:calculate());return;}
 if(l===1){
-setHead('Исследование ценностей · 1 из 6','Что ты называешь важным?','Выбери от пяти до восьми ориентиров, которые действительно хочешь видеть в своей жизни. Можно добавить собственную формулировку. Это твое самоописание — не обещание всегда поступать именно так.');
-card.append(valueChips('Выбери 5–8 ориентиров',A.declared,8));
-var validation=node('p','Выбери от 5 до 8 ориентиров, чтобы перейти дальше.','muted');validation.setAttribute('role','status');validation.setAttribute('aria-live','polite');validation.tabIndex=-1;validation.hidden=true;validation.style.cssText='margin:10px 0;color:#f0c870;font-size:15px;';card.append(validation);
-if(A.legacySource&&A.legacySource.length)card.append(node('p','Твои формулировки из прежней версии сохранены: '+A.legacySource.join(' · ')+'. Если среди них есть важное различие, запишите его ниже.','muted'));
-card.append(field('Свои формулировки и различия, если их нет в списке','ownLabel',A,'Можно перечислить несколько ориентиров через запятую…'));
-card.append(valueChips('Какие два из выбранных ты особенно '+gg('не хотел бы','не хотела бы')+' потерять?',A.privateChoice,2));
-card.append(field('Какой из этих ориентиров ты '+gg('выбрал бы','выбрала бы')+', даже если бы никто не узнал о твоем выборе?','privateNote',A));
-var n=button('Перейти к ситуациям',function(){if(A.declared.length<5||A.declared.length>8){validation.hidden=false;validation.focus();return}validation.hidden=true;if(A.privateChoice.length>2)A.privateChoice=A.privateChoice.slice(0,2);A.layer=2;save();render()},'next');card.append(n);return;
+var st=A.l1step||0;if(st>0&&A.declared.length<5)st=0;if(st>1&&A.privateChoice.length<2)st=1;
+var sub=function(list,cur,max,onFull){var g=node('div');g.className='grid';list.forEach(function(id){var on=cur.indexOf(id)>=0;g.append(button(name(id),function(){var k=cur.indexOf(id);if(k>=0)cur.splice(k,1);else if(cur.length<max)cur.push(id);save();if(onFull&&cur.length===max){onFull();return}render()},on?'on':''))});return g};
+if(st===0){
+setHead('Исследование ценностей · 1 из 6','Что ты называешь важным?','Выбери от пяти до восьми ориентиров, которые действительно хочешь видеть в своей жизни.');
+card.append(node('p','Выбрано: '+A.declared.length+' из 8','hint'));
+card.append(sub(VALUES.map(function(v){return v.id}),A.declared,8));
+if(A.declared.length>=5)card.append(button('Дальше',function(){A.privateChoice=A.privateChoice.filter(function(x){return A.declared.indexOf(x)>=0});A.l1step=1;save();render();scrollTo(0,0)},'next'));
+else card.append(node('p','Выбери еще '+(5-A.declared.length)+', чтобы перейти дальше.','muted'));
+return}
+if(st===1){
+setHead('Исследование ценностей · 1 из 6','Без чего тебе труднее всего?','Из того, что ты '+gg('выбрал','выбрала')+', отметь два ориентира, которые ты особенно '+gg('не хотел бы','не хотела бы')+' потерять.');
+card.append(sub(A.declared,A.privateChoice,2,function(){A.l1step=2;save();render();scrollTo(0,0)}));
+card.append(button('Назад',function(){A.l1step=0;save();render();scrollTo(0,0)},'quiet-link'));return}
+setHead('Исследование ценностей · 1 из 6','Что сейчас главнее?','Из этих двух выбери один, который для тебя сейчас важнее.');
+var g1=node('div');g1.className='grid';A.privateChoice.forEach(function(id){g1.append(button(name(id),function(){A.topValue=id;A.l1step=0;A.layer=2;save();render();scrollTo(0,0)},A.topValue===id?'on':''))});card.append(g1);
+card.append(button('Назад',function(){A.l1step=1;save();render();scrollTo(0,0)},'quiet-link'));return;
 }
 if(l===2){
 var idx=A.dilemmaIndex||0;
@@ -62,9 +79,7 @@ setHead('Исследование ценностей · 2 из 6','Выбор в
 card.append(node('h2',d.title),node('p',d.text,'muted'));
 var opts=[{id:'a',name:d.a},{id:'b',name:d.b},{id:'tie',name:'Оба одинаково важны — не хочу выбирать'},{id:'depends',name:'Зависит от обстоятельств'},{id:'neither',name:'Ни один вариант не подходит'},{id:'skip',name:'Не могу ответить / не было такого опыта'}];
 var g=node('div');g.className='pair';opts.forEach(function(o){g.append(button(o.name,function(){ans.choice=o.id;A.dilemmaIndex=idx+1;save();render();scrollTo(0,0)},ans.choice===o.id?'on':''))});card.append(g);
-card.append(field(d.ask,'note',ans),field('При каких обстоятельствах ты '+gg('выбрал бы','выбрала бы')+' иначе?','condition',ans));
-card.append(button('Сохранить уточнения',function(){save();A.dilemmaIndex=idx+1;render()},'next'));
-card.append(button(idx===0?'Вернуться к ориентирам':'Вернуться к предыдущей ситуации',function(){if(idx===0){A.layer=1;save();render()}else{A.dilemmaIndex=idx-1;save();render()}scrollTo(0,0)},'quiet-link'));return;
+card.append(button(idx===0?'Вернуться к ориентирам':'Вернуться к предыдущей ситуации',function(){if(idx===0){A.layer=1;A.l1step=2;save();render()}else{A.dilemmaIndex=idx-1;save();render()}scrollTo(0,0)},'quiet-link'));return;
 }
 if(l===3){
 setHead('Исследование ценностей · 3 из 6','Что ты поддерживаешь поступками?','Вспомни два-три конкретных эпизода за последние 6–12 месяцев. Важны реальные действия, вложенные ресурсы и обстоятельства — не только намерения.');
@@ -121,7 +136,7 @@ return {dilemmas:counts,episodeTags:episodeTags,episodeEvidence:episodeEvidence,
 }
 function finish(){
 save();var result=calculate();A.result=result;A.completedAt=Date.now();A.layer=7;save();renderResult(result);
-var summary={version:A.version,declared:A.declared,privateChoice:A.privateChoice,dilemmas:A.dilemmas,episodes:A.episodes,desire:A.desire,threat:A.threat,protection:A.protection,result:result,completedAt:A.completedAt};
+var summary={version:A.version,declared:A.declared,privateChoice:A.privateChoice,topValue:A.topValue||'',dilemmas:A.dilemmas,episodes:A.episodes,desire:A.desire,threat:A.threat,protection:A.protection,result:result,completedAt:A.completedAt};
 P.valuesAtlasV1=A;
 if(window.GProfile)try{P=GProfile.saveResult('values_atlas',summary,{declared:A.declared,tradeoffs:result.dilemmas,links:result.links},{profile:P,save:false});P.valuesAtlasV1=A}catch(e){}
 try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}
@@ -132,7 +147,7 @@ function barrierName(id){var v=BARRIERS.find(function(x){return x.id===id});retu
 function renderResult(r){
 card.replaceChildren();setHead('Точка А · Итог исследования','Твоя карта внутренних приоритетов','Шесть разных ракурсов показывают не ярлык личности, а то, что ты называешь важным, выбираешь, поддерживаешь, хочешь, сохраняешь и защищаешь.');
 function section(h,body){card.append(node('h2',h));card.append(body)}
-var p=node('div');p.append(node('p',A.declared.map(name).join(' · ')||'Пока не выбраны','hint'));if(A.ownLabel)p.append(node('p','Твои формулировки: '+A.ownLabel,'muted'));if(A.privateChoice.length)p.append(node('p','Особенно '+gg('не хотел бы','не хотела бы')+' потерять: '+A.privateChoice.map(name).join(', '),'muted'));section('1. Ориентиры, которые ты '+gg('назвал','назвала'),p);
+var p=node('div');p.append(node('p',A.declared.map(name).join(' · ')||'Пока не выбраны','hint'));if(A.privateChoice.length)p.append(node('p','Особенно '+gg('не хотел бы','не хотела бы')+' потерять: '+A.privateChoice.map(name).join(', '),'muted'));if(A.topValue)p.append(node('p','Сейчас главнее всего: '+name(A.topValue),'muted'));section('1. Ориентиры, которые ты '+gg('назвал','назвала'),p);
 var dl=node('div');D.forEach(function(d){var a=A.dilemmas[d.id];if(!a||!a.choice)return;var label=a.choice==='a'?d.a:a.choice==='b'?d.b:a.choice==='tie'?'Оба одинаково важны':a.choice==='depends'?'Зависит от обстоятельств':a.choice==='neither'?'Ни один вариант не подходит':'Не могу ответить';dl.append(node('p',d.title+' — '+label,'muted'));if(a.note)dl.append(node('p','Твое уточнение: '+a.note))});section('2. Что ты '+gg('выбирал','выбирала')+' в ситуациях с ограничениями',dl);
 var scores=node('div');VALUES.forEach(function(v){var c=r.dilemmas[v.id];if(c.presented){scores.append(node('p',v.name+': '+(c.index===null?'пока недостаточно сопоставимых ответов':c.index+'% выбора в сопоставимых ответах')+' · выбрано '+c.selected+', равно важно '+c.tied+', зависит '+c.conditional+', ни один '+c.neither+', не было опыта '+c.noExperience,'muted'))}});section('Показатели по дилеммам',scores);
 var ep=node('div');(A.episodes||[]).forEach(function(e,i){if(e.text)ep.append(node('p','Эпизод '+(i+1)+': '+e.text,'muted'))});Object.keys(r.episodeEvidence).forEach(function(id){var z=r.episodeEvidence[id];ep.append(node('p',name(id)+': '+z.episodes.length+' независимых эпизода; свободный выбор — '+z.free+', частично вынужденный — '+z.partial+', почти без выбора — '+z.forced+', повторялось — '+z.repeated+', с описанной ценой/ресурсом — '+z.resources,'hint'))});section('3. Что ты уже '+gg('поддерживал','поддерживала')+' действиями',ep);
