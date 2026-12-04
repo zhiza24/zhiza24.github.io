@@ -443,11 +443,11 @@ function mount(box){
  }
 
  function finishHall(){
-  var rec={v:4,version:4,type:'synthesis',mirrors:H.mirrors.map(function(m){return {id:m.id,title:m.title,lit:!!m.lit,key:m.key||'',strong:m.strong||'',support:m.support||''}}),threads:H.threads,summary:H.summary,at:Date.now()};
+  var rec={v:4,version:4,type:'synthesis',mirrors:H.mirrors.map(function(m){return {id:m.id,title:m.title,lit:!!m.lit,key:m.key||'',strong:m.strong||'',support:m.support||'',also:m.also||'',lead:m.lead||null,low:m.low||'',prio:m.prio||'',ego:m.ego==null?null:m.ego,res:m.res||null,good:m.good||null,bad:m.bad||null,step:m.step||''}}),threads:H.threads,summary:H.summary,at:Date.now()};
   var lines=H.mirrors.filter(function(m){return m.lit}).map(function(m){return m.title+': '+m.strong+' Опора: '+m.support});
   if(H.threads.length)lines.push('Нити: '+H.threads.map(function(t){return t.title+' — '+t.text}).join('\n'));
   var diary={id:'inner_mirror',title:'Зазеркалье',passed:'Зазеркалье',lead:H.summary,strong:H.threads.map(function(t){return t.title}).join('; '),insight:'',insightMore:lines.join('\n'),answers:[]};
-  hallCss();if(!preview)G.store('im',rec,'Зазеркалье: картина собрана');
+  hallCss();if(!preview){G.store('im',rec,'Зазеркалье: картина собрана');try{if(window.GPart1)GPart1.save()}catch(e){}}
   var html=hallStatic(H);
   G.result(box,'im',{html:html,diary:diary},function(){scene=0;draw()});
  }

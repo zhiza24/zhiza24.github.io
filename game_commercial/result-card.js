@@ -106,6 +106,7 @@ function saveToDiary(entry){
   P.diary.blocks[idx]=rec;
  }else P.diary.blocks.push(rec);
  save(P);
+ try{if(window.GPart1)GPart1.save()}catch(e){}
 }
 
 function openBook(stepKey){
