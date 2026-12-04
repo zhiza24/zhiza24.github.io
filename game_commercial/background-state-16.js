@@ -105,16 +105,15 @@ function mount(box){
   return '<section class="bg16-card"><h2>Как ты от этого защищаешься</h2><p><b>'+esc(tx(p.title))+'.</b> '+esc(tx(p.summary))+'</p>'+(to&&D.PROFILES[to]?'<p>Это не само чувство, а способ не чувствовать его так остро. За этой защитой у тебя чаще всего стоит: <b>'+esc(tx(D.PROFILES[to].title))+'</b>.</p>':'')+'</section>'}
  function deepHtml(r){
   var lid=r.groups.protective.leaders[0]||((r.groups.protective.families.filter(function(x){return x.points>0})[0]||{}).id),lp=lid&&D.PROFILES[lid];
-  if(lp&&lp.methods&&lp.methods.length){var hm='<section class="bg16-card bg16-deep"><h2>Как это у тебя устроено</h2><p class="bg16-muted">Состояние «'+esc(tx(lp.title))+'» по семи методикам психологии.</p>';lp.methods.forEach(function(m){hm+='<div class="bg16-dl"><span>'+esc(m.name)+'</span><p>'+esc(tx(m.text))+'</p></div>'});return hm+'</section>'}
+  /* 05.12: названия методик (Янг, Бек, Берн...) — внутренняя кухня, игроку показываем только итог */
   if(!DP||!DP.auto)return '';var ln0=r.groups.protective.leaders[0]||((r.groups.protective.families.filter(function(x){return x.points>0})[0]||{}).id),sg=r.groups.strategy&&r.groups.strategy.families.filter(function(x){return x.points>0})[0],a=DP.auto(ln0,sg&&sg.id);if(!a.any)return '';var T=DP.T;
   function lab(m,k){var v=T[m].c[k];return v?tx(v):''}
   function list(m){return a[m].map(function(k){return lab(m,k)}).filter(Boolean).join(', а еще ')}
   var ln=(r.groups.protective.leaders[0]||((r.groups.protective.families.filter(function(x){return x.points>0})[0]||{}).id)),lt=ln&&D.PROFILES[ln]?D.PROFILES[ln].title:'';
   var w=a.wish[0]&&T.wish.f[a.wish[0]],ro=list('ro'),hr=a.horney[0]&&T.horney.f[a.horney[0]];
-  var html='<section class="bg16-card bg16-deep"><h2>Как это у тебя устроено</h2><p class="bg16-muted">Картина собрана из твоих ответов в 21 ситуации и разложена по семи методикам.</p>';
+  var html='';
   if(w||ro||hr)html+='<div class="bg16-formula">'+(lt?'<b>'+esc(lt)+'.</b> ':'')+'Когда ты '+esc(tx(w||'чего-то очень хочешь'))+(ro?', ты ждешь, '+esc(ro):'')+(hr?', и тогда '+esc(tx(hr)):'')+'.'+(a.beck[0]?' Первая мысль: '+esc(lab('beck',a.beck[0]))+'.':'')+(a.young[0]?' За этим стоит потребность: '+esc(lab('young',a.young[0]))+'.':'')+'</div>';
-  ['beck','berne','wish','ro','horney','young','driver','adler','kohut'].forEach(function(m){var v=list(m);if(!v)return;var extra=m==='horney'&&a.horney[0]?'<p class="bg16-muted">По схема-терапии Янга этот способ справляться называется так: '+esc(T.horney.y[a.horney[0]])+'.</p>':'';html+='<div class="bg16-dl"><span>'+esc(tx(T[m].name))+'</span><b>'+esc(v)+'</b><p>'+esc(tx(T[m].x))+'</p><i>'+esc(T[m].src)+'</i>'+extra+'</div>'});
-  return html+'</section>';
+  return html?'<section class="bg16-card bg16-deep"><h2>Как это у тебя включается</h2>'+html+'</section>':'';
  }
  function radios(key,opts,current){
   return '<div class="bg16-choices">'+opts.map(function(o){return '<label class="bg16-option"><input type="radio" name="'+key+'" value="'+esc(o)+'" '+(current===o?'checked':'')+' data-bg16-follow="'+key+'">'+esc(tx(o))+'</label>'}).join('')+'</div>';
