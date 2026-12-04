@@ -102,7 +102,7 @@ function run(){setTimeout(trackerEntry,0);setTimeout(trackerEntry,600);if(review
  if(TRACK_WOW_PAGES[p]&&trackerOpen()&&!(load().self&&load().self.wow&&load().self.wow.tracker_open)){setTimeout(function(){need([['GWow','wow.js?v=self1']],function(){if(!trackerWow()){var c=CHAIN[p];c&&c()}})},700);return}
  var chain={
   'hero.html':function(){voice('hero');heroPanel()},
-  'slot.html?id=bg16':function(){try{var P=load();if(P.self&&P.self.wow)delete P.self.wow.dialog_support;save(P)}catch(e){}wow('dialog_support')},
+  /* 04.12: опора dialog_support показывается по клику в конце диалога, до перехода к фоновому состоянию (slot.html) */
   'res.html':function(){wow('good_taken')},
   'fin.html':function(){wow('portrait_link',function(){voice('portrait')})},
   'wish.html':function(){wow('desire_seed')},
@@ -115,6 +115,6 @@ function run(){setTimeout(trackerEntry,0);setTimeout(trackerEntry,600);if(review
  };CHAIN=chain;chain=chain[p];
  need([['GWow','wow.js?v=self1']],function(){});if(chain)setTimeout(function(){need([['GWow','wow.js?v=self1']],chain)},700)}
 
-window.GSelf={trackerOpen:trackerOpen,voice:voice,insights:insights,dailyQuestion:dailyQuestion,load:load,wow:wow,VOICE:VOICE,page:page};
+window.GSelf={wowNow:function(id,then){var t=setTimeout(function(){t=0;then&&then()},4000);need([['GWow','wow.js?v=self1']],function(){if(!t)return;clearTimeout(t);try{var P=load();if(P.self&&P.self.wow)delete P.self.wow[id];save(P)}catch(e){}wow(id,then)})},trackerOpen:trackerOpen,voice:voice,insights:insights,dailyQuestion:dailyQuestion,load:load,wow:wow,VOICE:VOICE,page:page};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();

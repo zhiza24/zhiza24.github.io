@@ -62,6 +62,17 @@ function rustle(){
 }
 /* Короткий теплый звук нажатия: мягкий музыкальный аккорд без резкого звона и вибрации. */
 var lastHum=0;
+function reveal(){
+ if(off())return;unlock();var c=ensureCtx();if(!c)return;if(c.state==='suspended'){try{c.resume()}catch(e){}}
+ /* 04.12: волшебный звон — восходящие колокольчики с мерцанием */
+ var now=c.currentTime+0.02,m=c.createGain();m.gain.value=0.5;m.connect(c.destination);
+ var dl=c.createDelay();dl.delayTime.value=0.18;var fb=c.createGain();fb.gain.value=0.35;dl.connect(fb);fb.connect(dl);dl.connect(m);
+ [659.25,783.99,987.77,1318.5,1567.98,1975.5].forEach(function(fq,i){var t=now+i*0.09;
+  [[fq,'sine',0.16],[fq*2.01,'triangle',0.04]].forEach(function(v){var o=c.createOscillator(),g=c.createGain();o.type=v[1];o.frequency.value=v[0];
+   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v[2],t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+   o.connect(g);g.connect(m);g.connect(dl);o.start(t);o.stop(t+1.5)})});
+ var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=329.63;g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.08,now+0.3);g.gain.exponentialRampToValueAtTime(0.0001,now+2.2);o.connect(g);g.connect(m);o.start(now);o.stop(now+2.3)}
+function play(n){if(n==='reveal')reveal();else clickSnd()}
 function clickSnd(){
  if(off())return;
  var nw=Date.now();if(nw-lastHum<180)return;lastHum=nw;
@@ -98,5 +109,5 @@ document.addEventListener('click',function(e){
  clickSnd();
 },true);
 
-window.GSound={isOn:function(){return !off()},set:set,toggle:function(){set(off())},button:button,sync:sync,unlock:unlock,click:clickSnd,rustle:rustle};
+window.GSound={isOn:function(){return !off()},set:set,toggle:function(){set(off())},button:button,sync:sync,unlock:unlock,click:clickSnd,rustle:rustle,play:play,reveal:reveal};
 })();
