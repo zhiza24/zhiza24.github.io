@@ -7,28 +7,28 @@ var HOLD_MS=2500;
 var CONS=[
   {id:'health', wheel:'Здоровье и Энергия', name:'Здоровье и Энергия', short:'Здоровье', color:'#78b995',
     q:'Как ты хочешь себя чувствовать? Что хотелось бы изменить в теле, самочувствии или облике?',
-    chips:['Больше энергии','Высыпаться','Легкость в теле','Регулярное движение','Спокойный ритм']},
+    chips:["Больше энергии и сил", "Питаться регулярно и с удовольствием", "Двигаться каждый день", "Высыпаться", "Спокойнее проживать стресс"]},
   {id:'money', wheel:'Финансы', name:'Финансы', short:'Финансы', color:'#d8b657',
     q:'Какой уровень материальной свободы ты хочешь создать? Что приобрести или выстроить?',
-    chips:['Свой устойчивый доход','Подушка безопасности','Свобода выбирать работу','Крупная покупка']},
+    chips:["Увеличить доход", "Создать подушку безопасности", "Закрыть долги", "Начать копить и вкладывать", "Чувствовать себя спокойно в деньгах"]},
   {id:'career', wheel:'Карьера/Работа/Бизнес', name:'Карьера/Работа/Бизнес', short:'Карьера', color:'#77a9d3',
     q:'Какое дело ты хочешь создать или развивать? Чем хочешь заниматься?',
-    chips:['Свой проект','Новая роль','Дело по душе','Профессиональный шаг']},
+    chips:["Получать радость от работы", "Расти в профессии", "Наладить отношения с коллегами", "Найти баланс работы и жизни", "Заниматься делом по душе"]},
   {id:'love', wheel:'Отношения/Любовь', name:'Отношения/Любовь', short:'Отношения', color:'#d48eaa',
     q:'Какие отношения и какую близость ты хочешь переживать?',
-    chips:['Теплое партнерство','Честный разговор','Взаимность','Новая встреча']},
+    chips:["Встретить своего человека", "Больше доверия и поддержки в паре", "Гармонию в близости", "Больше тепла и близости", "Общие цели с партнером"]},
   {id:'family', wheel:'Семья', name:'Семья', short:'Семья', color:'#b69bd6',
     q:'Как ты хочешь проводить время с близкими? Какие семейные события хотелось бы пережить?',
-    chips:['Больше времени вместе','Общее дело','Семейный праздник','Теплый дом']},
+    chips:["Теплые отношения с близкими", "Больше понимания в семье", "Больше времени с семьей", "Спокойно решать семейные споры", "Радоваться семейной жизни"]},
   {id:'friends', wheel:'Друзья/Социальная жизнь', name:'Друзья/Социальная жизнь', short:'Друзья', color:'#dfab77',
     q:'Какое окружение ты хочешь создать вокруг себя?',
-    chips:['Живое общение','Новые знакомства','Свои люди рядом','Круг по интересам']},
+    chips:["Близких друзей рядом", "Живое, глубокое общение", "Больше поддержки от друзей", "Найти свое сообщество", "Яркую социальную жизнь"]},
   {id:'growth', wheel:'Личностный рост/Развитие', name:'Личностный рост/Развитие', short:'Рост', color:'#79c1bf',
     q:'Чему ты хочешь научиться? Что изучить или развить в себе?',
-    chips:['Новый язык','Навык, который зовет','Учеба','Внутренняя ясность']},
+    chips:["Узнавать новое", "Освоить новый навык", "Глубже понимать себя", "Учиться регулярно", "Раскрыть свой потенциал"]},
   {id:'rest', wheel:'Отдых и Хобби', name:'Отдых и Хобби', short:'Отдых', color:'#a8bb75',
     q:'Какие впечатления, путешествия или отдых ты хочешь себе подарить?',
-    chips:['Путешествие','Тихий отдых','Творчество для себя','Праздник, который ждешь']}
+    chips:["Больше времени на отдых", "Любимое хобби", "Путешествовать", "Уметь отключаться от забот", "Радостный досуг"]}
 ];
 var HZ=[
   {id:'now', t:'Сейчас'},
@@ -212,8 +212,10 @@ function constPos(i){
   return {x:c.x+Math.cos(a)*rx, y:c.y+Math.sin(a)*ry, a:a};
 }
 function halton(i,b){var f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r}
+var SLOTS=[[.15,.1],[.85,.22],[.25,.94],[.74,.92],[.12,.6],[.88,.66]];
 function placeAt(w, idx){
   var bx=skyBox();
+  if(idx<SLOTS.length){w.x=40+SLOTS[idx][0]*(innerWidth-80);w.y=bx.top+SLOTS[idx][1]*(bx.bot-bx.top);return}
   var x0=60, x1=innerWidth-60;
   w.x=x0+halton(idx+1,2)*(x1-x0);
   w.y=bx.top+halton(idx+1,3)*(bx.bot-bx.top);
@@ -370,30 +372,32 @@ function openWishCard(id){
 function nightItems(P){
   var WT=P.wheelTest, out=[];
   if(!WT||!Array.isArray(WT.spheres))return out;
-  var K={"health": ["Общее физическое состояние (энергичность, отсутствие хронических заболеваний)", "Питание (сбалансированность, регулярность)", "Физическая активность (регулярность тренировок, активность в течение дня)", "Сон (качество и продолжительность)", "Уровень стресса и умение справляться с ним"], "money": ["Уровень дохода", "Финансовая стабильность (наличие сбережений, подушки безопасности)", "Управление долгами (кредиты, ипотека)", "Инвестиции и финансовое планирование", "Удовлетворенность своим финансовым положением"], "career": ["Удовлетворенность работой/бизнесом", "Профессиональный рост и развитие", "Отношения с коллегами/партнерами", "Баланс между работой и личной жизнью", "Соответствие работы твоим ценностям и интересам"], "love": ["Наличие романтических отношений", "Глубина и качество отношений (доверие, поддержка, взаимопонимание)", "Удовлетворенность интимной жизнью", "Эмоциональная близость", "Общие цели и интересы с партнером"], "family": ["Качество отношений с членами семьи (родители, дети, супруг/а)", "Поддержка и взаимопонимание в семье", "Время, проводимое с семьей", "Решение конфликтов и проблем в семье", "Удовлетворенность семейной жизнью"], "friends": ["Наличие близких друзей", "Качество социальных связей", "Поддержка и общение с друзьями", "Активность в социальных группах/клубах/сообществах", "Удовлетворенность своей социальной жизнью"], "growth": ["Обучение и получение новых знаний", "Развитие навыков и компетенций", "Работа над собой (психологическое развитие, духовные практики)", "Чтение книг, посещение тренингов, семинаров", "Реализация своего потенциала"], "rest": ["Наличие времени для отдыха и расслабления", "Наличие хобби и увлечений", "Регулярность отпусков и поездок", "Умение отключаться от работы и повседневных забот", "Удовлетворенность своим досугом"]};
+  var K={"health": ["Больше энергии и сил", "Питаться регулярно и с удовольствием", "Двигаться каждый день", "Высыпаться", "Спокойнее проживать стресс"], "money": ["Увеличить доход", "Создать подушку безопасности", "Закрыть долги", "Начать копить и вкладывать", "Чувствовать себя спокойно в деньгах"], "career": ["Получать радость от работы", "Расти в профессии", "Наладить отношения с коллегами", "Найти баланс работы и жизни", "Заниматься делом по душе"], "love": ["Встретить своего человека", "Больше доверия и поддержки в паре", "Гармонию в близости", "Больше тепла и близости", "Общие цели с партнером"], "family": ["Теплые отношения с близкими", "Больше понимания в семье", "Больше времени с семьей", "Спокойно решать семейные споры", "Радоваться семейной жизни"], "friends": ["Близких друзей рядом", "Живое, глубокое общение", "Больше поддержки от друзей", "Найти свое сообщество", "Яркую социальную жизнь"], "growth": ["Узнавать новое", "Освоить новый навык", "Глубже понимать себя", "Учиться регулярно", "Раскрыть свой потенциал"], "rest": ["Больше времени на отдых", "Любимое хобби", "Путешествовать", "Уметь отключаться от забот", "Радостный досуг"]};
   WT.spheres.forEach(function(s,i){
     if(s.attitude!=='improve'||s.term!=='month')return;
     var c=CONS.filter(function(x){return x.id===s.id})[0]||CONS[i]; if(!c)return;
     var ks=(K[c.id]||[]), r=(s.ratings||[]).map(function(v,j){return {j:j,v:+v}});
     r=r.filter(function(x){return ks[x.j]}).sort(function(a,b){return a.v-b.v}).slice(0,2);
-    var crit=r.map(function(x){return ks[x.j].replace(/\s*\(.*\)$/,'')});
+    var crit=r.map(function(x){return ks[x.j]});
     out.push({cid:c.id, short:c.short, color:c.color, crit:crit});
   });
   return out;
 }
 function inviteView(){
   clearStars();
-  var P=ensure(), items=nightItems(P), sel=[];
+  var P=ensure(), items=nightItems(P), sel=[], have=liveWishes(P).filter(function(w){return !w.done}).length, maxSel=Math.max(0,3-have);
+  if(have>=3){setScene('sky');return}
   var list='';
   if(items.length){
-    list='<p class="line">'+gx('На колесе баланса ты {отметил|отметила}, что в течение месяца хочешь улучшить:')+'</p>'+
+    list='<p class="line">'+gx('Чуть раньше, на колесе баланса, ты {сказал|сказала}, что в течение месяца хочешь улучшить вот это. Выбери до трех желаний, над которыми будешь работать в следующий месяц.')+'</p>'+
       '<div class="night-list">'+items.map(function(it){
         return '<div class="nl-s" style="--cc:'+it.color+'"><b>'+esc(it.short)+'</b><div class="nl-o">'+
           (it.crit.length?it.crit:[it.short]).map(function(t){return '<button type="button" class="chip nl" data-c="'+it.cid+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+
-        '</div></div>'}).join('')+'</div>'+
-      '<p class="line mute">Если что-то здесь актуально, выбери до трех и зажги их звездами. Или загадай свои желания.</p>'+
-      '<button class="go" id="goLight" disabled>✦ Зажечь звезды</button>'+
-      '<button type="button" class="quiet" id="goSky">Загадаю другие желания</button>';
+        '</div></div>'}).join('')+
+        '<div class="nl-s" style="--cc:#f6c768"><b>Свое</b><div class="nl-o"><button type="button" class="chip nl" data-other="1">Загадать другое желание</button></div></div>'+
+      '</div>'+
+      
+      '<button class="go" id="goLight" disabled>✦ Зажечь звезды</button>';
   } else {
     list='<p class="line mute">Загадай то, чего хочешь по-настоящему, в любой сфере жизни.</p><button class="go" id="goSky">Открыть небо</button>';
   }
@@ -407,7 +411,7 @@ function inviteView(){
     b.onclick=function(){
       var k=sel.indexOf(b);
       if(k>=0){sel.splice(k,1);b.classList.remove('on')}
-      else{ if(sel.length>=3){sel[0].classList.remove('on');sel.shift()} sel.push(b);b.classList.add('on') }
+      else{ if(sel.length>=maxSel)return; sel.push(b);b.classList.add('on') }
       gl.disabled=!sel.length;
       gl.textContent='✦ Зажечь '+(sel.length===1?'звезду':'звезды')+(sel.length?' ('+sel.length+')':'');
     };
@@ -415,7 +419,9 @@ function inviteView(){
   if(gl)gl.onclick=function(){
     if(!sel.length)return;
     P=ensure(); var born=[];
+    P.wishMod.wantOther=false;
     sel.forEach(function(b){
+      if(b.getAttribute('data-other')){P.wishMod.wantOther=true;return}
       var t=b.getAttribute('data-t'), cid=b.getAttribute('data-c');
       var w={id:uid(), text:t, raw:t, cid:cid, horizon:'now', important:false, done:false, at:now(), from:'wheel'};
       P.wishMod.wishes.push(w); refreshLinks(P,w); born.push(w.id);
@@ -423,43 +429,55 @@ function inviteView(){
     });
     P.wishMod.lastBorn=born; save(P); setScene('sky');
   };
-  document.getElementById('goSky').onclick=function(){setScene('sky')};
+  var gs=document.getElementById('goSky');if(gs)gs.onclick=function(){setScene('sky')};
 }
 
 function skyView(){
   var P=ensure();
-  var n=liveWishes(P).filter(function(w){return w.cid&&w.cid!=='legacy'&&!w.done}).length;
-  var open=consOf(P.wishMod.openCid);
-  drawStars({onStar:function(w){openWishCard(w.id)}});
-  if(!open){open=CONS[0];P.wishMod.openCid=open.id;save(P)}
-  var cnt={};liveWishes(P).forEach(function(w){if(!w.done)cnt[w.cid]=(cnt[w.cid]||0)+1});
-  var spheres='<div class="slist" id="slist">'+CONS.map(function(c){return '<button type="button" class="sph'+(c.id===open.id?' on':'')+(cnt[c.id]?' has':'')+'" data-c="'+c.id+'" style="--cc:'+c.color+'">'+esc(c.short)+(cnt[c.id]?'<b>'+cnt[c.id]+'</b>':'')+'</button>'}).join('')+'</div>';
-  var hint=open.q;
-  var chips=open?('<div class="chips sky-chips" id="chips">'+open.chips.map(function(t){return '<button type="button" class="chip" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>'):'';
+  var L=liveWishes(P).filter(function(w){return !w.done}), n=L.length, full=n>=3;
+  var edit=P.wishMod.editId&&wishById(P,P.wishMod.editId);
+  var open=consOf(P.wishMod.openCid)||CONS[0];
+  drawStars({onStar:function(w){P=ensure();P.wishMod.editId=w.id;save(P);skyView()}});
+  var mine='<div class="mylist">'+L.map(function(w,i){return '<div class="my'+(edit&&edit.id===w.id?' on':'')+'"><span class="mn">'+(i+1)+'</span><span class="mt">'+esc(labelOf(w))+'</span><button type="button" class="me" data-e="'+w.id+'" aria-label="Уточнить">✎</button><button type="button" class="mx" data-x="'+w.id+'" aria-label="Убрать">×</button></div>'}).join('')+'</div>';
+  var add='';
+  if(edit){
+    add='<div class="composer"><label for="wishIn">Уточни желание</label><div class="row"><input id="wishIn" maxlength="160" autocomplete="off"><button class="send" id="addWish" aria-label="Сохранить">✓</button></div></div>';
+  } else if(!full&&(P.wishMod.wantOther||!n)){
+    var cnt={};L.forEach(function(w){cnt[w.cid]=(cnt[w.cid]||0)+1});
+    add='<p class="line mute" style="margin:4px 0">Загадай свое желание. Выбери сферу:</p>'+
+      '<div class="slist" id="slist">'+CONS.map(function(c){return '<button type="button" class="sph'+(c.id===open.id?' on':'')+'" data-c="'+c.id+'" style="--cc:'+c.color+'">'+esc(c.short)+(cnt[c.id]?'<b>'+cnt[c.id]+'</b>':'')+'</button>'}).join('')+'</div>'+
+      '<div class="chips sky-chips" id="chips">'+open.chips.map(function(t){return '<button type="button" class="chip" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>'+
+      '<div class="composer"><label for="wishIn">Я хочу...</label><div class="row"><input id="wishIn" maxlength="160" placeholder="напиши желание" autocomplete="off"><button class="send" id="addWish" aria-label="Зажечь">✦</button></div></div>';
+  }
+  var title=edit?'Сформулируй это желание очень точно':(n?'Теперь возьми каждую звезду и сформулируй желание очень точно':'Загадай до трех желаний на месяц');
   shell(
-    (n?'<div class="counter">'+n+'</div>':'')+
-    '<p class="hint'+(open?' sm':'')+'">'+esc(hint)+'</p>'+
-    '<div class="dock">'+
-      spheres+chips+
-      '<div class="composer">'+
-        '<label for="wishIn">Я хочу...</label><div class="row"><input id="wishIn" maxlength="160" placeholder="'+(open?'напиши желание':'сначала нажми созвездие')+'" autocomplete="off"'+(open?'':' disabled')+'><button class="send" id="addWish" aria-label="Добавить">✦</button></div>'+
-      '</div>'+
-      (n>=1?'<button class="go" id="goNext">'+(n>=3?'Дальше':'Этого пока достаточно')+'</button>':'')+
+    '<p class="hint">'+esc(title)+'</p>'+
+    '<div class="dock">'+(n?mine:'')+add+
+      (n&&!edit?'<button class="go" id="goNext">Дальше: квантовое желание</button>':'')+
     '</div>',
     'sky-sc'
   );
-  /* тап по пустому небу закрывает панель созвездия */
   document.querySelectorAll('#slist .sph').forEach(function(b){
     b.onclick=function(){P=ensure();P.wishMod.openCid=b.getAttribute('data-c');save(P);skyView()};
   });
-  if(open){
-    var inp=document.getElementById('wishIn');
+  document.querySelectorAll('.mylist .me').forEach(function(b){b.onclick=function(){P=ensure();P.wishMod.editId=b.getAttribute('data-e');save(P);skyView()}});
+  document.querySelectorAll('.mylist .mx').forEach(function(b){b.onclick=function(){
+    P=ensure();var id=b.getAttribute('data-x');
+    P.wishMod.wishes=(P.wishMod.wishes||[]).filter(function(w){return w.id!==id});
+    if(P.wishMod.editId===id)P.wishMod.editId=null;
+    save(P);skyView();
+  }});
+  var inp=document.getElementById('wishIn');
+  if(inp){
+    if(edit)inp.value=labelOf(edit);
     function add(){
       var t=(inp.value||'').trim(); if(!t)return;
       P=ensure();
+      if(edit){var w0=wishById(P,edit.id); if(w0){w0.text=t; w0.form=t;} P.wishMod.editId=null; P.wishMod.lastBorn=edit.id; save(P); skyView(); return}
+      if(liveWishes(P).filter(function(w){return !w.done}).length>=3)return;
       var w={id:uid(), text:t, raw:t, cid:open.id, horizon:'now', important:false, done:false, at:now()};
       P.wishMod.wishes.push(w);
-      P.wishMod.lastBorn=w.id;
+      P.wishMod.lastBorn=w.id; P.wishMod.wantOther=false;
       refreshLinks(P,w);
       save(P); skyView();
     }
@@ -471,11 +489,16 @@ function skyView(){
         document.querySelectorAll('#chips .chip').forEach(function(x){x.classList.toggle('on',x===b)});
       };
     });
-    setTimeout(function(){try{inp.focus()}catch(e){}},200);
+    if(edit)setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},200);
   }
   var nx=document.getElementById('goNext');
-  if(nx)nx.onclick=function(){setScene('compare')};
-  window.gBack=function(){return false};
+  if(nx)nx.onclick=function(){
+    P=ensure();
+    var ids=liveWishes(P).filter(function(w){return !w.done}).slice(0,3).map(function(w){return w.id});
+    P.wishMod.confirmed=ids; P.wishMod.pick=ids.slice(); P.wishMod.confirmedAt=now();
+    save(P); writeDirections(P); setScene('center');
+  };
+  window.gBack=function(){P=ensure();if(P.wishMod.editId){P.wishMod.editId=null;save(P);skyView();return true}setScene('invite');return true};
 }
 
 function compareView(){
@@ -644,13 +667,13 @@ function centerView(){
   var P=ensure();
   var lit=!!(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw));
   var txt=lit?(P.wishMod.big.text||P.wishMod.big.raw):'';
-  if(lit)clearStars(); else drawStars({faint:true, hideCaps:true, dim:true, pick:(P.wishMod.confirmed||[])});
+  drawStars({pick:(P.wishMod.confirmed||[])}); var mid=ringCenter();
   var starBtn=lit
-    ?('<p class="mute">Удерживай звезду в центре, пока круг не заполнится. Это заявка.</p><div class="declare-wrap"><button class="declare-btn" id="holdBtn" type="button"><span class="declare-fill"></span><span class="lbl">Заветное<small>удерживай</small></span></button></div>')
+    ?('<p class="mute">Удерживай звезду в центре, пока круг не заполнится. Это заявка.</p><div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="holdBtn" type="button"><span class="declare-fill"></span><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>удерживай</small></span></button></div>')
     :'';
   shell(
-    '<p class="hint">А теперь загадай самое заветное желание</p>'+
-    (lit?'<p class="wish-echo">«'+esc(txt)+'»</p>':'<p class="line mute">Напиши его внизу — и в центре неба зажжется большая звезда.</p>')+
+    '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
+    (lit?'<p class="wish-echo">«'+esc(txt)+'»</p>':'<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его, и в центре неба зажжется большая звезда.')+'</p>')+
     starBtn+
     (lit?'':'<div class="composer"><label for="btx">Я хочу...</label><div class="row"><input id="btx" maxlength="240" placeholder="самое заветное желание" autocomplete="off"><button class="send" id="ignite" aria-label="Зажечь">✦</button></div></div>')
   );
@@ -676,7 +699,7 @@ function centerView(){
       setScene('accepted');
     });
   }
-  window.gBack=function(){setScene('pick3');return true};
+  window.gBack=function(){setScene('sky');return true};
 }
 
 function acceptedView(){
