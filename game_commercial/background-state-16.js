@@ -84,7 +84,7 @@ function mount(box){
 
  var DP=root.GBGS16Deep,di=0;
  function leadName(){try{var r=E.calculate(draft.answers,{},{});var f=r.groups.protective.families.filter(function(x){return x.points>0})[0];return f?D.PROFILES[f.id].title:''}catch(e){return ''}}
- function deepStart(){if(!DP){followup();return}di=0;deep()}
+ function deepStart(){followup()}
  function deep(){
   stage='deep';var q=DP.Q[di],f=draft.followup||(draft.followup={}),sel=(f.deep=f.deep||{})[q.id]||[],ln=leadName();
   var h='<span class="tag">Разбор состояния · '+(di+1)+' из '+DP.Q.length+'</span><div class="bg16-kicker">Как это у тебя устроено</div>'+
@@ -99,12 +99,12 @@ function mount(box){
  function stratHtml(r){var g=r.groups&&r.groups.strategy;if(!g)return '';var f=g.families.filter(function(x){return x.points>0})[0];if(!f)return '';var p=D.PROFILES[f.id],to=r.stratTo&&r.stratTo[f.id];
   return '<section class="bg16-card"><h2>Как ты от этого защищаешься</h2><p><b>'+esc(p.title)+'.</b> '+esc(tx(p.summary))+'</p>'+(to&&D.PROFILES[to]?'<p>Это не само чувство, а способ не чувствовать его так остро. За этой защитой у тебя чаще всего стоит: <b>'+esc(D.PROFILES[to].title)+'</b>.</p>':'')+'</section>'}
  function deepHtml(r){
-  if(!DP)return '';var a=DP.analyze(r.followup&&r.followup.deep);if(!a.any)return '';var T=DP.T;
+  if(!DP||!DP.auto)return '';var ln0=r.groups.protective.leaders[0]||((r.groups.protective.families.filter(function(x){return x.points>0})[0]||{}).id),sg=r.groups.strategy&&r.groups.strategy.families.filter(function(x){return x.points>0})[0],a=DP.auto(ln0,sg&&sg.id);if(!a.any)return '';var T=DP.T;
   function lab(m,k){var v=T[m].c[k];return v?tx(v):''}
   function list(m){return a[m].map(function(k){return lab(m,k)}).filter(Boolean).join(', а еще ')}
   var ln=(r.groups.protective.leaders[0]||((r.groups.protective.families.filter(function(x){return x.points>0})[0]||{}).id)),lt=ln&&D.PROFILES[ln]?D.PROFILES[ln].title:'';
   var w=a.wish[0]&&T.wish.f[a.wish[0]],ro=list('ro'),hr=a.horney[0]&&T.horney.f[a.horney[0]];
-  var html='<section class="bg16-card bg16-deep"><h2>Как это у тебя устроено</h2><p class="bg16-muted">Это картина по семи методикам. Каждая строка показывает самый частый твой ответ.</p>';
+  var html='<section class="bg16-card bg16-deep"><h2>Как это у тебя устроено</h2><p class="bg16-muted">Картина собрана из твоих ответов в 21 ситуации и разложена по семи методикам.</p>';
   if(w||ro||hr)html+='<div class="bg16-formula">'+(lt?'<b>'+esc(lt)+'.</b> ':'')+'Когда ты '+esc(tx(w||'чего-то очень хочешь'))+(ro?', ты ждешь, '+esc(ro):'')+(hr?', и тогда '+esc(tx(hr)):'')+'.'+(a.beck[0]?' Первая мысль: '+esc(lab('beck',a.beck[0]))+'.':'')+(a.young[0]?' За этим стоит потребность: '+esc(lab('young',a.young[0]))+'.':'')+'</div>';
   ['beck','berne','wish','ro','horney','young','driver','adler','kohut'].forEach(function(m){var v=list(m);if(!v)return;var extra=m==='horney'&&a.horney[0]?'<p class="bg16-muted">По схема-терапии Янга этот способ справляться называется так: '+esc(T.horney.y[a.horney[0]])+'.</p>':'';html+='<div class="bg16-dl"><span>'+esc(tx(T[m].name))+'</span><b>'+esc(v)+'</b><p>'+esc(tx(T[m].x))+'</p><i>'+esc(T[m].src)+'</i>'+extra+'</div>'});
   return html+'</section>';
@@ -175,7 +175,7 @@ function mount(box){
   var skip=box.querySelector('#bg16Skip');if(skip)skip.onclick=function(){var qid=draft.order[step];draft.answers[qid]={primary:null,secondary:null,skipped:true};saveDraft();step++;if(step>=N)deepStart();else question();bg16Top()};
   var next=box.querySelector('#bg16Next');if(next)next.onclick=function(){var qid=draft.order[step],a=draft.answers[qid];if(!a||a.primary==null)return;step++;saveDraft();if(step>=N)deepStart();else question();bg16Top()};
   box.querySelectorAll('[data-bg16-follow]').forEach(function(b){b.onchange=function(){draft.followup[b.dataset.bg16Follow]=b.value;saveDraft()}});
-  var backQ=box.querySelector('#bg16BackToQuestions');if(backQ)backQ.onclick=function(){if(DP){di=DP.Q.length-1;deep()}else{step=N-1;question()}};
+  var backQ=box.querySelector('#bg16BackToQuestions');if(backQ)backQ.onclick=function(){step=N-1;question()};
   var finish=box.querySelector('#bg16Finish');if(finish)finish.onclick=function(){var r=E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});saveResult(r);result()};
   var cont=box.querySelector('#bg16Continue');if(cont)cont.onclick=function(){if(preview||retake){location.href='tasks.html'+(retake?'#skipped':'');return}if(root.GRoute&&GRoute.advance)location.href=GRoute.advance();else location.href='tasks.html'};
   var again=box.querySelector('#bg16Retake');if(again)again.onclick=function(){draft=freshDraft();step=0;saveDraft();intro()};

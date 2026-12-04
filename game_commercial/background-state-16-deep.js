@@ -24,5 +24,18 @@ var T={
 };
 function tally(sel,m,slot){var c={};Q.forEach(function(q){(sel[q.id]||[]).forEach(function(i){var o=q.o[i];if(!o)return;var k=null;if(q.m===m&&!slot)k=o[1];else if(q.m2===m)k=o[2];if(k)c[k]=(c[k]||0)+1})});var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]});if(!ks.length)return [];return ks.filter(function(k){return c[k]===c[ks[0]]}).slice(0,2)}
 function analyze(sel){sel=sel||{};var r={};Object.keys(T).forEach(function(m){r[m]=tally(sel,m)});r.berne=tally(sel,'berne',1);r.any=Object.keys(T).some(function(m){return r[m].length});return r}
-root.GBGS16Deep={Q:Q,T:T,analyze:analyze};
+var K=['beck','berne','wish','ro','horney','young','driver','adler','kohut'],MAP={
+ RZ:['fail','--','success','betray','away','safety','try','dream','ideal'],
+ TR:['world','--','safe','control','against','safety','strong','control','ideal'],
+ VN:['guilt','-+','close','judge','to','expression','please','useful','mirror'],
+ ST:['self','-+','close','judge','away','warmth','perfect','avoid','twin'],
+ OB:['others','+-','fair','use','against','warmth','please','useful','mirror'],
+ PU:['helpless','--','close','ignore','away','play','strong','dream','twin'],
+ OS:['others','-+','recog','ignore','to','warmth','try','superior','mirror'],
+ ND:['self','-+','success','judge','to','warmth','perfect','superior','mirror'],
+ OT:['self','-+','close','reject','to','warmth','please','useful','twin'],
+ MZ:['helpless','--','free','control','away','autonomy','hide','avoid','ideal']},
+ SH={DS:'away',SS:'to',SV:'to',SL:'against',YA:'against',PR:'against',SO:'away'};
+function auto(lead,strat){var m=MAP[lead];if(!m)return {any:false};var r={any:true};K.forEach(function(k,i){r[k]=[m[i]]});if(strat&&SH[strat])r.horney=[SH[strat]];return r}
+root.GBGS16Deep={Q:Q,T:T,analyze:analyze,auto:auto};
 })(typeof window!=='undefined'?window:globalThis);
