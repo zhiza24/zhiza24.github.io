@@ -90,7 +90,7 @@ function mount(box){
   h+='<div class="bg16-card"><b>Как ты восстанавливаешь силы</b><p class="bg16-muted">Это поможет подобрать задания именно под тебя.</p></div>';
   D.STYLE.forEach(function(q){h+='<div class="bg16-card"><b>'+esc(tx(q[1]))+'</b>'+radios(q[0],q[2].map(function(o){return o[0]}),f[q[0]])+'</div>'});
   h+='<div class="bg16-card"><b>Когда неприятное чувство все-таки приходит, сколько оно держится?</b>'+radios('recovery',D.FOLLOW.recovery,f.recovery)+'</div>'+
-   '<div class="bg16-card"><b>Как это обычно бывает?</b>'+radios('context',D.FOLLOW.context,f.context)+'</div>';
+   '<div class="bg16-card"><b>Насколько это неприятное чувство связано с реальными фактами?</b>'+radios('context',D.FOLLOW.context,f.context)+'</div>';
   shell('<span class="tag">Последняя часть</span><div class="bg16-kicker">Небольшая сверка</div><h1>Уточним картину</h1>'+h+
    '<div class="bg16-actions"><button type="button" id="bg16Finish">Собрать мою карту</button><button type="button" class="gh" id="bg16BackToQuestions">Назад к ситуациям</button></div><p class="bg16-muted">Любой вопрос можно оставить без ответа.</p>');
  }
