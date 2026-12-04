@@ -23,7 +23,7 @@ body.gsc-open .gsc-icon,body.gsc-first .gsc-icon,.gsc-icon[hidden]{opacity:0;poi
 .gsc-clip,.gsc-inner,.gsc-foot{transition:transform var(--sc-dur) var(--sc-ease);will-change:transform;backface-visibility:hidden}
 .gsc-clip{position:absolute;inset:0;overflow:hidden;z-index:0;transform:translate3d(0,calc(var(--gsc-closed-h) - 100%),0)}
 .gsc-inner{position:absolute;inset:0;transform:translate3d(0,calc(100% - var(--gsc-closed-h)),0)}
-.gsc-foot{position:absolute;left:0;right:0;bottom:0;height:var(--gsc-cap-bot);z-index:1;pointer-events:none;transform:translate3d(0,calc(var(--gsc-closed-h) - var(--gsc-h)),0)}
+.gsc-foot{position:absolute;left:0;right:0;bottom:0;height:var(--gsc-cap-bot);z-index:4;pointer-events:none;transform:translate3d(0,calc(var(--gsc-closed-h) - var(--gsc-h)),0)}
 .gsc-ov.on .gsc-clip,.gsc-ov.on .gsc-inner,.gsc-ov.on .gsc-foot{transform:translate3d(0,0,0)}
 .gsc-art{position:absolute;inset:0;pointer-events:none}
 .gsc-top{position:absolute;left:0;top:0;width:100%;height:auto;display:block;z-index:1}
