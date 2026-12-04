@@ -5,7 +5,20 @@
 var T=window.GTESTS, G=window.GTests;if(!T||!T.ld||!G)return;
 var D=T.ld, Q={};(D.q||[]).forEach(function(x){Q[x.id]=x});
 var ME={};(D.sg.mechs||[]).forEach(function(m){ME[m.id]=m});
-var ED=2, MOD='desireLab', KEY=null;
+var ED=3, MOD='desireLab', KEY=null;
+var BGS=[['NT','Со мной что-то не так','«Во мне какой-то изъян. Со мной что-то не так»'],['RZ','Разочарование','«Все равно будет не так, как я {хотел|хотела}»'],['ZH','Жертва','«Все виноваты, а я страдаю. Мне всегда достается меньше»'],['SR','Страх','«Угроза отовсюду. Расслабиться нельзя»'],['ZS','{Должен|Должна} заслужить','«Меня любят, только пока я {хороший|хорошая} и {полезный|полезная}»'],['TI','Все должно быть по-моему','«Пусть подстраиваются под меня, иначе все развалится»']];
+function bgLead(){try{var P=G.load();return ((P.backgroundProfile.backgroundState.groups.protective||{}).leaders)||[]}catch(e){return []}}
+function wishDirs(){try{var P=G.load();return ((P.tracker&&P.tracker.directions)||[]).map(function(d){return typeof d==='string'?{id:d,text:d}:{id:d.id||d.text,text:d.text||d.t||''}}).filter(function(d){return d.text})}catch(e){return []}}
+(function(){
+ var L=bgLead(),list=BGS.slice().sort(function(a,b){return (L.indexOf(b[0])>=0)-(L.indexOf(a[0])>=0)});
+ Q.LDW={id:'LDW',t:'Какое из твоих желаний исследуем сейчас?',kind:'one',o:wishDirs().map(function(d,i){return [String(i+1),d.text]})};
+ Q.LDC={id:'LDC',t:'Если ради этого желания придется многое поменять в этой сфере и отказаться от части того, что есть сейчас, ты {готов|готова} к таким переменам?',kind:'one',o:[['1','Да, {готов|готова} к серьезным переменам'],['2','К части перемен {готов|готова}, но не ко всем'],['3','Хочу получить это, ничего не меняя'],['4','Пока не знаю']]};
+ Q.LDS={id:'LDS',t:'Когда ты думаешь об этом желании или когда не получается, что звучит внутри чаще всего?',kind:'one',o:list.map(function(x){return [x[0],x[2]]}).concat([['calm','Ничего такого, внутри спокойно']])};
+ Q.LDF={id:'LDF',t:'Сколько внимания ты реально {готов|готова} уделять этому желанию?',kind:'one',o:[['day','Каждый день, хотя бы одно маленькое целевое действие'],['week','Несколько раз в неделю'],['no','Пока не {готов|готова}: поставить желание на паузу']]};
+ D.stages=[{id:'s1',name:'Твое желание',lead:'Начнем с самого желания: какое из выбранных исследуем и как ты поймешь, что получил{|а} результат.',qs:[wishDirs().length?'LDW':'LD01','LD05','LD06']},
+  {id:'s2',name:'Что держит',lead:'Теперь посмотрим, что меняется вместе с этим желанием, что хорошего сохраняется, пока все остается как есть, и какое состояние включается.\n\nЭто не значит, что желание неправильное. Нам важно увидеть всю картину.',qs:['LD13','LD14','LDC','LD15','LDS']},
+  {id:'s3',name:'Готовность',lead:'',qs:['LDF']}];
+})();
 
 function load(){return G.load()}
 function persist(P){return G.persist(P)}
@@ -64,7 +77,7 @@ function showAns(ans,id){
 
 function isOldAns(ans){
  if(!ans||typeof ans!=='object')return true;
- if(ans.LD18!=null||ans.LD17!=null||ans.LD16!=null)return false;
+ if(ans.LD18!=null||ans.LD17!=null||ans.LD16!=null||ans.LDF!=null||ans.LDW!=null||ans.LDS!=null)return false;
  for(var k in ans){if(/^SG\d+/.test(k))return false}
  return true;
 }
@@ -225,77 +238,47 @@ function buildNew(ans,meta){
  out.top=(out.desire||'Исследование желания')+(cl?'; '+cl.t:'');
  if(out.step)out.desireStep=out.step;
 
- var F=D.final,html='',i;
+ var F=D.final,html='',i,GX=function(t){return String(t).replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,m,w){return fem()?w:m})};
+ var dirs=wishDirs(),wi=+ans.LDW||0;
+ if(wi&&dirs[wi-1]){out.desire=dirs[wi-1].text;out.wishId=dirs[wi-1].id}
+ var lead=bgLead(),st=ans.LDS,stx=BGS.filter(function(x){return x[0]===st})[0];
+ out.state=stx?{id:st,name:GX(stx[1]),lead:lead.indexOf(st)>=0}:null;
+ out.change=txt(ans.LD05)||null;
+ out.readyChange=ans.LDC||null; out.freq=ans.LDF||null; out.paused=ans.LDF==='no';
+ out.top=(out.desire||'Исследование желания');
  html+='<span class="tag">Точка Б</span><span class="tag">Лабиринт желаний</span>';
- html+='<div class="al">Моя карта желания</div><div class="aq">'+h(F.title)+'</div>';
- g(F.lead).split('\n').forEach(function(p){if(p.trim())html+=P_(esc(p.trim()))});
-
- /* 1 */
- html+='<div class="ar-blk"><h3>'+esc(F.sec[0])+'</h3>';
- html+=row('Исходная формулировка',out.desire||showAns(ans,'LD01'));
- html+=row('Сфера жизни',out.sphere);
- html+=row('Уточненный результат',out.result||showAns(ans,'LD03'));
- html+=row('Образ желаемой жизни',out.image);
- html+=row('Критерий изменения',out.change||showAns(ans,'LD05'));
- html+=row('Уровень ясности',cl?cl.n+' из 10 — '+cl.t:showAns(ans,'LD06'));
+ html+='<div class="al">Моя карта желания</div><div class="aq">'+h(out.desire||'Мое желание')+'</div>';
+ html+='<div class="ar-blk"><h3>Твое желание</h3>';
+ html+=row('Желание',out.desire||showAns(ans,'LD01'));
+ html+=row('Как пойму, что получил{|а} результат',out.change||showAns(ans,'LD05'));
+ html+=row('Ясность',cl?cl.n+' из 10, '+cl.t:showAns(ans,'LD06'));
  html+='</div>';
-
- /* 2 */
- html+='<div class="ar-blk"><h3>'+esc(F.sec[1])+'</h3>';
- html+=row('Почему это важно',showAns(ans,'LD07'));
- html+=row('Ожидаемые состояния',showAns(ans,'LD08'));
- html+=row('Связанные потребности',showAns(ans,'LD09'));
- html+=row('Связанные ориентиры',showAns(ans,'LD10'));
- var vals=savedValues(),sel=arr(ans.LD10).map(function(c){return lab('LD10',c).replace(/\.$/,'')}).filter(function(x){return x&&x!=='Пока не знаю'&&x!=='Другое'});
- var hit=sel.filter(function(x){return vals.some(function(v){return String(v).toLowerCase()===x.toLowerCase()||String(v).toLowerCase().indexOf(x.toLowerCase())>=0||x.toLowerCase().indexOf(String(v).toLowerCase())>=0})});
- if(hit.length)html+='<p class="ar-ctx">С твоими уже выбранными ориентирами игры совпадают: '+esc(hit.join(', '))+'. Это совпадение, а не замена твоего ответа.</p>';
- html+=row('Откуда знакомо желание',showAns(ans,'LD11'));
- html+=row('Если никто не узнает',showAns(ans,'LD12'));
- html+='</div>';
-
- /* 3 */
- html+='<div class="ar-blk"><h3>'+esc(F.sec[2])+'</h3>';
- if(!(out.mechs||[]).length){
-  if(act.mode==='none')html+='<p>По твоим ответам важное в привычном положении пока не видно. Это тоже наблюдение, а не ошибка прохождения.</p>';
-  else if(act.mode==='skip'||act.mode==='unk')html+='<p>Этот блок ты {решил|решила} не проходить сейчас. Отсутствие ответов не считается отрицательным результатом.</p>'.replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,m,w){return fem()?w:m});
-  else html+='<p>Дополнительные вопросы этого блока не открывались или остались без расчета.</p>';
- }else{
-  out.mechs.forEach(function(r){
-   html+='<div class="ar-blk" style="padding-left:0"><h3 style="text-transform:none;letter-spacing:0;font:700 18px Manrope">'+esc(r.name)+'</h3>';
-   if(r.score!=null)html+='<p><b>Показатель:</b> '+esc(String(r.score))+' из 4 — '+esc(r.level)+'</p>';
-   else html+='<p><b>Показатель:</b> '+esc(r.level)+'</p>';
-   html+=typ('Мой ответ', '<ul class="gt-sum">'+r.items.map(function(it){return '<li>'+esc(it.t)+' — '+esc(it.a)+'</li>'}).join('')+'</ul>');
-   if(r.score!=null)html+=typ('Расчет системы','<p>Среднее по валидным ответам (не менее двух из трех). «Не могу определить» и пропуски в расчет не входят и не равны нулю.</p>');
-   if(r.high)html+=typ('Гипотеза для исследования',P_(esc(g(r.high)))+'<p class="ld-hyp">'+esc(F.hypTag)+'</p>');
-   html+='</div>';
-  });
- }
- if(out.untested&&out.untested.length)html+='<p class="ar-ctx">Непроверенные гипотезы, которые пока не исследовались: '+esc(out.untested.join(', '))+'. Они не считаются установленным фактом.</p>';
- html+='</div>';
-
- /* 4 */
- html+='<div class="ar-blk"><h3>'+esc(F.sec[3])+'</h3>';
+ html+='<div class="ar-blk"><h3>Что держит</h3>';
  html+=row('Что может стать сложнее',showAns(ans,'LD13'));
  html+=row('Что труднее отпустить',showAns(ans,'LD14'));
- html+=row('Что сохраняется, пока ничего не меняется',showAns(ans,'LD15'));
- var k1=mid1Key(ans),k2=mid2Key(ans);
- if(k2==='outer')html+='<p>Ты {заметил|заметила} возможное влияние внешних ожиданий. Это повод для исследования, а не метка, что желание чужое.</p>'.replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,m,w){return fem()?w:m});
+ html+=row('Готовность к переменам',showAns(ans,'LDC'));
+ html+=row('Что хорошего сохраняется, пока все как есть',showAns(ans,'LD15'));
+ if(out.state){
+  html+=row('Что включается',out.state.name);
+  html+='<p class="ar-ctx">'+esc(out.state.lead?'Это совпадает с твоим ведущим фоновым состоянием. Значит, на это желание включается привычный режим. Когда замечаешь его, можно спокойно вернуться к маленькому шагу.':'Это состояние включается именно на это желание. Когда замечаешь его, можно спокойно вернуться к маленькому шагу.')+'</p>';
+ }else if(st==='calm')html+=row('Что включается','Внутри спокойно');
  html+='</div>';
-
- /* 5 */
- html+='<div class="ar-blk"><h3>'+esc(F.sec[4])+'</h3>';
- html+=row('Что затрудняет движение',showAns(ans,'LD16'));
- html+=row('Какую цену ты {готов|готова} учитывать',showAns(ans,'LD17'));
- var prac=arr(ans.LD16).filter(function(c){return ['1','2','3','4','5','6','7','8'].indexOf(c)>=0});
- if(prac.length)html+='<p>Отмеченные ограничения ресурсов, информации, навыков или условий не объявляются внутренним сопротивлением.</p>';
+ html+='<div class="ar-blk"><h3>Что дает привычное положение</h3>';
+ if(!(out.mechs||[]).length){
+  if(act.mode==='none')html+='<p>По твоим ответам важное в привычном положении пока не видно. Это тоже наблюдение.</p>';
+  else html+='<p>Дополнительные вопросы этого блока не открывались.</p>';
+ }else{
+  out.mechs.forEach(function(r){
+   html+='<p><b>'+esc(r.name)+':</b> '+esc(r.score!=null?r.score+' из 4, '+r.level:r.level)+'</p>';
+   if(r.high)html+='<p class="ar-ctx">'+esc(g(r.high))+'</p>';
+  });
+ }
  html+='</div>';
-
- /* 6 */
- html+='<div class="ar-blk"><h3>'+esc(F.sec[5])+'</h3>';
- if(out.step)html+='<p class="ar-pt">'+esc(out.step)+'</p><p class="ar-ctx">Это исследовательский шаг, а не обязательство и не цель следующего этапа пути.</p>';
- else html+='<p>'+esc(g(F.noStep))+'</p>';
+ html+='<div class="ar-blk"><h3>Готовность</h3>';
+ html+=row('Внимание желанию',showAns(ans,'LDF'));
+ html+='<p class="ar-ctx">'+esc(out.paused?'Желание стоит на паузе. Вернуть его можно в Небе желаний, когда захочется.':'Желание идет в трекер: там оно разложится на маленькие целевые шаги.')+'</p>';
  html+='</div>';
-
+ html=GX(html);
  var own=txt(ans._own)||txt(meta.own);
  html+='<div class="ld-own ar-blk"><h3>'+h(F.own)+'</h3><p class="ar-ctx">'+h(F.ownPh)+'</p>';
  html+='<textarea class="ar-ta" id="ldOwn" rows="3" maxlength="600" placeholder="'+esc(g(F.ownPh))+'">'+(own?esc(own):'')+'</textarea>';
@@ -303,15 +286,15 @@ function buildNew(ans,meta){
 
  var sgAns=[];
  (D.sg.mechs||[]).forEach(function(m){m.ids.forEach(function(id){if(ans[id]!=null){var a=ans[id],tx=a==='dk'?D.sg.dk:a==='skip'?'Пропущено':(typeof a==='number'?a+' — '+(((D.sg.scale.filter(function(x){return x[0]===a})[0]||[])[1])||a):String(a));sgAns.push(id+'. '+m.q[id]+' — '+tx)}})});
- var answers=D.q.map(function(q){return q.id+'. '+g(q.t)+' — '+showAns(ans,q.id)}).concat(sgAns);
+ var answers=pathOf(ans).filter(function(id){return Q[id]&&ans[id]!=null}).map(function(id){return GX(g(Q[id].t))+' — '+GX(showAns(ans,id))}).concat(sgAns);
 
  var diary={
   id:'test_lab_d',
   step:'slot.html?id=lab_d',
   title:'Моя карта желания',
   passed:'Лабиринт желаний',
-  lead:(out.desire||'Исследование желания')+(cl?'. Ясность: '+cl.n+' из 10 — '+cl.t:''),
-  insight:g(F.title),
+  lead:(out.desire||'Исследование желания')+(out.state?'. Включается: '+out.state.name:'')+(out.paused?'. На паузе':''),
+  insight:out.desire||'',
   insightMore:html.replace(/<textarea[\s\S]*$/,'') /* not used */,
   answers:answers
  };
@@ -365,7 +348,7 @@ function build(ans,meta){
 
 /* ---------- маршрут экранов ---------- */
 function pathOf(ans){
- var L=['intro','g1','LD01','LD02','LD03','LD04','LD05','LD06','m1','g2','LD07','LD08','LD09','LD10','LD11','LD12','m2','g3','LD13','LD14','LD15','LD16','LD17','LD18','m3'];
+ var L=['intro','g1'].concat(D.stages[0].qs,['g2'],D.stages[1].qs);
  var act=activeMechs(ans);
  if(act.ask&&act.mode==='none')L.push('sgNone');
  else if(act.ask&&act.mode==='unk')L.push('sgUnk');
@@ -376,13 +359,13 @@ function pathOf(ans){
    (ME[mid].ids||[]).forEach(function(id){L.push(id)});
   });
  }
- L.push('done');
+ L.push('LDF');L.push('done');
  return L;
 }
 function stageOf(id){
- if(/^(g1|LD0[1-6]|m1)$/.test(id))return D.stages[0];
- if(/^(g2|LD0[7-9]|LD1[0-2]|m2)$/.test(id))return D.stages[1];
- if(/^(g3|LD1[3-8]|m3)$/.test(id))return D.stages[2];
+ if(/^(g1|LDW|LD0[1-6])$/.test(id))return D.stages[0];
+ if(/^(g2|LDC|LDS|LD1[3-5])$/.test(id))return D.stages[1];
+ if(id==='LDF')return D.stages[2];
  if(/^sg|SG/.test(id))return {name:D.sg.partName,id:'sg'};
  return null;
 }
@@ -453,6 +436,7 @@ function mountLab(box){
    if(!preview()){
     var P=load();delete P.desireLabDraft;persist(P);
     G.store('lab_d',built.res,built.log);
+    try{var R=built.res,P2=load();if(R.paused&&R.wishId&&P2.tracker){P2.tracker.directions=(P2.tracker.directions||[]).filter(function(d){return (d.id||d)!==R.wishId});var W=P2.wishMod;if(W){(W.wishes||[]).forEach(function(w){if(w.id===R.wishId)w.paused=true});W.confirmed=(W.confirmed||[]).filter(function(x){return x!==R.wishId})}persist(P2)}}catch(e){}
    }
    G.result(box,'lab_d',built,startFresh);
   }
