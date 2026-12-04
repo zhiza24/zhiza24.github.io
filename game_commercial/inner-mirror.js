@@ -193,13 +193,106 @@ function card(x,idx,interactive){
  return '<article class="im-card"><div class="im-card-k">'+esc(x.domain||'Отражение')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p>'+
  (interactive?'<div class="im-feedback" data-idx="'+idx+'"><b>Узнаешь это в своем опыте?</b><div class="im-actions"><button data-v="yes">Да, узнаю</button><button data-v="part">Отчасти</button><button data-v="no">Нет, не так</button><button data-v="later">Пока не знаю</button></div></div>':'')+'</article>';
 }
+/* Зазеркалье 05.12.2026: пять зеркал по исследованиям коммерческого маршрута, нити между ними и итог. */
+var MH_KM={SR:'Мир иногда кажется местом, где надо быть начеку: что-то может пойти не так.',NT:'Когда что-то идет не так, первым делом хочется искать причину в себе.',ZS:'Кажется, что хорошее отношение надо заработать: стараться, быть удобн{ым|ой} и полезн{ым|ой}.',RZ:'Ты многого ждешь от мира и людей, и когда ожидания не сбываются, внутри гаснет.',ZH:'Когда тебя не замечают или поступают несправедливо, это надолго отзывается обидой.'};
+var MH_KMLAB={OK:'Спокойная реакция',SR:'Тревога и страх',NT:'Стыд',ZS:'Вина',RZ:'Разочарование',ZH:'Обида'};
+var MH_LINK={ZS:['love','good','approval','pleasant'],SR:['safety','chief','ideal','busy'],NT:['ideal','approval','closed','pleasant'],ZH:['alone','good','closed','peace'],RZ:['disconnect','closed','busy','alone'],TI:['chief','safety','ideal']};
+function mhLow(s){s=String(s||'');return s.charAt(0).toLowerCase()+s.slice(1)}
+function mhArr(x){return Array.isArray(x)?x:[]}
+function hallData(P){
+ var g=genderText,M=[],T=[],mod=function(k){return P[k]||(P.modules&&P.modules[k]&&P.modules[k].result)||null};
+ /* 1. Кривой Мир */
+ var fs=P.firstSet&&P.firstSet.framework==='ideal_distorted_world'?P.firstSet:null,m1={id:'world',icon:'◐',title:'Как ты видишь мир',src:'Идеальный Кривой Мир'};
+ if(fs){var sl=mhArr(fs.stateLead),ok=+fs.okCount||0,n=+fs.answered||0;m1.lit=true;m1.lead=sl;
+  m1.key=sl.length?sl.map(function(x){return MH_KMLAB[x]}).join(', '):'Спокойный взгляд';
+  m1.strong=sl.length?g(MH_KM[sl[0]]||''):'Ни одно тревожное чувство не выделилось: в целом ты смотришь на мир спокойно.';
+  m1.also=sl.length>1?'Рядом звучит и другое: '+mhLow(g(MH_KM[sl[1]]||'')):'';
+  m1.support=ok?g('И при этом в '+ok+' из '+n+' историй ты {выбрал|выбрала} спокойную реакцию: у тебя уже есть опыт видеть мир безопасным.'):'Спокойный взгляд на мир пока только складывается, и путь поможет его укрепить.'}
+ M.push(m1);
+ /* 2. Колесо */
+ var wt=mod('wheelTest'),sp=wt?mhArr(wt.spheres).filter(function(s){return s.average!=null&&mhArr(s.ratings).some(function(r){return r>0})}):[],m2={id:'wheel',icon:'◎',title:'Твоя жизнь по сферам',src:'Колесо жизни'};
+ if(sp.length){var all=mhArr(wt.spheres),srt=sp.slice().sort(function(a,b){return a.average-b.average}),lo=srt[0],hi=srt[srt.length-1],nm=function(s){return String(s.name).replace(/\//g,', ')};
+  m2.lit=true;m2.low=nm(lo);m2.key='Просит сил: '+nm(lo);
+  m2.strong='Больше всего сил сейчас просит сфера «'+nm(lo)+'».';
+  var iv=Array.isArray(P.wheel)?P.wheel:[],bd=null;all.forEach(function(s,i){if(s.average==null||iv[i]==null)return;var d=(+iv[i])-s.average;if(Math.abs(d)>=2&&(!bd||Math.abs(d)>Math.abs(bd.d)))bd={s:s,d:d}});
+  m2.also=bd?(bd.d>0?'Интуитивно сфера «'+nm(bd.s)+'» казалась крепче, чем показали вопросы.':'Сфера «'+nm(bd.s)+'» после вопросов оказалась крепче, чем казалось на первый взгляд.'):'Твой первый взгляд на сферы почти совпал с тем, что показали вопросы.';
+  var pr=all.filter(function(s){return s.attitude==='improve'&&s.term==='month'}).map(nm);m2.prio=pr[0]||m2.low;
+  m2.support='Крепче всего держится «'+nm(hi)+'»: это твой ресурс, на него можно опираться.'+(pr.length?' Ближайший месяц ты хочешь уделить сфере «'+pr.slice(0,2).join('» и «')+'».':'')}
+ M.push(m2);
+ /* 3. Диалог */
+ var d=mod('dialog'),m3={id:'choice',icon:'⚖',title:'Кто сейчас выбирает',src:'Диалог Эго и Самости'};
+ if(d&&(+d.ego||+d.self)){var e=+d.ego||0,s=+d.self||0,t=e+s;m3.lit=true;m3.ego=e>s;
+  m3.key=s>e?'Чаще выбирает Самость':e>s?'Чаще выбирает привычка':'Поровну';
+  m3.strong=s>e?g('В большинстве ситуаций ты {выбирал|выбирала} из своего настоящего желания, а не по привычке.'):e>s?'Пока чаще выбирает привычка: так, как принято, безопасно или удобно другим.':'Привычка и собственное желание пока звучат в тебе почти поровну.';
+  m3.also='Эго здесь не враг: оно защищает и помогает не рисковать. Самость знает, чего ты хочешь на самом деле.';
+  m3.support=s?g('В '+s+' из '+t+' ситуаций ты уже {выбрал|выбрала} по-своему: это и есть голос Самости, и его можно делать громче.'):'Голос Самости пока тихий, и путь поможет его услышать.'}
+ M.push(m3);
+ /* 4. Фоновое состояние */
+ var bp=mod('backgroundProfile'),bs=bp&&bp.backgroundState,PR=(window.GBGS16&&GBGS16.PROFILES)||{},m4={id:'state',icon:'✦',title:'Твое внутреннее состояние',src:'Ведущее фоновое состояние'};
+ if(bs&&bs.groups){var pg=bs.groups.protective||{},fam=mhArr(pg.families).filter(function(f){return f.points>0&&PR[f.id]}).sort(function(a,b){return b.points-a.points}),ld=mhArr(pg.leaders).filter(function(x){return PR[x]});if(!ld.length&&fam[0])ld=[fam[0].id];
+  if(ld.length){var L=PR[ld[0]],rest=fam.filter(function(f){return ld.indexOf(f.id)<0}).slice(0,2);m4.lit=true;m4.lead=ld[0];m4.title2=g(L.title);m4.key='«'+g(L.title)+'»';
+   m4.strong='Чаще всего ты приходишь в состояние «'+g(L.title)+'». '+g(L.summary||'');
+   m4.also=rest.length?'Иногда к нему ведут и другие состояния: «'+rest.map(function(f){return g(PR[f.id].title)}).join('» и «')+'».':'';
+   var rg=bs.groups.resource||{},rf=mhArr(rg.leaders)[0]||(mhArr(rg.families).filter(function(f){return f.points>0}).sort(function(a,b){return b.points-a.points})[0]||{}).id;
+   m4.support=rf&&PR[rf]?'Твоя опора: «'+g(PR[rf].title)+'». '+g(PR[rf].summary||''):'Опорные состояния у тебя тоже есть, и путь поможет их укрепить.';m4.res=rf&&PR[rf]?g(PR[rf].title):''}}
+ M.push(m4);
+ /* 5. Тень и опора */
+ var bw=mod('betrayWheel')||(P.betray&&P.betray.sectors?P.betray:null),TX=(window.GBW&&GBW.TX)||{},gf=function(x){return g(x)},m5={id:'shadow',icon:'☯',title:'Тень и опора',src:'Круг тени и опоры'};
+ if(bw&&mhArr(bw.sectors).length){var bad=[],good=[];bw.sectors.forEach(function(sc){mhArr(sc.forms).forEach(function(f){var t=TX[f.id];if(!t||!f.answered)return;if(f.shadow.score>=50)bad.push({id:f.id,v:f.shadow.score,t:t});if(f.support.score>=50)good.push({id:f.id,v:f.support.score,t:t,title:f.support.title})})});
+  bad.sort(function(a,b){return b.v-a.v});good.sort(function(a,b){return b.v-a.v});m5.lit=true;m5.bad=bad;m5.good=good;
+  m5.key=good.length?'Опора: '+mhLow(good[0].title):'Опоры складываются';
+  m5.strong=bad.length?gf(bad[0].t[0]):'Мест, где ты привычно отодвигаешь себя, почти нет.';
+  m5.also=bad.length>1?'Похоже звучит и это: '+mhLow(gf(bad[1].t[0])):'';
+  m5.support=good.length?gf(good[0].t[1])+(good[1]?' '+gf(good[1].t[1]):''):'Опоры пока только складываются, и путь поможет их укрепить.';
+  m5.step=bad.length?bad[0].t[2]:''}
+ M.push(m5);
+ /* Нити */
+ if(m1.lit&&m4.lit){var com=mhArr(m1.lead).filter(function(x){return x===m4.lead||(bs.groups.protective.families||[]).some(function(f){return f.id===x&&f.points>0})})[0];
+  if(com)T.push({a:0,b:3,title:'Детство и сегодня',text:'Чувство «'+MH_KMLAB[com].toLowerCase()+'» из детских историй и сегодня звучит внутри, в состоянии «'+g(PR[com].title)+'». Это одна нить: старая настройка когда-то помогала тебе защищаться и до сих пор включается сама.'})}
+ if(m4.lit&&m5.lit&&m5.bad.length){var hit=m5.bad.filter(function(b){return mhArr(MH_LINK[m4.lead]).indexOf(b.id)>=0})[0];
+  if(hit)T.push({a:3,b:4,title:'Состояние и поступки',text:'Состояние «'+m4.title2+'» видно и в поступках: '+mhLow(g(hit.t[0]))})}
+ if(m3.lit&&m5.lit){if(m3.ego&&m5.step)T.push({a:2,b:4,title:'Где решает привычка',text:'Там, где выбирает привычка, ты чаще отодвигаешь себя. Каждый выбор «по-своему» укрепляет опору, например: '+g(m5.step)+'.'});
+  else if(!m3.ego&&m5.good.length)T.push({a:2,b:4,title:'Голос Самости',text:'Твоя Самость уже часто выбирает сама, и в Круге это видно как опора: '+mhLow(g(m5.good[0].t[1]))})}
+ if(m2.lit&&m4.lit)T.push({a:1,b:3,title:'Куда уходят силы',text:'Сфера «'+m2.low+'» сейчас просит больше всего сил. Посмотри, не там ли чаще всего включается «'+m4.title2+'»: так внутреннее состояние может забирать энергию.'});
+ /* Итог */
+ var sum=[];if(m4.lit)sum.push('Сейчас в тебе сильнее всего звучит «'+m4.title2+'».');
+ if(m4.res)sum.push('Опора, на которую можно встать: «'+m4.res+'».');else if(m5.lit&&m5.good.length)sum.push('Опора, на которую можно встать: '+mhLow(m5.good[0].title)+'.');
+ if(m5.step)sum.push('С чего можно начать: '+g(m5.step)+'.');
+ if(m2.lit)sum.push('А сфера «'+m2.prio+'» станет местом, где ты увидишь первые перемены.');
+ return {mirrors:M,threads:T,summary:sum.join(' ')||'Когда ты пройдешь исследования, здесь сложится твоя общая картина.'};
+}
+function hallHtml(H,open){
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var pane=function(m){if(!m)return '';if(!m.lit)return '<div class="mh-pane"><h2>'+esc(m.title)+'</h2><p>Это зеркало откроется, когда ты пройдешь «'+esc(m.src)+'».</p></div>';
+  return '<div class="mh-pane"><div class="mh-src">'+esc(m.src)+'</div><h2>'+esc(m.title)+'</h2><p class="mh-strong">'+esc(m.strong)+'</p>'+(m.also?'<p>'+esc(m.also)+'</p>':'')+'<div class="mh-sup"><b>Твоя опора</b><p>'+esc(m.support)+'</p></div></div>'};
+ var cur=H.mirrors[open],menu=H.mirrors.map(function(m,i){return '<button type="button" class="mh-b'+(i===open?' on':'')+(m.lit?'':' off')+'" data-mir="'+i+'"><span class="mh-ic">'+m.icon+'</span><span class="mh-tx"><b>'+esc(m.title)+'</b><small>'+esc(m.lit?m.key:'пока не пройдено')+'</small></span></button>'+(i===open?'<div class="mh-inl">'+pane(m)+'</div>':'')}).join('');
+ var th=H.threads.length?'<section class="mh-threads"><h2>Нити между зеркалами</h2>'+H.threads.map(function(t){return '<div class="mh-th"><div class="mh-th-l"><span>'+esc(H.mirrors[t.a].title)+'</span><i></i><span>'+esc(H.mirrors[t.b].title)+'</span></div><b>'+esc(t.title)+'</b><p>'+esc(t.text)+'</p></div>'}).join('')+'</section>':'';
+ return '<span class="tag">Зазеркалье</span><h1>Зазеркалье</h1><p class="mh-hint">Каждое зеркало показало одну сторону тебя. Нажми на зеркало, чтобы увидеть, что оно отразило.</p><div class="mh-grid"><div class="mh-menu">'+menu+'</div><div class="mh-side">'+pane(cur)+'</div></div>'+th+'<section class="mh-sum"><h2>Главное, что показало Зазеркалье</h2><p>'+esc(H.summary)+'</p></section><button class="next" id="imFinish">Сохранить в дневник</button>';
+}
+function hallStatic(H){
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ return '<span class="tag">Зазеркалье</span><h1>Твое Зазеркалье</h1><p class="im-saved">Картина сохранена в дневнике.</p>'+H.mirrors.filter(function(m){return m.lit}).map(function(m){return '<div class="mh-pane" style="margin:12px 0;text-align:left"><div class="mh-src">'+m.icon+' '+esc(m.src)+'</div><h2>'+esc(m.title)+'</h2><p class="mh-strong">'+esc(m.strong)+'</p>'+(m.also?'<p>'+esc(m.also)+'</p>':'')+'<div class="mh-sup"><b>Твоя опора</b><p>'+esc(m.support)+'</p></div></div>'}).join('')+'<section class="mh-sum"><h2>Главное</h2><p>'+esc(H.summary)+'</p></section>';
+}
+function hallCss(){if(document.getElementById('mh-css'))return;var s=document.createElement('style');s.id='mh-css';s.textContent=
+'.mh-hint{color:#e9d9b8;font-size:17px;line-height:1.5}.mh-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:16px 0;text-align:left}.mh-side{display:none}'+
+'.mh-b{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;padding:14px 16px;border:1px solid #8a6a38;border-radius:16px;background:linear-gradient(135deg,#33261a,#16110c);color:#f6e8cc;text-align:left;cursor:pointer;box-shadow:0 0 0 rgba(246,199,104,0);transition:.2s}'+
+'.mh-b.on{border-color:#f6c768;background:linear-gradient(135deg,#4a3519,#1d150d);box-shadow:0 0 22px rgba(246,199,104,.35)}.mh-b.off{opacity:.55}'+
+'.mh-ic{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#1d140a;background:radial-gradient(circle at 35% 30%,#ffe7a8,#d98a2b);box-shadow:0 0 14px rgba(246,199,104,.55)}.mh-b.off .mh-ic{background:#5a4a35;box-shadow:none}'+
+'.mh-tx b{display:block;font:700 17px/1.3 Manrope,system-ui,sans-serif;color:#fff1d6}.mh-tx small{display:block;margin-top:3px;font-size:14px;color:#f0c879}'+
+'.mh-pane{padding:18px;border:1px solid #f6c768;border-radius:18px;background:linear-gradient(160deg,#2b2016,#120e0a);color:#f3e6cc;font-size:17px;line-height:1.55}.mh-inl .mh-pane{margin:-2px 0 14px}'+
+'.mh-pane h2{margin:4px 0 10px;font-size:21px;color:#ffe2a3}.mh-src{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#cfa560}.mh-strong{font-size:18px;color:#fff3dc}.mh-sup{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(120,185,149,.14);border:1px solid rgba(120,185,149,.5)}.mh-sup b{color:#a9e0bd;font-size:14px;letter-spacing:.08em;text-transform:uppercase}.mh-sup p{margin:6px 0 0}'+
+'.mh-threads,.mh-sum{margin:20px 0;text-align:left}.mh-threads h2,.mh-sum h2{color:#ffe2a3;font-size:21px;text-align:center}.mh-th{margin:12px 0;padding:16px;border-radius:16px;background:linear-gradient(160deg,#2b2016,#120e0a);border:1px solid #8a6a38;color:#f3e6cc;font-size:17px;line-height:1.55}'+
+'.mh-th-l{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:#f0c879;text-transform:uppercase;letter-spacing:.06em}.mh-th-l i{flex:1;height:2px;min-width:24px;background:linear-gradient(90deg,#f6c768,#d98a2b);box-shadow:0 0 8px #f6c768}.mh-th b{display:block;color:#fff1d6;font-size:18px;margin-bottom:4px}.mh-th p{margin:0}'+
+'.mh-sum{padding:18px;border-radius:18px;border:2px solid #f6c768;background:radial-gradient(circle at 50% 0,rgba(246,199,104,.2),transparent 70%),#171009;color:#fff3dc;font-size:18px;line-height:1.6;box-shadow:0 0 26px rgba(246,199,104,.25)}'+
+'@media(min-width:760px){.mh-grid{grid-template-columns:300px 1fr;align-items:start}.mh-side{display:block;position:sticky;top:12px}.mh-inl{display:none}}';
+document.head.appendChild(s)}
 function mount(box){
- var G=window.GTests;if(!G)return;G.css();var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0;
+ var G=window.GTests;if(!G)return;G.css();var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0,H=hallData(P),open=Math.max(0,H.mirrors.findIndex(function(m){return m.lit}));
  var existing=P.backgroundProfile;
- function intro(){return '<span class="tag">Зазеркалье</span><div class="im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall.jpg" alt="Зазеркалье"></div><div class="im-quote">«В каждом из нас живет несколько субличностей: одна старается, другая защищается, третья ищет опору. Каждое зеркало показало тебе одну из них. Здесь они сложатся в целую картину».</div></div><h1>Зазеркалье</h1><p>'+genderText('Ты уже {прошел|прошла} несколько исследований.')+' Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в зал</button>'}
+ function intro(){return '<span class="tag">Зазеркалье</span><div class="im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall.jpg" alt="Зазеркалье"></div><div class="im-quote">«В каждом из нас живет несколько субличностей: одна старается, другая защищается, третья ищет опору. Каждое зеркало показало тебе одну из них. Здесь они сложатся в целую картину».</div></div><h1>Зазеркалье</h1><p>'+genderText('Ты уже {прошел|прошла} несколько исследований.')+' Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в Зазеркалье</button>'}
  function sceneHtml(){
   var html='';
-  if(scene===0)html=intro();
+  if(scene===0)html=intro();else{hallCss();return hallHtml(H,open)}
   if(scene===1){
    html='<div class="im-stage"><div class="im-eyebrow">Первое отражение</div><h1>Пять сторон внутреннего мира</h1>'+mapSvg(data)+'<p>Пять зеркал собирают разные стороны твоей жизни: отношение к себе, восприятие мира, отношения, выбор и привычные правила.</p>';
    var groups=['Фоновое состояние','Адаптация','Картина мира','Реакции','Тень'];
@@ -330,7 +423,7 @@ function mount(box){
    data.stateModel=GStateEngine.evaluate(P);
    draw();
   }});
-  var f=box.querySelector('#imFinish');if(f)f.onclick=finish;
+  box.querySelectorAll('[data-mir]').forEach(function(b){b.onclick=function(){open=+b.dataset.mir;draw();if(window.innerWidth<760){var x=box.querySelector('.mh-b.on');if(x&&x.scrollIntoView)x.scrollIntoView({block:'start',behavior:'smooth'})}}});var f=box.querySelector('#imFinish');if(f)f.onclick=finishHall;
  }
  function persistStateModel(){
   if(!P.backgroundProfile||typeof P.backgroundProfile!=='object')P.backgroundProfile={};
@@ -347,6 +440,16 @@ function mount(box){
   var y=typeof window.scrollY==='number'?window.scrollY:0;
   box.innerHTML=sceneHtml();bind();
   if(typeof window.scrollTo==='function')window.scrollTo(0,y);
+ }
+
+ function finishHall(){
+  var rec={v:4,version:4,type:'synthesis',mirrors:H.mirrors.map(function(m){return {id:m.id,title:m.title,lit:!!m.lit,key:m.key||'',strong:m.strong||'',support:m.support||''}}),threads:H.threads,summary:H.summary,at:Date.now()};
+  var lines=H.mirrors.filter(function(m){return m.lit}).map(function(m){return m.title+': '+m.strong+' Опора: '+m.support});
+  if(H.threads.length)lines.push('Нити: '+H.threads.map(function(t){return t.title+' — '+t.text}).join('\n'));
+  var diary={id:'inner_mirror',title:'Зазеркалье',passed:'Зазеркалье',lead:H.summary,strong:H.threads.map(function(t){return t.title}).join('; '),insight:'',insightMore:lines.join('\n'),answers:[]};
+  hallCss();if(!preview)G.store('im',rec,'Зазеркалье: картина собрана');
+  var html=hallStatic(H);
+  G.result(box,'im',{html:html,diary:diary},function(){scene=0;draw()});
  }
  function finish(){
   var all=data.links.concat(data.tensions),rec={v:3,version:3,algoVersion:3,type:'synthesis',sources:data.sources,fragments:data.fragments,links:data.links,tensions:data.tensions,unknown:data.unknown,stateModel:data.stateModel||null,feedback:feedback,at:Date.now(),legacy:existing&&existing.answers?{answers:existing.answers,at:existing.at||null}:null};

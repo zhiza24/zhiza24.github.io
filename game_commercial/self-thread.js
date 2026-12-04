@@ -41,7 +41,7 @@ function insights(P){P=P||load();var out=[],D=P.diary||{};
  var ld=P.desireLab;if(ld&&ld.desire)out.push({src:'slot.html?id=lab_d',title:'Лабиринт желаний',text:short(ld.desire),kind:'own'});
  var dc=P.tracker&&P.tracker.declared;if(dc&&dc.text)out.push({src:'wish.html',title:'Главное желание',text:short(dc.text),kind:'own'});
  return out}
-function heroSum(P,cb){need([['GIMD','inner-mirror-data.js?v=im1'],['GBW','betraywheel.js?v=kr2'],['GHeroSum','hero-sum.js?v=hs1']],function(){var s=null;try{s=window.GHeroSum?GHeroSum.build(P):null}catch(e){}cb(s)})}
+function heroSum(P,cb){need([['GIMD','inner-mirror-data.js?v=im1'],['GBW','betraywheel.js?v=mh1'],['GHeroSum','hero-sum.js?v=hs1']],function(){var s=null;try{s=window.GHeroSum?GHeroSum.build(P):null}catch(e){}cb(s)})}
 function firstOwn(P){var I=((P.diary||{}).ins||[]).filter(function(e){return e&&e.x&&String(e.x).trim().length>3});return I.length?short(I[0].x,200):''}
 function dailyQuestion(P){return gx('Где ты сегодня был{|а} на своей стороне?',P)}
 
