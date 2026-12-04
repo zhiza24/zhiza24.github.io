@@ -48,7 +48,7 @@ function dailyQuestion(P){return gx('Где ты сегодня был{|а} на
 /* ---------- Вау-моменты маршрута: текст только из реальных ответов ---------- */
 function M(P){var name=String(P.name||'').trim(),f=fem(P);return {
  dialog_support:function(cb){var d=P.dialog;if(!d||!(d.self>0))return cb(null);var n=d.self+d.ego;
-  cb({kicker:'Первая опора',title:'Ты уже выбираешь',text:gx('В этих ситуациях ты уже выбирал{|а} по-своему, а не только по привычке.',P),sub:'Опору не нужно создавать с нуля. Ее можно замечать.'})},
+  cb({kicker:'Первая опора',title:'Ты уже выбираешь',text:gx('В этих ситуациях ты уже выбирал{|а} по-своему, а не только по привычке.',P),sub:'Опора у тебя уже есть. Важно ее замечать.'})},
  good_taken:function(cb){var q=P.dq;if(!q||q.accepted==null||!Array.isArray(q.answers)||!q.answers.length)return cb(null);var ok=q.answers.filter(Boolean).length,v=(q.voices||[])[0];if(!ok)return cb(null);
   cb({kicker:'Сначала опора',title:ok+' из '+q.answers.length,text:gx('Столько своего хорошего ты уже готов{|а} взять себе.',P),quote:v?'«'+v+'»':'',quoteAfter:true,sub:v?'Так звучал голос, который отнимал остальное. Это привычное объяснение, а не факт о тебе.':'Ты не отдал{|а} ни одного своего хорошего события. Это редкая опора.'})},
  portrait_link:function(cb){heroSum(P,function(s){if(!s||!s.good.length)return cb(null);

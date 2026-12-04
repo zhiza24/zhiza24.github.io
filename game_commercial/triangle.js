@@ -83,6 +83,7 @@ function css(){
   '.tri-img.fx-dark-soft .shDark{opacity:.75}.tri-img.fx-dark-soft .shSmoke{opacity:.7}.tri-img.fx-dark-soft .shHero{opacity:.65}'+
   '.tri-img.fx-light .glLight{opacity:1}.tri-img.fx-light .glHero{opacity:1}.tri-img.fx-light .dimLeft{opacity:.9}.tri-img.fx-light:after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,220,140,.45) 0%,rgba(255,200,100,.15) 40%,transparent 70%);pointer-events:none;mix-blend-mode:screen}'+
   '.tri-img.fx-light-soft .glLight{opacity:.7}.tri-img.fx-light-soft .glHero{opacity:.6}.tri-img.fx-light-soft .dimLeft{opacity:.5}'+
+  '.tri-img.fx-left .shDark{opacity:1}.tri-img.fx-left .shSmoke{opacity:.8}.tri-img.fx-left:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.3) 42%,transparent 66%);pointer-events:none}'+
   '.tri-img.drag i{transition:none}'+
   '@keyframes triSmoke{from{filter:blur(16px);transform:scale(.82)}to{filter:blur(0);transform:scale(1)}}'+
   '@keyframes triWig{0%,100%{transform:translateX(0)}20%{transform:translateX(-16px) rotate(-2deg)}50%{transform:translateX(16px) rotate(2deg)}75%{transform:translateX(-6px)}}.tri-card.wig{animation:triWig 1.1s ease}'+
@@ -150,8 +151,8 @@ function mount(box){
  }
  function setFx(mode){
   if(!imgEl)return;
-  imgEl.classList.remove('fx-dark','fx-dark-soft','fx-light','fx-light-soft');
-  if(mode==='dark'||mode==='dark-soft'||mode==='light'||mode==='light-soft')imgEl.classList.add('fx-'+mode);
+  imgEl.classList.remove('fx-dark','fx-dark-soft','fx-light','fx-light-soft','fx-left');
+  if(mode==='dark'||mode==='dark-soft'||mode==='light'||mode==='light-soft'||mode==='left')imgEl.classList.add('fx-'+mode);
  }
  function drawCard(){
   if(idx>=CARDS.length){finish();return}
@@ -187,6 +188,7 @@ function mount(box){
    dx=e.clientX-sx;dy=e.clientY-sy;
    card.style.transform='translate('+dx+'px,'+Math.max(-12,dy*.4)+'px) rotate('+(dx/18)+'deg)';
    if(dx>28)setFx(item.side==='ego'?'dark-soft':'light-soft');
+   else if(dx<-28)setFx('left');
    else setFx('');
   };
   function endDrag(){
@@ -224,8 +226,8 @@ function mount(box){
     setTimeout(function(){idx++;drawCard()},280);
    },isDark?520:420);
   }else{
-   /* «Не про меня»: карточка уходит влево без эффекта. Эффект только когда выбираешь «про меня». */
-   setFx('');
+   /* «Не про меня»: карточка уходит влево, левая сторона картинки темнеет. */
+   setFx('left');
    card.classList.remove('wig');
    card.style.transform='translate(-420px,0) rotate(-18deg)';
    card.style.opacity='0';
