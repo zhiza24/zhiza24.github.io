@@ -31,6 +31,8 @@ var INTRO={
  rs:{img:'img/scene_fire.jpg',z:'Заставка 10',who:'Кузнец',zdesc:'Кузница выбора. На наковальне лежат три заготовки: мое, чужое, общее.',title:'Ответственность',text:'Двадцать восемь утверждений о том, где проходит граница твоей части. Это не проверка на правильность, а карта: где ты берешь лишнее, а где отдаешь свое.',btn:'Начать'},
  ct:{img:'img/scene_mage.jpg',z:'Заставка 11',who:'Линза ясности',zdesc:'Стол с увеличительным стеклом. Под ним одна и та же записка выглядит по-разному.',title:'Критическое мышление',text:'Сначала двадцать четыре утверждения о том, как ты обычно рассуждаешь. Потом двенадцать вымышленных ситуаций: выбери, как ты {поступил|поступила} бы, и сразу посмотри пояснение. Два блока считаются отдельно и не складываются в один балл.',btn:'Начать'},
  sv:{img:'img/elder.jpg',z:'Заставка 12',who:'Старец',zdesc:'Старец у огня, как в начале пути. Рядом тихо светится знак «Я есмь».',title:'Самоценность',text:'Помнишь «Я есмь»? Право быть не нужно заслуживать. Здесь ты посмотришь, где это право уже стало опорой, а где пока хочется получить разрешение снаружи.',btn:'Начать'}};
+var LK3=[[4,'Да, про меня'],[2,'Иногда'],[0,'Нет, не про меня']];
+function kmScore(sc,ans){return sc.map(function(s){var vals=[];s.items.forEach(function(it){if(it.rev)return;var a=num(ans[it.id]);if(a!=null)vals.push(a)});var n=vals.length,sum=vals.reduce(function(a,b){return a+b},0),score=n?Math.round(sum/n*4*10)/10:null;return {id:s.id,name:s.name,answered:n,possible:2,score:score,status:n===2?'full':n===1?'preliminary':'insufficient',level:score==null?null:score<4?0:score<8?1:score<12?2:3}})}
 var LK=[[4,'Точно про меня'],[3,'Скорее да'],[2,'Иногда'],[1,'Скорее нет'],[0,'Совсем не про меня'],['dk','Не знаю']];
 var FQ=[[4,'Почти всегда'],[3,'Часто'],[2,'Иногда'],[1,'Редко'],[0,'Никогда или почти никогда'],['nr','Не помню'],['nw','Не было']];
 var LVD=['Фоновая опора','Эпизодическое проявление','Заметное влияние','Выраженный автоматизм'],LVC=['Пока неустойчив','Формируется','Уверенно проявляется','Выраженная опора'];
@@ -143,8 +145,8 @@ BUILD.rs=function(ans){var sc=T.rs.scales,res=scoreScales(sc,ans),n=answered(sc,
  var skh=['over','away'].filter(function(k){return sk[k].show}).map(function(k){return '<div class="gt-lv">'+esc(T.rs.skew[k].name)+(sk[k].status==='preliminary'?', '+W.prelim:'')+'</div>'+P_(esc(g(T.rs.skew[k].t)))}).join('');
  out.top=out.status==='insufficient'?'Недостаточно данных':(out.leadingScales||[]).length?'Заметнее всего: '+res.filter(function(r){return out.leadingScales.indexOf(r.id)>=0}).map(function(r){return r.name}).join(', '):'Граница ответственности в основном держится';
  return {res:out,html:'<span class="tag">Точка Б</span><span class="tag">Ответственность</span>'+main+(skh?'<details class="ar-det" open><summary>Дополнительный перекос</summary>'+skh+'</details>':'')+detailsScales(sc,res,LVD),log:'Ответственность: '+out.top}};
-BUILD.km=function(ans){var sc=T.km.scales,res=scoreScales(sc,ans),n=answered(sc,ans),out={v:VER,scoringVersion:2,answers:ans,scales:res,answeredCount:n,possibleCount:24,at:Date.now(),framework:'ideal_distorted_world',interpretationNote:'Исследуются текущие фильтры восприятия. Их происхождение проверяется сопоставлением с блоком «Первые настройки»; этот тест сам по себе не доказывает детскую причину.'},main;
- if(n<18){out.status='insufficient';main=P_(esc(W.few))}else{var L=leaders(res,1),mx=L.length?L[0].score:0;out.status=statusOf(res);
+BUILD.km=function(ans){var sc=T.km.scales,res=kmScore(sc,ans),n=sc.reduce(function(c,s){return c+s.items.filter(function(it){return !it.rev&&num(ans[it.id])!=null}).length},0),out={v:VER,scoringVersion:3,answers:ans,scales:res,answeredCount:n,possibleCount:12,at:Date.now(),framework:'ideal_distorted_world',interpretationNote:'Исследуются текущие фильтры восприятия. Их происхождение проверяется сопоставлением с блоком «Первые настройки»; этот тест сам по себе не доказывает детскую причину.'},main;
+ if(n<9){out.status='insufficient';main=P_(esc(W.few))}else{var L=leaders(res,1),mx=L.length?L[0].score:0;out.status=statusOf(res);
   if(!L.length||Math.max.apply(null,L.map(function(r){return r.score}))<4){out.leadingScales=[];main='<div class="aq">Фильтры не выделились</div>'+P_(esc(W.clearKM))}
   else{L=L.filter(function(r){return r.score>=4});L.sort(function(a,b){return b.score-a.score});out.leadingScales=L.map(function(r){return r.id});out.status=L.length>1?'mixed':out.status;
    if(L.length===1)main='<div class="al">Похоже, что ты чаще ориентируешься на</div><div class="aq">'+esc(L[0].name)+'</div><div class="gt-lv">'+esc(lvName(L[0],LVD))+'</div>'+P_(esc(lvText(sc,L[0])));
@@ -254,7 +256,7 @@ BUILD.lab_d=function(ans){if(window.GLabD&&GLabD.build)return GLabD.build(ans);v
 var ITEMS={};
 ITEMS.sv=function(){return [{kind:'intro',I:INTRO.sv}].concat(likertItems(T.sv.scales))};
 ITEMS.rs=function(){var L=likertItems(T.rs.scales);T.rs.rx.forEach(function(x){L.push({kind:'one',q:1,id:x.id,t:x.t,o:LK})});return [{kind:'intro',I:INTRO.rs}].concat(L)};
-ITEMS.km=function(){return [{kind:'intro',I:INTRO.km}].concat(likertItems(T.km.scales))};
+ITEMS.km=function(){var L=[];T.km.scales.forEach(function(s){s.items.filter(function(it){return !it.rev}).forEach(function(it){L.push({kind:'one',q:1,id:it.id,t:it.t,o:LK3})})});L.sort(function(a,b){return (hash(a.id)%97)-(hash(b.id)%97)});return [{kind:'intro',I:INTRO.km}].concat(L)};
 ITEMS.ct=function(){var L=[{kind:'intro',I:INTRO.ct}].concat(likertItems(T.ct.scales));L.push({kind:'screen',btn:'К ситуациям',html:function(){return '<div class="aq">Двенадцать учебных ситуаций</div><p>Все имена, числа и обстоятельства вымышлены. Выбери, как ты '+g('{поступил|поступила}')+' бы в этой ситуации. После выбора появится пояснение: его можно спокойно прочитать, прежде чем идти дальше. Это не экзамен и не оценка личности.</p>'}});
  T.ct.sit.forEach(function(s){L.push({kind:'one',q:1,id:s.id,h:s.h,t:s.t,o:s.o.map(function(o){return [o[0],o[0]+'. '+o[1]]}),feedback:function(c){var typ=ctType(s,c);return '<div class="gt-ex"><p class="gt-ok">'+esc(CTS[typ]||'')+'</p><p>'+h(s.ex[c]||'')+'</p></div>'}})});return L};
 ITEMS.fs=function(){var L=[{kind:'intro',I:INTRO.fs},{kind:'screen',btn:'Начать',html:function(){return '<div class="aq">Детство</div><p>Вспоминай обычные ситуации, примерно до двенадцати лет. Если не помнишь — выбирай «Не помню», если такого не происходило — «Не было».</p>'}}];
@@ -302,7 +304,7 @@ try{built.bind(box)}catch(e){}
  var re=box.querySelector('#gtRe');if(re)re.onclick=function(){retake()};scrollTo(0,0)}
 function mountTest(k,box){css();var P=load(),S=STEP[k],have=P[S.f];
  function run(){new Runner(box,ITEMS[k](),function(ans){var b=BUILD[k](ans);store(k,b.res,b.log);result(box,k,b,run)},S.mod).draw()}
- if(have&&have.v&&have.answers&&!preview){var saved=BUILD[k](have.answers);if(k==='km'&&have.scoringVersion!==2&&!preview){saved.res.scoringVersion=2;store(k,saved.res,saved.log)}result(box,k,saved,run);return}
+ if(have&&have.v&&have.answers&&!preview){var saved=BUILD[k](have.answers);if(k==='km'&&have.scoringVersion!==3&&!preview){saved.res.scoringVersion=3;store(k,saved.res,saved.log)}result(box,k,saved,run);return}
  run()}
 
 /* ---------- три ориентира: важно / отложить / вычеркнуть, затем ровно три ---------- */
