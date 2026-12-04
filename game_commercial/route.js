@@ -104,7 +104,7 @@ function init(){
    const ln=document.createElement('link');ln.rel='prefetch';ln.href=nx;document.head.appendChild(ln);
    const PRE={'bridge.html':['img/map_bg.jpg','img/chasm_top.webp?v=pc1','img/fire_camp.webp?v=pc1','img/scene_fire.jpg'],
     'cutscene.html':['img/sphere.png'],'slot.html?id=dialog':['img/scene_fire.jpg',p.gender==='f'?'img/triangle_f.jpg':'img/triangle_m.jpg'],
-    'scene.html?k=ego':['img/scene_mage.jpg'],'scene.html?k=pa':['img/scene_architect2.jpg'],'slot.html?id=pb_intro':['img/scene_point_b.jpg'],'slot.html?id=pc_intro':['img/scene_point_c.jpg']};
+    'scene.html?k=ego':['img/scene_mage.jpg'],'scene.html?k=pa':['img/scene_architect3.jpg'],'slot.html?id=pb_intro':['img/scene_point_b.jpg'],'slot.html?id=pc_intro':['img/scene_point_c.jpg']};
    (PRE[nx]||[]).forEach(src=>{const im=new Image();im.src=src});
   }
  }catch(e){}
