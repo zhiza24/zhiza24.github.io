@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><script src="flow.js?v=fin1"></script><script src="theme.js?v=14"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=ds3"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=sw1"></script><script src="gender.js?v=2"></script>
+<head><script src="flow.js?v=fin2"></script><script src="theme.js?v=14"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=ds3"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=sw1"></script><script src="gender.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
@@ -252,9 +252,9 @@
     <div class="hero-pin" id="heroPin" hidden style="display:none"><img data-hero-img="portrait" alt="" decoding="async"></div>
     <button class="node" data-id="1" aria-label="Открыть Ворота рождения"><span class="num">I</span><span class="name">Ворота рождения</span><span class="state">Текущая</span></button>
     <button class="node" data-id="2" aria-label="Открыть Землю отражений"><span class="num">II</span><span class="name">Земля отражений</span><span class="state">Пройдена</span></button>
-    <button class="node" data-id="3" aria-label="Открыть Долину проявлений"><span class="num">III</span><span class="name">Долина проявлений</span><span class="state">Доступна</span></button>
-    <button class="node" data-id="4" aria-label="Открыть Лабиринт повторений"><span class="num">IV</span><span class="name">Лабиринт повторений</span><span class="state">Закрыта</span></button>
-    <button class="node" data-id="5" aria-label="Открыть Зеркальную цитадель"><span class="num">V</span><span class="name">Зеркальная цитадель</span><span class="state">Закрыта</span></button>
+    <button class="node" data-id="3" aria-label="Открыть Небо желаний"><span class="num">III</span><span class="name">Небо желаний</span><span class="state">Доступна</span></button>
+    <button class="node" data-id="4" aria-label="Открыть Долина проявлений"><span class="num">IV</span><span class="name">Долина проявлений</span><span class="state">Закрыта</span></button>
+    <button class="node" data-id="5" aria-label="Открыть Лабиринт повторений"><span class="num">V</span><span class="name">Лабиринт повторений</span><span class="state">Закрыта</span></button>
     <button class="node" data-id="6" aria-label="Открыть Кузницу выбора"><span class="num">VI</span><span class="name">Кузница выбора</span><span class="state">Закрыта</span></button>
     <button class="node" data-id="7" aria-label="Открыть Реактор преображения"><span class="num">VII</span><span class="name">Реактор преображения</span><span class="state">Закрыта</span><span class="reactor-meter" hidden aria-label="0 из 21 дней"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
     <button class="node" data-id="8" aria-label="Открыть Землю мастерства"><span class="num">VIII</span><span class="name">Земля мастерства</span><span class="state">Закрыта</span></button>
@@ -376,9 +376,9 @@
   const territories = {
     1:{roman:"I",point:"Точка 0",name:"Ворота рождения",status:"current",description:"Начало путешествия: твое имя и дата рождения, твой герой, выбранная дорога, стратегия выбора и Идеальный Кривой Мир, который показывает, как ты смотришь на мир.",progress:2,total:4,step:"Продолжить знакомство"},
     2:{roman:"II",point:"Точка А",name:"Земля отражений",status:"done",description:"Исходная картина твоей жизни: Колесо сфер, кто в тебе выбирает, ведущее фоновое состояние, Круг тени и опоры, Зазеркалье, ценности и твои результаты.",progress:7,total:7,step:"Территория пройдена"},
-    3:{roman:"III",point:"Точка Б",name:"Долина проявлений",status:"available",description:"Наблюдение за реальными ситуациями в разных сферах жизни. Здесь становится заметно, как внутренние правила проявляются в действиях и результатах.",progress:0,total:3,step:"Начать исследование"},
-    4:{roman:"IV",point:"Точка Б",name:"Лабиринт повторений",status:"locked",description:"Исследование повторяющихся сценариев, скрытых правил и причин, по которым знакомые ситуации воспроизводятся снова.",progress:0,total:5,step:"Откроется после предыдущей территории"},
-    5:{roman:"V",point:"Точка Б",name:"Небо желаний",status:"locked",description:"Собрать важные желания, выбрать направления и увидеть, чему ты хочешь дать место в своей жизни.",progress:0,total:2,step:"Откроется после предыдущей территории"},
+    3:{roman:"III",point:"Точка Б",name:"Небо желаний",status:"available",description:"Собрать важные желания, выбрать направления и увидеть, чему ты хочешь дать место в своей жизни.",progress:0,total:3,step:"Начать исследование"},
+    4:{roman:"IV",point:"Точка Б",name:"Долина проявлений",status:"locked",description:"Наблюдение за реальными ситуациями в разных сферах жизни. Здесь становится заметно, как внутренние правила проявляются в действиях и результатах.",progress:0,total:5,step:"Откроется после предыдущей территории"},
+    5:{roman:"V",point:"Точка Б",name:"Лабиринт повторений",status:"locked",description:"Исследование повторяющихся сценариев, скрытых правил и причин, по которым знакомые ситуации воспроизводятся снова.",progress:0,total:2,step:"Откроется после предыдущей территории"},
     6:{roman:"VI",point:"Точка Б",name:"Кузница выбора",status:"locked",description:"Выбор точки влияния и подготовка к переходу от намерения к конкретным действиям.",progress:0,total:2,step:"Откроется после предыдущей территории"},
     7:{roman:"VII",point:"Точка С",name:"Реактор преображения",status:"locked",description:"Одна территория и 28 последовательных дней наблюдений. Четыре недели помогают увидеть динамику, не превращая пропуск в обнуление пути.",progress:0,total:28,step:"28 дней практики",reactor:true},
     8:{roman:"VIII",point:"Финал",name:"Земля мастерства",status:"locked",description:"Возвращение к исходным ориентирам, сравнение результатов и фиксация того, что изменилось в восприятии, решениях и действиях.",progress:0,total:3,step:"Откроется после завершения Реактора"}
@@ -391,9 +391,9 @@
   const stOf=(x,i)=>{const st=GRoute.status(x.u,profile);return st==='done'||i<position?'done':i===position?'current':st};
   function territory(step){
     if(step.pt==='0')return 1;if(step.pt==='А')return 2;
-    if(step.u==='slot.html?id=pb_intro'||step.u==='slot.html?id=evidence')return 3;
-    if(step.u==='slot.html?id=sort'||step.u==='slot.html?id=eraser')return 4;
-    if(step.u==='slot.html?id=lab_d'||step.u==='clearpath.html'||step.u==='wish.html')return 5;
+    if(step.u==='slot.html?id=pb_intro'||step.u==='wish.html'||step.u==='slot.html?id=lab_d')return 3;
+    if(step.u==='slot.html?id=evidence'||step.u==='slot.html?id=sort')return 4;
+    if(step.u==='slot.html?id=eraser'||step.u==='clearpath.html')return 5;
     if(step.u==='slot.html?id=leverage'||step.u==='slot.html?id=pb_end')return 6;
     if(step.pt==='Б')return 4;if(step.pt==='С')return 7;return 8;
   }
