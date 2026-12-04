@@ -21,7 +21,7 @@ function GP(){var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))
  var completed=(P.flow&&P.flow.completed)||{};MSU.forEach(function(u,k){p.done['m'+k]=completed[u]?1:0});return p}
 function SP(p){var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}P.path=p;localStorage.setItem('alch_v5_profile',JSON.stringify(P));localStorage.removeItem('alch_v5_path')}
 // 12 шагов пути героя: номер на карте -> испытание
-var MSU=['form.html','choose.html','bridge.html','scene.html?k=ego','ego.html','swipe.html','wheel-test.html','values.html','slot.html?id=sort','slot.html?id=eraser','reactor.html','slot.html?id=compare'];
+var MSU=['form.html','choose.html','bridge.html','scene.html?k=ego','ego.html','swipe.html','wheel-test.html','slot.html?id=sort','slot.html?id=eraser','reactor.html','slot.html?id=compare'];
 var ORD=MSU.map(function(_,k){return 'm'+k});
 var STEP_NAMES=['Обычный мир','Зов','Отказ','Наставник','Порог','Испытания','Пещера','Главное испытание','Награда','Обратный путь','Воскрешение','Новый мир'];
 function stepUrl(i){return MSU[i]}
