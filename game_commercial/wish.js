@@ -71,7 +71,7 @@ function ensure(P){
   if(!W.links||typeof W.links!=='object')W.links={};
   if(!Array.isArray(W.insights))W.insights=[];
   if(!Array.isArray(W.pick))W.pick=[];
-  var ok=['invite','sky','compare','pick3','center','accepted','map'];
+  var ok=['invite','sky','compare','pick3','check','center','accepted','map'];
   if(ok.indexOf(W.scene)<0){
     if(P.tracker&&P.tracker.declared&&Array.isArray(P.tracker.directions)&&P.tracker.directions.length>=1)W.scene='map';
     else if(W.confirmed&&W.confirmed.length>=1)W.scene='center';
@@ -176,7 +176,7 @@ function buildInsights(P){
   if(multi.length) notes.push({k:'multi', t:'Некоторые желания связаны сразу с несколькими сферами: '+multi.slice(0,3).map(function(w){return '«'+labelOf(w)+'»'}).join(', ')+'.'});
   var L=P.desireLab;
   if(L&&(L.desire||L.top)){
-    notes.push({k:'lab', t:gx('В Лабиринте желаний ты уже исследовал(а) тему «'+(L.desire||L.top)+'». Это наблюдение, а не вывод о мотивах.')});
+    notes.push({k:'lab', t:gx('В Лабиринте желаний ты {исследовал|исследовала} тему «'+(L.desire||L.top)+'». Это наблюдение, а не вывод о мотивах.')});
     var hy=(L.mechs||[]).filter(function(m){return m&&m.score!=null&&m.score>=2});
     if(hy.length) notes.push({k:'labm', t:'Там же проявились возможные функции привычного положения: '+hy.map(function(m){return m.name}).join(', ')+'. Это гипотеза для исследования, не диагноз.'});
   }
@@ -554,10 +554,62 @@ function pick3View(){
     P.wishMod.pick=pick.slice();
     P.wishMod.confirmed=pick.slice();
     P.wishMod.confirmedAt=now();
-    writeDirections(P);
-    setScene('center');
+    P.wishMod.chk={i:0,q:0,ans:(P.wishMod.chk&&P.wishMod.chk.ans)||{}};
+    save(P);
+    setScene('check');
   };
   window.gBack=function(){setScene('compare');return true};
+}
+
+var CHQ=[
+ {k:'steps',t:'Что ты уже {сделал|сделала}, чтобы приблизиться к этому?',o:[['0','Пока только думаю и мечтаю'],['1','{Узнавал|Узнавала}, {искал|искала} информацию'],['2','{Пробовал|Пробовала} один-два раза'],['3','Делаю шаги регулярно']]},
+ {k:'why',t:'Почему этого пока нет? Выбери главное',o:[['skill','Нет навыка, не знаю как'],['money','Не хватает денег'],['time','Не хватает времени и сил'],['env','Окружение не поддерживает'],['circ','Обстоятельства не позволяют'],['duty','Сдерживают обязательства'],['fear','Страшно начать'],['fail','Делаю, но пока не получается'],['start','Ничего не мешает, просто еще не {начал|начала}']]},
+ {k:'give',t:'Что ты реально {готов|готова} отдать ради этого?',o:[['time','Время и силы каждый день'],['money','Деньги'],['comfort','Привычный комфорт'],['all','Все это, если понадобится'],['none','Пока ничего, хочу, чтобы сложилось само']]}
+];
+function starState(a){
+  var st=+a.steps||0, ready=a.give&&a.give!=='none';
+  if(ready&&st>=1)return {k:'burn',n:'Звезда горит',t:'Ты уже {делал|делала} шаги и {готов|готова} вкладываться. Это желание может стать целью.'};
+  if(ready)return {k:'flick',n:'Звезда мерцает',t:'Готовность есть, а первых шагов еще не было. Трекер как раз для них.'};
+  if(st>=1)return {k:'flick',n:'Звезда мерцает',t:'Шаги уже были, но отдавать ради этого сейчас ничего не хочется. Так тоже бывает.'};
+  return {k:'far',n:'Далекая звезда',t:'Пока это мечта: шагов еще не было, и вкладываться сейчас не хочется. Пусть светит издалека.'};
+}
+function isVictim(P){
+  try{var g=P.backgroundProfile.backgroundState.groups.protective;return (g.leaders||[]).indexOf('ZH')>=0}catch(e){return false}
+}
+function checkView(){
+  var P=ensure(), ids=P.wishMod.confirmed||[], C=P.wishMod.chk||(P.wishMod.chk={i:0,q:0,ans:{}});
+  C.ans=C.ans||{};
+  if(C.i>=ids.length){
+    var tr=ids.filter(function(id){return (C.ans[id]||{}).decision==='track'});
+    (P.wishMod.wishes||[]).forEach(function(w){if(ids.indexOf(w.id)>=0)w.paused=tr.indexOf(w.id)<0});
+    P.wishMod.confirmed=tr; P.wishMod.pick=tr.slice(); P.wishMod.paused=ids.filter(function(id){return tr.indexOf(id)<0});
+    P.wishMod.check=ids.map(function(id){var a=C.ans[id]||{},w=wishById(P,id);return {id:id,text:labelOf(w),steps:a.steps,why:a.why,give:a.give,star:starState(a).k,decision:a.decision}});
+    writeDirections(P); setScene('center'); return;
+  }
+  var id=ids[C.i], w=wishById(P,id), a=C.ans[id]||(C.ans[id]={});
+  drawStars({faint:true, dim:true, pick:[id]});
+  var head='<p class="kicker">Проверка желания '+(C.i+1)+' из '+ids.length+'</p><p class="wish-echo">«'+esc(labelOf(w))+'»</p>';
+  if(C.q<CHQ.length){
+    var Q=CHQ[C.q];
+    shell(head+'<div class="glass"><p class="hint">'+gx(Q.t)+'</p><div class="plist">'+Q.o.map(function(o){
+      return '<button type="button" class="pick-row'+(a[Q.k]===o[0]?' on':'')+'" data-v="'+o[0]+'"><span class="tick"></span><span class="ptx"><b>'+esc(gx(o[1]))+'</b></span></button>'}).join('')+'</div></div>');
+    document.querySelectorAll('.pick-row').forEach(function(b){b.onclick=function(){
+      P=ensure();C=P.wishMod.chk;C.ans[id]=C.ans[id]||{};C.ans[id][Q.k]=b.getAttribute('data-v');C.q++;save(P);checkView();try{window.scrollTo(0,0)}catch(e){}
+    }});
+    window.gBack=function(){P=ensure();C=P.wishMod.chk;if(C.q>0)C.q--;else if(C.i>0){C.i--;C.q=CHQ.length}else{setScene('pick3');return true}save(P);checkView();return true};
+    return;
+  }
+  var S=starState(a), ready=a.give&&a.give!=='none';
+  var vict=a.why==='fail'&&isVictim(P);
+  shell(head+'<div class="glass"><h2>'+S.n+'</h2><p class="line">'+esc(gx(S.t))+'</p>'+
+    (vict?'<p class="line mute">'+esc(gx('Ты уже {делал|делала} шаги, а результата пока нет. В тесте фонового состояния у тебя ведущим вышел режим «Жертва». Возможно, мешает не само желание, а привычное состояние. Это разберем в Лабиринте желаний.'))+'</p>':'')+
+    '<p class="mute">'+(ready?'Если берешь его в трекер, каждый день будет одно маленькое целевое действие.':'Можно поставить его на паузу до лучших времен и вернуться к нему, когда захочется.')+'</p>'+
+    '<button class="go" id="cTr"'+(ready?'':' style="opacity:.85"')+'>Беру в трекер</button>'+
+    '<button type="button" class="'+(ready?'quiet':'go')+'" id="cPa">Пусть пока постоит на паузе</button></div>','ctr');
+  function dec(v){P=ensure();C=P.wishMod.chk;C.ans[id].decision=v;C.i++;C.q=0;save(P);checkView();try{window.scrollTo(0,0)}catch(e){}}
+  document.getElementById('cTr').onclick=function(){dec('track')};
+  document.getElementById('cPa').onclick=function(){dec('pause')};
+  window.gBack=function(){P=ensure();P.wishMod.chk.q=CHQ.length-1;save(P);checkView();return true};
 }
 
 function centerView(){
@@ -661,7 +713,7 @@ function mapView(){
 
 var VIEWS={
   invite:inviteView, sky:skyView, compare:compareView, pick3:pick3View,
-  center:centerView, accepted:acceptedView, map:mapView
+  check:checkView, center:centerView, accepted:acceptedView, map:mapView
 };
 
 function render(){
@@ -680,6 +732,6 @@ if(q.get('pick')==='1'){
 }
 
 drawSky();
-window.addEventListener('resize',function(){drawSky();var P=ensure();if(['sky','map','center','compare','pick3','accepted'].indexOf(P.wishMod.scene)>=0)render()});
+window.addEventListener('resize',function(){drawSky();var P=ensure();if(['sky','map','center','compare','pick3','check','accepted'].indexOf(P.wishMod.scene)>=0)render()});
 render();
 })();
