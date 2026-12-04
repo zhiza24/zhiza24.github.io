@@ -196,30 +196,28 @@ function clearStars(){
   if(linesEl){linesEl.remove();linesEl=null}
 }
 
+function skyBox(){
+  var top=Math.max(150,Math.min(innerHeight*0.2,190));
+  var bot=Math.max(top+160,innerHeight-480);
+  return {top:top,bot:bot};
+}
 function ringCenter(){
-  return {
-    x:innerWidth/2,
-    y:Math.min(innerHeight*0.28, 200)
-  };
+  var b=skyBox();
+  return {x:innerWidth/2, y:(b.top+b.bot)/2};
 }
 function constPos(i){
   var a=i*Math.PI/4-Math.PI/2+Math.PI/8;
-  var c=ringCenter();
-  var rx=Math.min(innerWidth*0.34, 128), ry=Math.min(innerHeight*0.13, 88);
+  var c=ringCenter(), b=skyBox();
+  var rx=Math.min(innerWidth*0.36, 200), ry=Math.max(90,(b.bot-b.top)/2-24);
   return {x:c.x+Math.cos(a)*rx, y:c.y+Math.sin(a)*ry, a:a};
 }
-function placeInConst(w, k, n, cid){
-  var i=consIndex(cid);
-  if(i<0){var c=ringCenter(); w.x=c.x; w.y=c.y+40+k*16; return}
-  var p=constPos(i);
-  var ang=p.a+(k-(Math.max(n,1)-1)/2)*0.5;
-  var r=14+(k%3)*9;
-  w.x=p.x+Math.cos(ang)*r;
-  w.y=p.y+Math.sin(ang)*r-6;
-  w.x=Math.max(28,Math.min(innerWidth-28,w.x));
-  w.y=Math.max(96,Math.min(innerHeight*0.62,w.y));
+function halton(i,b){var f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r}
+function placeAt(w, idx){
+  var bx=skyBox();
+  var x0=60, x1=innerWidth-60;
+  w.x=x0+halton(idx+1,2)*(x1-x0);
+  w.y=bx.top+halton(idx+1,3)*(bx.bot-bx.top);
 }
-
 function drawLines(P, wishes){
   if(linesEl)linesEl.remove();
   linesEl=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -253,11 +251,7 @@ function drawStars(opts){
   if(opts.viewonly)starsLayer.className='viewonly';
   document.body.appendChild(starsLayer);
   var P=ensure(), W=liveWishes(P), hide=opts.hideCaps, focus=opts.focus, dimOthers=opts.dim;
-  var byC={};
-  W.forEach(function(w){var k=w.cid||'legacy';(byC[k]=byC[k]||[]).push(w)});
-  Object.keys(byC).forEach(function(cid){
-    byC[cid].forEach(function(w,k){placeInConst(w,k,byC[cid].length,cid)});
-  });
+  W.forEach(function(w,i){placeAt(w,i)});
   var glow=opts.glow||{};
   var pick=opts.pick||[];
   var born=P.wishMod.lastBorn;
@@ -281,11 +275,10 @@ function drawStars(opts){
     b.onclick=function(){if(opts.onStar)opts.onStar(w)};
     starsLayer.appendChild(b);
   });
-  drawLines(P,W);
   if(born)setTimeout(function(){P=ensure(); if(P.wishMod.lastBorn===born){P.wishMod.lastBorn=null;save(P)}},800);
 }
 
-function drawConstHits(P, onTap){
+function drawConstHits(P, onTap){ return;
   CONS.forEach(function(c,i){
     var p=constPos(i);
     var n=liveWishes(P).filter(function(w){return w.cid===c.id&&!w.done}).length;
@@ -298,15 +291,14 @@ function drawConstHits(P, onTap){
     hit.setAttribute('aria-label',c.short);
     hit.onclick=function(){if(onTap)onTap(c)};
     starsLayer.appendChild(hit);
-    if(!n){
-      var lab=document.createElement('div');
-      lab.className='clab';
-      var out=12;
-      lab.style.left=(p.x+Math.cos(p.a)*out)+'px';
-      lab.style.top=(p.y+Math.sin(p.a)*out+14)+'px';
-      lab.textContent=c.short;
-      starsLayer.appendChild(lab);
-    }
+    var lab=document.createElement('div');
+    lab.className='clab'+(n?' has':'')+(P.wishMod.openCid===c.id?' open':'');
+    lab.style.setProperty('--cc',c.color);
+    var out=n?46:24, ly=Math.sin(p.a)>0?1:-1;
+    lab.style.left=Math.max(52,Math.min(innerWidth-52,p.x+Math.cos(p.a)*out))+'px';
+    lab.style.top=(p.y+Math.sin(p.a)*out+(ly>0?10:-30))+'px';
+    lab.textContent=c.short+(n?' · '+n:'');
+    starsLayer.appendChild(lab);
   });
 }
 
@@ -325,16 +317,6 @@ function drawSky(){
     c.fillStyle='#f0c870';
     c.beginPath();c.arc(rnd()*w,rnd()*h,rnd()*1.2+.2,0,Math.PI*2);c.fill();
   }
-  /* faint decorative sparks at constellation seats */
-  CONS.forEach(function(cons,i){
-    var p=constPos(i);
-    for(var k=0;k<4;k++){
-      var ang=consPosAngle(i)+k*0.8, r=8+k*5;
-      c.globalAlpha=.18;
-      c.fillStyle=cons.color;
-      c.beginPath();c.arc(p.x+Math.cos(ang)*r, p.y+Math.sin(ang)*r, 1.1,0,Math.PI*2);c.fill();
-    }
-  });
   c.globalAlpha=1;
 }
 function consPosAngle(i){return i*Math.PI/4-Math.PI/2+Math.PI/8}
@@ -401,16 +383,16 @@ function skyView(){
   var n=liveWishes(P).filter(function(w){return w.cid&&w.cid!=='legacy'&&!w.done}).length;
   var open=consOf(P.wishMod.openCid);
   drawStars({onStar:function(w){openWishCard(w.id)}});
-  drawConstHits(P,function(c){
-    P=ensure();P.wishMod.openCid=c.id;save(P);skyView();
-  });
-  var hint=open?open.q:(n?'Небо уже живет. Можешь добавить еще или идти дальше.':'Нажми на созвездие и зажги в нем звезду.');
+  if(!open){open=CONS[0];P.wishMod.openCid=open.id;save(P)}
+  var cnt={};liveWishes(P).forEach(function(w){if(!w.done)cnt[w.cid]=(cnt[w.cid]||0)+1});
+  var spheres='<div class="slist" id="slist">'+CONS.map(function(c){return '<button type="button" class="sph'+(c.id===open.id?' on':'')+(cnt[c.id]?' has':'')+'" data-c="'+c.id+'" style="--cc:'+c.color+'">'+esc(c.short)+(cnt[c.id]?'<b>'+cnt[c.id]+'</b>':'')+'</button>'}).join('')+'</div>';
+  var hint=open.q;
   var chips=open?('<div class="chips sky-chips" id="chips">'+open.chips.map(function(t){return '<button type="button" class="chip" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>'):'';
   shell(
     (n?'<div class="counter">'+n+'</div>':'')+
     '<p class="hint'+(open?' sm':'')+'">'+esc(hint)+'</p>'+
     '<div class="dock">'+
-      chips+
+      spheres+chips+
       '<div class="composer">'+
         '<label for="wishIn">Я хочу...</label><div class="row"><input id="wishIn" maxlength="160" placeholder="'+(open?'напиши желание':'сначала нажми созвездие')+'" autocomplete="off"'+(open?'':' disabled')+'><button class="send" id="addWish" aria-label="Добавить">✦</button></div>'+
       '</div>'+
@@ -419,10 +401,8 @@ function skyView(){
     'sky-sc'
   );
   /* тап по пустому небу закрывает панель созвездия */
-  var sc=app.querySelector('.wsc');
-  if(sc)sc.addEventListener('click',function(e){
-    if(e.target!==sc && !(e.target.classList&&e.target.classList.contains('hint')))return;
-    P=ensure(); if(P.wishMod.openCid){P.wishMod.openCid=null;save(P);skyView()}
+  document.querySelectorAll('#slist .sph').forEach(function(b){
+    b.onclick=function(){P=ensure();P.wishMod.openCid=b.getAttribute('data-c');save(P);skyView()};
   });
   if(open){
     var inp=document.getElementById('wishIn');
@@ -702,12 +682,14 @@ function mapView(){
     '<div class="composer">'+
       (dirs.length?'<p class="mute">Звезды пути: '+dirs.map(function(d){return esc(d.text||d)}).join(' · ')+'</p>':'')+
       '<button class="go" id="go3">Выбрать следующие три</button>'+
+      '<button type="button" class="quiet" id="goMore">Зажечь еще звезду</button>'+
       '<button type="button" class="quiet" id="goC">Заветное желание</button>'+
     '</div>',
     'sky-sc'
   );
   document.getElementById('go3').onclick=function(){setScene('pick3')};
   document.getElementById('goC').onclick=function(){setScene('center')};
+  var gm=document.getElementById('goMore');if(gm)gm.onclick=function(){setScene('sky')};
   window.gBack=function(){return false};
 }
 
