@@ -106,7 +106,6 @@ bd.onfocus=bd.onclick=function(){bd.select()};
 nm.onfocus=nm.onclick=function(){nm.select()};
 bd.oninput=function(){var v=bd.value.replace(/\D/g,'').slice(0,8),o=v.slice(0,2);if(v.length>2)o+='.'+v.slice(2,4);if(v.length>4)o+='.'+v.slice(4);bd.value=o};
 var sheet=document.getElementById('sheet');sheet.onclick=function(e){if(e.target==sheet)sheet.classList.remove('on')};
-if(window.GOpening)er.textContent='Твой путь сохранен. Карта вернет к нему.';
 document.getElementById('next').onclick=function(){
  P.name=nm.value.trim();P.birth=bd.value;var m=!P.name?'Напиши, как к тебе обращаться.':!parse(P.birth)?'Проверь дату рождения.':!P.gender?'Выбери: М или Ж.':'';er.textContent=m;if(m)return;
  var layers=GPassport.calculate(P.birth);P.points=[layers.positions.A,layers.positions.C,layers.positions.E,layers.positions.G];
