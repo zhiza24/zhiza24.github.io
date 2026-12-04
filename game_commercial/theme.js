@@ -57,7 +57,7 @@ var RDEF='c';
 (function(){var r=q.get('read'),RK='alch_v5_read';try{if(r==='off'){sessionStorage.setItem(RK,'off');r=''}else if(/^[abc]$/.test(r||''))sessionStorage.setItem(RK,r);else{r=sessionStorage.getItem(RK)||RDEF;if(r==='off')r=''}}catch(e){r=/^[abc]$/.test(r||'')?r:(r==='off'?'':RDEF)}
  if(!r)return;H.setAttribute('data-read',r);
  var SANS='-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
- var X=':not(.gtop *):not(.gnav *):not(.gbk *):not(.bg16):not(.bg16 *):not(.cap):not(.cap *)';
+ var X=':not(.dk):not(.dk *):not(.gtop *):not(.gnav *):not(.gbk *):not(.bg16):not(.bg16 *):not(.cap):not(.cap *)';
  function S(pre,list){return list.split(',').map(function(x){return pre+x+X}).join(',')}
  var BODY='p,small,li,.ar-ph,.ar-ph small,.ar-draft,.ar-ctx,.ar-blk p,.al,.l,.muted,.pt,.ao,.e,.dt,label,.gq-t,blockquote,textarea';
  var HEAD='h1,h2,h3,h4,.q,.aq,.ar-title,.ar-ph b,[style*="Cormorant"]';
@@ -93,7 +93,7 @@ var RDEF='c';
   '[data-rdc=d]{color:#2a2118!important}'+'[data-rdc=h]{color:#3a1f08!important}';
  var st=document.createElement('style');st.id='gread';st.textContent=c;(document.head||H).appendChild(st);
  if(r!=='c'||/^(index|cover_v1|birth-preview)\.html$/.test(f))return;/* обложка — логотип, не трогаем */
- var SKIP='#scr.sh,.gtop,.gnav,.gbk,.bg16,.cap,.tag,.gq-b,button,select,input,svg,canvas,script,style,[class*=pyth],[class*=arcan],[class*=passport],[class*=psq],[data-rdskip]';
+ var SKIP='.dk,#scr.sh,.gtop,.gnav,.gbk,.bg16,.cap,.tag,.gq-b,button,select,input,svg,canvas,script,style,[class*=pyth],[class*=arcan],[class*=passport],[class*=psq],[data-rdskip]';
  var HT=/^(H1|H2|H3|H4)$/;
  function lum(cs){var m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(cs);if(!m)return 1;if(m[4]!=null&&+m[4]<.35)return 1;
   function f(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}return .2126*f(+m[1])+.7152*f(+m[2])+.0722*f(+m[3])}
@@ -117,7 +117,7 @@ var css=
 /* ----- светлая: общие экраны ----- */
 L+'body{background:#f4e8cf linear-gradient(180deg,#f8efdc,#ecdcbb) fixed!important;color:#3a2410!important}'+
 L+'.gtop .gpt,'+L+'.gbk-t1{color:#6a3a12!important;text-shadow:none!important}'+L+'.gbk-t2{color:#9a5a2a!important}'+
-L+'h1,'+L+'h2,'+L+'.aq,'+L+'.ar-title{color:#7a4512!important}'+L+'p{color:#4a3018}'+L+'b{color:inherit}'+
+L+'h1,'+L+'h2,'+L+'.aq,'+L+'.ar-title{color:#7a4512!important}'+L+'.dk h1,'+L+'.dk h2,'+L+'.dk h3,'+L+'.dk b{color:#ffe2a3!important}'+L+'.dk p,'+L+'.dk li{color:#f3e6cc!important}'+L+'p{color:#4a3018}'+L+'b{color:inherit}'+
 L+'.pt{background:#fffaf0!important;border-color:#d9bf8c!important;color:#3a2410}'+L+'.pt small,'+L+'.al,'+L+'.ar-ctx,'+L+'.muted,'+L+'.dt{color:#6e5028!important}'+L+'.pt.ok{border-color:#6e9e58!important}'+
 L+'.ao,'+L+'.row button,'+L+'button[style*="#20170e"],'+L+'a.st{background:#fffaf0!important;color:#3a2410!important;border-color:#c9a46a!important}'+
 L+'.ao.ar-on,'+L+'.row button[style*="#7a5a26"]{background:linear-gradient(#ffe9a8,#e0a940)!important;color:#2a1606!important}'+

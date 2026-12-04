@@ -190,7 +190,7 @@ function mapSvg(data){
 function sourceName(id){return ({backgroundState:'Фоновое состояние',mag:'Маг',firstSet:'Первые настройки',km:'Идеальный Кривой Мир',echo:'Эхо',wheel:'Круг тени и опоры'})[id]||id}
 function card(x,idx,interactive){
  var trace=arr(x.sources||[x.source]).filter(Boolean).map(function(s){return '<p>'+esc(sourceName(s))+'</p>'}).join('')+arr(x.evidence).map(function(e){return '<p class="im-evidence">'+esc(e)+'</p>'}).join('');
- return '<article class="im-card"><div class="im-card-k">'+esc(x.domain||'Отражение')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p>'+
+ return '<article class="dk im-card"><div class="im-card-k">'+esc(x.domain||'Отражение')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p>'+
  (interactive?'<div class="im-feedback" data-idx="'+idx+'"><b>Узнаешь это в своем опыте?</b><div class="im-actions"><button data-v="yes">Да, узнаю</button><button data-v="part">Отчасти</button><button data-v="no">Нет, не так</button><button data-v="later">Пока не знаю</button></div></div>':'')+'</article>';
 }
 /* Зазеркалье 05.12.2026: пять зеркал по исследованиям коммерческого маршрута, нити между ними и итог. */
@@ -263,21 +263,21 @@ function hallData(P){
 }
 function hallHtml(H,open){
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
- var pane=function(m){if(!m)return '';if(!m.lit)return '<div class="mh-pane"><h2>'+esc(m.title)+'</h2><p>Это зеркало откроется, когда ты пройдешь «'+esc(m.src)+'».</p></div>';
-  return '<div class="mh-pane"><div class="mh-src">'+esc(m.src)+'</div><h2>'+esc(m.title)+'</h2><p class="mh-strong">'+esc(m.strong)+'</p>'+(m.also?'<p>'+esc(m.also)+'</p>':'')+'<div class="mh-sup"><b>Твоя опора</b><p>'+esc(m.support)+'</p></div></div>'};
- var cur=H.mirrors[open],menu=H.mirrors.map(function(m,i){return '<button type="button" class="mh-b'+(i===open?' on':'')+(m.lit?'':' off')+'" data-mir="'+i+'"><span class="mh-ic">'+m.icon+'</span><span class="mh-tx"><b>'+esc(m.title)+'</b><small>'+esc(m.lit?m.key:'пока не пройдено')+'</small></span></button>'+(i===open?'<div class="mh-inl">'+pane(m)+'</div>':'')}).join('');
- var th=H.threads.length?'<section class="mh-threads"><h2>Нити между зеркалами</h2>'+H.threads.map(function(t){return '<div class="mh-th"><div class="mh-th-l"><span>'+esc(H.mirrors[t.a].title)+'</span><i></i><span>'+esc(H.mirrors[t.b].title)+'</span></div><b>'+esc(t.title)+'</b><p>'+esc(t.text)+'</p></div>'}).join('')+'</section>':'';
- return '<span class="tag">Зазеркалье</span><h1>Зазеркалье</h1><p class="mh-hint">Каждое зеркало показало одну сторону тебя. Нажми на зеркало, чтобы увидеть, что оно отразило.</p><div class="mh-grid"><div class="mh-menu">'+menu+'</div><div class="mh-side">'+pane(cur)+'</div></div>'+th+'<section class="mh-sum"><h2>Главное, что показало Зазеркалье</h2><p>'+esc(H.summary)+'</p></section><button class="next" id="imFinish">Сохранить в дневник</button>';
+ var pane=function(m){if(!m)return '';if(!m.lit)return '<div class="dk mh-pane"><h2>'+esc(m.title)+'</h2><p>Это зеркало откроется, когда ты пройдешь «'+esc(m.src)+'».</p></div>';
+  return '<div class="dk mh-pane"><div class="mh-src">'+esc(m.src)+'</div><h2>'+esc(m.title)+'</h2><p class="mh-strong">'+esc(m.strong)+'</p>'+(m.also?'<p>'+esc(m.also)+'</p>':'')+'<div class="mh-sup"><b>Твоя опора</b><p>'+esc(m.support)+'</p></div></div>'};
+ var cur=H.mirrors[open],menu=H.mirrors.map(function(m,i){return '<button type="button" class="dk mh-b'+(i===open?' on':'')+(m.lit?'':' off')+'" data-mir="'+i+'"><span class="mh-ic">'+m.icon+'</span><span class="mh-tx"><b>'+esc(m.title)+'</b><small>'+esc(m.lit?m.key:'пока не пройдено')+'</small></span></button>'+(i===open?'<div class="mh-inl">'+pane(m)+'</div>':'')}).join('');
+ var th=H.threads.length?'<section class="mh-threads"><h2>Нити между зеркалами</h2>'+H.threads.map(function(t){return '<div class="dk mh-th"><div class="mh-th-l"><span>'+esc(H.mirrors[t.a].title)+'</span><i></i><span>'+esc(H.mirrors[t.b].title)+'</span></div><b>'+esc(t.title)+'</b><p>'+esc(t.text)+'</p></div>'}).join('')+'</section>':'';
+ return '<span class="tag">Зазеркалье</span><h1>Зазеркалье</h1><p class="mh-hint">Каждое зеркало показало одну сторону тебя. Нажми на зеркало, чтобы увидеть, что оно отразило.</p><div class="mh-grid"><div class="mh-menu">'+menu+'</div><div class="mh-side">'+pane(cur)+'</div></div>'+th+'<section class="dk mh-sum"><h2>Главное, что показало Зазеркалье</h2><p>'+esc(H.summary)+'</p></section><button class="next" id="imFinish">Сохранить в дневник</button>';
 }
 function hallStatic(H){
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
- return '<span class="tag">Зазеркалье</span><h1>Твое Зазеркалье</h1><p class="im-saved">Картина сохранена в дневнике.</p>'+H.mirrors.filter(function(m){return m.lit}).map(function(m){return '<div class="mh-pane" style="margin:12px 0;text-align:left"><div class="mh-src">'+m.icon+' '+esc(m.src)+'</div><h2>'+esc(m.title)+'</h2><p class="mh-strong">'+esc(m.strong)+'</p>'+(m.also?'<p>'+esc(m.also)+'</p>':'')+'<div class="mh-sup"><b>Твоя опора</b><p>'+esc(m.support)+'</p></div></div>'}).join('')+'<section class="mh-sum"><h2>Главное</h2><p>'+esc(H.summary)+'</p></section>';
+ return '<span class="tag">Зазеркалье</span><h1>Твое Зазеркалье</h1><p class="im-saved">Картина сохранена в дневнике.</p>'+H.mirrors.filter(function(m){return m.lit}).map(function(m){return '<div class="dk mh-pane" style="margin:12px 0;text-align:left"><div class="mh-src">'+m.icon+' '+esc(m.src)+'</div><h2>'+esc(m.title)+'</h2><p class="mh-strong">'+esc(m.strong)+'</p>'+(m.also?'<p>'+esc(m.also)+'</p>':'')+'<div class="mh-sup"><b>Твоя опора</b><p>'+esc(m.support)+'</p></div></div>'}).join('')+'<section class="dk mh-sum"><h2>Главное</h2><p>'+esc(H.summary)+'</p></section>';
 }
 function hallCss(){if(document.getElementById('mh-css'))return;var s=document.createElement('style');s.id='mh-css';s.textContent=
 '.mh-hint{color:#e9d9b8!important;font-size:17px;line-height:1.5}.mh-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:16px 0;text-align:left}.mh-side{display:none}'+
 '.mh-b{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;padding:14px 16px;border:1px solid #8a6a38;border-radius:16px;background:linear-gradient(135deg,#33261a,#16110c);color:#f6e8cc!important;text-align:left;cursor:pointer;box-shadow:0 0 0 rgba(246,199,104,0);transition:.2s}'+
 '.mh-b.on{border-color:#f6c768;background:linear-gradient(135deg,#4a3519,#1d150d);box-shadow:0 0 22px rgba(246,199,104,.35)}.mh-b.off{opacity:1;border-color:#5e4a30}.mh-b.off .mh-tx b{color:#e9d9b8!important}.mh-b.off .mh-tx small{color:#c9b48c!important}'+
-'.mh-ic{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#1d140a!important;background:radial-gradient(circle at 35% 30%,#ffe7a8,#d98a2b);box-shadow:0 0 14px rgba(246,199,104,.55)}.mh-b.off .mh-ic{background:#5a4a35;box-shadow:none}'+
+'.mh-ic{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#1d140a!important;background:radial-gradient(circle at 35% 30%,#ffe7a8,#d98a2b);box-shadow:0 0 14px rgba(246,199,104,.55)}.mh-b.off .mh-ic{background:#5a4a35;box-shadow:none;color:#f0dcb4!important}'+
 '.mh-tx b{display:block;font:700 17px/1.3 Manrope,system-ui,sans-serif;color:#fff1d6!important}.mh-tx small{display:block;margin-top:3px;font-size:15px;line-height:1.35;color:#f0c879!important}'+
 '.mh-pane{padding:18px;border:1px solid #f6c768;border-radius:18px;background:linear-gradient(160deg,#2b2016,#120e0a);color:#f3e6cc!important;font-size:17px;line-height:1.55}.mh-pane p,.mh-pane div,.mh-pane span,.mh-th p,.mh-sum p,.mh-sum div{color:inherit!important}.mh-inl .mh-pane{margin:-2px 0 14px}'+
 '.mh-pane h2{margin:4px 0 10px;font-size:21px;color:#ffe2a3!important}.mh-src{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#cfa560!important}.mh-strong{font-size:18px;color:#fff3dc!important}.mh-sup{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(120,185,149,.14);border:1px solid rgba(120,185,149,.5)}.mh-sup b{color:#a9e0bd!important;font-size:14px;letter-spacing:.08em;text-transform:uppercase}.mh-sup p{margin:6px 0 0}'+
@@ -289,7 +289,7 @@ document.head.appendChild(s)}
 function mount(box){
  var G=window.GTests;if(!G)return;G.css();var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0,H=hallData(P),open=Math.max(0,H.mirrors.findIndex(function(m){return m.lit}));
  var existing=P.backgroundProfile;
- function intro(){return '<span class="tag">Зазеркалье</span><div class="im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall.jpg" alt="Зазеркалье"></div><div class="im-quote">«В каждом из нас живет несколько субличностей: одна старается, другая защищается, третья ищет опору. Каждое зеркало показало тебе одну из них. Здесь они сложатся в целую картину».</div></div><h1>Зазеркалье</h1><p>'+genderText('Ты уже {прошел|прошла} несколько исследований.')+' Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в Зазеркалье</button>'}
+ function intro(){return '<span class="tag">Зазеркалье</span><div class="dk im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall.jpg" alt="Зазеркалье"></div><div class="im-quote">«В каждом из нас живет несколько субличностей: одна старается, другая защищается, третья ищет опору. Каждое зеркало показало тебе одну из них. Здесь они сложатся в целую картину».</div></div><h1>Зазеркалье</h1><p>'+genderText('Ты уже {прошел|прошла} несколько исследований.')+' Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в Зазеркалье</button>'}
  function sceneHtml(){
   var html='';
   if(scene===0)html=intro();else{hallCss();return hallHtml(H,open)}
@@ -303,13 +303,13 @@ function mount(box){
     if(active.length)html+=active.map(function(x){
       var count=x.layersConfirmed.length,goal=data.stateModel.stateGoals&&data.stateModel.stateGoals[x.id],selector=x.signals.CH.length>=2&&!x.needsDiscriminator.length?
        '<p>Как ты хочешь обращаться с этой стратегией?</p><div class="im-actions">'+[['Ослабить','Ослабить'],['Усилить','Усилить'],['Оставить','Оставить как есть'],['Не знаю',genderText('Пока не {определился|определилась}')]].map(function(o){return '<button class="'+(goal===o[0]?'selected':'')+'" data-state-goal="'+esc(x.id)+'" data-goal="'+esc(o[0])+'">'+esc(o[1])+'</button>'}).join('')+'</div>':'';
-      return '<article class="im-card"><div class="im-card-k">'+esc(x.valence)+'</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.stance)+'</p>'+selector+'</article>';
+      return '<article class="dk im-card"><div class="im-card-k">'+esc(x.valence)+'</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.stance)+'</p>'+selector+'</article>';
      }).join('');
     else html+='<p>Пока нет прямых совпадений. Каталог сохранен, но выводы не подменяются догадками.</p>';
     if(data.stateModel.families.length){
      html+='<section class="im-group"><h2>Посмотри на ситуацию с другой стороны</h2><p>Иногда похожее поведение возникает по разным причинам. Выбери то объяснение, которое ближе к твоему опыту.</p>';
      html+=data.stateModel.families.map(function(f){
-      return '<article class="im-card"><div class="im-card-k">'+esc(f.states.join(' / '))+'</div><h3>'+esc(f.question)+'</h3>'+
+      return '<article class="dk im-card"><div class="im-card-k">'+esc(f.states.join(' / '))+'</div><h3>'+esc(f.question)+'</h3>'+
        '<div class="im-actions">'+f.choices.map(function(c){return '<button class="'+(f.answer===c.state?'selected':'')+'" data-discriminator="'+esc(f.id)+'" data-state="'+esc(c.state)+'">'+esc(c.label)+'</button>'}).join('')+
        '<button class="'+(!f.answer?'selected':'')+'" data-discriminator="'+esc(f.id)+'" data-state="skip">Не могу определить</button></div>'+
        (f.resolved?'<p class="im-muted">Уточнение учтено. Его можно изменить.</p>':'<p class="im-muted">Пока обе версии остаются открытыми.</p>')+'</article>';
@@ -321,7 +321,7 @@ function mount(box){
       active.forEach(function(state){
        var questions=GStateEngine.falsifiers(state.id);
        if(!questions.length)return;
-       falsifierHtml+='<article class="im-card"><div class="im-card-k">Еще один взгляд · '+esc(state.name)+'</div>';
+       falsifierHtml+='<article class="dk im-card"><div class="im-card-k">Еще один взгляд · '+esc(state.name)+'</div>';
        questions.forEach(function(q,index){
         var key=state.id+'::'+q.question,answer=falsifierAnswers[key];
         falsifierHtml+='<p>'+esc(q.question)+'</p><div class="im-actions">'+
@@ -337,7 +337,7 @@ function mount(box){
      html+='<section class="im-group"><h2>Другие слои картины</h2>';
      if(cx.reactionStrategy){
       var rp=cx.reactionStrategy.pattern;
-      html+='<article class="im-card"><div class="im-card-k">Твой способ реагирования</div><h3>'+esc(cx.reactionStrategy.label)+'</h3><p>Посмотри, что запускает эту реакцию, что она дает и какую цену иногда приходится за нее платить.</p>'+
+      html+='<article class="dk im-card"><div class="im-card-k">Твой способ реагирования</div><h3>'+esc(cx.reactionStrategy.label)+'</h3><p>Посмотри, что запускает эту реакцию, что она дает и какую цену иногда приходится за нее платить.</p>'+
        (rp?'<p><b>Триггер:</b> '+esc(rp.trigger)+'</p><p><b>Автоматическая реакция:</b> '+esc(rp.reaction)+'</p><p><b>Скрытое правило:</b> «'+esc(rp.rule)+'»</p><p><b>Что дает:</b> '+esc(rp.benefit)+'</p><p><b>Цена:</b> '+esc(rp.cost)+'</p><p><b>Новая настройка:</b> '+esc(rp.newSetting)+'</p>':'')+
        (cx.reactionStrategy.secondary.length?'<p>Другие заметные стратегии: '+esc(cx.reactionStrategy.secondary.join(', '))+'</p>':'')+'</article>';
      }
@@ -368,8 +368,8 @@ function mount(box){
   if(scene===4){
    html='<div class="im-stage"><div class="im-eyebrow">Четвертое отражение</div><h1>Твое слово важно</h1><p>Посмотри на каждое отражение и отметь, насколько узнаешь себя. Здесь важно твое собственное ощущение.</p>';
    var all=data.links.concat(data.tensions);
-   if(all.length)html+=all.map(function(x,i){var v=feedback[i]||'';return '<article class="im-card"><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p><div class="im-actions">'+[['yes','Узнаю'],['part','Отчасти'],['no','Не про меня'],['later','Пока не знаю']].map(function(o){return '<button class="'+(v===o[0]?'selected':'')+'" data-feedback="'+i+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div></article>'}).join('');
-   else html+='<div class="im-card"><p>Пока не появилось отражений, которые хочется сверить. Продолжай путь — к этому залу можно будет вернуться позже.</p></div>';
+   if(all.length)html+=all.map(function(x,i){var v=feedback[i]||'';return '<article class="dk im-card"><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p><div class="im-actions">'+[['yes','Узнаю'],['part','Отчасти'],['no','Не про меня'],['later','Пока не знаю']].map(function(o){return '<button class="'+(v===o[0]?'selected':'')+'" data-feedback="'+i+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div></article>'}).join('');
+   else html+='<div class="dk im-card"><p>Пока не появилось отражений, которые хочется сверить. Продолжай путь — к этому залу можно будет вернуться позже.</p></div>';
    html+='<button class="next" id="imNext">Собрать карту</button></div>';
   }
   if(scene===5)html=finalHtml();
@@ -383,9 +383,9 @@ function mount(box){
   var modelSummary='';
   if(data.stateModel){
    var marked=data.stateModel.states.filter(function(x){return x.status!=='unassessed'});
-   modelSummary='<section class="im-group"><h2>Твои внутренние настройки</h2>'+(marked.length?marked.slice(0,8).map(function(x){return '<article class="im-card"><h3>'+esc(x.name)+'</h3><p>'+esc(x.stance)+'</p></article>'}).join(''):'<p>По мере прохождения пути ты увидишь больше своих привычных способов реагировать.</p>')+'</section>';
+   modelSummary='<section class="im-group"><h2>Твои внутренние настройки</h2>'+(marked.length?marked.slice(0,8).map(function(x){return '<article class="dk im-card"><h3>'+esc(x.name)+'</h3><p>'+esc(x.stance)+'</p></article>'}).join(''):'<p>По мере прохождения пути ты увидишь больше своих привычных способов реагировать.</p>')+'</section>';
   }
-  return '<div class="im-stage"><div class="im-eyebrow">Собранное отражение</div><h1>Твоя карта внутренней архитектуры</h1>'+map+modelSummary+'<div class="im-final"><div class="im-final-num">'+data.sources.length+'</div><div>исследований помогли собрать эту карту</div><div class="im-final-line"></div><b>'+esc(status)+'</b></div>'+
+  return '<div class="im-stage"><div class="im-eyebrow">Собранное отражение</div><h1>Твоя карта внутренней архитектуры</h1>'+map+modelSummary+'<div class="dk im-final"><div class="im-final-num">'+data.sources.length+'</div><div>исследований помогли собрать эту карту</div><div class="im-final-line"></div><b>'+esc(status)+'</b></div>'+
   (confirmed.length?'<h2>Что ты подтвердил</h2>'+confirmed.map(function(x){return '<p>✧ '+esc(x.title)+'</p>'}).join(''):'')+
   (denied.length?'<h2>Что ты уточнил</h2>'+denied.map(function(x){return '<p>✧ '+esc(x.title)+' — не совпало с твоим опытом</p>'}).join(''):'')+
   (data.unknown.length?'<h2>Что осталось открытым</h2>'+data.unknown.map(function(x){return '<p>'+esc(x)+'</p>'}).join(''):'')+
