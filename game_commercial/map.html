@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><script src="flow.js?v=kr1"></script><script src="theme.js?v=14"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=ds1"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=bg23"></script><script src="gender.js?v=2"></script>
+<head><script src="flow.js?v=zz1"></script><script src="theme.js?v=14"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=ds1"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=bg23"></script><script src="gender.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
@@ -500,7 +500,7 @@
   function minutes(step){const u=step.u,t=step.t;if(u==='reactor.html')return 0;
     if(/^Заставка|вход в тест/.test(t)||(window.GRoute&&GRoute.reading(u)))return 1;
     if(/^Дыхание/.test(t))return 2;
-    if(/^(Тест|Лаборатория)/.test(t)||/Фактическая картина|Карта ценностей|Зал зеркал|Два зеркала/.test(t))return 8;
+    if(/^(Тест|Лаборатория)/.test(t)||/Фактическая картина|Карта ценностей|Зал зеркал|Зазеркалье|Два зеркала/.test(t))return 8;
     return 4;}
   function fmt(m){m=Math.max(5,Math.round(m/5)*5);return m<60?m+' мин':Math.floor(m/60)+' ч'+(m%60?' '+(m%60)+' мин':'');}
   const items=flow.map((x,i)=>({x,i,t:friendly(x.t),terr:territory(x),st:GRoute.status(x.u,profile),min:minutes(x)})).filter(o=>o.t);

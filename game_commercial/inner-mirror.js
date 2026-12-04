@@ -196,7 +196,7 @@ function card(x,idx,interactive){
 function mount(box){
  var G=window.GTests;if(!G)return;G.css();var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0;
  var existing=P.backgroundProfile;
- function intro(){return '<span class="tag">Точка 0</span><span class="tag">Большое отражение</span><div class="im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall.jpg" alt="Зал зеркал"></div><div class="im-quote">«Отдельные отражения показывают стороны. Но только вместе они открывают рисунок».</div></div><h1>Зал зеркал</h1><p>Ты уже прошел несколько исследований. Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в зал</button>'}
+ function intro(){return '<span class="tag">Зазеркалье</span><div class="im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall.jpg" alt="Зазеркалье"></div><div class="im-quote">«Каждое зеркало показало тебе одну твою сторону. Здесь они сложатся в целую картину».</div></div><h1>Зазеркалье</h1><p>'+genderText('Ты уже {прошел|прошла} несколько исследований.')+' Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в зал</button>'}
  function sceneHtml(){
   var html='';
   if(scene===0)html=intro();
@@ -373,7 +373,7 @@ function mount(box){
     }catch(e){console.warn('Не удалось сохранить модель состояний в профиль',e)}
    }
   }
-  var html='<span class="tag">Точка 0</span><span class="tag">Зеркало</span>'+finalHtml().replace('<button class="next" id="imFinish">Сохранить в дневник</button>','<p class="im-saved">Карта сохранена в дневнике.</p>');
+  var html='<span class="tag">Зазеркалье</span>'+finalHtml().replace('<button class="next" id="imFinish">Сохранить в дневник</button>','<p class="im-saved">Карта сохранена в дневнике.</p>');
   G.result(box,'im',{html:html,diary:diary},function(){scene=0;feedback={};draw()});
  }
  css();draw();
