@@ -2,11 +2,11 @@
 <html lang="ru">
 <head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="theme.js?v=14"></script><script src="sound.js?v=7"></script>
-<script src="flow.js?v=r33"></script><script src="opening.js?v=opening2"></script>
+<script src="flow.js?v=kr1"></script><script src="opening.js?v=opening2"></script>
 <script src="route.js?v=ds1"></script><script src="profile-layer.js?v=art2"></script>
 <script src="route-gate.js?v=bg23"></script><script src="gender.js?v=2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="upd.js?v=1794512684"></script><title>Колесо самопредательства</title>
+<script src="upd.js?v=1794512684"></script><title>Круг тени и опоры</title>
 <link rel="icon" href="favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@500;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="g.css?v=1f19"><link rel="stylesheet" href="nav.css?v=map1">
@@ -44,7 +44,7 @@
 <body data-page="task"><main class="bt" id="bt"></main>
 <script src="engine.js?v=arch1"></script><script src="texts.js?v=map1"></script><script src="texts_fr.js?v=mf2"></script>
 <script src="result-card.js?v=fx5"></script><script src="nav.js?v=r75"></script><script src="support.js?v=wish1"></script>
-<script src="betraywheel.js?v=bw5"></script>
+<script src="betraywheel.js?v=kr1"></script>
 <script>
 (function(){
 'use strict';
@@ -64,7 +64,7 @@ function progress(){return GBW.progress(answers)}
 function wheel(labels,size,reveal){return GBW.svg(answers,{labels:!!labels,reveal:!!reveal,size:size||310})}
 function intro(){
  GBW.css();var n=progress();
- box.innerHTML='<div class="bw-intro-hero"><img src="img/betray_intro.jpg?v=1" alt="Колесо самопредательства и опоры"><span class="bw-intro-cap">Тень и опора · две половины одного круга</span></div><section class="bw-elder"><div class="bw-elder-tag">Старец · исследование</div><h1>Колесо самопредательства</h1><p class="lead">'+GBW.intro()+'</p><p>— Не ищи правильный ответ. Вспоминай, как ты поступаешь в обычной жизни, особенно когда '+GG('устал','устала')+', волнуешься, чего-то ждешь от других или берешься за важное дело.</p><p>— Смотри на конкретную ситуацию, а не на то, каким человеком тебе хотелось бы быть.</p><p>— Слева на карте — привычные способы отодвигать себя, справа — твои опоры. Пока ты отвечаешь, закрашиваются только секторы. Названия откроются в финале.</p><p>— Если оба варианта тебе знакомы, так и отметь. Если ни один не подходит, пропусти ситуацию.</p></section><button class="go" id="go">'+(n?'Продолжить':'Начать')+'</button>'+(AGAIN?'':'<button class="quiet" id="skip">Пропустить</button>');
+ box.innerHTML='<div class="bw-intro-hero"><img src="img/betray_intro.jpg?v=1" alt="Круг тени и опоры"><span class="bw-intro-cap">Тень и опора · две половины одного круга</span></div><section class="bw-elder"><div class="bw-elder-tag">Старец · исследование</div><h1>Круг тени и опоры</h1><p class="lead">'+GBW.intro()+'</p><p>— Не ищи правильный ответ. Вспоминай, как ты поступаешь в обычной жизни, особенно когда '+GG('устал','устала')+', волнуешься, чего-то ждешь от других или берешься за важное дело.</p><p>— Смотри на конкретную ситуацию, а не на то, каким человеком тебе хотелось бы быть.</p><p>— Слева на карте — привычные способы отодвигать себя, справа — твои опоры. Пока ты отвечаешь, закрашиваются только секторы. Названия откроются в финале.</p><p>— Если оба варианта тебе знакомы, так и отметь. Если ни один не подходит, пропусти ситуацию.</p></section><button class="go" id="go">'+(n?'Продолжить':'Начать')+'</button>'+(AGAIN?'':'<button class="quiet" id="skip">Пропустить</button>');
  document.getElementById('go').onclick=function(){tick();persist();draw()};
  var sk=document.getElementById('skip');if(sk)sk.onclick=function(){finish(true)};
 }
@@ -88,7 +88,7 @@ function legacyFields(rec){
 function result(){
  var rec=GBW.result(answers);legacyFields(rec);
  var html='<p class="mute">Все ситуации пройдены</p><h1>Твоя карта способов реагирования</h1>'+wheel(true,360,true);
- html+='<p class="bw-reveal-status" id="bwRevealStatus">Проявляем надписи на обеих половинах колеса… <button type="button" class="bw-skip-anim" id="bwSkipAnim">Показать выводы</button></p>';
+ html+='<p class="bw-reveal-status" id="bwRevealStatus">Проявляем надписи на обеих половинах круга… <button type="button" class="bw-skip-anim" id="bwSkipAnim">Показать выводы</button></p>';
  html+='<div class="bw-reveal-body" id="bwRevealBody">';
  var bad=[],good=[];(rec.sectors||[]).forEach(function(sec){(sec.forms||[]).forEach(function(f){if(f.shadow.score>=50)bad.push([f.shadow.score,GBW.gf(f.shadow.title),GBW.gf(f.shadow.how)]);if(f.support.score>=50)good.push([f.support.score,GBW.gf(f.support.title)])})});bad.sort(function(a,b){return b[0]-a[0]});good.sort(function(a,b){return b[0]-a[0]});
  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var li=function(a){return '<ul class="bw-short">'+a.map(function(x){return '<li>'+esc(x[1])+'</li>'}).join('')+'</ul>'};
@@ -106,7 +106,7 @@ function result(){
    if(typeof f.shadow.score==='number'&&f.shadow.score>=50)shadow.push(GBW.gf(f.shadow.title));
   })});
   GBW.QUESTIONS.forEach(function(q){var v=answers[q.id],label=v==='left'?GBW.gf(q.left):v==='right'?GBW.gf(q.right):v==='both'?'Оба способа бывают':v==='none'?'Ни один не подходит':'Нет ответа';evidence.push(GBW.gf(q.text)+' — '+label)});
-  GResultCard.attachDiaryBar(bodyEl,{id:AGAIN?'betray_end':'betray_start',step:'betray.html',title:AGAIN?'Повторная карта самоподдержки и реакций':'Колесо самопредательства и опоры',passed:AGAIN?'Финал':'Точка 0',lead:'Карта показывает выбранные способы в конкретных ситуациях. Проценты — доля ответов внутри пары ситуаций, а не процент личности и не оценка характера.',strong:support.join(' · '),insight:shadow.join(' · '),insightLabel:'Где ты можешь отодвигать себя ради привычной защиты',insightMore:GBW.detailsHtml(rec,GBW.gf),answers:evidence,at:rec.completedAt||Date.now()});
+  GResultCard.attachDiaryBar(bodyEl,{id:AGAIN?'betray_end':'betray_start',step:'betray.html',title:AGAIN?'Повторная карта самоподдержки и реакций':'Круг тени и опоры',passed:AGAIN?'Финал':'Точка 0',lead:'Карта показывает выбранные способы в конкретных ситуациях. Проценты — доля ответов внутри пары ситуаций, а не процент личности и не оценка характера.',strong:support.join(' · '),insight:shadow.join(' · '),insightLabel:'Где ты можешь отодвигать себя ради привычной защиты',insightMore:GBW.detailsHtml(rec,GBW.gf),answers:evidence,at:rec.completedAt||Date.now()});
  }
  var revealTimer=null;
  function showBody(){if(revealTimer){clearTimeout(revealTimer);revealTimer=null}if(statusEl)statusEl.hidden=true;if(bodyEl)bodyEl.classList.add('is-shown')}

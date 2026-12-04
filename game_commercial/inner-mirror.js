@@ -84,7 +84,7 @@ function collect(P){
  if(fs&&fs.v){source('firstSet','Первые настройки','Детские и нынешние стратегии адаптации');}
  if(km&&km.v){source('km','Идеальный Кривой Мир','Текущие фильтры восприятия');}
  if(echo){source('echo','Эхо','Способы реагирования в ситуациях');}
- if(wheel&&Array.isArray(wheel.sectors)){source('wheel','Колесо самопредательства','Конкретные проявления в 24 ветвях');}
+ if(wheel&&Array.isArray(wheel.sectors)){source('wheel','Круг тени и опоры','Конкретные проявления в 24 ветвях');}
  if(mag&&mag.v===2){
   var D=window.GARCH||{},lead=mag.lead,phrase=lead&&D.phrase&&D.phrase[lead],ra=lead&&D.resA&&D.resA[lead],answers=mag.answers||{},ev=[];
   (D.A||[]).forEach(function(q){var code=answers[q.id];if(!code||code==='skip')return;var opt=arr(q.o).filter(function(o){return o[0]===code})[0];ev.push('Маг · '+q.h+': '+(opt?opt[1]:code))});
@@ -130,7 +130,7 @@ function collect(P){
      out.tensions.push({title:'Два способа в одной области',detail:'В ветви «'+f.title+'» заметны обе стороны. Возможно, способы меняются в зависимости от ситуации; это не ошибка и не взаимоисключающие качества.',sources:['wheel'],kind:'context'});
     }
    });
-   if(hits.length){wheelSectors.push(sec.id);hits.forEach(function(h){out.fragments.push({domain:'Самопредательство',title:h.title,detail:'Отмечено в '+Math.round(h.score)+'% отвеченных ситуаций этой ветви. Это доля ответов по конкретной паре, не оценка личности.',status:'observed',source:'wheel',sector:sec.id,form:h.form,side:h.side,score:h.score})})}
+   if(hits.length){wheelSectors.push(sec.id);hits.forEach(function(h){out.fragments.push({domain:'Тень',title:h.title,detail:'Отмечено в '+Math.round(h.score)+'% отвеченных ситуаций этой ветви. Это доля ответов по конкретной паре, не оценка личности.',status:'observed',source:'wheel',sector:sec.id,form:h.form,side:h.side,score:h.score})})}
   });
  }
  /* Межмодульные связи. Сопоставляем только тематически близкие сигналы. */
@@ -166,7 +166,7 @@ function collect(P){
  if(!fs)out.unknown.push('«Первые настройки» еще не доступны.');
  if(!km)out.unknown.push('«Идеальный Кривой Мир» еще не доступен.');
  if(!echo)out.unknown.push('«Эхо» еще не доступно.');
- if(!wheel)out.unknown.push('Колесо самопредательства еще не доступно.');
+ if(!wheel)out.unknown.push('Круг тени и опоры еще не доступно.');
  out.stateModel=window.GStateEngine&&GStateEngine.evaluate?GStateEngine.evaluate(P):null;
  if(out.stateModel&&out.stateModel.coverage.statesWithSignals===0)out.unknown.push('Продолжай исследовать разные стороны своей жизни: некоторые внутренние привычки становятся заметны не сразу.');
  return out;
@@ -187,7 +187,7 @@ function mapSvg(data){
  '<circle cx="160" cy="124" r="43" fill="url(#imGlow)" stroke="#e4bd70" stroke-width="1.5"/><text x="160" y="119" fill="#ffe8b2" text-anchor="middle" font-size="12" font-weight="700">ВНУТРЕННЯЯ</text><text x="160" y="135" fill="#ffe8b2" text-anchor="middle" font-size="12" font-weight="700">АРХИТЕКТУРА</text>'+
  '</svg><div class="im-legend"><span>● Есть данные</span><span>○ Данных пока нет</span></div></div>';
 }
-function sourceName(id){return ({backgroundState:'Фоновое состояние',mag:'Маг',firstSet:'Первые настройки',km:'Идеальный Кривой Мир',echo:'Эхо',wheel:'Колесо самопредательства'})[id]||id}
+function sourceName(id){return ({backgroundState:'Фоновое состояние',mag:'Маг',firstSet:'Первые настройки',km:'Идеальный Кривой Мир',echo:'Эхо',wheel:'Круг тени и опоры'})[id]||id}
 function card(x,idx,interactive){
  var trace=arr(x.sources||[x.source]).filter(Boolean).map(function(s){return '<p>'+esc(sourceName(s))+'</p>'}).join('')+arr(x.evidence).map(function(e){return '<p class="im-evidence">'+esc(e)+'</p>'}).join('');
  return '<article class="im-card"><div class="im-card-k">'+esc(x.domain||'Отражение')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p>'+
@@ -202,7 +202,7 @@ function mount(box){
   if(scene===0)html=intro();
   if(scene===1){
    html='<div class="im-stage"><div class="im-eyebrow">Первое отражение</div><h1>Пять сторон внутреннего мира</h1>'+mapSvg(data)+'<p>Пять зеркал собирают разные стороны твоей жизни: отношение к себе, восприятие мира, отношения, выбор и привычные правила.</p>';
-   var groups=['Фоновое состояние','Адаптация','Картина мира','Реакции','Самопредательство'];
+   var groups=['Фоновое состояние','Адаптация','Картина мира','Реакции','Тень'];
    groups.forEach(function(g){var a=data.fragments.filter(function(x){return x.domain===g});if(a.length)html+='<section class="im-group"><h2>'+esc(g)+'</h2>'+a.map(function(x){return card(x,-1,false)}).join('')+'</section>'});
    if(data.stateModel){
     var active=data.stateModel.states.filter(function(x){return x.status!=='unassessed'});

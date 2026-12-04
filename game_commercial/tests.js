@@ -193,7 +193,7 @@ function fsCrossHtml(ctx){ctx=ctx||{};var h='<section class="ar-compare"><h3>С�
  }
  var w=ctx.wheel,marked=[];
  if(w&&Array.isArray(w.sectors)){w.sectors.forEach(function(sec){(sec.forms||[]).forEach(function(f){if((f.answered||0)<2)return;var a=f.shadow&&f.shadow.score,b=f.support&&f.support.score;if(typeof a==='number'&&a>=50)marked.push(f.shadow.title+' — '+Math.round(a)+'%');if(typeof b==='number'&&b>=50)marked.push(f.support.title+' — '+Math.round(b)+'%')})})}
- if(marked.length){h+='<p><b>Колесо самопредательства:</b> '+marked.map(esc).join('; ')+'.</p>';any=true}
+ if(marked.length){h+='<p><b>Круг тени и опоры:</b> '+marked.map(esc).join('; ')+'.</p>';any=true}
  else if(w){h+='<p>В Колесе нет ветвей с отметкой от 50% при двух отвеченных ситуациях. Это не означает отсутствия таких способов.</p>';any=true}
  if(!any)h+='<p>Колесо и «Эхо» пока не пройдены или их результаты недоступны. «Первые настройки» можно читать самостоятельно.</p>';
  h+='<p>Не нужно искать совпадение любой ценой. Важнее посмотреть, что сохранилось, что изменилось и какие ответы требуют собственного примера.</p></section>';return h}

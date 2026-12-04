@@ -17,7 +17,7 @@ function arr(a){return Array.isArray(a)?a:[]}
 function word(n,a,b,c){n=Math.abs(n)%100;var x=n%10;if(n>10&&n<20)return c;if(x>1&&x<5)return b;if(x===1)return a;return c}
 
 /* ---------- зависимости: подгружаются, если страница их не подключила ---------- */
-var DEPS=[['GPAT','engine.js?v=arch1'],['GPassportData','passport-data.js?v=1'],['GPassport','passport.js?v=opening2'],['GARCH','arch-data.js?v=1'],['GARCH_UPD','arch-copy-updates.js?v=kit1'],['POCHERK_TEXT','pocherk-data.js?v=1794440811'],['GMirrorData','mirrors-data.js?v=2'],['GTESTS','tests-data.js?v=ct2'],['GTests','tests.js?v=intro-art3'],['GBW','betraywheel.js?v=bw5']];
+var DEPS=[['GPAT','engine.js?v=arch1'],['GPassportData','passport-data.js?v=1'],['GPassport','passport.js?v=opening2'],['GARCH','arch-data.js?v=1'],['GARCH_UPD','arch-copy-updates.js?v=kit1'],['POCHERK_TEXT','pocherk-data.js?v=1794440811'],['GMirrorData','mirrors-data.js?v=2'],['GTESTS','tests-data.js?v=ct2'],['GTests','tests.js?v=kr1'],['GBW','betraywheel.js?v=kr1']];
 function loaded(src){return [].some.call(document.scripts,function(s){return (s.getAttribute('src')||'').split('?')[0]===src.split('?')[0]})}
 function ready(cb){var q=DEPS.filter(function(d){return d[0]==='GARCH_UPD'?!loaded(d[1]):!window[d[0]]&&!loaded(d[1])}).map(function(d){return d[1]});
  (function next(){if(!q.length){cb();return}var s=document.createElement('script');s.src=q.shift();s.onload=s.onerror=next;document.head.appendChild(s)})()}
@@ -58,7 +58,7 @@ var SRC=[
  [3,'fs','Первые настройки','slot.html?id=fs',function(P){return testMain('fs',P)}],
  [3,'dq','Свайп хорошего','swipe.html',function(P){var d=P.dq;if(!d||d.accepted==null)return null;var v=arr(d.voices);
    return '<div class="hm-q">'+esc((fem(P)?'Ты приняла ':'Ты принял ')+d.accepted+'% своего хорошего')+'</div>'+(v.length?p('Голоса, которые обесценивают:<br><b>'+v.map(function(x){return '«'+esc(x)+'»'}).join('<br>')+'</b>'):p('Ты умеешь принимать хорошее. Это редкая сила.'))}],
- [3,'betray','Колесо самопредательства','betray.html',function(P){var B=P.betray||{},r=B.end||B.start;if(!r||!window.GBW)return null;var sm=GBW.summary(r),h='';if(sm.sp.length)h+=p('<b>Опоры:</b> '+esc(sm.sp.map(function(z){return z.s.m.t+' ('+Math.round(z.v)+'%)'}).join(', ')));if(sm.sh.length)h+=p('<b>Самопредательство:</b> '+esc(sm.sh.map(function(z){return z.s.t+' ('+Math.round(z.v)+'%)'}).join(', ')));return (h||p('Колесо пройдено.'))+det('Подробности карты',GBW.summaryHtml(r,function(x){return g(x)}))}], 
+ [3,'betray','Круг тени и опоры','betray.html',function(P){var B=P.betray||{},r=B.end||B.start;if(!r||!window.GBW)return null;var sm=GBW.summary(r),h='';if(sm.sp.length)h+=p('<b>Опоры:</b> '+esc(sm.sp.map(function(z){return z.s.m.t+' ('+Math.round(z.v)+'%)'}).join(', ')));if(sm.sh.length)h+=p('<b>Тень:</b> '+esc(sm.sh.map(function(z){return z.s.t+' ('+Math.round(z.v)+'%)'}).join(', ')));return (h||p('Круг пройден.'))+det('Подробности карты',GBW.summaryHtml(r,function(x){return g(x)}))}], 
  [4,'wheel','Колесо баланса: первый взгляд','wheel8.html',function(P){var w=Array.isArray(P.wheel)?wheelTop(P.wheel):null;if(!w)return null;
    if(w.flat)return p(esc('Все сферы ты '+(fem(P)?'оценила':'оценил')+' одинаково: '+w.mx+'.'));
    return p('<b>Сильнее всего:</b> '+esc(w.hi.join(', '))+' ('+w.mx+')')+p('<b>Меньше всего:</b> '+esc(w.lo.join(', '))+' ('+w.mn+')')}],

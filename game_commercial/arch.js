@@ -186,7 +186,7 @@ function partA(box,skin,hooks){var items=[{kind:'intro',key:'a'},{kind:'one',id:
   resultScreen(box,skin,html,'a',function(){store('a',res,{answers:ans},'Линия А: предварительные ответы собраны',function(P){if(window.GArts)GArts.grantInto(P,'black_crystal');else{P.arts=P.arts||[];if(P.arts.indexOf('Черный кристалл')<0)P.arts.push('Черный кристалл')}
    try{var p=window.GP?GP():null;if(p){p.done[3]=1;p.log.push({s:3,t:'Фоновое состояние',r:res.top,d:new Date().toLocaleDateString('ru')});P.path=p}}catch(e){}})})}}).start()}
 function wheelComparison(wheel){
- if(!wheel||!Array.isArray(wheel.sectors))return '<section class="ar-compare"><h3>Сопоставление с Колесом самопредательства</h3><p>В профиле пока нет завершенного результата Колеса. Это исследование сохранится отдельно.</p></section>';
+ if(!wheel||!Array.isArray(wheel.sectors))return '<section class="ar-compare"><h3>Сопоставление с Кругом тени и опоры</h3><p>В профиле пока нет завершенного результата Круга тени и опоры. Это исследование сохранится отдельно.</p></section>';
  var marked=[];
  wheel.sectors.forEach(function(sec){(sec.forms||[]).forEach(function(form){
   if((form.answered||0)<2)return;
@@ -194,14 +194,14 @@ function wheelComparison(wheel){
   if(typeof a==='number'&&a>=50)marked.push({kind:'shadow',name:form.shadow.title,score:a});
   if(typeof b==='number'&&b>=50)marked.push({kind:'support',name:form.support.title,score:b});
  })});
- var out='<section class="ar-compare"><h3>Сопоставление с Колесом самопредательства</h3><p>Сначала ты отдельно ответил(а) на ситуации «Эха». Теперь можно посмотреть на оба результата рядом.</p>';
- if(!marked.length)out+='<p>В Колесе нет ветвей с отметками от 50% и выше. Это не означает отсутствия таких способов: возможно, ответы распределились иначе или часть ситуаций была пропущена.</p>';
+ var out='<section class="ar-compare"><h3>Сопоставление с Кругом тени и опоры</h3><p>Сначала ты отдельно ответил(а) на ситуации «Эха». Теперь можно посмотреть на оба результата рядом.</p>';
+ if(!marked.length)out+='<p>В Круге нет ветвей с отметками от 50% и выше. Это не означает отсутствия таких способов: возможно, ответы распределились иначе или часть ситуаций была пропущена.</p>';
  else{
   var neg=marked.filter(function(x){return x.kind==='shadow'}),pos=marked.filter(function(x){return x.kind==='support'});
-  if(neg.length)out+='<p><b>В Колесе чаще отмечались способы самопредательства:</b> '+neg.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
-  if(pos.length)out+='<p><b>В Колесе заметны способы опоры:</b> '+pos.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
+  if(neg.length)out+='<p><b>В Круге чаще отмечалась тень:</b> '+neg.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
+  if(pos.length)out+='<p><b>В Круге заметны способы опоры:</b> '+pos.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
  }
- out+='<p>«Эхо» и Колесо исследуют поведение с разных сторон. Их проценты нельзя складывать, а похожие названия сами по себе не доказывают совпадение. В следующих этапах важно смотреть, где результаты подтверждают друг друга, а где показывают разные реакции.</p></section>';
+ out+='<p>«Эхо» и Круг исследуют поведение с разных сторон. Их проценты нельзя складывать, а похожие названия сами по себе не доказывают совпадение. В следующих этапах важно смотреть, где результаты подтверждают друг друга, а где показывают разные реакции.</p></section>';
  return out
 }
 function echoMapHtml(r){
