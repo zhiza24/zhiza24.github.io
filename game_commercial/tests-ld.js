@@ -9,14 +9,20 @@ var ED=3, MOD='desireLab', KEY=null;
 var BGS=[['NT','Со мной что-то не так','«Во мне какой-то изъян. Со мной что-то не так»'],['RZ','Разочарование','«Все равно будет не так, как я {хотел|хотела}»'],['ZH','Жертва','«Все виноваты, а я страдаю. Мне всегда достается меньше»'],['SR','Страх','«Угроза отовсюду. Расслабиться нельзя»'],['ZS','{Должен|Должна} заслужить','«Меня любят, только пока я {хороший|хорошая} и {полезный|полезная}»'],['TI','Все должно быть по-моему','«Пусть подстраиваются под меня, иначе все развалится»']];
 function bgLead(){try{var P=G.load();return ((P.backgroundProfile.backgroundState.groups.protective||{}).leaders)||[]}catch(e){return []}}
 function wishDirs(){try{var P=G.load();return ((P.tracker&&P.tracker.directions)||[]).map(function(d){return typeof d==='string'?{id:d,text:d}:{id:d.id||d.text,text:d.text||d.t||''}}).filter(function(d){return d.text})}catch(e){return []}}
+var BEH=[['RZ','После трудностей перестаю пробовать и заранее не верю в результат','не надеяться снова, чтобы не переживать очередную неудачу'],['SR','Откладываю, перестраховываюсь, жду полной определенности','не встречаться с неопределенностью и риском'],['ZS','Отодвигаю свое ради других, жду разрешения, чувствую себя {обязанным|обязанной}','не сталкиваться с недовольством близких и не выбирать себя вместо других'],['NT','Не показываю результат, боюсь начать несовершенно, бесконечно готовлюсь','не показывать свои реальные возможности и не попадать под оценку'],['ZH','Жду, что другие изменят отношение, признают неправоту или поддержат','не делать шаг первым, пока ситуация кажется несправедливой'],['TI','Жду, что все пойдет по моему плану, другой путь не принимаю','не отпускать контроль']];
+var FN={av:'облегчение: не приходится встречаться с риском, отказом или неудачей',cm:'сохраняется привычный порядок жизни',im:'не приходится проверять себя реальностью',sp:'есть внимание и поддержка близких',rl:'не меняются отношения с окружающими',dc:'не нужно принимать окончательное решение'};
+var FMAP={LDA:{relief:'av',calm:'cm',nofail:'av',time:'cm',support:'sp',dream:'im'},LDK:{life:'cm',notest:'im',nodecide:'dc',support:'sp',hope:'im',rel:'rl'}};
 (function(){
- var L=bgLead(),list=BGS.slice().sort(function(a,b){return (L.indexOf(b[0])>=0)-(L.indexOf(a[0])>=0)});
  Q.LDW={id:'LDW',t:'Какое из твоих желаний исследуем сейчас?',kind:'one',o:wishDirs().map(function(d,i){return [String(i+1),d.text]})};
  Q.LDC={id:'LDC',t:'Если ради этого желания придется многое поменять в этой сфере и отказаться от части того, что есть сейчас, ты {готов|готова} к таким переменам?',kind:'one',o:[['1','Да, {готов|готова} к серьезным переменам'],['2','К части перемен {готов|готова}, но не ко всем'],['3','Хочу получить это, ничего не меняя'],['4','Пока не знаю']]};
- Q.LDS={id:'LDS',t:'Когда ты думаешь об этом желании или когда не получается, что звучит внутри чаще всего?',kind:'one',o:list.map(function(x){return [x[0],x[2]]}).concat([['calm','Ничего такого, внутри спокойно']])};
+ Q.LDA={id:'LDA',t:'Вспомни, когда ты в последний раз {собирался|собиралась} сделать шаг к этому желанию и отложил{|а}. Что изменилось сразу после этого?',kind:'one',o:[['relief','Стало легче'],['calm','Стало спокойнее, что пока ничего не нужно менять'],['nofail','Перестал{|а} думать о возможной неудаче'],['time','Появилось время на другие дела'],['support','Близкие поддержали и поняли'],['dream','Продолжил{|а} представлять, как все могло бы получиться'],['none','Ничего не изменилось, просто отложил{|а} еще раз'],['act','Я не откладываю, делаю шаги']]};
+ Q.LDK={id:'LDK',t:'Что ты сохраняешь, пока не переходишь к действиям?',kind:'multi',o:[['life','Привычную жизнь и стабильность'],['notest','Возможность не проверять свои способности'],['nodecide','Возможность не принимать окончательное решение'],['support','Поддержку и участие других людей'],['hope','Уверенность, что когда-нибудь все получится'],['rel','Привычные отношения с близкими'],['nothing','Ничего особенного']]};
+ Q.LDX={id:'LDX',t:'Представь, что завтра все внешние препятствия исчезли. Что теперь может помешать тебе сделать первый шаг?',kind:'one',o:[['free','Ничего, начну сразу'],['fear','Страх, что не получится'],['how','Не знаю, с чего начать'],['eval','Чужая оценка'],['change','Придется менять привычное'],['unsure','Не уверен{|а}, что действительно этого хочу']]};
+ Q.LDO={id:'LDO',t:'Когда на пути к этому желанию возникает препятствие, что ты обычно делаешь?',kind:'one',o:[['self','Ищу шаг, который могу сделать сам{|а}'],['help','Прошу помощи'],['wait','Жду, когда изменятся обстоятельства или люди'],['unfair','Останавливаюсь, потому что это несправедливо']]};
+ Q.LDS={id:'LDS',t:'Что из этого больше всего похоже на тебя на пути к этому желанию?',kind:'one',o:BEH.map(function(x){return [x[0],x[1]]}).concat([['calm','Ничего из этого']])};
  Q.LDF={id:'LDF',t:'Сколько внимания ты реально {готов|готова} уделять этому желанию?',kind:'one',o:[['day','Каждый день, хотя бы одно маленькое целевое действие'],['week','Несколько раз в неделю'],['no','Пока не {готов|готова}: поставить желание на паузу']]};
  D.stages=[{id:'s1',name:'Твое желание',lead:'Начнем с самого желания: какое из выбранных исследуем и как ты поймешь, что получил{|а} результат.',qs:[wishDirs().length?'LDW':'LD01','LD05','LD06']},
-  {id:'s2',name:'Что держит',lead:'Теперь посмотрим, что меняется вместе с этим желанием, что хорошего сохраняется, пока все остается как есть, и какое состояние включается.\n\nЭто не значит, что желание неправильное. Нам важно увидеть всю картину.',qs:['LD13','LD14','LDC','LD15','LDS']},
+  {id:'s2',name:'Что держит',lead:'Теперь посмотрим не на то, как сильно ты хочешь, а на то, что происходит, когда пора действовать.\n\nЭто не значит, что желание неправильное. Нам важно увидеть всю картину.',qs:['LDC','LDA','LDK','LDX','LDO','LDS']},
   {id:'s3',name:'Готовность',lead:'',qs:['LDF']}];
 })();
 
@@ -77,7 +83,7 @@ function showAns(ans,id){
 
 function isOldAns(ans){
  if(!ans||typeof ans!=='object')return true;
- if(ans.LD18!=null||ans.LD17!=null||ans.LD16!=null||ans.LDF!=null||ans.LDW!=null||ans.LDS!=null)return false;
+ if(ans.LD18!=null||ans.LD17!=null||ans.LD16!=null||ans.LDF!=null||ans.LDW!=null||ans.LDS!=null||ans.LDA!=null)return false;
  for(var k in ans){if(/^SG\d+/.test(k))return false}
  return true;
 }
@@ -242,7 +248,6 @@ function buildNew(ans,meta){
  var dirs=wishDirs(),wi=+ans.LDW||0;
  if(wi&&dirs[wi-1]){out.desire=dirs[wi-1].text;out.wishId=dirs[wi-1].id}
  var lead=bgLead(),st=ans.LDS,stx=BGS.filter(function(x){return x[0]===st})[0];
- out.state=stx?{id:st,name:GX(stx[1]),lead:lead.indexOf(st)>=0}:null;
  out.change=txt(ans.LD05)||null;
  out.readyChange=ans.LDC||null; out.freq=ans.LDF||null; out.paused=ans.LDF==='no';
  out.top=(out.desire||'Исследование желания');
@@ -251,29 +256,31 @@ function buildNew(ans,meta){
  html+='<div class="ar-blk"><h3>Твое желание</h3>';
  html+=row('Желание',out.desire||showAns(ans,'LD01'));
  html+=row('Как пойму, что получил{|а} результат',out.change||showAns(ans,'LD05'));
- html+=row('Ясность',cl?cl.n+' из 10, '+cl.t:showAns(ans,'LD06'));
  html+='</div>';
- html+='<div class="ar-blk"><h3>Что держит</h3>';
- html+=row('Что может стать сложнее',showAns(ans,'LD13'));
- html+=row('Что труднее отпустить',showAns(ans,'LD14'));
+ var chk=null;try{chk=(load().wishMod.check||[]).filter(function(c){return c.id===out.wishId})[0]||null}catch(e){}
+ var STEPS={'0':'пока только мысли и мечты','1':'поиск информации','2':'одна-две пробы','3':'регулярные шаги'};
+ var fns=[],fa=FMAP.LDA[ans.LDA];if(fa)fns.push(fa);arr(ans.LDK).forEach(function(c){var f=FMAP.LDK[c];if(f&&fns.indexOf(f)<0)fns.push(f)});
+ out.functions=fns; out.stop={after:ans.LDA||null,inner:ans.LDX||null,obstacle:ans.LDO||null};
+ var beh=BEH.filter(function(x){return x[0]===st})[0];
+ var realLim=chk&&['money','time','circ','duty','skill'].indexOf(chk.why)>=0;
+ html+='<div class="ar-blk"><h3>Пять показателей</h3>';
+ html+=row('1. Ясность желания',cl?cl.n+' из 10, '+cl.t:'не отмечена');
+ html+=row('2. Фактическое движение',chk&&chk.steps!=null?STEPS[chk.steps]:(ans.LDA==='act'?'шаги уже есть':'не отмечено'));
+ var st0=chk?+chk.steps||0:(ans.LDA==='act'?2:0),want=ans.LDF==='day'?2:ans.LDF==='week'?1:0;
+ html+=row('3. Намерение и действие',want>st0?'намерение пока больше, чем действия: трекер поможет сократить этот разрыв':want&&st0?'намерение и действия идут рядом':'действий и намерения пока немного, и это честная точка старта');
+ var stopTxt=[];
+ if(ans.LDA&&ans.LDA!=='act'&&ans.LDA!=='none')stopTxt.push('после отсрочки: '+GX(g(lab('LDA',ans.LDA))).toLowerCase());
+ if(ans.LDX&&ans.LDX!=='free')stopTxt.push('внутренний барьер: '+GX(g(lab('LDX',ans.LDX))).toLowerCase());
+ html+=row('4. Что происходит, когда пора действовать',stopTxt.join('; ')||(ans.LDX==='free'?'внутренних барьеров ты не видишь':'не отмечено'));
+ if(ans.LDO==='wait'||ans.LDO==='unfair')html+='<p class="ar-ctx">'+esc(realLim?'Часть препятствий реальна, это не про характер. И все же стоит найти хотя бы один шаг, который зависит только от тебя.':'Сейчас движение во многом зависит от внешних условий. Стоит найти хотя бы один шаг, который зависит только от тебя.')+'</p>';
+ html+=row('5. Что дает остановка',fns.length?fns.map(function(f){return FN[f]}).join('; '):'по твоим ответам остановка ничего особенного не дает');
+ if(beh){
+  out.state={id:st,behavior:GX(beh[1]),fn:beh[2],lead:lead.indexOf(st)>=0};
+  html+='<p class="ar-ctx">'+esc(GX(beh[1])+'. За этим может стоять желание '+beh[2]+'.'+(out.state.lead?' Это совпадает с твоим ведущим фоновым состоянием.':''))+'</p>';
+ }else out.state=null;
+ html+='<p class="ar-ctx">Это возможные механизмы, а не приговор. Проверим их делом: первые 7 дней трекера станут экспериментом с одним целевым действием.</p>';
+ html+='</div>';
  html+=row('Готовность к переменам',showAns(ans,'LDC'));
- html+=row('Что хорошего сохраняется, пока все как есть',showAns(ans,'LD15'));
- if(out.state){
-  html+=row('Что включается',out.state.name);
-  html+='<p class="ar-ctx">'+esc(out.state.lead?'Это совпадает с твоим ведущим фоновым состоянием. Значит, на это желание включается привычный режим. Когда замечаешь его, можно спокойно вернуться к маленькому шагу.':'Это состояние включается именно на это желание. Когда замечаешь его, можно спокойно вернуться к маленькому шагу.')+'</p>';
- }else if(st==='calm')html+=row('Что включается','Внутри спокойно');
- html+='</div>';
- html+='<div class="ar-blk"><h3>Что дает привычное положение</h3>';
- if(!(out.mechs||[]).length){
-  if(act.mode==='none')html+='<p>По твоим ответам важное в привычном положении пока не видно. Это тоже наблюдение.</p>';
-  else html+='<p>Дополнительные вопросы этого блока не открывались.</p>';
- }else{
-  out.mechs.forEach(function(r){
-   html+='<p><b>'+esc(r.name)+':</b> '+esc(r.score!=null?r.score+' из 4, '+r.level:r.level)+'</p>';
-   if(r.high)html+='<p class="ar-ctx">'+esc(g(r.high))+'</p>';
-  });
- }
- html+='</div>';
  html+='<div class="ar-blk"><h3>Готовность</h3>';
  html+=row('Внимание желанию',showAns(ans,'LDF'));
  html+='<p class="ar-ctx">'+esc(out.paused?'Желание стоит на паузе. Вернуть его можно в Небе желаний, когда захочется.':'Желание идет в трекер: там оно разложится на маленькие целевые шаги.')+'</p>';
@@ -293,7 +300,7 @@ function buildNew(ans,meta){
   step:'slot.html?id=lab_d',
   title:'Моя карта желания',
   passed:'Лабиринт желаний',
-  lead:(out.desire||'Исследование желания')+(out.state?'. Включается: '+out.state.name:'')+(out.paused?'. На паузе':''),
+  lead:(out.desire||'Исследование желания')+(out.state?'. '+out.state.behavior:'')+(out.paused?'. На паузе':''),
   insight:out.desire||'',
   insightMore:html.replace(/<textarea[\s\S]*$/,'') /* not used */,
   answers:answers
@@ -349,22 +356,12 @@ function build(ans,meta){
 /* ---------- маршрут экранов ---------- */
 function pathOf(ans){
  var L=['intro','g1'].concat(D.stages[0].qs,['g2'],D.stages[1].qs);
- var act=activeMechs(ans);
- if(act.ask&&act.mode==='none')L.push('sgNone');
- else if(act.ask&&act.mode==='unk')L.push('sgUnk');
- else if(act.mode==='choose'||act.pick)L.push('sgPick');
- else if(act.mechs&&act.mechs.length){
-  act.mechs.forEach(function(mid){
-   L.push('sgi_'+mid);
-   (ME[mid].ids||[]).forEach(function(id){L.push(id)});
-  });
- }
  L.push('LDF');L.push('done');
  return L;
 }
 function stageOf(id){
  if(/^(g1|LDW|LD0[1-6])$/.test(id))return D.stages[0];
- if(/^(g2|LDC|LDS|LD1[3-5])$/.test(id))return D.stages[1];
+ if(/^(g2|LDC|LDA|LDK|LDX|LDO|LDS)$/.test(id))return D.stages[1];
  if(id==='LDF')return D.stages[2];
  if(/^sg|SG/.test(id))return {name:D.sg.partName,id:'sg'};
  return null;
