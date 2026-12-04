@@ -60,7 +60,7 @@ if(st===0){
 setHead('Исследование ценностей · 1 из 6','Что ты называешь важным?','Выбери от пяти до восьми ориентиров, которые действительно хочешь видеть в своей жизни.');
 card.append(node('p','Выбрано: '+A.declared.length+' из 8','hint'));
 card.append(sub(VALUES.map(function(v){return v.id}),A.declared,8));
-if(A.declared.length>=5)card.append(button('Дальше',function(){A.privateChoice=A.privateChoice.filter(function(x){return A.declared.indexOf(x)>=0});A.l1step=1;save();render();scrollTo(0,0)},'next'));
+if(A.declared.length>=5)card.append(button('Дальше',function(){A.privateChoice=A.privateChoice.filter(function(x){return A.declared.indexOf(x)>=0});A.l1step=1;A.dset=null;save();render();scrollTo(0,0)},'next'));
 else card.append(node('p','Выбери еще '+(5-A.declared.length)+', чтобы перейти дальше.','muted'));
 return}
 if(st===1){
@@ -72,54 +72,50 @@ var g1=node('div');g1.className='grid';A.privateChoice.forEach(function(id){g1.a
 card.append(button('Назад',function(){A.l1step=1;save();render();scrollTo(0,0)},'quiet-link'));return;
 }
 if(l===2){
+if(!A.dset||!A.dset.length){var both=[],one=[],rest=[];D.forEach(function(d){var n=(A.declared.indexOf(d.av)>=0)+(A.declared.indexOf(d.bv)>=0);(n===2?both:n===1?one:rest).push(d.id)});A.dset=both.concat(one,rest).slice(0,6)}
+var DS=A.dset.map(function(id){return D.find(function(d){return d.id===id})}).filter(Boolean);
 var idx=A.dilemmaIndex||0;
-if(idx>=D.length){A.layer=3;save();render();return}
-var d=D[idx],ans=A.dilemmas[d.id]||{choice:'',note:'',condition:''};A.dilemmas[d.id]=ans;
-setHead('Исследование ценностей · 2 из 6','Выбор в конкретной ситуации','Ситуация '+(idx+1)+' из '+D.length+'. Здесь нет правильного ответа. Выбирай то, что ближе именно сейчас, а не то, как следовало бы поступить.');
+if(idx>=DS.length){A.layer=3;save();render();return}
+var d=DS[idx],ans=A.dilemmas[d.id]||{choice:'',note:'',condition:''};A.dilemmas[d.id]=ans;
+setHead('Исследование ценностей · 2 из 6','Выбор в конкретной ситуации','Ситуация '+(idx+1)+' из '+DS.length+'. Здесь нет правильного ответа. Выбирай то, что ближе именно сейчас, а не то, как следовало бы поступить.');
 card.append(node('h2',d.title),node('p',d.text,'muted'));
 var opts=[{id:'a',name:d.a},{id:'b',name:d.b},{id:'tie',name:'Оба одинаково важны — не хочу выбирать'},{id:'depends',name:'Зависит от обстоятельств'},{id:'neither',name:'Ни один вариант не подходит'},{id:'skip',name:'Не могу ответить / не было такого опыта'}];
 var g=node('div');g.className='pair';opts.forEach(function(o){g.append(button(o.name,function(){ans.choice=o.id;A.dilemmaIndex=idx+1;save();render();scrollTo(0,0)},ans.choice===o.id?'on':''))});card.append(g);
 card.append(button(idx===0?'Вернуться к ориентирам':'Вернуться к предыдущей ситуации',function(){if(idx===0){A.layer=1;A.l1step=2;save();render()}else{A.dilemmaIndex=idx-1;save();render()}scrollTo(0,0)},'quiet-link'));return;
 }
+var decl=function(){return A.declared.length?A.declared:VALUES.map(function(v){return v.id})};
+var go=function(n,sub){A.layer=n;A.l4step=sub||0;save();render();scrollTo(0,0)};
+var back=function(fn,txt){card.append(button(txt||'Назад',fn,'quiet-link'))};
 if(l===3){
-setHead('Исследование ценностей · 3 из 6','Что ты поддерживаешь поступками?','Вспомни два-три конкретных эпизода за последние 6–12 месяцев. Важны реальные действия, вложенные ресурсы и обстоятельства — не только намерения.');
-A.episodes=A.episodes||[];
-while(A.episodes.length<3)A.episodes.push({text:'',tags:[],voluntary:'',repeat:'',resource:''});
-A.episodes.slice(0,3).forEach(function(ep,i){var box=node('section');box.id='ep'+i;box.style.cssText='border:1px solid #765a32;border-radius:14px;padding:14px;margin:14px 0';box.append(node('h2','Эпизод '+(i+1)));box.append(field('Что произошло и что ты реально '+gg('сделал','сделала')+'?','text',ep,'Опиши один конкретный случай…'));box.append(valueChips('Какие ориентиры ты '+gg('сам связываешь','сама связываешь')+' с этим поступком?',ep.tags));var v=node('div');v.style.margin='12px 0';v.append(node('p','Насколько свободным был твой выбор?','hint'));[['free',gg('Я сам этого хотел','Я сама этого хотела')],['partial',gg('Частично был вынужден','Частично была вынуждена')],['forced','Почти не было выбора'],['unknown','Трудно сказать']].forEach(function(o){v.append(button(o[1],function(){ep.voluntary=o[0];save();render()},ep.voluntary===o[0]?'on':''))});box.append(v);var r=node('div');r.style.margin='12px 0';r.append(node('p','Это был единичный случай или похожий выбор повторялся?','hint'));[['once','Один раз'],['repeat','Повторялся'],['ongoing','Это постоянная часть жизни'],['unknown','Не могу определить']].forEach(function(o){r.append(button(o[1],function(){ep.repeat=o[0];save();render()},ep.repeat===o[0]?'on':''))});box.append(r,field('Какие ресурсы ты '+gg('вложил','вложила')+' или чем '+gg('поступился','поступилась')+'?','resource',ep));card.append(box)});
-nav(4,2);return;
+A.acts=A.acts||[];
+setHead('Исследование ценностей · 3 из 6','Чему ты реально отдаешь силы?','Отметь из своих ориентиров то, на что за последние месяцы правда уходили твое время и силы.');
+card.append(pickGrid(decl(),A.acts,8));
+card.append(button('Дальше',function(){A.episodes=[{text:'',tags:A.acts.slice(),voluntary:'',repeat:'',resource:''}];go(4)},'next'));
+back(function(){A.layer=2;A.dilemmaIndex=Math.max(0,(A.dset||[]).length-1);save();render();scrollTo(0,0)});return;
 }
 if(l===4){
-setHead('Исследование ценностей · 4 из 6','Чему ты хочешь дать место?','Здесь важны желания, непрожитый опыт и то, что ты пока себе не разрешаешь. Зависть и сожаление — повод присмотреться, но не готовый ответ о твоих ценностях.');
-card.append(field('Чему тебе хотелось бы дать больше места в жизни, если не нужно было бы никому объяснять свой выбор?','want',A.desire));
-card.append(field('Чему или какому опыту ты иногда завидуешь у других людей? Что именно притягивает?','envy',A.desire));
-card.append(field('О чем ты жалеешь, что так и '+gg('не попробовал или не позволил','не попробовала или не позволила')+' себе?','regret',A.desire));
-card.append(field('Что из этого ты уже '+gg('пытался','пыталась')+' приблизить к своей жизни? Что помогло или помешало?','attempt',A.desire));
-card.append(valueChips('Какие ориентиры ты '+gg('сам видишь','сама видишь')+' за этими желаниями? Необязательно выбирать, если пока неясно.',A.desire.tags));
-card.append(barrierChips('Что мешает дать этому место? Можно отметить несколько причин.',A.desire.barriers));
-nav(5,3);return;
+if(!A.l4step){
+setHead('Исследование ценностей · 4 из 6','Чему хочется дать больше места?','Выбери то, чего тебе сейчас хочется больше в жизни.');
+card.append(pickGrid(decl(),A.desire.tags,8));
+card.append(button('Дальше',function(){go(4,1)},'next'));back(function(){go(3)});return}
+setHead('Исследование ценностей · 4 из 6','Что мешает?','Отметь, что сейчас сильнее всего мешает дать этому место.');
+card.append(pickGrid(BARRIERS.map(function(b){return b.id}),A.desire.barriers,3,null,barrierName));
+card.append(button('Дальше',function(){go(5)},'next'));back(function(){go(4)});return;
 }
 if(l===5){
-setHead('Исследование ценностей · 5 из 6','Что кажется трудным потерять?','Мы исследуем не «главную ценность», а то, какие угрозы влияют на твои решения и какую цену ты платишь, чтобы сохранить привычное.');
-card.append(field('Если представить, что в ближайший год одна важная часть нынешней жизни может измениться, что ты больше всего боишься потерять?','loss',A.threat));
-card.append(field('Что, по твоему ощущению, произойдет, если это действительно изменится?','consequence',A.threat));
-card.append(field('Что ты делаешь, чтобы не допустить этой потери?','prevention',A.threat));
-card.append(field('Какую цену ты уже платишь за то, чтобы сохранить все как есть?','cost',A.threat));
-card.append(valueChips('Что именно ты пытаешься сохранить? Выбери только то, что '+gg('сам узнаешь','сама узнаешь')+' в своем ответе.',A.threat.tags));
-nav(6,4);return;
+setHead('Исследование ценностей · 5 из 6','Что страшнее всего потерять?','Выбери один ориентир, потерю которого тебе было бы труднее всего пережить.');
+var g5=node('div');g5.className='grid';decl().forEach(function(id){g5.append(button(name(id),function(){A.threat.tags=[id];go(6)},A.threat.tags[0]===id?'on':''))});card.append(g5);
+back(function(){go(4,1)});return;
 }
 if(l===6){
-setHead('Исследование ценностей · 6 из 6','Как ты защищаешь важное?','Вспомни случай, когда кто-то нарушил важную для тебя границу или договоренность. Важно не только то, как ты '+gg('отреагировал','отреагировала')+', но и что '+gg('пытался','пыталась')+' сохранить.');
-var reactions=[['boundary',gg('Обозначил границу','Обозначила границу')],['yield',gg('Промолчал или уступил','Промолчала или уступила')],['prove',gg('Объяснял и доказывал','Объясняла и доказывала')],['control',gg('Усилил контроль','Усилила контроль')],['withdraw',gg('Отстранился','Отстранилась')],['attack',gg('Резко ответил','Резко ответила')],['freeze',gg('Замер или отложил реакцию','Замерла или отложила реакцию')],['support',gg('Попросил поддержки','Попросила поддержки')],['other','Другое / не хочу отвечать']];
-var rg=node('div');rg.className='pair';rg.append(node('p','Что ты '+gg('сделал','сделала')+' первым?','hint'));reactions.forEach(function(o){rg.append(button(o[1],function(){A.protection.response=o[0];save();render()},A.protection.response===o[0]?'on':''))});card.append(rg);
-card.append(field('Что произошло и какая граница или договоренность была нарушена?','context',A.protection));
-card.append(field('Что ты в тот момент '+gg('пытался','пыталась')+' сохранить или не допустить?','protected',A.protection));
-card.append(valueChips('Какие ориентиры ты '+gg('сам связываешь','сама связываешь')+' с тем, что '+gg('защищал','защищала')+'?',A.protection.tags));
-card.append(field('Что произошло после твоей реакции? Она помогла получить то, что было важно?','outcome',A.protection));
-card.append(field('Если бы ты '+gg('мог','могла')+' вернуться в ту ситуацию, что '+gg('сделал','сделала')+' бы иначе?','repair',A.protection));
-card.append(button('Назад к исследованию угроз',function(){A.layer=5;save();render();scrollTo(0,0)},'quiet-link'));
-card.append(button('Собрать мою карту ценностей',finish,'next'));return;
+var tv=A.threat.tags[0];
+setHead('Исследование ценностей · 6 из 6','Как ты защищаешь важное?','Когда кто-то задевает '+(tv?'твою ценность «'+name(tv)+'»':'то, что тебе важно')+', что ты обычно делаешь первым?');
+var reactions=[['boundary',gg('Обозначаю границу','Обозначаю границу')],['yield','Промолчу или уступлю'],['prove','Объясняю и доказываю'],['control','Усиливаю контроль'],['withdraw','Отстраняюсь'],['attack','Резко отвечаю'],['freeze','Замираю, реагирую потом'],['support','Прошу поддержки']];
+var g6=node('div');g6.className='pair';reactions.forEach(function(o){g6.append(button(o[1],function(){A.protection.response=o[0];A.protection.tags=tv?[tv]:[];save();finish();scrollTo(0,0)},A.protection.response===o[0]?'on':''))});card.append(g6);
+back(function(){go(5)});return;
 }
 }
+function pickGrid(list,cur,max,onFull,nm){var g=node('div');g.className='grid';list.forEach(function(id){var on=cur.indexOf(id)>=0;g.append(button((nm||name)(id),function(){var k=cur.indexOf(id);if(k>=0)cur.splice(k,1);else if(cur.length<max)cur.push(id);save();if(onFull&&cur.length===max){onFull();return}render()},on?'on':''))});return g}
 function calculate(){
 var counts={};VALUES.forEach(function(v){counts[v.id]={presented:0,eligible:0,selected:0,tied:0,conditional:0,neither:0,noExperience:0,index:null}});
 D.forEach(function(d){var a=A.dilemmas[d.id];if(!a||!a.choice)return;[d.av,d.bv].forEach(function(id){counts[id].presented++});if(a.choice==='a'){counts[d.av].eligible++;counts[d.bv].eligible++;counts[d.av].selected++}else if(a.choice==='b'){counts[d.av].eligible++;counts[d.bv].eligible++;counts[d.bv].selected++}else if(a.choice==='tie'){counts[d.av].eligible++;counts[d.bv].eligible++;counts[d.av].tied++;counts[d.bv].tied++}else if(a.choice==='depends'){counts[d.av].conditional++;counts[d.bv].conditional++}else if(a.choice==='neither'){counts[d.av].neither++;counts[d.bv].neither++}else if(a.choice==='skip'){counts[d.av].noExperience++;counts[d.bv].noExperience++}});
@@ -150,7 +146,7 @@ function section(h,body){card.append(node('h2',h));card.append(body)}
 var p=node('div');p.append(node('p',A.declared.map(name).join(' · ')||'Пока не выбраны','hint'));if(A.privateChoice.length)p.append(node('p','Особенно '+gg('не хотел бы','не хотела бы')+' потерять: '+A.privateChoice.map(name).join(', '),'muted'));if(A.topValue)p.append(node('p','Сейчас главнее всего: '+name(A.topValue),'muted'));section('1. Ориентиры, которые ты '+gg('назвал','назвала'),p);
 var dl=node('div');D.forEach(function(d){var a=A.dilemmas[d.id];if(!a||!a.choice)return;var label=a.choice==='a'?d.a:a.choice==='b'?d.b:a.choice==='tie'?'Оба одинаково важны':a.choice==='depends'?'Зависит от обстоятельств':a.choice==='neither'?'Ни один вариант не подходит':'Не могу ответить';dl.append(node('p',d.title+' — '+label,'muted'));if(a.note)dl.append(node('p','Твое уточнение: '+a.note))});section('2. Что ты '+gg('выбирал','выбирала')+' в ситуациях с ограничениями',dl);
 var scores=node('div');VALUES.forEach(function(v){var c=r.dilemmas[v.id];if(c.presented){scores.append(node('p',v.name+': '+(c.index===null?'пока недостаточно сопоставимых ответов':c.index+'% выбора в сопоставимых ответах')+' · выбрано '+c.selected+', равно важно '+c.tied+', зависит '+c.conditional+', ни один '+c.neither+', не было опыта '+c.noExperience,'muted'))}});section('Показатели по дилеммам',scores);
-var ep=node('div');(A.episodes||[]).forEach(function(e,i){if(e.text)ep.append(node('p','Эпизод '+(i+1)+': '+e.text,'muted'))});Object.keys(r.episodeEvidence).forEach(function(id){var z=r.episodeEvidence[id];ep.append(node('p',name(id)+': '+z.episodes.length+' независимых эпизода; свободный выбор — '+z.free+', частично вынужденный — '+z.partial+', почти без выбора — '+z.forced+', повторялось — '+z.repeated+', с описанной ценой/ресурсом — '+z.resources,'hint'))});section('3. Что ты уже '+gg('поддерживал','поддерживала')+' действиями',ep);
+var ep=node('div');if(A.acts&&A.acts.length)ep.append(node('p',A.acts.map(name).join(', '),'muted'));else (A.episodes||[]).forEach(function(e,i){if(e.text)ep.append(node('p','Эпизод '+(i+1)+': '+e.text,'muted'))});if(!A.acts)Object.keys(r.episodeEvidence).forEach(function(id){var z=r.episodeEvidence[id];ep.append(node('p',name(id)+': '+z.episodes.length+' независимых эпизода; свободный выбор — '+z.free+', частично вынужденный — '+z.partial+', почти без выбора — '+z.forced+', повторялось — '+z.repeated+', с описанной ценой/ресурсом — '+z.resources,'hint'))});section('3. Что ты уже '+gg('поддерживал','поддерживала')+' действиями',ep);
 var want=node('div');['want','envy','regret','attempt'].forEach(function(k,i){var labels=['Хочу дать место','Что притягивает в опыте других','О чем жалею',gg('Что уже пытался приблизить','Что уже пыталась приблизить')];if(A.desire[k])want.append(node('p',labels[i]+': '+A.desire[k],'muted'))});if(A.desire.tags.length)want.append(node('p','Связанные ориентиры: '+A.desire.tags.map(name).join(', '),'hint'));if(A.desire.barriers.length)want.append(node('p','Что мешает: '+A.desire.barriers.map(barrierName).join(', '),'hint'));section('4. Чему ты хочешь дать место',want);
 var th=node('div');['loss','consequence','prevention','cost'].forEach(function(k,i){var labels=['Что трудно потерять','Чего опасаюсь','Что делаю, чтобы сохранить','Цена сохранения'];if(A.threat[k])th.append(node('p',labels[i]+': '+A.threat[k],'muted'))});if(A.threat.tags.length)th.append(node('p','Связанные ориентиры: '+A.threat.tags.map(name).join(', '),'hint'));section('5. Что кажется трудным потерять',th);
 var pr=node('div');var react={boundary:'Обозначаю границу',yield:'Уступаю или молчу',prove:'Объясняю и доказываю',control:'Усиливаю контроль',withdraw:'Отстраняюсь',attack:'Резко отвечаю',freeze:'Замираю или откладываю',support:'Ищу поддержку',other:'Другое'};if(A.protection.response)pr.append(node('p','Первая реакция: '+(react[A.protection.response]||A.protection.response),'muted'));['context','protected','outcome','repair'].forEach(function(k,i){var labels=['Ситуация',gg('Что пытался сохранить','Что пыталась сохранить'),'Что произошло',gg('Что сделал бы иначе','Что сделала бы иначе')];if(A.protection[k])pr.append(node('p',labels[i]+': '+A.protection[k],'muted'))});if(A.protection.tags.length)pr.append(node('p','Что ты '+gg('сам связываешь','сама связываешь')+' с защищаемым: '+A.protection.tags.map(name).join(', '),'hint'));section('6. Как ты защищаешь важное',pr);
