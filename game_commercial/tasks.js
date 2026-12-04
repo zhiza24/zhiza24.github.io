@@ -42,8 +42,8 @@ host.append(el('h1','Задания'));
 if(q.has('locked'))para(host,'Этот этап еще закрыт. Он откроется после предыдущих шагов.','task-notice');
 const current=GFLOW[state.index],hero=el('section',undefined,'task-hero');
 hero.append(el('h2',state.finished?'Путь завершен':'Сейчас: '+title(current)));
-para(hero,state.finished?'Можно спокойно просмотреть пройденные этапы.':'Следующий шаг определяется завершенными заданиями, а не последней открытой страницей.');
-if(!state.finished)link(hero,'Продолжить',state.url,true);
+para(hero,state.finished?'Пройденные этапы можно посмотреть на Карте пути.':'Здесь ты остановилась в прошлый раз. Нажми, чтобы продолжить путь с этого места.'.replace('остановилась',window.GG?GG('остановился','остановилась'):'остановился'));
+if(!state.finished)link(hero,'Продолжить путь',state.url,true);
 if(state.url==='reactor.html'&&!state.finished){const td=window.GTrackDay?GTrackDay(p):{day:0};para(hero,td.day?'Трекер: день '+td.day+' из 28.':'28-дневный цикл еще не начат.');}
 host.append(hero);
 const SKF={'slot.html?id=arch_b':'archB','slot.html?id=arch_v':'archV','slot.html?id=arch_p':'archP','slot.html?id=arch_d':'archD','slot.html?id=km':'kmTest','slot.html?id=fs':'firstSet','slot.html?id=lab_d':'desireLab','slot.html?id=pi':'interact','slot.html?id=rs':'respTest','slot.html?id=ct':'ctTest','slot.html?id=sv':'selfWorth','slot.html?id=vsort':'valuesCore'};
@@ -51,16 +51,5 @@ const SK=GFLOW.map(x=>x.u).filter(u=>((p.flow||{}).archSkipped||{})[u]&&SKF[u]&&
 if(SK.length){const sk=el('section',undefined,'task-block task-skipped');sk.id='skipped';sk.append(el('h2','Пропущенные тесты'));para(sk,'Эти испытания появились в игре позже, и ты '+(window.GG?GG('прошел','прошла'):'прошел')+' дальше без них. Их можно пройти сейчас: прогресс не сбросится, а результаты добавятся в Карту героя и Дневник.','muted');SK.forEach(u=>{const st=GFLOW.find(x=>x.u===u),card=el('article',undefined,'task-card skipped');card.dataset.step=u;card.append(el('span','○ Пропущено','task-status'),el('h3',title(st)));link(card,'Пройти',u+(u.includes('?')?'&':'?')+'retake=1');sk.append(card)});host.append(sk);}
 {const gm=el('section',undefined,'task-block task-games');gm.id='games';gm.append(el('h2','Игровые разборы'));para(gm,'Короткие игры, которые помогают замечать, как устроены твои мысли. Их можно проходить в любой момент и сколько угодно раз.','muted');const c=el('article',undefined,'task-card '+(p.dq?'done':'current'));c.append(el('span',p.dq?'✓ Уже '+(window.GG?GG('играл','играла'):'играл')+', можно еще':'◇ Новая игра','task-status'),el('h3','Факт и интерпретация: свайп хорошего'));para(c,'Отличаешь, что действительно произошло, а что ты об этом думаешь, и учишься принимать хорошее.','muted');link(c,p.dq?'Сыграть еще раз':'Играть','swipe.html',!p.dq);gm.append(c);const c2=el('article',undefined,'task-card current');c2.append(el('span','◇ Открыто всегда','task-status'),el('h3','Расчисти путь'));para(c2,'Игра о том, что мешает двигаться к желанию: убираешь лишнее с дороги и видишь, что остается.','muted');link(c2,'Открыть','clearpath.html',true);gm.append(c2);host.append(gm);}
 {const lb=el('section',undefined,'task-block task-games');lb.id='lab';lb.append(el('h2','Личная лаборатория'));para(lb,'Твое пространство, чтобы спокойно побыть с собой: темы о том, что тебе нравится, чего ты хочешь и на что опираешься. Заходи, когда захочется.','muted');const c=el('article',undefined,'task-card current');c.append(el('span','◇ Открыто всегда','task-status'),el('h3','Знакомство с собой'));link(c,'Открыть','samost.html',true);lb.append(c);host.append(lb);}
-para(host,'Пройденное открывается только для просмотра. Текущий шаг выделен. Следующие этапы откроются по порядку.','muted');
-let block=null,point=null;
-let lastCard=null;
-GFLOW.forEach((step,i)=>{
- if(step.sub){const st=GRoute.status(step.u,p);if(lastCard&&st==='current'){lastCard.className='task-card current';lastCard.dataset.status='current';lastCard.innerHTML='';lastCard.append(el('span','◆ Актуальный шаг','task-status'),el('h3',title(GFLOW[i-1].sub?GFLOW[i-2]:GFLOW[i-1])));link(lastCard,'Продолжить',step.u,true)}return}
- if(point!==step.pt){point=step.pt;block=el('section',undefined,'task-block');block.id='block-'+point;block.append(el('h2',point==='Финал'?'Финал':'Точка '+point));host.append(block);}
- const status=GRoute.status(step.u,p),card=el('article',undefined,'task-card '+status);card.dataset.step=step.u;card.dataset.status=status;
- if(status==='current'&&!state.finished)card.setAttribute('aria-current','step');
- card.append(el('span',status==='done'?'✓ Пройдено':status==='current'?'◆ Актуальный шаг':'🔒 Пока закрыто','task-status'),el('h3',title(step)));
- if(status==='done')link(card,'Посмотреть',GRoute.reviewUrl(step.u));else if(status==='current')link(card,'Продолжить',step.u,true);else para(card,'Откроется после предыдущих шагов.','muted');
- block.append(card);lastCard=card;
-});
+/* Полный список шагов живет на Карте пути и в меню; здесь только текущее задание и дополнительные. */
 })();

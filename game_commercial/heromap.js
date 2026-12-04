@@ -47,6 +47,10 @@ var SRC=[
  [1,'pi','Профиль взаимодействия','slot.html?id=pi',function(P){return testMain('pi',P)}],
  [2,'ego','Фоновое состояние','ego.html',function(P){var e=P.ego;if(!e||!e.top)return null;var A=window.GARCH&&e.lead?GARCH.resA[e.lead]:null;
    if(!A)return '<div class="hm-q">'+h(e.top)+'</div>';return '<div class="hm-q">'+h(A.title)+'</div>'+p(h(A.text))+(A.point?'<p class="hm-pt">Новая точка: «'+h(A.point).replace(/\.$/,'')+'»</p>':'')}],
+ [2,'bg16','Ведущее фоновое состояние','slot.html?id=bg16',function(P){return testMain('bg16',P)}],
+ [5,'im','Зазеркалье','slot.html?id=im',function(P){return testMain('im',P)}],
+ [7,'wishSky','Небо желаний','wish.html',function(P){var W=P.wishMod||{},T=P.tracker||{},L=arr(T.directions).map(function(x){return x.text}).filter(Boolean),b=W.big&&(W.big.text||W.big.raw);if(!L.length&&!b)return null;
+   return (L.length?p('<b>Три звезды на месяц:</b>')+'<ol class="hm-ul">'+L.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>':'')+(b?'<div class="hm-q">Квантовое желание: «'+esc(b)+'»</div>':'')}],
  [3,'dialog','Диалог: кто сейчас выбирает','slot.html?id=dialog',function(P){var d=P.dialog;if(!d)return null;
    if(d.v===5){var e5=d.egoCount||0,s5=d.selfCount||0,k5=d.doubtCount||0;return p(esc('Темная сторона (Эго): '+e5+' из 10 · Светлая сторона (Самость): '+s5+' из 6'+(k5?' · иногда: '+k5:'')+'.'))}
    if(d.v===4){var e=d.egoCount||0,s=d.selfCount||0,k=d.doubtCount||0;if(!e&&!s)return p('Сейчас ты сомневаешься во всех фразах. Это честный ответ: голоса пока звучат вместе. Можно вернуться к этим словам позже и заметить, какой из них слышен в обычный день.');
@@ -76,7 +80,7 @@ var SRC=[
    var L=[];P.wheelTest.spheres.forEach(function(s,i){var a=P.wheel[i];if(typeof a==='number'&&s.average!=null&&Math.abs(a-s.average)>=3)L.push({n:WN[i],a:a,b:r1(s.average)})});
    if(!L.length)return p('Первый взгляд на колесо и ответы о самых обычных днях почти совпали.');
    return L.map(function(x){return p(esc('«'+x.n+'»: на первый взгляд ты '+(fem(P)?'оценила':'оценил')+' эту сферу на '+x.a+', а по ответам о самых обычных днях вышло около '+x.b+'. Здесь впечатление и обычные дни расходятся.'))}).join('')}],
- [6,'km','Кривой Мир','slot.html?id=km',function(P){return testMain('km',P)}],
+ [1,'km','Истории одного детства','slot.html?id=km',function(P){return testMain('km',P)}],
  [6,'lab','Лабиринт установки','slot.html?id=sort',function(P){var G=gpat(P);if(!G)return null;var pt={};G.parts.forEach(function(x){pt[x[0]]=x[1]});
    return '<div class="hm-q">'+h(G.n)+'</div>'+(pt['Скрытое правило']?p('<b>Скрытое правило:</b> «'+h(pt['Скрытое правило'])+'»'):'')+(pt['Новая настройка']?'<p class="hm-pt">Новая настройка: «'+h(pt['Новая настройка'])+'»</p>':'')+(P.lab&&P.lab.ownCorrection?p('<b>Твоя формулировка:</b> «'+esc(P.lab.ownCorrection)+'»'):'')+(P.lab&&P.lab.newRule&&P.lab.newRule.chosen?p('<b>Новая формулировка после практики:</b> «'+esc(P.lab.newRule.chosen)+'»'):'')+(P.lab&&P.lab.sortNote?p('<b>Что хочется уточнить:</b> '+esc(P.lab.sortNote)):'')+det('Как ты '+(fem(P)?'сверила':'сверил')+' описание',(P.lab&&arr(P.lab.sortDetails).length?P.lab.sortDetails.map(function(x){var z={yes:'Узнаю в своем опыте',part:'Отчасти похоже',no:'Не похоже на меня',unknown:'Пока не могу определить'};return p('<b>'+esc(x.part)+':</b> '+esc(z[x.status]||x.status))}).join(''):''))+det('Выгода и цена',G.parts.filter(function(x){return x[0]!=='Скрытое правило'&&x[0]!=='Новая настройка'}).map(function(x){return p('<b>'+esc(x[0])+':</b> '+h(x[1]))}).join(''))}],
  [6,'lab_d','Лабиринт желаний','slot.html?id=lab_d',function(P){return testMain('lab_d',P)}],
