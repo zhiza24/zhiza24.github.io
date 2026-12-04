@@ -75,7 +75,6 @@ window.GFLOW=[
 {u:'slot.html?id=evidence',pt:'Б',t:'Три хода: схема, правило, новая настройка'},
 {u:'slot.html?id=sort',pt:'Б',t:'Ход 2: проверка внутреннего правила',sub:1},
 {u:'slot.html?id=eraser',pt:'Б',t:'Ход 3: перенастройка правила',sub:1},
-{u:'clearpath.html',pt:'Б',t:'Расчисти путь'},
 {u:'slot.html?id=leverage',pt:'Б',t:'Точка влияния'},
 {u:'slot.html?id=pb_end',pt:'Б',t:'Итог Точки Б'},
 {u:'slot.html?id=pc_intro',pt:'С',t:'От понимания к действию'},

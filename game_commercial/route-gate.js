@@ -5,7 +5,7 @@ const file=location.pathname.split('/').pop()||'index.html',q=new URLSearchParam
 let target=null,u=null;window.GReview=GRoute.isVisualReview();
 for(const step of GFLOW){const [name,query]=step.u.split('?'),params=new URLSearchParams(query||'');if(name!==file)continue;if(params.has('k')&&params.get('k')!==q.get('k'))continue;if(params.has('id')&&params.get('id')!==q.get('id'))continue;if(params.has('at')&&params.get('at')!==q.get('at'))continue;u=step.u;break;}
 // Hero, diary and map remain permanent resources, not an alternate route.
-const resource=['index.html','cover_v1.html','map.html','diary.html','hero.html','tasks.html','wish-track.html','herocard.html','reactor.html','info.html','learning.html','swipe.html'].includes(file);
+const resource=['index.html','cover_v1.html','map.html','diary.html','hero.html','tasks.html','wish-track.html','herocard.html','reactor.html','info.html','learning.html','swipe.html','clearpath.html'].includes(file);
 const OPTIONAL_LABS=['mechanism','km','arch_b','fs','ct','pi','rs','sv'];
 const labResource=file==='slot.html'&&q.get('lab')==='1'&&OPTIONAL_LABS.indexOf(q.get('id'))>=0;
 window.GLabMode=!!labResource;
