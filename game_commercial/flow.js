@@ -54,6 +54,7 @@ window.GFLOW=[
 {u:'hero.html',pt:'0',t:'Герой'},
 {u:'choose.html',pt:'0',t:'Выбор карты'},
 {u:'bridge.html',pt:'0',t:'Твоя стратегия выбора'},
+{u:'slot.html?id=km',pt:'0',t:'Идеальный Кривой Мир'},
 {u:'breath.html?at=p0&v=breath1',pt:'0',t:'Дыхание'},
 {u:'cutscene.html',pt:'0',t:'Заставка: Право выбора'},
 {u:'scene.html?k=pa',pt:'А',t:'Зодчий'},
