@@ -85,16 +85,29 @@ function legacyFields(rec){
  rec.sectors.forEach(function(s){var neg=0,pos=0,den=0;s.forms.forEach(function(f){if(!f.answered)return;neg+=(f.shadow.score||0)*f.answered;pos+=(f.support.score||0)*f.answered;den+=f.answered});if(!den)return;var nv=Math.round(neg/den/100*3),pv=Math.round(pos/den/100*3);if(nv)sh[map[s.id]]=nv;if(pv)sp[support[s.id]]=pv});
  rec.sh=sh;rec.sp=sp;
 }
+var BWTX={
+ideal:['Ты стараешься сделать все идеально, и поэтому трудно остановиться и считать дело готовым.','Ты умеешь остановиться на «достаточно хорошо» и не требовать от себя идеала.','разрешать себе «достаточно хорошо» вместо идеала'],
+approval:['Ценность сделанного ты чаще чувствуешь только тогда, когда ее подтвердили другие.','Ты можешь сам{|а} оценить свою работу, даже когда никто ее не похвалил.','оценивать сделанное по своим меркам, а не только по чужой реакции'],
+peace:['Ради спокойствия в отношениях ты чаще молчишь о своем мнении и сглаживаешь острые углы.','Ты можешь не соглашаться и при этом сохранять отношения.','спокойно говорить «я думаю иначе», не боясь потерять отношения'],
+pleasant:['Чтобы тебя не сочли неприятным человеком, ты смягчаешь или прячешь свое мнение.','Ты можешь говорить то, что думаешь, бережно и честно.','говорить свое мнение бережно, но не прятать его'],
+busy:['Когда дела заканчиваются, ты сразу ищешь новые: в паузе становится неуютно, и занятость помогает не встречаться с тем, что внутри.','Ты можешь позволить себе паузу и прислушаться, чего тебе сейчас хочется.','оставлять себе паузы без дел и замечать, что в них поднимается'],
+disconnect:['Когда внутри неприятно, ты переключаешься на ленту, видео или дела, чтобы не чувствовать это.','Ты замечаешь свои чувства и можешь понять, что тебя сейчас поддержит.','на минуту останавливаться и называть, что ты сейчас чувствуешь'],
+closed:['Когда тебя что-то задело, ты говоришь, что все нормально, и переживаешь это в одиночку.','С теми, кому доверяешь, ты можешь открыться и сказать, что тебя задело.','говорить близким хотя бы часть правды о том, что тебя задело'],
+alone:['Даже когда сил уже не хватает, ты стараешься справиться сам{|а} и не просишь помощи.','Ты можешь принять помощь и прямо сказать, что тебе нужно.','просить о помощи раньше, чем силы закончатся'],
+love:['Чтобы почувствовать, что тебя любят, ты стараешься делать для другого еще больше.','Ты можешь принимать тепло просто так, не заслуживая его делами.','принимать тепло и внимание просто так, без заслуг'],
+good:['Ты помогаешь даже тогда, когда тебе самому{|самой} трудно, и откладываешь свои потребности.','Ты помогаешь, но при этом учитываешь свои силы и свои дела.','помогать, не забывая про свои силы и свои дела'],
+safety:['Ты стараешься предусмотреть все и держать ситуацию под контролем, потому что неизвестность тревожит.','Ты отличаешь то, что зависит от тебя, и спокойнее относишься к остальному.','делать свою часть и отпускать то, что от тебя не зависит'],
+chief:['Тебе спокойнее, когда решения и итог остаются за тобой.','Ты можешь доверить другому его часть дела и не забирать ее себе.','доверять другим их часть дела']};
 function result(){
  var rec=GBW.result(answers);legacyFields(rec);
  var html='<p class="mute">Все ситуации пройдены</p><h1>Твоя карта способов реагирования</h1>'+wheel(true,360,true);
  html+='<p class="bw-reveal-status" id="bwRevealStatus">Проявляем надписи на обеих половинах круга… <button type="button" class="bw-skip-anim" id="bwSkipAnim">Показать выводы</button></p>';
  html+='<div class="bw-reveal-body" id="bwRevealBody">';
- var bad=[],good=[];(rec.sectors||[]).forEach(function(sec){(sec.forms||[]).forEach(function(f){if(f.shadow.score>=50)bad.push([f.shadow.score,GBW.gf(f.shadow.title),GBW.gf(f.shadow.how)]);if(f.support.score>=50)good.push([f.support.score,GBW.gf(f.support.title)])})});bad.sort(function(a,b){return b[0]-a[0]});good.sort(function(a,b){return b[0]-a[0]});
+ var bad=[],good=[];(rec.sectors||[]).forEach(function(sec){(sec.forms||[]).forEach(function(f){var t=BWTX[f.id];if(f.shadow.score>=50)bad.push([f.shadow.score,GBW.gf(t?t[0]:f.shadow.title),GBW.gf(t?t[2]:f.support.title)]);if(f.support.score>=50)good.push([f.support.score,GBW.gf(t?t[1]:f.support.title)])})});bad.sort(function(a,b){return b[0]-a[0]});good.sort(function(a,b){return b[0]-a[0]});
  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var li=function(a){return '<ul class="bw-short">'+a.map(function(x){return '<li>'+esc(x[1])+'</li>'}).join('')+'</ul>'};
- html+='<section class="bw-res-card bw-res-bad"><h2>Здесь ты себя предаешь</h2>'+(bad.length?li(bad):'<p>Явных мест, где ты отодвигаешь себя, не видно.</p>')+'</section>';
- html+='<section class="bw-res-card bw-res-good"><h2>Здесь ты опираешься на себя</h2>'+(good.length?li(good):'<p>Опоры пока только складываются, и путь поможет их укрепить.</p>')+'</section>';
- if(bad.length)html+='<p class="bw-res-key">Главное сейчас: '+esc(bad[0][2].charAt(0).toLowerCase()+bad[0][2].slice(1))+'</p>';
+ html+='<section class="bw-res-card bw-res-bad"><h2>Где ты привычно отодвигаешь себя</h2>'+(bad.length?li(bad):'<p>Мест, где ты привычно отодвигаешь себя, почти нет.</p>')+'</section>';
+ html+='<section class="bw-res-card bw-res-good"><h2>Где ты уже опираешься на себя</h2>'+(good.length?li(good):'<p>Опоры пока только складываются, и путь поможет их укрепить.</p>')+'</section>';
+ if(bad.length)html+='<p class="bw-res-key">С чего можно начать: '+esc(bad[0][2])+'.</p>';
  html+='<details class="bw-more"><summary>Подробнее по каждой ситуации</summary>'+GBW.legend()+GBW.detailsHtml(rec,GBW.gf)+'</details>';
  html+='<button class="go" id="go">'+(AGAIN?'Вернуться к итогам':'Дальше')+'</button></div>';
  box.innerHTML=html;
