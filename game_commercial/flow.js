@@ -64,7 +64,6 @@ window.GFLOW=[
 {u:'slot.html?id=dialog',pt:'А',t:'Кто сейчас выбирает'},
 {u:'slot.html?id=bg16',pt:'А',t:'Ведущее фоновое состояние'},
 {u:'betray.html',pt:'А',t:'Круг тени и опоры'},
-{u:'fin.html',pt:'А',t:'Твои результаты'},
 {u:'slot.html?id=im',pt:'А',t:'Зазеркалье'},
 {u:'slot.html?id=pa_end',pt:'А',t:'Карта исходного положения'},
 {u:'slot.html?id=pb_intro',pt:'Б',t:'Заставка Точки Б'},
