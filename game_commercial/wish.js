@@ -265,7 +265,7 @@ function drawStars(opts){
     if(dimOthers&&w.id!==focus&&pick.indexOf(w.id)<0)cls+=' dim';
     if(opts.faint&&pick.indexOf(w.id)<0&&w.id!==focus)cls+=' faint';
     if(glow[w.id]||pick.indexOf(w.id)>=0)cls+=' glow pick';
-    if(born&&w.id===born)cls+=' born';
+    if(born&&[].concat(born).indexOf(w.id)>=0)cls+=' born';
     if(w.done)cls+=' dim';
     b.className=cls;
     b.style.left=w.x+'px'; b.style.top=w.y+'px';
@@ -275,7 +275,7 @@ function drawStars(opts){
     b.onclick=function(){if(opts.onStar)opts.onStar(w)};
     starsLayer.appendChild(b);
   });
-  if(born)setTimeout(function(){P=ensure(); if(P.wishMod.lastBorn===born){P.wishMod.lastBorn=null;save(P)}},800);
+  if(born)setTimeout(function(){P=ensure(); if(String(P.wishMod.lastBorn)===String(born)){P.wishMod.lastBorn=null;save(P)}},1200);
 }
 
 function drawConstHits(P, onTap){ return;
@@ -367,14 +367,62 @@ function openWishCard(id){
 }
 
 /* ---------- экраны ---------- */
+function nightItems(P){
+  var WT=P.wheelTest, out=[];
+  if(!WT||!Array.isArray(WT.spheres))return out;
+  var K={"health": ["Общее физическое состояние (энергичность, отсутствие хронических заболеваний)", "Питание (сбалансированность, регулярность)", "Физическая активность (регулярность тренировок, активность в течение дня)", "Сон (качество и продолжительность)", "Уровень стресса и умение справляться с ним"], "money": ["Уровень дохода", "Финансовая стабильность (наличие сбережений, подушки безопасности)", "Управление долгами (кредиты, ипотека)", "Инвестиции и финансовое планирование", "Удовлетворенность своим финансовым положением"], "career": ["Удовлетворенность работой/бизнесом", "Профессиональный рост и развитие", "Отношения с коллегами/партнерами", "Баланс между работой и личной жизнью", "Соответствие работы твоим ценностям и интересам"], "love": ["Наличие романтических отношений", "Глубина и качество отношений (доверие, поддержка, взаимопонимание)", "Удовлетворенность интимной жизнью", "Эмоциональная близость", "Общие цели и интересы с партнером"], "family": ["Качество отношений с членами семьи (родители, дети, супруг/а)", "Поддержка и взаимопонимание в семье", "Время, проводимое с семьей", "Решение конфликтов и проблем в семье", "Удовлетворенность семейной жизнью"], "friends": ["Наличие близких друзей", "Качество социальных связей", "Поддержка и общение с друзьями", "Активность в социальных группах/клубах/сообществах", "Удовлетворенность своей социальной жизнью"], "growth": ["Обучение и получение новых знаний", "Развитие навыков и компетенций", "Работа над собой (психологическое развитие, духовные практики)", "Чтение книг, посещение тренингов, семинаров", "Реализация своего потенциала"], "rest": ["Наличие времени для отдыха и расслабления", "Наличие хобби и увлечений", "Регулярность отпусков и поездок", "Умение отключаться от работы и повседневных забот", "Удовлетворенность своим досугом"]};
+  WT.spheres.forEach(function(s,i){
+    if(s.attitude!=='improve'||s.term!=='month')return;
+    var c=CONS.filter(function(x){return x.id===s.id})[0]||CONS[i]; if(!c)return;
+    var ks=(K[c.id]||[]), r=(s.ratings||[]).map(function(v,j){return {j:j,v:+v}});
+    r=r.filter(function(x){return ks[x.j]}).sort(function(a,b){return a.v-b.v}).slice(0,2);
+    var crit=r.map(function(x){return ks[x.j].replace(/\s*\(.*\)$/,'')});
+    out.push({cid:c.id, short:c.short, color:c.color, crit:crit});
+  });
+  return out;
+}
 function inviteView(){
   clearStars();
+  var P=ensure(), items=nightItems(P), sel=[];
+  var list='';
+  if(items.length){
+    list='<p class="line">'+gx('На колесе баланса ты {отметил|отметила}, что в течение месяца хочешь улучшить:')+'</p>'+
+      '<div class="night-list">'+items.map(function(it){
+        return '<div class="nl-s" style="--cc:'+it.color+'"><b>'+esc(it.short)+'</b><div class="nl-o">'+
+          (it.crit.length?it.crit:[it.short]).map(function(t){return '<button type="button" class="chip nl" data-c="'+it.cid+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+
+        '</div></div>'}).join('')+'</div>'+
+      '<p class="line mute">Если что-то здесь актуально, выбери до трех и зажги их звездами. Или загадай свои желания.</p>'+
+      '<button class="go" id="goLight" disabled>✦ Зажечь звезды</button>'+
+      '<button type="button" class="quiet" id="goSky">Загадаю другие желания</button>';
+  } else {
+    list='<p class="line mute">Загадай то, чего хочешь по-настоящему, в любой сфере жизни.</p><button class="go" id="goSky">Открыть небо</button>';
+  }
   shell(
     '<div class="kicker">Точка Б</div>'+
-    '<h2>Небо моих желаний</h2>'+
-    '<p class="line mute">'+gx('Сначала зажги звезды в восьми созвездиях — областях жизни, которые ты уже {видел|видела} на колесе. Потом выберешь до трех звезд на 28 дней. В самом конце загадаешь самое заветное желание — оно зажжется в центре неба.')+'</p>'+
-    '<button class="go" id="goSky">Открыть небо</button>'
+    '<h2>Скоро наступит ночь</h2>'+
+    '<p class="line">Когда на небе появляются первые звезды, можно загадывать желания.</p>'+list
   );
+  var gl=document.getElementById('goLight');
+  document.querySelectorAll('.night-list .nl').forEach(function(b){
+    b.onclick=function(){
+      var k=sel.indexOf(b);
+      if(k>=0){sel.splice(k,1);b.classList.remove('on')}
+      else{ if(sel.length>=3){sel[0].classList.remove('on');sel.shift()} sel.push(b);b.classList.add('on') }
+      gl.disabled=!sel.length;
+      gl.textContent='✦ Зажечь '+(sel.length===1?'звезду':'звезды')+(sel.length?' ('+sel.length+')':'');
+    };
+  });
+  if(gl)gl.onclick=function(){
+    if(!sel.length)return;
+    P=ensure(); var born=[];
+    sel.forEach(function(b){
+      var t=b.getAttribute('data-t'), cid=b.getAttribute('data-c');
+      var w={id:uid(), text:t, raw:t, cid:cid, horizon:'now', important:false, done:false, at:now(), from:'wheel'};
+      P.wishMod.wishes.push(w); refreshLinks(P,w); born.push(w.id);
+      P.wishMod.openCid=cid;
+    });
+    P.wishMod.lastBorn=born; save(P); setScene('sky');
+  };
   document.getElementById('goSky').onclick=function(){setScene('sky')};
 }
 

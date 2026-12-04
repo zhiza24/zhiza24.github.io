@@ -20,7 +20,7 @@ h1,h2{font-family:'Cormorant Garamond',serif;font-weight:700;color:#f0c870;margi
 .counter{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;font-family:'Cormorant Garamond',serif;font-size:20px;color:#f0c870;pointer-events:none}
 .star{position:fixed;z-index:3;width:30px;height:30px;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:grid;place-items:center;cursor:pointer}
 .star svg{width:100%;height:100%;fill:#f0c870;filter:drop-shadow(0 0 6px #e0a940) drop-shadow(0 0 14px rgba(240,200,112,.5));animation:tw 2.6s ease-in-out infinite}
-.star .cap{pointer-events:none;position:absolute;top:120%;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;font:600 13px Manrope,sans-serif;color:#fff4e0;text-shadow:0 0 6px #000,0 0 10px #000}
+.star .cap{pointer-events:none;position:absolute;top:120%;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;font:600 13px Manrope,sans-serif;color:#fff4e0;text-shadow:0 0 6px #000,0 0 10px #000}
 .star .cap-center{left:50%;transform:translateX(-50%)}.star .cap-left{right:110%;left:auto}.star .cap-right{left:110%}
 .star.gold{width:38px;height:38px}.star.front{z-index:6;transform:translate(-50%,-50%) scale(1.85)}
 .star.dim{opacity:.28}.star.faint{opacity:.35}.star.glow svg{fill:#fff4c8}
@@ -89,3 +89,10 @@ h1,h2{font-family:'Cormorant Garamond',serif;font-weight:700;color:#f0c870;margi
 .sph b{position:absolute;top:-1px;right:3px;font-size:10px;opacity:.85}
 .sky-chips{margin-bottom:8px}
 @media(min-width:700px){.sph{font-size:14px;padding:10px 4px}}
+.night-list{display:flex;flex-direction:column;gap:10px;width:min(92vw,440px);margin:6px auto 12px;text-align:left}
+.nl-s{border-left:3px solid var(--cc);padding:4px 0 4px 12px}
+.nl-s b{display:block;font:800 15px Manrope,sans-serif;color:var(--cc);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;text-shadow:0 0 10px var(--cc)}
+.nl-o{display:flex;flex-wrap:wrap;gap:6px}
+.chip.nl.on{background:linear-gradient(90deg,#f6c768,#d98a2b);color:#1c1006;box-shadow:0 0 14px rgba(246,199,104,.6)}
+.chip.nl.on::before{content:'✦ '}
+#goLight:disabled{opacity:.45}
