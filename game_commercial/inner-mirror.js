@@ -267,7 +267,7 @@ function hallHtml(H,open){
   return '<div class="dk mh-pane"><div class="mh-src">'+esc(m.src)+'</div><h2>'+esc(m.title)+'</h2><p class="mh-strong">'+esc(m.strong)+'</p>'+(m.also?'<p>'+esc(m.also)+'</p>':'')+'<div class="mh-sup"><b>Твоя опора</b><p>'+esc(m.support)+'</p></div></div>'};
  var cur=H.mirrors[open],menu=H.mirrors.map(function(m,i){return '<button type="button" class="dk mh-b'+(i===open?' on':'')+(m.lit?'':' off')+'" data-mir="'+i+'"><span class="mh-ic">'+m.icon+'</span><span class="mh-tx"><b>'+esc(m.title)+'</b><small>'+esc(m.lit?m.key:'пока не пройдено')+'</small></span></button>'+(i===open?'<div class="mh-inl">'+pane(m)+'</div>':'')}).join('');
  var th=H.threads.length?'<section class="mh-threads"><h2>Нити между зеркалами</h2>'+H.threads.map(function(t){return '<div class="dk mh-th"><div class="mh-th-l"><span>'+esc(H.mirrors[t.a].title)+'</span><i></i><span>'+esc(H.mirrors[t.b].title)+'</span></div><b>'+esc(t.title)+'</b><p>'+esc(t.text)+'</p></div>'}).join('')+'</section>':'';
- return '<span class="tag">Зазеркалье</span><h1>Зазеркалье</h1><p class="mh-hint">Каждое зеркало показало одну сторону тебя. Нажми на зеркало, чтобы увидеть, что оно отразило.</p><div class="mh-grid"><div class="mh-menu">'+menu+'</div><div class="mh-side">'+pane(cur)+'</div></div>'+th+'<section class="dk mh-sum"><h2>Главное, что показало Зазеркалье</h2><p>'+esc(H.summary)+'</p></section><button class="next" id="imFinish">Сохранить в дневник</button>';
+ return '<span class="tag">Зазеркалье</span><h1>Зазеркалье</h1><p class="mh-hint">Каждое зеркало показало одну сторону тебя. Нажми на зеркало, чтобы увидеть, что оно отразило.</p><div class="mh-grid"><div class="mh-menu">'+menu+'</div><div class="mh-side">'+pane(cur)+'</div></div>'+th+'<section class="dk mh-sum"><h2>Главное, что показало Зазеркалье</h2><p>'+esc(H.summary)+'</p></section><button class="next" id="imGo">Дальше по пути</button><button type="button" class="im-diary" id="imFinish">Сохранить в дневник</button>';
 }
 function hallStatic(H){
  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -283,7 +283,7 @@ function hallCss(){if(document.getElementById('mh-css'))return;var s=document.cr
 '.mh-pane h2{margin:4px 0 10px;font-size:21px;color:#ffe2a3!important}.mh-src{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#cfa560!important}.mh-strong{font-size:18px;color:#fff3dc!important}.mh-sup{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(120,185,149,.14);border:1px solid rgba(120,185,149,.5)}.mh-sup b{color:#a9e0bd!important;font-size:14px;letter-spacing:.08em;text-transform:uppercase}.mh-sup p{margin:6px 0 0}'+
 '.mh-threads,.mh-sum{margin:20px 0;text-align:left}.mh-threads h2,.mh-sum h2{color:#ffe2a3!important;font-size:21px;text-align:center}.mh-th{margin:12px 0;padding:16px;border-radius:16px;background:linear-gradient(160deg,#2b2016,#120e0a);border:1px solid #8a6a38;color:#f3e6cc!important;font-size:17px;line-height:1.55}'+
 '.mh-th-l{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:#f0c879!important;text-transform:uppercase;letter-spacing:.06em}.mh-th-l i{flex:1;height:2px;min-width:24px;background:linear-gradient(90deg,#f6c768,#d98a2b);box-shadow:0 0 8px #f6c768}.mh-th b{display:block;color:#fff1d6!important;font-size:18px;margin-bottom:4px}.mh-th p{margin:0}'+
-'.mh-sum{padding:18px;border-radius:18px;border:2px solid #f6c768;background:radial-gradient(circle at 50% 0,rgba(246,199,104,.2),transparent 70%),#171009;color:#fff3dc!important;font-size:18px;line-height:1.6;box-shadow:0 0 26px rgba(246,199,104,.25)}'+
+'.im-diary{display:block;width:100%;margin:12px 0 0;min-height:50px;border:2px solid #d98a2b;border-radius:999px;background:transparent;color:#7a4512;font:700 17px Manrope,system-ui,sans-serif;cursor:pointer}.mh-sum{padding:18px;border-radius:18px;border:2px solid #f6c768;background:radial-gradient(circle at 50% 0,rgba(246,199,104,.2),transparent 70%),#171009;color:#fff3dc!important;font-size:18px;line-height:1.6;box-shadow:0 0 26px rgba(246,199,104,.25)}'+
 '@media(min-width:760px){.mh-grid{grid-template-columns:300px 1fr;align-items:start}.mh-side{display:block;position:sticky;top:12px}.mh-inl{display:none}}';
 document.head.appendChild(s)}
 function mount(box){
@@ -423,7 +423,7 @@ function mount(box){
    data.stateModel=GStateEngine.evaluate(P);
    draw();
   }});
-  box.querySelectorAll('[data-mir]').forEach(function(b){b.onclick=function(){open=+b.dataset.mir;draw();if(window.innerWidth<760){var x=box.querySelector('.mh-b.on');if(x&&x.scrollIntoView)x.scrollIntoView({block:'start',behavior:'smooth'})}}});var f=box.querySelector('#imFinish');if(f)f.onclick=finishHall;
+  box.querySelectorAll('[data-mir]').forEach(function(b){b.onclick=function(){open=+b.dataset.mir;draw();if(window.innerWidth<760){var x=box.querySelector('.mh-b.on');if(x&&x.scrollIntoView)x.scrollIntoView({block:'start',behavior:'smooth'})}}});var f=box.querySelector('#imFinish');if(f)f.onclick=function(){finishHall()};var g=box.querySelector('#imGo');if(g)g.onclick=function(){finishHall(1)};
  }
  function persistStateModel(){
   if(!P.backgroundProfile||typeof P.backgroundProfile!=='object')P.backgroundProfile={};
@@ -442,7 +442,7 @@ function mount(box){
   if(typeof window.scrollTo==='function')window.scrollTo(0,y);
  }
 
- function finishHall(){
+ function finishHall(go){
   var rec={v:4,version:4,type:'synthesis',mirrors:H.mirrors.map(function(m){return {id:m.id,title:m.title,lit:!!m.lit,key:m.key||'',strong:m.strong||'',support:m.support||'',also:m.also||'',lead:m.lead||null,low:m.low||'',prio:m.prio||'',ego:m.ego==null?null:m.ego,res:m.res||null,good:m.good||null,bad:m.bad||null,step:m.step||''}}),threads:H.threads,summary:H.summary,at:Date.now()};
   var lines=H.mirrors.filter(function(m){return m.lit}).map(function(m){return m.title+': '+m.strong+' Опора: '+m.support});
   if(H.threads.length)lines.push('Нити: '+H.threads.map(function(t){return t.title+' — '+t.text}).join('\n'));
@@ -450,6 +450,7 @@ function mount(box){
   hallCss();if(!preview){G.store('im',rec,'Зазеркалье: картина собрана');try{if(window.GPart1)GPart1.save()}catch(e){}}
   var html=hallStatic(H);
   G.result(box,'im',{html:html,diary:diary},function(){scene=0;draw()});
+  if(go){var nx=box.querySelector('#nx');if(nx)nx.click()}
  }
  function finish(){
   var all=data.links.concat(data.tensions),rec={v:3,version:3,algoVersion:3,type:'synthesis',sources:data.sources,fragments:data.fragments,links:data.links,tensions:data.tensions,unknown:data.unknown,stateModel:data.stateModel||null,feedback:feedback,at:Date.now(),legacy:existing&&existing.answers?{answers:existing.answers,at:existing.at||null}:null};
