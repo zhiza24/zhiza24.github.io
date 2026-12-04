@@ -12,8 +12,9 @@ function picks(answers){
  D.Q.forEach(function(q){var a=answers[q[0]];if(!a||typeof a!=='object')return;if(a.skipped){skipped++;return}if(a.primary==null||!fam[a.primary])return;answered++;
   var sphere=D.SPHERES[q[1]],f=fam[a.primary];sph[sphere]=(sph[sphere]||0)+1;f.picks++;f.primaryCount++;f.situations.push(q[0]);if(f.spheres.indexOf(sphere)<0)f.spheres.push(sphere);
   var opt=q[3].filter(function(x){return x[1]===a.primary})[0],e={qid:q[0],sphere:sphere,prompt:q[2],optionText:opt?opt[0]:'',role:'primary',points:2};f.evidence.push(e);ev.push(Object.assign({family:a.primary},e));
+  if(a.secondary&&a.secondary!==a.primary&&fam[a.secondary]){var g=fam[a.secondary],o2=q[3].filter(function(x){return x[1]===a.secondary})[0];g.sec=(g.sec||0)+1;if(g.spheres.indexOf(sphere)<0)g.spheres.push(sphere);var e2={qid:q[0],sphere:sphere,prompt:q[2],optionText:o2?o2[0]:'',role:'secondary',points:1};g.evidence.push(e2);ev.push(Object.assign({family:a.secondary},e2))}
  });
- Object.keys(fam).forEach(function(id){var f=fam[id];f.base=f.occurrences?round(f.picks*2*Math.sqrt(5/f.occurrences)):0});
+ Object.keys(fam).forEach(function(id){var f=fam[id];f.base=f.occurrences?round((f.picks*2+(f.sec||0))*Math.sqrt(5/f.occurrences)):0});
  return {fam:fam,answered:answered,skipped:skipped,sph:sph,ev:ev};
 }
 var PROT=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='protective'}),RES=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='resource'});
