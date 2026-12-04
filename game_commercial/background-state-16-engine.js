@@ -17,7 +17,7 @@ function picks(answers){
  Object.keys(fam).forEach(function(id){var f=fam[id];f.base=f.occurrences?round((f.picks*2+(f.sec||0))*Math.sqrt(5/f.occurrences)):0});
  return {fam:fam,answered:answered,skipped:skipped,sph:sph,ev:ev};
 }
-var PROT=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='protective'}),RES=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='resource'});
+var STRAT={DS:['OT','RZ','OB'],SS:['OT','ST','VN'],SV:['OT','PU'],SL:['TR','RZ'],YA:['TR','MZ'],PR:['OS','ND'],SO:['ND','ST']},DEEPF={beck:{fail:'RZ',self:'ND',guilt:'VN',others:'OS',world:'TR',helpless:'MZ'},ro:{reject:'OT',judge:'ST',ignore:'OS',betray:'RZ',use:'OB',control:'TR'}},SIDS=Object.keys(STRAT),PROT=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='protective'&&!STRAT[k]}),RES=Object.keys(D.PROFILES).filter(function(k){return D.PROFILES[k].group==='resource'});
 function rank(fam,ids){return ids.map(function(id){return fam[id]}).sort(function(a,b){return b.points-a.points||b.picks-a.picks||b.spheres.length-a.spheres.length||a.id.localeCompare(b.id)})}
 /* Кандидаты для сверки признаков: три защитные и одна ресурсная с наибольшими баллами. */
 function candidates(answers){var x=picks(answers);Object.keys(x.fam).forEach(function(k){x.fam[k].points=x.fam[k].base});return rank(x.fam,PROT).filter(function(f){return f.picks>0}).slice(0,3).map(function(f){return f.id}).concat(rank(x.fam,RES).filter(function(f){return f.picks>0}).slice(0,1).map(function(f){return f.id}))}
@@ -33,18 +33,23 @@ function calculate(answers,followup,meta){
  answers=answers&&typeof answers==='object'?answers:{};followup=followup&&typeof followup==='object'?followup:{};meta=meta||{};
  var x=picks(answers),fam=x.fam;
  Object.keys(fam).forEach(function(id){var f=fam[id],v=followup['c_'+id];f.echo=v&&D.ECHO_PTS[v]!=null?D.ECHO_PTS[v]:0;f.points=round(f.base+f.echo);f.sphereCount=f.spheres.length;f.situationCount=f.situations.length;f.share=round(f.points/13);f.repeatLabel=f.sphereCount?('Проявилось в '+f.sphereCount+' из '+D.SPHERES.length+' сфер'):'В ответах пока не проявилось'});
+ Object.keys(fam).forEach(function(id){fam[id].ep=fam[id].picks});
+ var dp=root.GBGS16Deep,dd=followup.deep;if(dp&&dd){dp.Q.forEach(function(q){var mp=DEEPF[q.m];if(!mp)return;(dd[q.id]||[]).forEach(function(i){var o=q.o[i],t=o&&mp[o[1]];if(t&&fam[t]){fam[t].points=round(fam[t].points+1);fam[t].deep=(fam[t].deep||0)+1}})})}
+ var stratTo={};SIDS.forEach(function(sid){var sf=fam[sid];if(!sf||!sf.points)return;var tg=STRAT[sid].filter(function(t){return fam[t]}),ws=tg.map(function(t){return 1+fam[t].points}),sum=ws.reduce(function(a,b){return a+b},0);
+  tg.forEach(function(t,i){var k=ws[i]/sum,f=fam[t];f.fromStrat=round((f.fromStrat||0)+sf.points*k);f.points=round(f.points+sf.points*k);f.ep+=sf.picks*k;sf.spheres.forEach(function(sp){if(f.spheres.indexOf(sp)<0&&k>=.34)f.spheres.push(sp)});f.sphereCount=f.spheres.length});
+  stratTo[sid]=tg.slice().sort(function(a,b){return fam[b].points-fam[a].points})[0]});
  function group(ids){
-  var list=rank(fam,ids),ok=list.filter(function(f){return f.picks>=2&&f.sphereCount>=2||f.picks>=1&&f.occurrences<=2&&f.echo>=3}),leaders=[],status='no_clear_leader',gap=null;
+  var list=rank(fam,ids),ok=list.filter(function(f){return f.ep>=2&&f.sphereCount>=2||f.picks>=1&&f.occurrences<=2&&f.echo>=3}),leaders=[],status='no_clear_leader',gap=null;
   if(ok.length){leaders=[ok[0]];status='leading';if(ok.length>1){gap=round(ok[0].points-ok[1].points);if(gap<=ok[0].points*.1){leaders.push(ok[1]);status='two_close'}}}
   return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,share:f.share,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
  }
- var protective=group(PROT),resource=group(RES),cats={};
+ var protective=group(PROT),resource=group(RES),strategy=group(SIDS),cats={};
  Object.keys(D.CATS).forEach(function(c){cats[c]=round(PROT.concat(RES).filter(function(id){return fam[id].cat===c}).reduce(function(s,id){return s+fam[id].points},0))});
  var list=Object.keys(fam).map(function(k){return fam[k]});
- return {version:4,algoVersion:4,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
+ return {version:5,algoVersion:5,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
   answers:Object.assign({},answers),followup:Object.assign({},followup,{protectiveContext:followup.context||null,protectiveRecovery:followup.recovery||null}),
   coverage:{answered:x.answered,total:D.Q.length,skipped:x.skipped,spheres:Object.keys(x.sph).length,sphereAnswers:x.sph},
-  groups:{protective:protective,resource:resource},cats:cats,style:style(followup),families:list,evidence:x.ev,
+  groups:{protective:protective,resource:resource,strategy:strategy},stratTo:stratTo,cats:cats,style:style(followup),families:list,evidence:x.ev,
   followupNeeded:{protective:protective.leaders.length>0,resource:resource.leaders.length>0},
   methodology:{primary:2,normalizedTo:5,echo:{yes:3,sometimes:1},minPicksForLead:2,minSpheresForLead:2,closeGap:'10% от баллов лидера',note:'Авторский инструмент самонаблюдения, не валидированная шкала.'},
   note:'Карта показывает повторяющиеся первые реакции в бытовых ситуациях. Это не диагноз.'};
