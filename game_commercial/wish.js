@@ -677,7 +677,7 @@ function centerView(){
     '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
     (lit?'<p class="wish-echo">«'+esc(txt)+'»</p><button type="button" class="quiet" id="editBig">Изменить желание</button>':'<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его, и в центре неба зажжется большая звезда.')+'</p>')+
     starBtn+
-    (lit?'':'<div class="composer" style="margin-top:40px"><label for="btx">Я хочу...</label><div class="row"><input id="btx" maxlength="240" placeholder="самое заветное желание" autocomplete="off"><button class="send" id="ignite" aria-label="Зажечь">✦</button></div></div>')+'</div>'
+    (lit?'':'<div class="composer" style="margin-top:80px"><label for="btx">Я хочу...</label><div class="row"><input id="btx" maxlength="240" placeholder="самое заветное желание" autocomplete="off"><button class="send" id="ignite" aria-label="Зажечь">✦</button></div></div>')+'</div>'
   );
   if(!lit){
     var inp=document.getElementById('btx');inp.value=P.wishMod.bigDraft||'';
@@ -700,6 +700,8 @@ function centerView(){
       if(chg){save(P);location.href='slot.html?id=wish_back';return}
       setScene('accepted');
     });
+    var eb=document.getElementById('editBig');
+    if(eb)eb.onclick=function(){P=ensure();P.wishMod.bigDraft=P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw)||'';delete P.wishMod.big;save(P);centerView()};
   }
   window.gBack=function(){setScene('sky');return true};
 }
