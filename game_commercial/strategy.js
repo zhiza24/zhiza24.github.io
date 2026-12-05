@@ -375,16 +375,7 @@ function adapt(T,n){var S=T.strategy;if(!S)return null;var base=S.days[n-1];if(!
 /* HTML экрана «Твоя стратегия готова» */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function html(S){
- var h='<p class="sg-k">'+(S.weak?'Предварительный маршрут':'Твоя стратегия готова')+'</p><h1 class="sg-h">Твой маршрут на 28 дней</h1>';
- h+='<section class="sg-b"><small>Центральная звезда</small><p class="sg-w">'+esc(S.wish)+'</p></section>';
- if(S.stars&&S.stars.length)h+='<section class="sg-b"><small>Три звезды ближайшего пути</small>'+S.stars.map(function(x,i){return '<p><b>'+(i+1)+'. '+esc(x.text)+'</b></p>'}).join('')+'</section>';
- h+='<section class="sg-b"><small>Что стоит за этим желанием</small><p>'+esc(S.need)+'</p></section>';
- h+='<section class="sg-b"><small>'+(S.weak?'Возможные ориентиры':'Что сейчас требует внимания')+'</small>'+(S.weak?'<p class="mute">Пока недостаточно ответов, чтобы выделить ведущую привычную реакцию. Эти направления — ориентиры по желанию и доступным данным, а не вывод о причинах поведения.</p>':'')+S.focus.map(function(x,i){return '<p><b>'+(i+1)+'. '+esc(x.t)+'</b><br>'+esc(x.g)+'</p>'}).join('')+'</section>';
- if(S.obst.length)h+='<details class="sg-b"><summary><small>Что мешает движению</small></summary>'+S.obst.map(function(x){return '<p><b>'+esc(x.t)+'.</b> '+esc(x.x)+'</p>'}).join('')+'</details>';
- if(S.res.length)h+='<details class="sg-b"><summary><small>На что ты можешь опереться</small></summary>'+S.res.map(function(x){return '<p><b>'+esc(x.t)+'.</b> '+esc(x.x)+'</p>'}).join('')+'</details>';
-if(S.insights&&S.insights.length)h+='<section class="sg-b"><small>Что о тебе уже известно</small>'+S.insights.map(function(x){return '<p><b>'+esc(x.t)+'</b><br>'+esc(x.x)+'</p>'}).join('')+'</section>';
- if(S.practRec&&S.practRec.length&&window.GPract)h+='<section class="sg-b"><small>Практики, подобранные под тебя</small>'+S.practRec.map(function(r){var it=GPract.byId(r.id);return it?'<p><b>'+esc(it.t)+'.</b> '+esc(r.why)+'</p>':''}).join('')+'<p class="mute">Включаются в Лаборатории практик. Одновременно не больше двух.</p></section>';
- if(S.modelActions&&S.modelActions.length)h+='<section class="sg-b"><small>Возможный эксперимент из каталога состояний</small>'+S.modelActions.map(function(x){return '<p><b>'+esc(x.state)+' · '+esc(x.lever)+'</b></p><p>'+esc(x.action)+'</p><p class="mute">'+esc(x.goal)+' · '+esc(x.time)+' · нагрузка: '+esc(x.stake)+(x.caution?' · '+esc(x.caution):'')+'</p>'}).join('')+'<p class="mute">Это необязательный вариант для проверки, а не предписание. Можно не выбирать его.</p></section>';
+ var h='<h1 class="sg-h">Твои 28 дней</h1>';
  h+='<section class="sg-b"><small>Что предлагается получить за 28 дней</small><p data-ed="result">'+esc(S.result)+'</p></section>';
  h+='<section class="sg-b"><small>Как игра будет замечать продвижение</small><ul>'+S.signs.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></section>';
  h+='<section class="sg-b sg-f"><small>Твой первый шаг</small><p>'+esc(S.first)+'</p></section>';
