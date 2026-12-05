@@ -711,7 +711,7 @@ function acceptedView(){
     '<p class="line">Твой запрос принят.</p>'+
     '<p class="line mute">Следуй импульсам души и наблюдай, как желание проявляется.</p>'+
     (t?'<div class="track-note">Заветное желание записано отдельной строкой:<br><b>'+esc(t)+'</b></div>':'')+
-    '<button class="go" id="nx">Дальше</button>'+
+    '<button class="go" id="nx">'+(window.__wSky?'Войти в трекер':'Дальше')+'</button>'+
     '<button type="button" class="quiet" id="stay">Остаться в небе</button>',
     'ctr'
   );
@@ -720,6 +720,7 @@ function acceptedView(){
   if(window.GSupport)try{GSupport.after(app.querySelector('.wsc')||app,'step',nx)}catch(e){}
   nx.onclick=function(){
     P=ensure();P.wishMod.scene='map';save(P);
+    if(window.__wSky){location.href='reactor.html';return}
     if(window.GReview){location.href='tasks.html';return}
     if(window.GRoute){
       location.href=GRoute.advance();
@@ -780,6 +781,7 @@ if(q.get('change')==='1'){
   var P0=ensure(),oldBig=P0.wishMod.big||{};P0.wishMod.bigDraft=oldBig.text||oldBig.raw||P0.wishMod.bigDraft||'';delete P0.wishMod.big;P0.wishMod.scene='center';save(P0);
   history.replaceState(null,'','wish.html'+(q.get('u')?'?u='+encodeURIComponent(q.get('u')):''));
 }
+if(q.get('sky')==='1'){window.__wSky=1;var Ps=ensure();Ps.wishMod.scene='accepted';save(Ps)}
 if(q.get('pick')==='1'){
   var P1=ensure();P1.wishMod.scene='pick3';save(P1);
 }

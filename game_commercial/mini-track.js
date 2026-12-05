@@ -44,7 +44,7 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 
 var view='day', sel=0;
 if(!M.start&&wishes().length){M.items=wishes().map(function(w){return {id:'w'+w.id,kind:'w',title:w.text,step:STEPS[0],hour:-1}});M.start=Date.now();save()}
-function render(){var h='<div class="mt-top">'+(view!=='day'||sel?'<button class="mt-back" data-home="1">‹ К началу трекера</button>':'<span></span>')+'<a class="mt-back" href="wish.html">Небо желаний ›</a></div>';
+function render(){var h='<div class="mt-top">'+(view!=='day'||sel?'<button class="mt-back" data-home="1">‹ К началу трекера</button>':'<span></span>')+'<a class="mt-back" href="wish.html?sky=1">Небо желаний ›</a></div>';
   if(!M.start||view==='setup')h+=setup();else if(view==='help')h+=help();else{
     h+=tabs();
     if(view==='day')h+=dayView(sel||dayNow());
