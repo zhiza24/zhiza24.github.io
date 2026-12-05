@@ -15,50 +15,48 @@ body{background:#1c120a;color:#f4ecdf;font:400 17px/1.6 Manrope,sans-serif}
 a{color:#e8c16c;text-decoration:none}
 .wrap{max-width:720px;margin:0 auto;padding:0 20px}
 
-/* Hero */
-.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 20px;background:radial-gradient(ellipse at 50% 30%,#2c2119,#1c120a 70%)}
-.hero h1{font:700 52px/1.1 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 16px;letter-spacing:.02em}
-.hero .sub{font-size:20px;color:#c9a46a;max-width:480px;margin:0 0 32px}
-.btn{display:inline-block;padding:16px 36px;border-radius:999px;background:linear-gradient(#ffe9a8,#e0a940 55%,#a8692a);color:#2a1606;font:800 17px Manrope,sans-serif;text-decoration:none;box-shadow:0 4px 20px rgba(224,169,64,.4);transition:transform .2s}
-.btn:hover{transform:scale(1.04)}
-.btn-outline{background:transparent;border:2px solid #c99a45;color:#f0c870;box-shadow:none}
-
-/* Sections */
-section{padding:60px 0}
-h2{font:700 36px/1.15 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 20px;text-align:center}
-.lead{text-align:center;color:#c9a46a;font-size:18px;max-width:520px;margin:0 auto 32px}
-
-/* Cards */
-.cards{display:grid;gap:16px}
-.card{background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:1.5px solid #8a6438;border-radius:18px;padding:20px}
-.card h3{font:700 20px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 8px}
-.card p{margin:0;color:#e8d6b0}
-
-/* Steps */
-.steps{counter-reset:step}
-.step{display:flex;gap:16px;margin:0 0 20px;align-items:flex-start}
-.step::before{counter-increment:step;content:counter(step);flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(#ffe9a8,#e0a940);color:#2a1606;font:800 16px Manrope,sans-serif;display:grid;place-items:center}
-.step h3{font:700 18px Manrope,sans-serif;color:#f0c870;margin:0 0 4px}
-.step p{margin:0;color:#e8d6b0}
-
-/* Price */
-.price-box{text-align:center;padding:32px;background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:2px solid #c99a45;border-radius:24px}
-.price{font:700 48px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 8px}
-.price span{font-size:20px;color:#c9a46a}
-.price-note{color:#c9a46a;font-size:15px;margin:0 0 24px}
-
-/* Footer */
-footer{text-align:center;padding:40px 20px;color:#8a6438;font-size:14px;border-top:1px solid rgba(138,100,56,.3)}
-footer a{color:#c9a46a}
-
 /* Nav */
-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;background:rgba(28,18,10,.85);backdrop-filter:blur(8px)}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;background:rgba(28,18,10,.9);backdrop-filter:blur(8px)}
 nav .logo{font:700 18px 'Cormorant Garamond',serif;color:#f0c870}
 nav a{color:#e8c16c;font-size:15px}
 
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 20px 60px;background:radial-gradient(ellipse at 50% 30%,#2c2119,#1c120a 70%)}
+.hero h1{font:700 48px/1.1 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 16px;letter-spacing:.02em}
+.hero .sub{font-size:18px;color:#c9a46a;max-width:480px;margin:0 0 28px}
+.btn{display:inline-block;padding:16px 36px;border-radius:999px;background:linear-gradient(#ffe9a8,#e0a940 55%,#a8692a);color:#2a1606;font:800 17px Manrope,sans-serif;text-decoration:none;box-shadow:0 4px 20px rgba(224,169,64,.4);transition:transform .2s}
+.btn:hover{transform:scale(1.04)}
+
+/* Sections */
+section{padding:50px 0}
+h2{font:700 32px/1.15 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 16px;text-align:center}
+.lead{text-align:center;color:#c9a46a;font-size:17px;max-width:520px;margin:0 auto 28px}
+
+/* Cards */
+.cards{display:grid;gap:14px}
+.card{background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:1.5px solid #8a6438;border-radius:16px;padding:18px}
+.card h3{font:700 18px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 6px}
+.card p{margin:0;color:#e8d6b0;font-size:15px}
+
+/* Steps */
+.steps{counter-reset:step}
+.step{display:flex;gap:14px;margin:0 0 16px;align-items:flex-start}
+.step::before{counter-increment:step;content:counter(step);flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(#ffe9a8,#e0a940);color:#2a1606;font:800 15px Manrope,sans-serif;display:grid;place-items:center}
+.step h3{font:700 16px Manrope,sans-serif;color:#f0c870;margin:0 0 2px}
+.step p{margin:0;color:#e8d6b0;font-size:15px}
+
+/* Price */
+.price-box{text-align:center;padding:28px;background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:2px solid #c99a45;border-radius:20px}
+.price{font:700 44px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 6px}
+.price-note{color:#c9a46a;font-size:14px;margin:0 0 20px}
+
+/* Footer */
+footer{text-align:center;padding:32px 20px;color:#8a6438;font-size:13px;border-top:1px solid rgba(138,100,56,.3)}
+footer a{color:#c9a46a}
+
 @media(max-width:600px){
-  .hero h1{font-size:38px}
-  h2{font-size:28px}
+  .hero h1{font-size:34px}
+  h2{font-size:26px}
 }
 </style>
 </head>
@@ -71,26 +69,26 @@ nav a{color:#e8c16c;font-size:15px}
 
 <header class="hero">
   <h1>Путь современного<br>Алхимика</h1>
-  <p class="sub">Интерактивная игра, которая помогает увидеть свои желания, привычки и то, что обычно остаётся незамеченным.</p>
+  <p class="sub">Игра, которая помогает увидеть, чего ты хочешь на самом деле — и что мешает к этому прийти.</p>
   <a class="btn" href="#buy">Начать путь</a>
 </header>
 
 <section>
   <div class="wrap">
-    <h2>Что это</h2>
-    <p class="lead">Это не тест с готовыми ответами и не курс с инструкциями. Это пространство, где ты смотришь на свою жизнь через игровые ситуации — и видишь то, что обычно не замечаешь.</p>
+    <h2>Для кого</h2>
+    <p class="lead">Для тех, кто устал от советов «просто начни» и хочет разобраться, что происходит внутри.</p>
     <div class="cards">
       <div class="card">
-        <h3>Желания</h3>
-        <p>Загадай до трёх желаний на месяц и одно большое — квантовое. Они станут звёздами на твоём небе и основой для трекера.</p>
+        <h3>Ты знаешь, что хочешь, но не делаешь</h3>
+        <p>Желание есть, а движения нет. Игра помогает увидеть, что останавливает.</p>
       </div>
       <div class="card">
-        <h3>Привычки и реакции</h3>
-        <p>Через короткие ситуации ты увидишь, какие реакции включаются сами — ещё до того, как ты успеваешь осознать.</p>
+        <h3>Ты берёшь на себя слишком много</h3>
+        <p>Даже когда силы на нуле — всё равно тянешь. Здесь можно это заметить и выбрать иначе.</p>
       </div>
       <div class="card">
-        <h3>Фоновое состояние</h3>
-        <p>То, к чему ты обычно приходишь внутри — разочарование, тревога, обесценивание или что-то другое. Игра помогает это заметить.</p>
+        <h3>Ты не понимаешь, чего хочешь сам</h3>
+        <p>Чужие ожидания, привычные роли. Игра возвращает к своим желаниям.</p>
       </div>
     </div>
   </div>
@@ -98,18 +96,42 @@ nav a{color:#e8c16c;font-size:15px}
 
 <section style="background:rgba(44,33,25,.4)">
   <div class="wrap">
-    <h2>Как это работает</h2>
+    <h2>Что внутри</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Небо желаний</h3>
+        <p>Три желания на месяц и одно большое — квантовое. Они становятся звёздами и основой для трекера.</p>
+      </div>
+      <div class="card">
+        <h3>Ситуации выбора</h3>
+        <p>Туман, мост, костёр — короткие сцены, где ты выбираешь. Игра показывает, какие реакции включаются сами.</p>
+      </div>
+      <div class="card">
+        <h3>Узоры</h3>
+        <p>«Надо заслужить», «со мной что-то не так», «меня не заметят» — то, что повторяется. Ты видишь это без ярлыков.</p>
+      </div>
+      <div class="card">
+        <h3>Трекер 28 дней</h3>
+        <p>После неба желаний — 28 дней, где ты замечаешь, как желания проявляются в обычной жизни.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Как это устроено</h2>
     <div class="steps">
       <div class="step">
         <div>
-          <h3>Проходишь ситуации</h3>
-          <p>Туман, мост, костёр, свитки — короткие сцены, где ты выбираешь, как действовать.</p>
+          <h3>Проходишь путь</h3>
+          <p>Карта, ситуации, выборы. Ты играешь — и при этом отвечаешь на вопросы о себе.</p>
         </div>
       </div>
       <div class="step">
         <div>
-          <h3>Видишь свои паттерны</h3>
-          <p>Игра собирает твои выборы и показывает, что повторяется — без ярлыков и диагнозов.</p>
+          <h3>Видишь, что повторяется</h3>
+          <p>Игра собирает твои ответы и показывает узор — без диагнозов и оценок.</p>
         </div>
       </div>
       <div class="step">
@@ -121,14 +143,14 @@ nav a{color:#e8c16c;font-size:15px}
       <div class="step">
         <div>
           <h3>Следишь 28 дней</h3>
-          <p>Трекер помогает замечать, как желания проявляются в обычной жизни.</p>
+          <p>Трекер помогает замечать, как желания проявляются. Без давления.</p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="buy">
+<section id="buy" style="background:rgba(44,33,25,.4)">
   <div class="wrap">
     <h2>Получить доступ</h2>
     <div class="price-box">
@@ -136,16 +158,16 @@ nav a{color:#e8c16c;font-size:15px}
       <p class="price-note">Единовременный доступ к игре</p>
       <a class="btn" href="https://app.lava.top/mayayav?tabId=donate" target="_blank" rel="noopener">Оплатить и начать</a>
     </div>
-    <p class="lead" style="margin-top:24px">После оплаты ты получишь ссылку на игру. Все данные хранятся только на твоём устройстве.</p>
+    <p class="lead" style="margin-top:20px">После оплаты ты получишь ссылку. Все данные хранятся только на твоём устройстве.</p>
   </div>
 </section>
 
-<section style="background:rgba(44,33,25,.4)">
+<section>
   <div class="wrap">
     <h2>Об авторе</h2>
     <div class="card">
-      <p>Меня зовут Майя Явь. Я написала и собрала эту игру, чтобы у тебя было тихое место, где можно остановиться и честно посмотреть на свою жизнь.</p>
-      <p style="margin-top:12px">Здесь нет готовых ответов за тебя: только твои слова, твои наблюдения и твой темп.</p>
+      <p>Меня зовут Майя Явь. Я написала и собрала эту игру, чтобы у тебя было место, где можно остановиться и честно посмотреть на свою жизнь.</p>
+      <p style="margin-top:10px">Здесь нет готовых ответов за тебя: только твои слова, твои наблюдения и твой темп.</p>
     </div>
   </div>
 </section>
@@ -153,7 +175,7 @@ nav a{color:#e8c16c;font-size:15px}
 <footer>
   <div class="wrap">
     <p>© Майя Явь · <a href="mailto:text-pro@list.ru">text-pro@list.ru</a></p>
-    <p style="margin-top:8px">18+ · Это игра для самоисследования, не терапия и не диагноз.</p>
+    <p style="margin-top:6px">18+ · Это игра для самоисследования, не терапия и не диагноз.</p>
   </div>
 </footer>
 
