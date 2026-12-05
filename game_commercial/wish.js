@@ -772,6 +772,7 @@ var VIEWS={
 
 function render(){
   var P=ensure();
+  document.body.setAttribute('data-ws',P.wishMod.scene||'');
   (VIEWS[P.wishMod.scene]||inviteView)();
 }
 
