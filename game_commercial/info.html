@@ -93,9 +93,9 @@ details.offer summary:after{content:" ▾";font-size:12px;opacity:.7}
 <script src="nav.js?v=m25"></script>
 <script>
 /* Константы для быстрой замены, когда появятся контакты и ссылка поддержки. */
-var INFO_CONTACTS='Контакты скоро появятся';
+var INFO_CONTACTS='';
 var INFO_DONATE_URL='#';
-document.getElementById('info-contacts').textContent=INFO_CONTACTS;
+
 document.getElementById('info-donate').addEventListener('click',function(){
   if(!INFO_DONATE_URL||INFO_DONATE_URL==='#'){
     var n=document.getElementById('info-donate-note');
