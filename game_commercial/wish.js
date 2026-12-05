@@ -605,9 +605,10 @@ function pick3View(){
     P.wishMod.pick=pick.slice();
     P.wishMod.confirmed=pick.slice();
     P.wishMod.confirmedAt=now();
-    P.wishMod.chk={i:0,q:0,ans:(P.wishMod.chk&&P.wishMod.chk.ans)||{}};
-    save(P);
-    setScene('check');
+    (P.wishMod.wishes||[]).forEach(function(w){if(pick.indexOf(w.id)>=0)w.paused=false});
+    P.wishMod.paused=[];
+    save(P); writeDirections(P); save(P);
+    setScene('center');
   };
   window.gBack=function(){setScene('compare');return true};
 }
