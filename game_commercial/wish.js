@@ -197,8 +197,8 @@ function clearStars(){
 }
 
 function skyBox(){
-  var top=Math.max(100,Math.min(innerHeight*0.12,140));
-  var bot=Math.max(top+100,Math.min(innerHeight*0.32,240));
+  var top=Math.max(200,Math.min(innerHeight*0.22,240));
+  var bot=Math.max(top+80,Math.min(innerHeight*0.38,300));
   return {top:top,bot:bot};
 }
 function ringCenter(){
