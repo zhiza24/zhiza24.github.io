@@ -122,3 +122,5 @@ body.mtb{background:linear-gradient(180deg,#fbf6ec 0%,#f6eedf 100%);color:#2d214
 .mt-menu{background:rgba(255,250,241,.97);border-top-color:rgba(217,138,43,.3)}
 .mt-menu button{color:#6f6080}.mt-menu button.on{color:#b86e12}
 .mt-row{border-top-color:rgba(0,0,0,.06)}
+
+.mt-menu{grid-template-columns:repeat(4,1fr)}.mt-menu button{font-size:12px}
