@@ -77,7 +77,7 @@ function dayView(d){var m=mk(d),st=M.start+(d-1)*DAY,its=its4(d),n=doneIn(d);
   h+='</div><div class="mt-card"><small class="mt-k">С каким настроением ты проживаешь этот день?</small><div class="mt-chips">'+MOODS.map(function(x){return '<button data-mood="'+x+'" class="'+(M.mood['d'+d]===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>';
   h+='<small class="mt-k">За что я {благодарен|благодарна} сегодня</small><textarea id="mtGr" rows="3" placeholder="Можно пару слов">'+esc(M.grat['d'+d]||'')+'</textarea></div>';
   var nav='<div class="mt-nav">'+(d>1?'<button data-day="'+(d-1)+'">‹ День '+(d-1)+'</button>':'<span></span>')+(d<dayNow()?'<button data-day="'+(d+1)+'">День '+(d+1)+' ›</button>':'<span></span>')+'</div>';
-  return gx(h)+nav+''}
+  return gx(h)+'<button class="mt-go" data-save="1">Сохранить день и вернуться к 28 дням</button>'+nav+''}
 function rangeView(N){var today=dayNow(),its=M.items||[],h=head();
   h+='<div class="mt-card"><small class="mt-k">'+(N===7?'Первые 7 дней':N+' дней')+'</small><div class="mt-cal">';
   for(var d=1;d<=N;d++){var pl=planRange(d,d),f=pl?Math.min(1,doneIn(d)/pl):0,fut=d>today;
@@ -116,6 +116,7 @@ function collect(){var its=[],W=wishes();
   document.querySelectorAll('.mt-hb.on').forEach(function(e){var id=e.dataset.h,inp=e.querySelector('.mt-own'),t=inp?inp.value.trim():HAB[+id.slice(1)];if(!t)return;its.push({id:id,kind:'h',title:t,days:[].map.call(e.querySelectorAll('[data-wd].on'),function(x){return +x.dataset.wd}),hour:+e.querySelector('select').value})});
   return its}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.save){save();view='day';sel=0;render();toast('День сохранен. Вот весь твой путь.');return}
   if(b.dataset.home){view='day';sel=0;render();return}
   if(b.dataset.menu){view=b.dataset.menu==='main'?'day':b.dataset.menu;sel=0;render();return}
   if(b.dataset.tab){view=b.dataset.tab;sel=0;render();return}
