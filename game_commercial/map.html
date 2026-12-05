@@ -486,7 +486,7 @@
     document.getElementById("close").focus();
   }
   function close(){overlay.classList.remove("show")}
-  document.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{const id=Number(node.dataset.id),t=territories[id];if(t&&t.status==="current"){location.href=nextUrl;return}openTerritory(id)}));
+  document.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{const id=Number(node.dataset.id),t=territories[id];if(id===6){location.href="wish.html?sky=1";return}if(t&&t.status==="current"){location.href=nextUrl;return}openTerritory(id)}));
   document.getElementById("close").addEventListener("click",close);
   document.getElementById("closeSecondary").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
