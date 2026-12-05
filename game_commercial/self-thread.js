@@ -83,9 +83,9 @@ function heroPanel(){var P=load(),S=P.self||{},W=S.wow||{},vs=Object.keys(S.voic
 /* ---------- Вход в трекер: скрыт до итога Точки Б, потом вау-момент и входы в Герое и меню ---------- */
 function trackerOpen(P){P=P||load();try{var T=P.tracker||{};
  if(T.strategySeen||T.finale||Object.keys(T.days||{}).length||+(P.reactor||{}).day>0)return true;
- return !!(window.GRoute&&GRoute.status&&GRoute.status('slot.html?id=pb_end')==='done')}catch(e){return false}}
+ return !!(window.GRoute&&GRoute.status&&GRoute.status('reactor.html')!=='locked')}catch(e){return false}}
 function trackerEntry(){var open=trackerOpen();
- document.querySelectorAll('.gdraw a[href^="reactor.html"]').forEach(function(a){a.style.display=open?'':'none'});
+ document.querySelectorAll('.gdraw a[href^="reactor.html"]').forEach(function(a){a.style.display='';if(!open&&!a.dataset.lk){a.dataset.lk=1;a.textContent='🔒 Трекер';a.style.color='#8d7d66';a.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();var t=document.querySelector('.gtoast');if(t){var o=t.textContent;t.textContent='Трекер откроется после Неба желаний';t.classList.add('on');setTimeout(function(){t.classList.remove('on');t.textContent=o},1800)}},true)}});
  if(!open)return;
  var go=document.getElementById('hGo');
  if(go&&!document.getElementById('hTrack')){var b=document.createElement('button');b.type='button';b.id='hTrack';b.textContent='Трекер';
