@@ -54,7 +54,7 @@ function render(){var h='<div class="mt-top">'+(view!=='day'||sel?'<button class
   var mm=view==='setup'?'setup':view==='help'?'help':'main';
   var menu='<nav class="mt-menu">'+[['main','✦','Трекер'],['setup','⚙','Настройки'],['help','?','Как пользоваться']].map(function(x){return '<button data-menu="'+x[0]+'" class="'+(mm===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</nav>';
   var y=window.scrollY,keep=render.keep;render.keep=false;$('#t28').innerHTML='<div class="mt">'+h+'</div>'+(M.start?menu:'')+'<div id="mtToast" class="mt-toast"></div>';window.scrollTo(0,keep?y:0)}
-function tabs(){var T=[['day','28 дней'],['7','7 дней'],['14','2 недели'],['21','3 недели'],['28','4 недели'],['fin','Итог']];
+function tabs(){var T=[['day','28 дней'],['fin','Итог']];
   return '<div class="mt-tabs">'+T.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(String(view)===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'}
 function head(){var p=points(),L=level(p),d=dayNow(),pct=L.to?Math.round((p-L.from)/(L.to-L.from)*100):100;
   var q=quantum();
@@ -75,7 +75,7 @@ function dayView(d){var m=mk(d),st=M.start+(d-1)*DAY,its=its4(d),n=doneIn(d);
   h+=its.map(function(it){var v=m[it.id];var tm=it.kind==='w'?'Шаг':hh(it.hour),note=daysName(it)!=='Каждый день'?'<span class="mt-wn">Дни: '+daysName(it)+'</span>':'';
   return '<div class="mt-it '+(v===1?'yes':v===0?'no':'')+'" style="--c:'+colOf(it)+'"><div class="mt-t">'+tm+'</div><div class="mt-x"><small>'+(it.kind==='w'?'✦ Звезда · '+esc(it.title):'◌ Привычка')+'</small><p>'+esc(it.kind==='w'?it.step:it.title)+'</p>'+note+'<div class="mt-b"><button data-m="'+it.id+'" data-v="1" class="'+(v===1?'on':'')+'">Сделано</button><button data-m="'+it.id+'" data-v="0" class="'+(v===0?'on':'')+'">Не сегодня</button></div></div></div>'}).join('');
   h+='</div><div class="mt-card"><small class="mt-k">С каким настроением ты проживаешь этот день?</small><div class="mt-chips">'+MOODS.map(function(x){return '<button data-mood="'+x+'" class="'+(M.mood['d'+d]===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>';
-  h+='<small class="mt-k">За что я {благодарен|благодарна} сегодня</small><textarea id="mtGr" rows="3" placeholder="Можно пару слов">'+esc(M.grat['d'+d]||'')+'</textarea></div>';
+  h+='<small class="mt-k">Мои наблюдения и заметки</small><textarea id="mtNt" rows="4" placeholder="Что получилось, что заметно, какие мысли пришли">'+esc((M.note||{})['d'+d]||'')+'</textarea><small class="mt-k">За что я {благодарен|благодарна} сегодня</small><textarea id="mtGr" rows="3" placeholder="Можно пару слов">'+esc(M.grat['d'+d]||'')+'</textarea></div>';
   var nav='<div class="mt-nav">'+(d>1?'<button data-day="'+(d-1)+'">‹ День '+(d-1)+'</button>':'<span></span>')+(d<dayNow()?'<button data-day="'+(d+1)+'">День '+(d+1)+' ›</button>':'<span></span>')+'</div>';
   return gx(h)+'<button class="mt-go" data-save="1">Сохранить день и вернуться к 28 дням</button>'+nav+''}
 function rangeView(N){var today=dayNow(),its=M.items||[],h=head();
@@ -132,6 +132,6 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
     var F=window.GFLOW||[],nx='hero.html';for(var i=0;i<F.length;i++)if(F[i].u==='reactor.html'&&F[i+1]){nx=F[i+1].u;break}
     try{if(window.GRoute){GRoute.complete('reactor.html',P);GRoute.markAdvance()}}catch(_){}location.href=nx}
 });
-document.addEventListener('input',function(e){if(e.target.id==='mtGr'){M.grat['d'+(sel||dayNow())]=e.target.value;save()}});
+document.addEventListener('input',function(e){if(e.target.id==='mtNt'){M.note=M.note||{};M.note['d'+(sel||dayNow())]=e.target.value;save()}if(e.target.id==='mtGr'){M.grat['d'+(sel||dayNow())]=e.target.value;save()}});
 render();
 })();
