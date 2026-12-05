@@ -98,3 +98,5 @@ body.mtb{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%
 .mt-it{border-left:4px solid var(--c);padding-left:10px!important}
 .mt-it.yes .mt-b button[data-v="1"]{background:var(--c);color:#1c1230}
 @media(min-width:700px){.mt-sq b{font-size:18px}.mt-sq span i{width:9px;height:9px}}
+.mt-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+button.mt-back{background:none;border:0;padding:0;font:600 15px Manrope,sans-serif;cursor:pointer}

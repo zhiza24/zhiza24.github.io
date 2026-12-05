@@ -9,7 +9,9 @@ function load(){try{return window.GPro?GPro.load():JSON.parse(localStorage.getIt
 function save(){try{if(window.GPro)GPro.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}catch(e){}}
 var P=load(); P.mt=P.mt||{}; var M=P.mt; M.marks=M.marks||{}; M.mood=M.mood||{}; M.grat=M.grat||{}; M.final=M.final||{};
 
-var STEPS=['Один маленький шаг на 15 минут','Узнать одну полезную вещь по теме','Написать или позвонить одному человеку','Убрать одно препятствие на пути','Подготовить что-то одно к следующему шагу','5 минут представить, что это уже есть'];
+var OLD=['Один маленький шаг на 15 минут','Узнать одну полезную вещь по теме','Написать или позвонить одному человеку','Убрать одно препятствие на пути','Подготовить что-то одно к следующему шагу','5 минут представить, что это уже есть'];
+var STEPS=['Сделать один маленький шаг к желанию','Узнать одну полезную вещь по теме','Написать или позвонить нужному человеку','Убрать одно препятствие на пути','Подготовить что-то к следующему шагу','Побыть несколько минут в состоянии, будто желание уже исполнилось'];
+(M.items||[]).forEach(function(it){var k=OLD.indexOf(it.step);if(k>=0)it.step=STEPS[k]});
 var HAB=['Стакан воды после пробуждения','Зарядка 10 минут','Прогулка 20 минут','Первый час после пробуждения без телефона','Чтение 10 страниц','Тишина или медитация 5 минут','Три благодарности за день','Ложиться спать в одно и то же время'];
 var WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 function wdOf(d){return (new Date(M.start+(d-1)*DAY).getDay()+6)%7}
@@ -42,7 +44,7 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 
 var view='day', sel=0;
 if(!M.start&&wishes().length){M.items=wishes().map(function(w){return {id:'w'+w.id,kind:'w',title:w.text,step:STEPS[0],hour:-1}});M.start=Date.now();save()}
-function render(){var h='<a class="mt-back" href="hero.html">‹ Вернуться в игру</a>';
+function render(){var h='<div class="mt-top">'+(view!=='day'||sel?'<button class="mt-back" data-home="1">‹ К началу трекера</button>':'<span></span>')+'<a class="mt-back" href="wish.html">Небо желаний ›</a></div>';
   if(!M.start||view==='setup')h+=setup();else if(view==='help')h+=help();else{
     h+=tabs();
     if(view==='day')h+=dayView(sel||dayNow());
@@ -114,6 +116,7 @@ function collect(){var its=[],W=wishes();
   document.querySelectorAll('.mt-hb.on').forEach(function(e){var id=e.dataset.h,inp=e.querySelector('.mt-own'),t=inp?inp.value.trim():HAB[+id.slice(1)];if(!t)return;its.push({id:id,kind:'h',title:t,days:[].map.call(e.querySelectorAll('[data-wd].on'),function(x){return +x.dataset.wd}),hour:+e.querySelector('select').value})});
   return its}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.home){view='day';sel=0;render();return}
   if(b.dataset.menu){view=b.dataset.menu==='main'?'day':b.dataset.menu;sel=0;render();return}
   if(b.dataset.tab){view=b.dataset.tab;sel=0;render();return}
   if(b.dataset.day){view='day';sel=+b.dataset.day;render();var dd=$('#mtDay');if(dd)dd.scrollIntoView({behavior:'smooth',block:'start'});return}
