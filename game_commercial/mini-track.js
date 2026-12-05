@@ -51,18 +51,27 @@ function render(){var h='<a class="mt-back" href="hero.html">‹ Вернуть�
   }
   var mm=view==='setup'?'setup':view==='help'?'help':'main';
   var menu='<nav class="mt-menu">'+[['main','✦','Трекер'],['setup','⚙','Настройки'],['help','?','Как пользоваться']].map(function(x){return '<button data-menu="'+x[0]+'" class="'+(mm===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</nav>';
-  $('#t28').innerHTML='<div class="mt">'+h+'</div>'+(M.start?menu:'')+'<div id="mtToast" class="mt-toast"></div>';window.scrollTo(0,0)}
-function tabs(){var T=[['day','День'],['7','7 дней'],['14','2 недели'],['21','3 недели'],['28','4 недели'],['fin','Итог']];
+  var y=window.scrollY,keep=render.keep;render.keep=false;$('#t28').innerHTML='<div class="mt">'+h+'</div>'+(M.start?menu:'')+'<div id="mtToast" class="mt-toast"></div>';window.scrollTo(0,keep?y:0)}
+function tabs(){var T=[['day','28 дней'],['7','7 дней'],['14','2 недели'],['21','3 недели'],['28','4 недели'],['fin','Итог']];
   return '<div class="mt-tabs">'+T.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(String(view)===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'}
 function head(){var p=points(),L=level(p),d=dayNow(),pct=L.to?Math.round((p-L.from)/(L.to-L.from)*100):100;
   var q=quantum();
   return (q?'<div class="mt-q"><small>Квантовое желание</small><p>✦ '+esc(q)+'</p></div>':'')+
   '<div class="mt-stat"><div><b>'+d+'</b><small>день из 28</small></div><div><b>'+streak(d)+'</b><small>дней подряд</small></div><div><b>'+p+'</b><small>шагов</small></div></div>'+
   '<div class="mt-lv"><div class="mt-lvr"><span>Ступень: <b>'+L.name+'</b></span><span>'+(L.next?'до «'+L.next+'» '+(L.to-p):'вершина пути')+'</span></div><div class="mt-bar"><i style="width:'+pct+'%"></i></div></div>'}
+var COL=['#f6c768','#ff8fa3','#7fd1ff','#b48cff','#7ee0b5','#ffb36b'];
+function colOf(it){var a=M.items||[];for(var i=0;i<a.length;i++)if(a[i].id===it.id)return COL[i%COL.length];return COL[0]}
+function grid(cur){var today=dayNow(),h='<div class="mt-card"><div class="mt-gr">';
+  for(var d=1;d<=LEN;d++){var its=its4(d),m=M.marks['d'+d]||{},fut=d>today,n=0;
+    var dots=its.map(function(it){var v=m[it.id];if(v===1)n++;return '<i class="'+(v===1?'y':v===0?'n':'')+'" style="--c:'+colOf(it)+'"></i>'}).join('');
+    var full=its.length&&n===its.length;
+    h+='<button class="mt-sq'+(full?' full':'')+(fut?' fut':'')+(d===today?' now':'')+(d===cur?' sel':'')+'" '+(fut?'disabled':'data-day="'+d+'"')+'><b>'+d+'</b><em>'+WD[wdOf(d)]+'</em><span>'+dots+'</span></button>'}
+  h+='</div><div class="mt-leg">'+(M.items||[]).map(function(it){return '<span><i style="--c:'+colOf(it)+'"></i>'+esc(it.title)+'</span>'}).join('')+'</div></div>';
+  return h}
 function dayView(d){var m=mk(d),st=M.start+(d-1)*DAY,its=its4(d),n=doneIn(d);
-  var h=head()+'<div class="mt-card"><div class="mt-dh"><div><small>День '+d+' · неделя '+Math.ceil(d/7)+' · '+WD[wdOf(d)]+'</small><h2>'+(d===dayNow()?'Сегодня':'День '+d)+'</h2><p class="mt-mute">'+dt(st)+' — '+dt(st+DAY)+'</p></div><div class="mt-ring">'+n+'/'+its.length+'</div></div>';
+  var h=head()+grid(d)+'<div class="mt-card" id="mtDay"><div class="mt-dh"><div><small>День '+d+' · неделя '+Math.ceil(d/7)+' · '+WD[wdOf(d)]+'</small><h2>'+(d===dayNow()?'Сегодня':'День '+d)+'</h2><p class="mt-mute">'+dt(st)+' — '+dt(st+DAY)+'</p></div><div class="mt-ring">'+n+'/'+its.length+'</div></div>';
   h+=its.map(function(it){var v=m[it.id];var tm=it.kind==='w'?'Шаг':hh(it.hour),note=daysName(it)!=='Каждый день'?'<span class="mt-wn">Дни: '+daysName(it)+'</span>':'';
-  return '<div class="mt-it '+(v===1?'yes':v===0?'no':'')+'"><div class="mt-t">'+tm+'</div><div class="mt-x"><small>'+(it.kind==='w'?'✦ Звезда · '+esc(it.title):'◌ Привычка')+'</small><p>'+esc(it.kind==='w'?it.step:it.title)+'</p>'+note+'<div class="mt-b"><button data-m="'+it.id+'" data-v="1" class="'+(v===1?'on':'')+'">Сделано</button><button data-m="'+it.id+'" data-v="0" class="'+(v===0?'on':'')+'">Не сегодня</button></div></div></div>'}).join('');
+  return '<div class="mt-it '+(v===1?'yes':v===0?'no':'')+'" style="--c:'+colOf(it)+'"><div class="mt-t">'+tm+'</div><div class="mt-x"><small>'+(it.kind==='w'?'✦ Звезда · '+esc(it.title):'◌ Привычка')+'</small><p>'+esc(it.kind==='w'?it.step:it.title)+'</p>'+note+'<div class="mt-b"><button data-m="'+it.id+'" data-v="1" class="'+(v===1?'on':'')+'">Сделано</button><button data-m="'+it.id+'" data-v="0" class="'+(v===0?'on':'')+'">Не сегодня</button></div></div></div>'}).join('');
   h+='</div><div class="mt-card"><small class="mt-k">Как ты сегодня?</small><div class="mt-chips">'+MOODS.map(function(x){return '<button data-mood="'+x+'" class="'+(M.mood['d'+d]===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>';
   h+='<small class="mt-k">За что я {благодарен|благодарна} сегодня</small><textarea id="mtGr" rows="3" placeholder="Можно пару слов">'+esc(M.grat['d'+d]||'')+'</textarea></div>';
   var nav='<div class="mt-nav">'+(d>1?'<button data-day="'+(d-1)+'">‹ День '+(d-1)+'</button>':'<span></span>')+(d<dayNow()?'<button data-day="'+(d+1)+'">День '+(d+1)+' ›</button>':'<span></span>')+'</div>';
@@ -107,13 +116,13 @@ function collect(){var its=[],W=wishes();
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.menu){view=b.dataset.menu==='main'?'day':b.dataset.menu;sel=0;render();return}
   if(b.dataset.tab){view=b.dataset.tab;sel=0;render();return}
-  if(b.dataset.day){view='day';sel=+b.dataset.day;render();return}
+  if(b.dataset.day){view='day';sel=+b.dataset.day;render();var dd=$('#mtDay');if(dd)dd.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.all||b.dataset.wd!=null){var box=b.parentNode;if(b.dataset.all){box.querySelectorAll('button').forEach(function(x){x.classList.add('on')})}else{b.classList.toggle('on');if(!box.querySelector('[data-wd].on'))b.classList.add('on');box.querySelector('[data-all]').classList.toggle('on',box.querySelectorAll('[data-wd].on').length===7)}return}
   if(b.dataset.st!=null){b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');return}
   if(b.classList.contains('mt-hc')){if(e.target.tagName==='INPUT'&&b.parentNode.classList.contains('on'))return;var hb=b.parentNode;if(!hb.classList.contains('on')&&document.querySelectorAll('.mt-hb.on').length>=3){toast('Не больше трех привычек: так их легче удержать.');return}hb.classList.toggle('on');b.querySelector('i').textContent=hb.classList.contains('on')?'✓':'';var ip=b.querySelector('input');if(ip&&hb.classList.contains('on'))ip.focus();return}
   if(b.id==='mtStart'){M.items=collect();if(!M.start)M.start=Date.now();save();view='day';sel=0;render();toast('Сохранено.');return}
-  if(b.dataset.m){var d=sel||dayNow(),m=mk(d),v=+b.dataset.v;m[b.dataset.m]=(m[b.dataset.m]===v?undefined:v);save();render();if(m[b.dataset.m]===1)toast(doneIn(d)>=its4(d).length?'Все шаги дня сделаны. Это настоящий день алхимика!':pick(YES));else if(m[b.dataset.m]===0)toast(pick(NO));return}
-  if(b.dataset.mood){M.mood['d'+(sel||dayNow())]=b.dataset.mood;save();render();return}
+  if(b.dataset.m){var d=sel||dayNow(),m=mk(d),v=+b.dataset.v;m[b.dataset.m]=(m[b.dataset.m]===v?undefined:v);save();render.keep=true;render();if(m[b.dataset.m]===1)toast(doneIn(d)>=its4(d).length?'Все шаги дня сделаны. Это настоящий день алхимика!':pick(YES));else if(m[b.dataset.m]===0)toast(pick(NO));return}
+  if(b.dataset.mood){M.mood['d'+(sel||dayNow())]=b.dataset.mood;save();render.keep=true;render();return}
   if(b.dataset.fin){M.final[b.dataset.fin]=b.dataset.fv;save();render();return}
   if(b.id==='mtEnd'){M.done=Date.now();P.tracker=P.tracker||{};P.tracker.finale={done:true,at:M.done};P.reactor=P.reactor||{};P.reactor.day=Math.max(+P.reactor.day||0,dayNow());save();
     var F=window.GFLOW||[],nx='hero.html';for(var i=0;i<F.length;i++)if(F[i].u==='reactor.html'&&F[i+1]){nx=F[i+1].u;break}
