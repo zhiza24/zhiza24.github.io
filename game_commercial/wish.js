@@ -437,7 +437,7 @@ function skyView(){
   var L=liveWishes(P).filter(function(w){return !w.done}), n=L.length, full=n>=3;
   var edit=P.wishMod.editId&&wishById(P,P.wishMod.editId);
   var open=consOf(P.wishMod.openCid)||CONS[0];
-  drawStars({onStar:function(w){P=ensure();P.wishMod.editId=w.id;save(P);skyView()}});
+  drawStars({onStar:function(w){P=ensure();P.wishMod.editId=w.id;save(P);skyView()}, hideCaps:true});
   var mine='<div class="mylist">'+L.map(function(w,i){return '<div class="my'+(edit&&edit.id===w.id?' on':'')+'"><span class="mn">'+(i+1)+'</span><span class="mt">'+esc(labelOf(w))+'</span><button type="button" class="me" data-e="'+w.id+'" aria-label="Уточнить">✎</button><button type="button" class="mx" data-x="'+w.id+'" aria-label="Убрать">×</button></div>'}).join('')+'</div>';
   var add='';
   if(edit){
@@ -705,7 +705,7 @@ function centerView(){
 
 function acceptedView(){
   var P=ensure(), t=(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw))||'';
-  drawStars({faint:true, dim:true, pick:(P.wishMod.confirmed||[])});
+  clearStars();
   shell(
     '<p class="kicker">Принято</p>'+
     '<h2>Твое желание принято</h2>'+
@@ -781,15 +781,12 @@ function render(){
 }
 
 var q=new URLSearchParams(location.search);
-if(q.get('sky')==='1'){
-  var Ps=ensure();Ps.wishMod.scene='sky';save(Ps);
-}
 if(q.get('change')==='1'){
   try{sessionStorage.setItem('alch_v5_wishChange','1')}catch(e){}
   var P0=ensure(),oldBig=P0.wishMod.big||{};P0.wishMod.bigDraft=oldBig.text||oldBig.raw||P0.wishMod.bigDraft||'';delete P0.wishMod.big;P0.wishMod.scene='center';save(P0);
   history.replaceState(null,'','wish.html'+(q.get('u')?'?u='+encodeURIComponent(q.get('u')):''));
 }
-if(q.get('sky')==='1'){window.__wSky=1;var Ps=ensure();Ps.wishMod.scene='map';save(Ps)}
+if(q.get('sky')==='1'){window.__wSky=1;var Ps=ensure();Ps.wishMod.scene='sky';save(Ps)}
 if(q.get('pick')==='1'){
   var P1=ensure();P1.wishMod.scene='pick3';save(P1);
 }
