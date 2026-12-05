@@ -1,5 +1,7 @@
 /* Commercial edition: compact route. Full research modules remain in this isolated copy. */
 /* Storage is namespaced because /game_v5 and /game_commercial share the same browser origin. */
+/* ?reset=1: clean start of the commercial edition only */
+(function(w){try{if(!/[?&]reset=1/.test(w.location.search))return;var ls=w.localStorage,ks=[];for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k&&k.indexOf('alch_commercial_')===0)ks.push(k)}ks.forEach(function(k){ls.removeItem(k)});try{w.sessionStorage.clear()}catch(e){}var q=w.location.search.replace(/[?&]reset=1/,'').replace(/^&/,'?');w.history.replaceState(null,'',w.location.pathname+q+w.location.hash)}catch(e){}})(window);
 (function(w){
   var p=w.Storage&&w.Storage.prototype;
   if(!p||p.__alchCommercialNamespace)return;
