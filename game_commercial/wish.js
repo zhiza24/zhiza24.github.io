@@ -442,7 +442,7 @@ function skyView(){
   var add='';
   if(edit){
     add='<div class="composer"><label for="wishIn">Уточни желание</label><div class="row"><input id="wishIn" maxlength="160" autocomplete="off"><button class="send" id="addWish" aria-label="Сохранить">✓</button></div></div>';
-  } else if(!full&&(P.wishMod.wantOther||!n)){
+  } else if(!full){
     var cnt={};L.forEach(function(w){cnt[w.cid]=(cnt[w.cid]||0)+1});
     add='<p class="line mute" style="margin:4px 0">Загадай свое желание. Выбери сферу:</p>'+
       '<div class="slist" id="slist">'+CONS.map(function(c){return '<button type="button" class="sph'+(c.id===open.id?' on':'')+'" data-c="'+c.id+'" style="--cc:'+c.color+'">'+esc(c.short)+(cnt[c.id]?'<b>'+cnt[c.id]+'</b>':'')+'</button>'}).join('')+'</div>'+
