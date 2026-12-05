@@ -197,10 +197,10 @@ function trackOpen(P){try{
   if(window.GReview)return true;
   var T=P.tracker||{};
   if(T.strategySeen||T.finale||Object.keys(T.days||{}).length||+(P.reactor||{}).day>0)return true;
-  if(window.GRoute&&GRoute.status)return GRoute.status('slot.html?id=pb_end')==='done';
+  if(window.GRoute&&GRoute.status)return GRoute.status('reactor.html')!=='locked';
 }catch(e){}return true}
 function viewLocked(){
-  return '<div class="t28 tlock"><p class="dk">Трекер 28 дней</p><h1>Откроется чуть позже</h1><p class="cap28">'+esc(gx('Трекер станет доступен, когда ты {прошел|прошла} итог Точки Б. Тогда в нем уже будут твое большое желание, три цели и стратегия.'))+'</p><a class="go" href="hero.html?v=h5">Вернуться в игру</a></div>';
+  return '<div class="t28 tlock"><p class="dk">Трекер 28 дней</p><h1>Откроется чуть позже</h1><p class="cap28">'+esc(gx('Трекер откроется после Неба желаний: тогда в нем уже будут три звезды твоего желания.'))+'</p><a class="go" href="hero.html?v=h5">Вернуться в игру</a></div>';
 }
 function appTab(T){
   if(T.view==='week')return 'week';
@@ -286,7 +286,7 @@ function portrait(P){
   return '<section class="sg-b t-portrait"><small>Как это будет учтено в 28 днях</small>'+L.join('')+'<p class="mute">'+esc(gx('Это предположения, а не вывод о тебе. В шаге по цели появится «Формат шага» с пояснением, и ты сможешь его поправить.'))+'</p></section>';
 }
 function viewStrategy(P,T){
-  if(!(P.pathPlan&&P.pathPlan.done)&&!T.strategySeen){
+  if(!(P.pathPlan&&P.pathPlan.done)&&!T.strategySeen&&!(window.GRoute&&GRoute.status('reactor.html')!=='locked')){
     return '<div class="t28"><h1>Сначала заверши Конструктор пути</h1><p>После него здесь появится стратегия, собранная по всем твоим ответам и выбранным направлениям. Тогда можно будет запустить 28 дней.</p><a class="go" href="tasks.html">Вернуться к карте пути</a></div>';
   }
   var h='<div class="t28">'+((window.GStrategy&&GStrategy.html)?GStrategy.html(T.strategy):'<h1>Твоя стратегия готова</h1>');
