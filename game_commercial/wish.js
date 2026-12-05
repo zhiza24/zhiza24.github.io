@@ -671,11 +671,11 @@ function centerView(){
   var starBtn=lit
     ?('<p class="mute">Удерживай звезду в центре, пока круг не заполнится. Это заявка.</p><div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="holdBtn" type="button"><span class="declare-fill"></span><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>удерживай</small></span></button></div>')
     :'';
-  shell(
+  shell('<div class="wbot">'+
     '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
     (lit?'<p class="wish-echo">«'+esc(txt)+'»</p>':'<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его, и в центре неба зажжется большая звезда.')+'</p>')+
     starBtn+
-    (lit?'':'<div class="composer"><label for="btx">Я хочу...</label><div class="row"><input id="btx" maxlength="240" placeholder="самое заветное желание" autocomplete="off"><button class="send" id="ignite" aria-label="Зажечь">✦</button></div></div>')
+    (lit?'':'<div class="composer"><label for="btx">Я хочу...</label><div class="row"><input id="btx" maxlength="240" placeholder="самое заветное желание" autocomplete="off"><button class="send" id="ignite" aria-label="Зажечь">✦</button></div></div>')+'</div>'
   );
   if(!lit){
     var inp=document.getElementById('btx');inp.value=P.wishMod.bigDraft||'';
