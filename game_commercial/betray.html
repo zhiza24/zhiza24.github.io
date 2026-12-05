@@ -28,7 +28,7 @@
 .bw-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
 .bw-actions button{border:1px solid rgba(201,164,106,.45);background:rgba(33,23,14,.85);color:#f4ecdf;border-radius:14px;padding:15px 16px;font:500 17px/1.5 Manrope,sans-serif;text-align:left;min-height:58px;transition:border-color .2s,background .2s}
 .bw-actions button.sel{border-color:#f0c870;background:rgba(240,200,112,.16);box-shadow:0 0 18px rgba(240,200,112,.22)}
-.bw-res-card{border:1px solid rgba(201,164,106,.45);border-radius:16px;padding:16px 18px;margin:14px 0;background:rgba(33,23,14,.8)}.bw-res-card h2{font:700 22px/1.25 'Cormorant Garamond',serif;margin:0 0 8px;color:#f0c870}.bw-res-bad{border-color:#b97870}.bw-res-bad h2{color:#e8a397}.bw-short{margin:0;padding-left:20px}.bw-short li{font:500 18px/1.55 Manrope,sans-serif;color:#f4ecdf;margin:4px 0}.bw-res-card p{font-size:17px;color:#f4ecdf;margin:0}.bw-res-key{font:500 17px/1.55 Manrope,sans-serif;color:#f4ecdf;margin:6px 0 14px}.bw-more{margin:10px 0 16px}.bw-more summary{color:#c9a46a;font:600 15px Manrope,sans-serif;cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:3px;list-style:none}
+.bw-res-card{border:1px solid rgba(201,164,106,.45);border-radius:16px;padding:16px 18px;margin:14px 0;background:rgba(33,23,14,.8)}.bw-res-card h2{font:700 22px/1.25 'Cormorant Garamond',serif;margin:0 0 8px;color:#f0c870}.bw-res-bad{border-color:#b97870}.bw-res-bad h2{color:#e8a397}.bw-short{margin:0;padding-left:20px}.bw-short li{font:500 18px/1.55 Manrope,sans-serif;color:#f4ecdf;margin:4px 0}.bw-res-card p{font-size:17px;color:#f4ecdf;margin:0}.bw-res-ins p{margin:0 0 12px!important;font:500 17px/1.6 Manrope,sans-serif}.bw-ins-l{margin:14px 0 6px!important}.bw-ins-k{display:block;font:800 12px/1.3 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.bw-ins-sh{color:#d9a77a}.bw-ins-sp{color:#f6c768}.bw-ins-l b{font:700 24px/1.25 'Cormorant Garamond',serif;color:#f0c870}.bw-ins-l i{font:700 14px Manrope,sans-serif;font-style:normal;color:#c9a46a;margin-left:6px;white-space:nowrap}.bw-res-key{font:500 17px/1.55 Manrope,sans-serif;color:#f4ecdf;margin:6px 0 14px}.bw-more{margin:10px 0 16px}.bw-more summary{color:#c9a46a;font:600 15px Manrope,sans-serif;cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:3px;list-style:none}
 .bw-mid{display:block;margin:10px auto 0;background:none;border:0;color:#c9a46a;font:500 14px Manrope;padding:8px}
 .bw-progress{height:6px;background:#3a2a18;border-radius:8px;overflow:hidden;margin:8px 0 12px}.bw-progress i{display:block;height:100%;background:#e0a940}
 .bw-sector{margin:20px 0}.bw-sector article{padding:12px 0;border-top:1px solid #6a4e28}
@@ -85,6 +85,23 @@ function legacyFields(rec){
  rec.sectors.forEach(function(s){var neg=0,pos=0,den=0;s.forms.forEach(function(f){if(!f.answered)return;neg+=(f.shadow.score||0)*f.answered;pos+=(f.support.score||0)*f.answered;den+=f.answered});if(!den)return;var nv=Math.round(neg/den/100*3),pv=Math.round(pos/den/100*3);if(nv)sh[map[s.id]]=nv;if(pv)sp[support[s.id]]=pv});
  rec.sh=sh;rec.sp=sp;
 }
+var BWSEC={
+perf:['За этим обычно стоит желание защитить себя от ошибки и критики: кажется, что безупречный результат убережет.','Ты умеешь вовремя сказать себе «достаточно» и идти дальше.'],
+please:['За этим обычно стоит желание сохранить связь: кажется, что тебя будут ценить, пока с тобой легко и удобно.','Ты умеешь говорить о своем и при этом сохранять отношения.'],
+numb:['За этим обычно стоит желание не встречаться с тяжелым чувством: занять себя проще, чем почувствовать.','Ты умеешь замечать, что с тобой происходит, и понимать, что тебе нужно.'],
+detach:['За этим обычно стоит привычка надеяться только на себя: открыться и попросить кажется рискованным.','Ты умеешь открываться близким и принимать поддержку.'],
+over:['За этим обычно стоит ощущение, что тепло и место рядом с людьми нужно заслужить делами.','Ты умеешь заботиться о других, не забывая про свои силы.'],
+ctrl:['За этим обычно стоит тревога перед неизвестностью: когда все в твоих руках, спокойнее.','Ты умеешь делать свою часть и доверять остальному.']};
+function bwInsight(rec,esc){var rows=[];(rec.sectors||[]).forEach(function(sec){var o=GBW.S.filter(function(x){return x.id===sec.id})[0];if(!o)return;var n=0,p=0,d=0;(sec.forms||[]).forEach(function(f){if(!f.answered)return;n+=(f.shadow.score||0)*f.answered/100;p+=(f.support.score||0)*f.answered/100;d+=f.answered});if(d)rows.push({o:o,n:Math.round(n),p:Math.round(p),d:d,nv:n/d,pv:p/d})});
+ if(!rows.length)return '';
+ var sh=rows.filter(function(r){return r.nv>=.5}).sort(function(a,b){return b.nv-a.nv||b.n-a.n}),sp=rows.filter(function(r){return r.pv>=.5}).sort(function(a,b){return b.pv-a.pv||b.p-a.p});
+ var h='<section class="bw-res-card bw-res-ins"><h2>Что показал круг</h2>';
+ if(sh.length){var t=sh[0];h+='<p class="bw-ins-l"><span class="bw-ins-k bw-ins-sh">Где ты чаще всего отодвигаешь себя</span><b>'+esc(t.o.t)+'</b> <i>'+t.n+' из '+t.d+'</i></p><p>'+esc(GBW.gf(BWSEC[t.o.id][0]))+(sh[1]?' Похожее происходит и в сфере «'+esc(sh[1].o.t)+'».':'')+'</p>'}
+ else h+='<p>Ни в одной сфере теневой способ не перевешивает: в большинстве ситуаций ты остаешься на своей стороне.</p>';
+ var su=sp.filter(function(r){return !sh.length||r.o.id!==sh[0].o.id})[0];
+ if(su){h+='<p class="bw-ins-l"><span class="bw-ins-k bw-ins-sp">Твоя самая сильная опора</span><b>'+esc(su.o.m.t)+'</b> <i>'+su.p+' из '+su.d+'</i></p><p>'+esc(GBW.gf(BWSEC[su.o.id][1]))+(sh.length?' Эту опору можно брать с собой и туда, где включается «'+esc(sh[0].o.t.toLowerCase())+'».':'')+'</p>'}
+ else h+='<p>Опоры пока только складываются, и путь поможет их укрепить.</p>';
+ return h+'</section>'}
 var BWTX=GBW.TX;
 function result(){
  var rec=GBW.result(answers);legacyFields(rec);
