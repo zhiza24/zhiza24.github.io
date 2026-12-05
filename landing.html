@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c120a">
+<title>Путь современного Алхимика — игра для самоисследования</title>
+<meta name="description" content="Интерактивная игра, которая помогает увидеть свои желания, привычки и внутренние паттерны. Без готовых ответов — только твои наблюдения.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#1c120a;color:#f4ecdf;font:400 17px/1.6 Manrope,sans-serif}
+a{color:#e8c16c;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 20px;background:radial-gradient(ellipse at 50% 30%,#2c2119,#1c120a 70%)}
+.hero h1{font:700 52px/1.1 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 16px;letter-spacing:.02em}
+.hero .sub{font-size:20px;color:#c9a46a;max-width:480px;margin:0 0 32px}
+.btn{display:inline-block;padding:16px 36px;border-radius:999px;background:linear-gradient(#ffe9a8,#e0a940 55%,#a8692a);color:#2a1606;font:800 17px Manrope,sans-serif;text-decoration:none;box-shadow:0 4px 20px rgba(224,169,64,.4);transition:transform .2s}
+.btn:hover{transform:scale(1.04)}
+.btn-outline{background:transparent;border:2px solid #c99a45;color:#f0c870;box-shadow:none}
+
+/* Sections */
+section{padding:60px 0}
+h2{font:700 36px/1.15 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 20px;text-align:center}
+.lead{text-align:center;color:#c9a46a;font-size:18px;max-width:520px;margin:0 auto 32px}
+
+/* Cards */
+.cards{display:grid;gap:16px}
+.card{background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:1.5px solid #8a6438;border-radius:18px;padding:20px}
+.card h3{font:700 20px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 8px}
+.card p{margin:0;color:#e8d6b0}
+
+/* Steps */
+.steps{counter-reset:step}
+.step{display:flex;gap:16px;margin:0 0 20px;align-items:flex-start}
+.step::before{counter-increment:step;content:counter(step);flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(#ffe9a8,#e0a940);color:#2a1606;font:800 16px Manrope,sans-serif;display:grid;place-items:center}
+.step h3{font:700 18px Manrope,sans-serif;color:#f0c870;margin:0 0 4px}
+.step p{margin:0;color:#e8d6b0}
+
+/* Price */
+.price-box{text-align:center;padding:32px;background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:2px solid #c99a45;border-radius:24px}
+.price{font:700 48px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 8px}
+.price span{font-size:20px;color:#c9a46a}
+.price-note{color:#c9a46a;font-size:15px;margin:0 0 24px}
+
+/* Footer */
+footer{text-align:center;padding:40px 20px;color:#8a6438;font-size:14px;border-top:1px solid rgba(138,100,56,.3)}
+footer a{color:#c9a46a}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;background:rgba(28,18,10,.85);backdrop-filter:blur(8px)}
+nav .logo{font:700 18px 'Cormorant Garamond',serif;color:#f0c870}
+nav a{color:#e8c16c;font-size:15px}
+
+@media(max-width:600px){
+  .hero h1{font-size:38px}
+  h2{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">Путь Алхимика</span>
+  <a href="#buy">Получить доступ</a>
+</nav>
+
+<header class="hero">
+  <h1>Путь современного<br>Алхимика</h1>
+  <p class="sub">Интерактивная игра, которая помогает увидеть свои желания, привычки и то, что обычно остаётся незамеченным.</p>
+  <a class="btn" href="#buy">Начать путь</a>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Что это</h2>
+    <p class="lead">Это не тест с готовыми ответами и не курс с инструкциями. Это пространство, где ты смотришь на свою жизнь через игровые ситуации — и видишь то, что обычно не замечаешь.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Желания</h3>
+        <p>Загадай до трёх желаний на месяц и одно большое — квантовое. Они станут звёздами на твоём небе и основой для трекера.</p>
+      </div>
+      <div class="card">
+        <h3>Привычки и реакции</h3>
+        <p>Через короткие ситуации ты увидишь, какие реакции включаются сами — ещё до того, как ты успеваешь осознать.</p>
+      </div>
+      <div class="card">
+        <h3>Фоновое состояние</h3>
+        <p>То, к чему ты обычно приходишь внутри — разочарование, тревога, обесценивание или что-то другое. Игра помогает это заметить.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:rgba(44,33,25,.4)">
+  <div class="wrap">
+    <h2>Как это работает</h2>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>Проходишь ситуации</h3>
+          <p>Туман, мост, костёр, свитки — короткие сцены, где ты выбираешь, как действовать.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Видишь свои паттерны</h3>
+          <p>Игра собирает твои выборы и показывает, что повторяется — без ярлыков и диагнозов.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Загадываешь желания</h3>
+          <p>Небо желаний — место, где ты формулируешь, чего хочешь. Звёзды загораются.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Следишь 28 дней</h3>
+          <p>Трекер помогает замечать, как желания проявляются в обычной жизни.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <h2>Получить доступ</h2>
+    <div class="price-box">
+      <p class="price">990 ₽</p>
+      <p class="price-note">Единовременный доступ к игре</p>
+      <a class="btn" href="https://app.lava.top/mayayav?tabId=donate" target="_blank" rel="noopener">Оплатить и начать</a>
+    </div>
+    <p class="lead" style="margin-top:24px">После оплаты ты получишь ссылку на игру. Все данные хранятся только на твоём устройстве.</p>
+  </div>
+</section>
+
+<section style="background:rgba(44,33,25,.4)">
+  <div class="wrap">
+    <h2>Об авторе</h2>
+    <div class="card">
+      <p>Меня зовут Майя Явь. Я написала и собрала эту игру, чтобы у тебя было тихое место, где можно остановиться и честно посмотреть на свою жизнь.</p>
+      <p style="margin-top:12px">Здесь нет готовых ответов за тебя: только твои слова, твои наблюдения и твой темп.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>© Майя Явь · <a href="mailto:text-pro@list.ru">text-pro@list.ru</a></p>
+    <p style="margin-top:8px">18+ · Это игра для самоисследования, не терапия и не диагноз.</p>
+  </div>
+</footer>
+
+</body>
+</html>
