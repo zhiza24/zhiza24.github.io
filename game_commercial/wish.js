@@ -668,7 +668,7 @@ function centerView(){
   var P=ensure();
   var lit=!!(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw));
   var txt=lit?(P.wishMod.big.text||P.wishMod.big.raw):'';
-  drawStars({pick:(P.wishMod.confirmed||[])}); var mid=ringCenter();
+  drawStars({pick:(P.wishMod.confirmed||[]), hideCaps:true}); var mid=ringCenter();
   var starBtn=lit
     ?('<p class="mute">Удерживай звезду в центре, пока круг не заполнится. Это заявка.</p><div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="holdBtn" type="button"><span class="declare-fill"></span><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>удерживай</small></span></button></div>')
     :'';
