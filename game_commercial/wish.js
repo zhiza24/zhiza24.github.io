@@ -781,6 +781,9 @@ function render(){
 }
 
 var q=new URLSearchParams(location.search);
+if(q.get('sky')==='1'){
+  var Ps=ensure();Ps.wishMod.scene='sky';save(Ps);
+}
 if(q.get('change')==='1'){
   try{sessionStorage.setItem('alch_v5_wishChange','1')}catch(e){}
   var P0=ensure(),oldBig=P0.wishMod.big||{};P0.wishMod.bigDraft=oldBig.text||oldBig.raw||P0.wishMod.bigDraft||'';delete P0.wishMod.big;P0.wishMod.scene='center';save(P0);
