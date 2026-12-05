@@ -2,7 +2,7 @@ var _cur='tasks.html';
 (function(){var cur=document.body.dataset.page||'';var _f=location.pathname.split('/').pop()||'index.html';if(_f==='index.html'||_f==='cover_v1.html'||cur==='tracker')return;
 var built={'index.html':1,'map.html':1};
 function L(h,t,k){return '<a href="'+h+'"'+(k==cur?' class="cur"':'')+'>'+t+'</a>'}
-var d=document.createElement('div');d.className='gdraw';var DONATE='',ASK='';
+var d=document.createElement('div');d.className='gdraw';var DONATE='https://app.lava.top/mayayav?tabId=donate',ASK='';
 function steps(){try{if(!window.GRoute||!window.GFLOW)return '';var P=GRoute.load(),cu=GRoute.resume(),pt=null,h='';GFLOW.forEach(function(x){if(x.sub||x.u==='index.html')return;var st=GRoute.status(x.u,P);if(x.pt!==pt){pt=x.pt;h+='<div class="gpt-h">'+(pt==='Финал'?'Финал':'Точка '+pt)+'</div>'}var t=x.t.replace(/^Заставка:?\s*/,'').replace(/^./,function(c){return c.toUpperCase()});var ic=st==='done'?'✓':st==='current'?'◆':'🔒';if(st==='locked')h+='<span class="gst lk"><i>'+ic+'</i>'+t+'</span>';else h+='<a class="gst '+(st==='current'?'cu':'dn')+'" href="'+(st==='current'?cu:GRoute.reviewUrl(x.u))+'"><i>'+ic+'</i>'+t+'</a>'});return h}catch(e){return ''}}
 d.innerHTML='<div class="sh"></div><div class="pn"><h3>Меню</h3>'+
 L('./','Главный вход','cover')+'<details class="gmap"'+(cur==='map'?' open':'')+'><summary>Карта пути</summary><a class="gst op" href="map.html?v=h3">Открыть карту</a>'+steps()+'</details>'+L('hero.html?v=h5','Герой','hero')+L('tasks.html','Задания','tasks')+L('diary.html','Дневник','diary')+L('wish.html','Небо желаний','wish')+L('reactor.html','Трекер','tracker')+L('info.html','Информация','info')+'<details class="gauth"><summary class="gdon">♥ Поддержать автора и задать вопрос</summary><p class="gauth-t">Если игра откликнулась, поддержи автора любой суммой. Вместе с донатом можно задать свой вопрос: напиши его в комментарии к оплате, и автор ответит лично на почту, с которой была оплата.</p><a href="#donate" class="gsub">Поддержать и спросить</a></details></div>';
@@ -15,7 +15,7 @@ function toast(){t.classList.add('on');setTimeout(function(){t.classList.remove(
 document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href');
 if(a.hasAttribute('data-menu')){e.preventDefault();d.classList.add('open');return}
 if(h=='#ask'){e.preventDefault();if(ASK){location.href=ASK;return}d.classList.remove('open');t.textContent='Связь с автором появится совсем скоро';toast();setTimeout(function(){t.textContent='Скоро откроется'},1700);return}
-if(h=='#donate'){e.preventDefault();if(DONATE){location.href=DONATE;return}d.classList.remove('open');t.textContent='Ссылка для поддержки появится совсем скоро';toast();setTimeout(function(){t.textContent='Скоро откроется'},1700);return}
+if(h=='#donate'){e.preventDefault();if(DONATE){window.open(DONATE,'_blank','noopener');return}d.classList.remove('open');t.textContent='Ссылка для поддержки появится совсем скоро';toast();setTimeout(function(){t.textContent='Скоро откроется'},1700);return}
 if(h=='#soon'){e.preventDefault();d.classList.remove('open');toast()}});
 d.querySelector('.sh').onclick=function(){d.classList.remove('open')};
 window.gToast=toast;})();
