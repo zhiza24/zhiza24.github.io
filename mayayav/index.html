@@ -1,43 +1,154 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1c120a">
-<title>Путь современного Алхимика — игра в телефоне, которая помогает найти свое желание</title>
-<meta name="description" content="Игра-приложение для телефона: пройди путь героя вместе со Старцем и получи личную карту на 28 дней. Открывается в браузере, ставится на экран телефона.">
-<link rel="canonical" href="https://zhiza24.github.io/mayayav/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="Майя Явь">
-<meta property="og:title" content="Путь современного Алхимика — игра в телефоне"><meta property="og:description" content="Найди, чего хочешь на самом деле, и собери план первых шагов. Игра-приложение от Майи Явь.">
-<meta property="og:url" content="https://zhiza24.github.io/mayayav/"><meta property="og:image" content="https://zhiza24.github.io/mayayav/og-image.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Путь современного Алхимика — игра в телефоне"><meta name="twitter:description" content="Найди, чего хочешь на самом деле, и собери план первых шагов"><meta name="twitter:image" content="https://zhiza24.github.io/mayayav/og-image.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796473859">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Путь современного Алхимика","applicationCategory":"GameApplication","operatingSystem":"Web, iOS, Android","inLanguage":"ru","author":{"@type":"Person","name":"Майя Явь"}}</script>
-</head><body>
-<header class="hero"><div class="wrap">
-<div class="brand">Майя Явь</div>
-<p class="kick">Игра-приложение для телефона</p>
-<h1>Найди, чего хочешь на самом деле, и собери план первых шагов</h1>
-<p class="lead">Пройди путь героя со Старцем и получи личную карту на 28 дней.</p>
-<div class="phone"><img src="https://zhiza24.github.io/game_commercial/img/start_bg.webp?v=s4" alt="Стартовый экран игры «Путь современного Алхимика» на телефоне" width="390" height="694"></div>
-</div>
-<div class="hero-cta"><div class="wrap"><a class="btn buy" href="#final">Купить игру</a><div class="soft">Оплата откроется скоро</div><a class="quiet" href="#inside">Смотреть, что внутри</a></div></div>
+<title>Путь современного Алхимика — игра для самоисследования</title>
+<meta name="description" content="Интерактивная игра, которая помогает увидеть свои желания, привычки и внутренние паттерны.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#1c120a;color:#f4ecdf;font:400 16px/1.6 Manrope,sans-serif}
+a{color:#e8c16c;text-decoration:none}
+.wrap{max-width:600px;margin:0 auto;padding:0 20px}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:10;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;background:rgba(28,18,10,.95);backdrop-filter:blur(8px)}
+nav .logo{font:700 16px 'Cormorant Garamond',serif;color:#f0c870}
+nav .btn-sm{padding:10px 18px;border-radius:999px;background:linear-gradient(#ffe9a8,#e0a940);color:#2a1606;font:700 14px Manrope,sans-serif}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 20px 40px;background:radial-gradient(ellipse at 50% 20%,#2c2119,#1c120a 70%)}
+.hero h1{font:700 36px/1.1 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 12px}
+.hero .sub{font-size:16px;color:#c9a46a;max-width:400px;margin:0 0 24px}
+.phone{width:200px;margin:0 auto 24px;border:3px solid #8a6438;border-radius:32px;padding:8px;background:#0d0804;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.phone img{border-radius:24px;width:100%;height:auto;display:block}
+.btn{display:inline-block;padding:16px 32px;border-radius:999px;background:linear-gradient(#ffe9a8,#e0a940 55%,#a8692a);color:#2a1606;font:800 16px Manrope,sans-serif;text-decoration:none;box-shadow:0 4px 20px rgba(224,169,64,.3)}
+
+/* Sections */
+section{padding:40px 0}
+h2{font:700 28px/1.15 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 16px;text-align:center}
+.lead{text-align:center;color:#c9a46a;font-size:15px;margin:0 0 24px}
+
+/* Cards */
+.cards{display:grid;gap:12px}
+.card{background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:1.5px solid #8a6438;border-radius:16px;padding:16px}
+.card h3{font:700 17px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 6px}
+.card p{margin:0;color:#e8d6b0;font-size:14px}
+
+/* Steps */
+.steps{display:grid;gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step-num{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(#ffe9a8,#e0a940);color:#2a1606;font:800 14px Manrope,sans-serif;display:grid;place-items:center}
+.step h3{font:700 15px Manrope,sans-serif;color:#f0c870;margin:0 0 2px}
+.step p{margin:0;color:#e8d6b0;font-size:14px}
+
+/* Price */
+.price-box{text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 0,#2c2119,#15100c 80%);border:2px solid #c99a45;border-radius:20px}
+.price{font:700 40px 'Cormorant Garamond',serif;color:#f0c870;margin:0 0 4px}
+.price-note{color:#c9a46a;font-size:13px;margin:0 0 16px}
+
+/* Footer */
+footer{text-align:center;padding:24px 20px;color:#8a6438;font-size:12px;border-top:1px solid rgba(138,100,56,.3)}
+footer a{color:#c9a46a}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">Путь Алхимика</span>
+  <a class="btn-sm" href="#buy">Купить</a>
+</nav>
+
+<header class="hero">
+  <div class="phone">
+    <img src="https://zhiza24.github.io/game_commercial/img/start_bg.webp?v=s4" alt="Заставка игры">
+  </div>
+  <h1>Путь современного<br>Алхимика</h1>
+  <p class="sub">Игра, которая помогает увидеть, чего ты хочешь на самом деле — и что мешает к этому прийти.</p>
+  <a class="btn" href="#buy">Начать путь</a>
 </header>
-<main>
-<section id="inside"><div class="wrap"><h2>Что ты получишь</h2><div class="cards"><div class="card glass"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/elder.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Старец и карта пути</h3><p>Проводник ведет тебя по точкам пути, а ты по ходу создаешь своего героя.</p></div></div><div class="card glass"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/a_wheel.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Колесо жизни</h3><p>Оцениваешь сферы жизни и видишь, где тебе сейчас тепло, а где тесно.</p></div></div><div class="card glass"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/a_hero_passport.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Портрет героя</h3><p>Сильные стороны и привычный почерк действий, собранные по твоему имени и дате рождения.</p></div></div><div class="card glass"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/a_wish_star.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Небо желаний</h3><p>Выбираешь звезды желаний, а потом одно главное, которое по-настоящему твое.</p></div></div><div class="card glass"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/a_path_map.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Личная стратегия и 28 дней</h3><p>Маленькие шаги и ежедневный трекер, чтобы желание не осталось в мыслях.</p></div></div><div class="card glass"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/a_lantern.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Дневник и артефакты</h3><p>Итоги каждого шага собираются в дневнике, а за пройденное ты получаешь артефакты.</p></div></div></div></div></section>
-<section><div class="wrap"><h2>Как проходит путь</h2><div class="steps"><div class="step glass"><h3>Знакомство</h3><p>Создаешь героя, встречаешь Старца, делаешь первые простые упражнения.</p></div><div class="step glass"><h3>Где ты сейчас</h3><p>Колесо жизни и ценности: что для тебя важно и что хочется изменить.</p></div><div class="step glass"><h3>Чего ты хочешь</h3><p>Находишь повторяющееся правило, проходишь лабиринт и небо желаний.</p></div><div class="step glass"><h3>Что делать дальше</h3><p>Личная стратегия, конструктор пути и трекер на 28 дней.</p></div></div></div></section>
-<section style="padding-left:0;padding-right:0"><div class="wrap"><h2>Как это выглядит</h2></div><div class="shots"><div class="shot"><div class="phone"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/s1.webp" alt="Старт игры" width="390" height="694" loading="lazy"></div>Старт игры</div><div class="shot"><div class="phone"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/s2.webp" alt="Карта пути" width="390" height="694" loading="lazy"></div>Карта пути</div><div class="shot"><div class="phone"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/s3.webp" alt="Что для тебя важно" width="390" height="694" loading="lazy"></div>Что для тебя важно</div><div class="shot"><div class="phone"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/s4.webp" alt="Первое упражнение" width="390" height="694" loading="lazy"></div>Первое упражнение</div><div class="shot"><div class="phone"><img src="https://raw.githubusercontent.com/zhiza24/mayayav/dc3e0192f9e09d3e65593cb2ba924a6a1540f422/img/s5.webp" alt="Небо желаний" width="390" height="694" loading="lazy"></div>Небо желаний</div></div></section>
-<section><div class="wrap"><h2>Для кого игра</h2><ul class="list"><li class="glass">Хочешь понять, чего хочешь ты сам, а не окружающие.</li><li class="glass">Много идей и планов, но не понятно, с чего начать.</li><li class="glass">Любишь игры и разбираться в себе в своем темпе.</li><li class="glass">Нужен простой план на месяц, а не очередная теория.</li></ul></div></section>
-<section><div class="wrap"><div class="author glass"><h3>Об авторе</h3><p style="color:var(--mut);font-size:15px">Майя Явь создает авторские игры и инструменты для самоисследования.</p><div class="stub">Здесь будет короткий текст автора</div></div></div></section>
-<section><div class="wrap"><h2>Что будет после оплаты</h2><ol class="after"><li class="glass"><b>1.</b> Ссылка на игру придет на твою почту.</li><li class="glass"><b>2.</b> Игра откроется в браузере телефона, ничего скачивать не нужно.</li><li class="glass"><b>3.</b> Добавь ее на главный экран, и она будет под рукой как обычное приложение.</li></ol></div></section>
-<section><div class="wrap"><h2>Вопросы</h2><details class="glass"><summary>Сколько это займет?</summary><p>Путь состоит из 35 коротких шагов. Проходи в своем темпе, останавливайся и возвращайся: прогресс хранится в браузере на твоем устройстве.</p></details><details class="glass"><summary>Нужно ставить приложение из магазина?</summary><p>Нет. Игра открывается в браузере телефона, а потом добавляется на главный экран одним нажатием.</p></details><details class="glass"><summary>Это терапия или диагностика?</summary><p>Нет. Это авторская игра для самоисследования и планирования. Она не ставит диагнозов и не заменяет помощь специалиста.</p></details><details class="glass"><summary>Можно пройти на другом устройстве?</summary><p>Прогресс сохраняется на том устройстве и в том браузере, где ты играешь. Лучше проходить на одном телефоне.</p></details><details class="glass"><summary>Что будет после 28 дней?</summary><p>Ты увидишь итоговую карту пути и сможешь вернуться к дневнику, желаниям и стратегии в любой момент.</p></details></div></section>
-<section class="books" id="books" hidden><div class="wrap"><h2>Книги автора</h2><div class="grid" id="books-grid"></div></div></section>
-<section class="final" id="final"><div class="wrap"><h2>Начни свой путь</h2><p class="s">Одна игра, 35 шагов и план на 28 дней.</p><a class="btn buy" href="#final">Купить игру</a><div class="price"><span data-price>цена скоро</span></div><div class="soft">Оплата откроется скоро</div></div></section>
-<aside class="ads" id="ads" hidden aria-label="Реклама"><div class="wrap"><small>Реклама</small><div class="grid" id="ads-grid"></div></div></aside>
-</main>
-<footer><div class="wrap"><p>© Майя Явь</p><p>Авторская игра для самоисследования. Не является диагностикой и не заменяет помощь специалиста.</p></div></footer>
-<div class="bar"><a class="btn buy" href="#final">Купить игру</a><div class="soft">Оплата откроется скоро</div></div>
-<script src="config.js"></script><script src="script.js"></script>
-</body></html>
+
+<section>
+  <div class="wrap">
+    <h2>Что внутри</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Небо желаний</h3>
+        <p>Три желания на месяц и одно большое. Они становятся звёздами и основой для трекера.</p>
+      </div>
+      <div class="card">
+        <h3>Ситуации выбора</h3>
+        <p>Туман, мост, костёр — короткие сцены, где ты выбираешь. Игра показывает, какие реакции включаются сами.</p>
+      </div>
+      <div class="card">
+        <h3>Узоры</h3>
+        <p>«Надо заслужить», «со мной что-то не так» — то, что повторяется. Ты видишь это без ярлыков.</p>
+      </div>
+      <div class="card">
+        <h3>Трекер 28 дней</h3>
+        <p>После неба желаний — 28 дней, где ты замечаешь, как желания проявляются в обычной жизни.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:rgba(44,33,25,.4)">
+  <div class="wrap">
+    <h2>Как проходит путь</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <div>
+          <h3>Знакомство</h3>
+          <p>Создаёшь героя, встречаешь Старца, делаешь первые выборы.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div>
+          <h3>Ситуации</h3>
+          <p>Туман, мост, костёр — короткие сцены, где проявляется твой способ действовать.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <div>
+          <h3>Небо желаний</h3>
+          <p>Формулируешь, чего хочешь. Звёзды загораются.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">4</span>
+        <div>
+          <h3>28 дней</h3>
+          <p>Трекер помогает замечать, как желания проявляются. Без давления.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <h2>Получить доступ</h2>
+    <div class="price-box">
+      <p class="price">4999 ₽</p>
+      <p class="price-note">Единовременный доступ</p>
+      <a class="btn" href="https://app.lava.top/mayayav?tabId=donate" target="_blank" rel="noopener">Оплатить и начать</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>© Майя Явь · <a href="mailto:text-pro@list.ru">text-pro@list.ru</a></p>
+    <p style="margin-top:4px">18+ · Это игра для самоисследования, не терапия и не диагноз.</p>
+  </div>
+</footer>
+
+</body>
+</html>
