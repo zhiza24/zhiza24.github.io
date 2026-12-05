@@ -94,15 +94,10 @@ details.offer summary:after{content:" ▾";font-size:12px;opacity:.7}
 <script>
 /* Константы для быстрой замены, когда появятся контакты и ссылка поддержки. */
 var INFO_CONTACTS='';
-var INFO_DONATE_URL='#';
+var INFO_DONATE_URL='https://app.lava.top/mayayav?tabId=donate';
 
 document.getElementById('info-donate').addEventListener('click',function(){
-  if(!INFO_DONATE_URL||INFO_DONATE_URL==='#'){
-    var n=document.getElementById('info-donate-note');
-    n.hidden=false;n.textContent='Скоро здесь появится ссылка.';
-    return;
-  }
-  location.href=INFO_DONATE_URL;
+  window.open(INFO_DONATE_URL,'_blank','noopener');
 });
 </script>
 </body>
