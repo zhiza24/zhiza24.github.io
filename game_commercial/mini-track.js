@@ -7,7 +7,7 @@ function fem(){try{return window.GGender&&GGender()==='f'}catch(e){return false}
 function gx(s){var f=fem();return String(s).replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,m,w){return f?w:m})}
 function load(){try{return window.GPro?GPro.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')}catch(e){return {}}}
 function save(){try{if(window.GPro)GPro.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}catch(e){}}
-var P=load(); P.mt=P.mt||{}; var M=P.mt; M.marks=M.marks||{}; M.mood=M.mood||{}; M.grat=M.grat||{}; M.final=M.final||{};
+var P=load(); if(/[?&]new=1/.test(location.search)){P.mt={};if(P.tracker)delete P.tracker.finale;history.replaceState(null,'',location.pathname+location.search.replace(/[?&]new=1/,'').replace(/^&/,'?'))} P.mt=P.mt||{}; var M=P.mt; M.marks=M.marks||{}; M.mood=M.mood||{}; M.grat=M.grat||{}; M.final=M.final||{};
 
 var OLD=['Один маленький шаг на 15 минут','Узнать одну полезную вещь по теме','Написать или позвонить одному человеку','Убрать одно препятствие на пути','Подготовить что-то одно к следующему шагу','5 минут представить, что это уже есть'];
 var STEPS=['Сделать один маленький шаг к желанию','Узнать одну полезную вещь по теме','Написать или позвонить нужному человеку','Убрать одно препятствие на пути','Подготовить что-то к следующему шагу','Побыть несколько минут в состоянии, будто желание уже исполнилось'];
