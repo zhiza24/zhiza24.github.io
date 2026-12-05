@@ -63,3 +63,8 @@ body.mtb{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%
 .mt-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;max-width:88%;background:linear-gradient(90deg,#f6c768,#d98a2b);color:#3a1d06;font:700 16px Manrope,sans-serif;padding:14px 20px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:.35s;pointer-events:none;text-align:center;z-index:50}
 .mt-toast.on{opacity:1;transform:translate(-50%,0)}
 @media(min-width:900px){.mt{max-width:640px;padding-top:28px}}
+.mt-menu{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(20,15,36,.96);border-top:1px solid rgba(246,199,104,.3);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40;backdrop-filter:blur(10px)}
+.mt-menu button{background:none;border:0;color:#cfc4dd;font:700 13px Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px}
+.mt-menu button i{font-style:normal;font-size:20px}
+.mt-menu button.on{color:#f6c768}
+.mt-toast{bottom:88px!important}
