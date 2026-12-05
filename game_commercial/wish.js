@@ -671,7 +671,7 @@ function centerView(){
   var txt=lit?(P.wishMod.big.text||P.wishMod.big.raw):'';
   drawStars({pick:(P.wishMod.confirmed||[]), hideCaps:true}); var mid=ringCenter();
   var starBtn=lit
-    ?('<p class="mute">Удерживай звезду в центре, пока круг не заполнится. Это заявка.</p><div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="holdBtn" type="button"><span class="declare-fill"></span><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>удерживай</small></span></button></div>')
+    ?('<div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="holdBtn" type="button"><span class="declare-fill"></span><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>удерживай</small></span></button></div><p class="mute hold-hint" style="margin-top:200px;text-align:center">Удерживай звезду в центре, пока круг не заполнится. Это заявка.</p>')
     :'';
   shell('<div class="wbot">'+
     '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
