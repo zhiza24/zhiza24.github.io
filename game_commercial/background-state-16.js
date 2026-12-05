@@ -99,7 +99,7 @@ function mount(box){
  function topHtml(r){var fs=r.groups.protective.families.filter(function(x){return x.points>0}).slice(0,3);if(fs.length<2)return '';var mx=fs[0].points||1;
   var h='<section class="bg16-card"><h2>Твои ведущие состояния по убыванию</h2><p class="bg16-muted">Первое звучит сильнее всего. Второе и третье тоже твои и часто включаются вместе с ним.</p>';
   fs.forEach(function(f,i){h+='<div class="bg16-mr on"><span>'+(i+1)+'. '+esc(tx(D.PROFILES[f.id].title))+'</span><i><b style="width:'+Math.round(f.points/mx*100)+'%"></b></i></div>'});
-  if(fs[1].points>=fs[0].points*.8)h+='<p>Первые два состояния почти равны, поэтому они звучат у тебя вместе.</p>';
+  if(fs.some(function(f,i){return i>0&&f.points>=fs[i-1].points*.8}))h+='<p>Некоторые состояния почти равны по силе, поэтому они звучат у тебя вместе.</p>';
   return h+'</section>'}
  function stratHtml(r){return '';var g=r.groups&&r.groups.strategy;if(!g)return '';var f=g.families.filter(function(x){return x.points>0})[0];if(!f)return '';var p=D.PROFILES[f.id],to=r.stratTo&&r.stratTo[f.id];
   return '<section class="bg16-card"><h2>Как ты от этого защищаешься</h2><p><b>'+esc(tx(p.title))+'.</b> '+esc(tx(p.summary))+'</p>'+(to&&D.PROFILES[to]?'<p>Это не само чувство, а способ не чувствовать его так остро. За этой защитой у тебя чаще всего стоит: <b>'+esc(tx(D.PROFILES[to].title))+'</b>.</p>':'')+'</section>'}
