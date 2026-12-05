@@ -52,7 +52,7 @@ function render(){var h='<div class="mt-top">'+(view!=='day'||sel?'<button class
     else h+=rangeView(+view);
   }
   var mm=view==='setup'?'setup':view==='help'?'help':'main';
-  var menu='<nav class="mt-menu">'+[['main','✦','Трекер'],['setup','⚙','Настройки'],['help','?','Как пользоваться'],['game','◈','Карта игры']].map(function(x){return '<button data-menu="'+x[0]+'" class="'+(mm===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</nav>';
+  var menu='<nav class="mt-menu">'+[['main','✦','Трекер'],['setup','⚙','Настройки'],['help','?','Как пользоваться'],['game','◈','Небо желаний']].map(function(x){return '<button data-menu="'+x[0]+'" class="'+(mm===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</nav>';
   var y=window.scrollY,keep=render.keep;render.keep=false;$('#t28').innerHTML='<div class="mt">'+h+'</div>'+(M.start?menu:'')+'<div id="mtToast" class="mt-toast"></div>';window.scrollTo(0,keep?y:0)}
 function tabs(){var T=[['day','28 дней'],['fin','Итог']];
   return '<div class="mt-tabs">'+T.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(String(view)===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'}
@@ -118,7 +118,7 @@ function collect(){var its=[],W=wishes();
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.save){save();view='day';sel=0;render();toast('День сохранен. Вот весь твой путь.');return}
   if(b.dataset.home){view='day';sel=0;render();return}
-  if(b.dataset.menu==='game'){location.href='map.html';return}
+  if(b.dataset.menu==='game'){location.href='wish.html?sky=1';return}
   if(b.dataset.menu){view=b.dataset.menu==='main'?'day':b.dataset.menu;sel=0;render();return}
   if(b.dataset.tab){view=b.dataset.tab;sel=0;render();return}
   if(b.dataset.day){view='day';sel=+b.dataset.day;render();var dd=$('#mtDay');if(dd)dd.scrollIntoView({behavior:'smooth',block:'start'});return}
