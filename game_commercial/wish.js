@@ -669,7 +669,8 @@ function centerView(){
   var P=ensure();
   var lit=!!(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw));
   var txt=lit?(P.wishMod.big.text||P.wishMod.big.raw):'';
-  drawStars({pick:(P.wishMod.confirmed||[]), hideCaps:true}); var mid=ringCenter();
+  drawStars({pick:(P.wishMod.confirmed||[]), hideCaps:true});
+  var mid=ringCenter();
   var starBtn=lit
     ?('<div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="confirmBtn" type="button"><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>подтвердить</small></span></button></div><p class="mute hold-hint" style="margin-top:320px;text-align:center">Нажми на звезду, чтобы подтвердить желание.</p>')
     :'';
@@ -677,34 +678,51 @@ function centerView(){
     '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
     (lit?'<p class="wish-echo">«'+esc(txt)+'»</p><button type="button" class="quiet" id="editBig">Изменить желание</button>':'<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его, и в центре неба зажжется большая звезда.')+'</p>')+
     starBtn+
-    (lit?'':'<div class="composer" style="margin-top:80px"><label for="btx">Я хочу...</label><div class="row"><input id="btx" maxlength="240" placeholder="самое заветное желание" autocomplete="off"><button class="send" id="ignite" aria-label="Зажечь">✦</button></div></div>')+'</div>'
+    (lit?'':'<div class="composer quantum-composer" style="margin-top:80px"><label for="btx">Я хочу...</label><div class="row"><input id="btx" type="text" maxlength="240" placeholder="самое заветное желание" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" enterkeyhint="done"><button class="send" id="ignite" type="button" aria-label="Зажечь">✦</button></div></div>')+'</div>'
   );
   if(!lit){
-    var inp=document.getElementById('btx');inp.value=P.wishMod.bigDraft||'';
-    inp.oninput=function(){P=ensure();P.wishMod.bigDraft=inp.value;save(P)};
-    function ignite(){
-      var t=(inp.value||'').trim(); if(!t){inp.focus();return}
+    var inp=document.getElementById('btx');
+    if(!inp)return;
+    inp.value=P.wishMod.bigDraft||'';
+    inp.addEventListener('input',function(){
+      P=ensure(); P.wishMod.bigDraft=inp.value;
+      try{save(P)}catch(err){if(window.console&&console.warn)console.warn('Не удалось сохранить черновик квантового желания',err)}
+    });
+    function ignite(e){
+      if(e){e.preventDefault();e.stopPropagation()}
+      var t=(inp.value||'').trim();
+      if(!t){inp.focus();return}
       P=ensure();
-      P.wishMod.big={id:P.wishMod.big&&P.wishMod.big.id||uid(), text:t, raw:(P.wishMod.big&&P.wishMod.big.raw)||t, at:now()};delete P.wishMod.bigDraft;
-      save(P); centerView();
+      P.wishMod.bigDraft=t;
+      P.wishMod.big={id:(P.wishMod.big&&P.wishMod.big.id)||uid(),text:t,raw:t,at:now()};
+      try{save(P)}catch(err){
+        P.wishMod.bigDraft=t;
+        if(window.console&&console.error)console.error('Не удалось сохранить квантовое желание',err);
+        if(window.alert)alert('Не удалось сохранить желание. Освободи место в памяти браузера и попробуй еще раз.');
+        return;
+      }
+      try{centerView()}catch(err){
+        if(window.console&&console.error)console.error('Не удалось зажечь большую звезду',err);
+        app.innerHTML='<div class="wsc"><p class="hint">Желание сохранено</p><p class="line">Текст остался в памяти. Попробуй открыть большую звезду еще раз.</p><button type="button" class="go" id="retryBig">Продолжить</button></div>';
+        var retry=document.getElementById('retryBig');if(retry)retry.onclick=function(){centerView()};
+      }
     }
-    document.getElementById('ignite').onclick=ignite;
-    inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ignite()}};
-    setTimeout(function(){try{inp.focus()}catch(e){}},200);
+    var igniteBtn=document.getElementById('ignite');
+    if(igniteBtn)igniteBtn.addEventListener('click',ignite);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ignite(e)}});
+    setTimeout(function(){try{inp.focus()}catch(e){}},250);
   }else{
     var confirm=document.getElementById('confirmBtn');
     if(confirm)confirm.onclick=function(){
       P=ensure();
-      writeDeclared(P);
-      save(P);
-      setScene('accepted');
+      try{writeDeclared(P);save(P);setScene('accepted')}
+      catch(err){if(window.console&&console.error)console.error('Не удалось подтвердить квантовое желание',err);if(window.alert)alert('Не удалось подтвердить желание. Текст сохранен, попробуй еще раз.')}
     };
     var eb=document.getElementById('editBig');
     if(eb)eb.onclick=function(){P=ensure();P.wishMod.bigDraft=P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw)||'';delete P.wishMod.big;save(P);centerView()};
   }
   window.gBack=function(){setScene('sky');return true};
 }
-
 function acceptedView(){
   var P=ensure(), t=(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw))||'';
   clearStars();
@@ -779,7 +797,13 @@ var VIEWS={
 function render(){
   var P=ensure();
   document.body.setAttribute('data-ws',P.wishMod.scene||'');
-  (VIEWS[P.wishMod.scene]||inviteView)();
+  try{(VIEWS[P.wishMod.scene]||inviteView)();}
+  catch(err){
+    if(window.console&&console.error)console.error('Ошибка экрана «Небо желаний»',err);
+    app.innerHTML='<div class="wsc wish-error"><p class="hint">Небо желаний</p><p class="line">Не удалось открыть этот экран. Твои желания сохранены.</p><button type="button" class="go" id="wishRetry">Попробовать еще раз</button><button type="button" class="quiet" id="wishBack">Вернуться к карте желаний</button></div>';
+    var retry=document.getElementById('wishRetry');if(retry)retry.onclick=function(){render()};
+    var back=document.getElementById('wishBack');if(back)back.onclick=function(){P=ensure();P.wishMod.scene='sky';try{save(P)}catch(e){}render()};
+  }
 }
 
 var q=new URLSearchParams(location.search);
