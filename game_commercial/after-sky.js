@@ -8,7 +8,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function gx(s){var f=read().gender==='f';return String(s||'').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,function(_,m,w){return f?w:m})}
 function arr(x){return Array.isArray(x)?x:[]}
 function stateData(P){
- var r=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},g=r.groups&&r.groups.protective||{},families=arr(g.families).filter(function(x){return x&&x.points>0}).sort(function(a,b){return b.points-a.points});
+ var r=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},g=r.groups&&r.groups.protective||{},detail={};arr(r.families).forEach(function(x){if(x&&x.id)detail[x.id]=x});var families=arr(g.families).filter(function(x){return x&&x.points>0}).map(function(x){var full=detail[x.id]||{};return Object.assign({},full,x)}).sort(function(a,b){return b.points-a.points});
  return {result:r,leaders:families.slice(0,3),answered:r.coverage&&r.coverage.answered||0,total:r.coverage&&r.coverage.total||21};
 }
 function stateHtml(P){
@@ -29,6 +29,8 @@ function reactionHtml(P){
  if(groups.length){
   parts.push('<div class="data-card"><span class="meta">Лаборатория внутреннего механизма</span><h3>Что чаще запускает реакцию</h3>'+groups.slice(0,3).map(function(g){return '<p><b>'+esc(g.name)+'</b></p>'+arr(g.items).slice(0,2).map(function(x){return '<p>· '+esc(x.text)+' <span class="note">('+esc(x.label||'')+')</span></p>'}).join('')}).join('')+'</div>');
  }
+ var ct=P.ctTest||P.modules&&P.modules.ctTest&&P.modules.ctTest.result||{},cs=ct.situations&&ct.situations.score;
+ if(cs){var labels={critical:'Проверяющая стратегия',reactive:'Быстрая реакция',avoidant:'Выход из анализа'};parts.push('<div class="data-card"><span class="meta">Карта решений · 12 ситуаций</span><h3>Как ты обходишься с информацией</h3>'+Object.keys(labels).map(function(k){return '<p>'+labels[k]+' · <b>'+(+cs[k]||0)+'</b></p>'}).join('')+'<p class="note">Это отдельный исследовательский слой. Он не равен эмоциональной реакции в жизненной ситуации.</p></div>')}
  if(res.length)parts.push('<div class="data-card"><span class="meta">Что может поддерживать</span><h3>Ресурсные сигналы</h3>'+res.slice(0,3).map(function(x){return '<p>'+esc(x.text)+' — '+esc(x.label||'')+'</p>'}).join('')+'</div>');
  if(!parts.length)parts.push('<div class="empty">Дополнительные исследования реакции пока не найдены. Ниже мы опираемся только на карту фоновых состояний.</div>');
  return parts.join('');
