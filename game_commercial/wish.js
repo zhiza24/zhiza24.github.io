@@ -737,7 +737,7 @@ function acceptedView(){
     'ctr'
   );
   var nx=document.getElementById('nx');
-  if(window.GQuote)try{GQuote.add(app.querySelector('.wsc')||app,'wish.html',nx)}catch(e){}
+  // На экране подтверждения желания не показываем ссылку на главу книги: отдельный переход здесь не нужен.
   if(window.GSupport)try{GSupport.after(app.querySelector('.wsc')||app,'step',nx)}catch(e){}
   nx.onclick=function(){
     P=ensure();P.wishMod.scene='map';save(P);
