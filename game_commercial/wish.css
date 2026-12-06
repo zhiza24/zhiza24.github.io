@@ -2,8 +2,8 @@
 html,body{margin:0;height:100%;background:#0c0804;color:#f4ecdf;font:500 17px/1.45 Manrope,sans-serif;overflow:hidden}
 #wsky{position:fixed;inset:0;z-index:0;pointer-events:none}
 #wlines{position:fixed;inset:0;z-index:1;pointer-events:none}
-#wapp{position:relative;z-index:2;min-height:100%}
-.wsc{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));text-align:center;overflow:auto}
+#wapp{position:relative;z-index:80;min-height:100%}
+.wsc{position:fixed;z-index:80;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));text-align:center;overflow:auto}
 h1,h2{font-family:'Cormorant Garamond',serif;font-weight:700;color:#f0c870;margin:0 0 8px;line-height:1.2}
 .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:#e0a940;margin-bottom:6px}
 .mute{color:#c9a46a}
@@ -109,3 +109,9 @@ body[data-ws=center] #wstars,body[data-ws=compare] #wstars,body[data-ws=pick3] #
 
 .wbot{margin-top:220px;margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;position:relative;z-index:6}.wbot .composer{margin-top:10px}
 .wsc>:first-child{margin-top:0}
+
+/* Надежный ввод центрального желания на мобильных устройствах. */
+.quantum-composer{z-index:120;pointer-events:auto;isolation:isolate}
+.quantum-composer .row{position:relative;z-index:121;pointer-events:auto}
+.quantum-composer input{position:relative;z-index:122;pointer-events:auto;touch-action:manipulation;user-select:text;-webkit-user-select:text;-webkit-appearance:none;appearance:none}
+.wish-error{z-index:200;background:#0c0804}
