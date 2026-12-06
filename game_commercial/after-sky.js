@@ -37,11 +37,11 @@ function reactionHtml(P){
 }
 function routeHtml(P){
  var d=stateData(P),ld=P.desireLab||{},st=ld.state||{},tr= P.innerMechanism&&P.innerMechanism.result&&P.innerMechanism.result.triggers||{},groups=arr(tr.groups);
- var trigger=groups.length?groups[0].name:(ld.stop&&ld.stop.inner?ld.stop.inner:'ситуация, в которой появляется неопределенность');
- var state=d.leaders[0]&&d.leaders[0].title||'привычное состояние';
- var behavior=st.behavior||'привычный способ реагирования';
- var fn=st.fn||'сохранить привычный порядок или снизить напряжение';
- return '<div class="route-node" data-n="01"><strong>СИТУАЦИЯ / СИГНАЛ</strong><p>'+esc(trigger)+'</p></div><div class="route-node" data-n="02"><strong>ВНУТРЕННИЙ ОТКЛИК</strong><p>'+esc(gx(state))+'</p></div><div class="route-node" data-n="03"><strong>ПРИВЫЧНОЕ ДЕЙСТВИЕ</strong><p>'+esc(gx(behavior))+'</p></div><div class="route-node" data-n="04"><strong>ЧТО ЭТО МОЖЕТ ДАВАТЬ</strong><p>'+esc(gx(fn))+'</p></div><p class="note">Первые три пункта основаны на сохраненных ответах. Последний — возможная функция, которую важно проверить на собственном примере.</p>';
+ var trigger=groups.length?groups[0].name:(ld.stop&&ld.stop.inner?ld.stop.inner:'Триггер пока не выделен в сохраненных ответах');
+ var state=d.leaders[0]&&d.leaders[0].title||'Ведущее состояние пока не выделено';
+ var behavior=st.behavior||'Способ действия в этом исследовании пока не выделен';
+ var fn=st.fn||'Функция реакции пока не определена по ответам';
+ return '<div class="route-node" data-n="01"><strong>СИТУАЦИЯ / СИГНАЛ</strong><p>'+esc(trigger)+'</p></div><div class="route-node" data-n="02"><strong>ВНУТРЕННИЙ ОТКЛИК</strong><p>'+esc(gx(state))+'</p></div><div class="route-node" data-n="03"><strong>ПРИВЫЧНОЕ ДЕЙСТВИЕ</strong><p>'+esc(gx(behavior))+'</p></div><div class="route-node" data-n="04"><strong>ЧТО ЭТО МОЖЕТ ДАВАТЬ</strong><p>'+esc(gx(fn))+'</p></div><p class="note">Каждый блок основан на отдельном исследовании. Пропуски не заполняются предположениями; возможную функцию реакции важно проверить на собственном примере.</p>';
 }
 var CHOICES=[
  ['notice','Сначала замечать, что именно меня задело, и не спешить с выводом.'],
