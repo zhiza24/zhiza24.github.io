@@ -732,7 +732,7 @@ function acceptedView(){
     '<p class="line">Твой запрос принят.</p>'+
     '<p class="line mute">Следуй импульсам души и наблюдай, как желание проявляется.</p>'+
     (t?'<div class="track-note">Заветное желание записано отдельной строкой:<br><b>'+esc(t)+'</b></div>':'')+
-    '<button class="go" id="nx">'+(window.__wSky?'Войти в трекер':'Дальше')+'</button>'+
+    '<button class="go" id="nx">'+(window.__wSky?'Войти в трекер':window.GReview?'Вернуться к заданиям':'Увидеть карту моего пути')+'</button>'+
     (window.__wSky?'<button type="button" class="quiet" id="toMap">Вернуться на карту игры</button>':'')+'<button type="button" class="quiet" id="stay">Остаться в небе</button>',
     'ctr'
   );
@@ -743,6 +743,7 @@ function acceptedView(){
     P=ensure();P.wishMod.scene='map';save(P);
     if(window.__wSky){location.href='reactor.html';return}
     if(window.GReview){location.href='tasks.html';return}
+    if(window.GRoute){location.href='after-sky.html';return}
     if(window.GRoute){
       location.href=GRoute.advance();
       return;
