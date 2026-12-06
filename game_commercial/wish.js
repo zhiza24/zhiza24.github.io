@@ -671,7 +671,7 @@ function centerView(){
   var txt=lit?(P.wishMod.big.text||P.wishMod.big.raw):'';
   drawStars({pick:(P.wishMod.confirmed||[]), hideCaps:true}); var mid=ringCenter();
   var starBtn=lit
-    ?('<div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="holdBtn" type="button"><span class="declare-fill"></span><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>удерживай</small></span></button></div><p class="mute hold-hint" style="margin-top:320px;text-align:center">Удерживай звезду в центре, пока круг не заполнится. Это заявка.</p>')
+    ?('<div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="confirmBtn" type="button"><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>подтвердить</small></span></button></div><p class="mute hold-hint" style="margin-top:320px;text-align:center">Нажми на звезду, чтобы подтвердить желание.</p>')
     :'';
   shell('<div class="wbot">'+
     '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
@@ -692,14 +692,13 @@ function centerView(){
     inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ignite()}};
     setTimeout(function(){try{inp.focus()}catch(e){}},200);
   }else{
-    var hold=document.getElementById('holdBtn');
-    bindHold(hold,function(){
+    var confirm=document.getElementById('confirmBtn');
+    if(confirm)confirm.onclick=function(){
       P=ensure();
       writeDeclared(P);
-      var chg=false;try{chg=sessionStorage.getItem('alch_v5_wishChange')==='1';sessionStorage.removeItem('alch_v5_wishChange')}catch(e){}
-      if(chg){save(P);location.href='slot.html?id=wish_back';return}
+      save(P);
       setScene('accepted');
-    });
+    };
     var eb=document.getElementById('editBig');
     if(eb)eb.onclick=function(){P=ensure();P.wishMod.bigDraft=P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw)||'';delete P.wishMod.big;save(P);centerView()};
   }
