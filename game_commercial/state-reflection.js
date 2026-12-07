@@ -27,7 +27,7 @@ var P=read(),B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},R=P.
 function resourceById(id){return RESOURCES.filter(function(x){return x.id===id})[0]||RESOURCES[0]}
 function render(){
  P=read();B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{};R=P.backgroundProfile&&P.backgroundProfile.stateReflection||{};leads=getLeads(P);
- var title=STATES[current].title,profile=STATES[current],stored=R.byState&&R.byState[current]||{},selected=stored.resource||R.resourceState||profile.resource;
+ var title=STATES[current].title,profile=STATES[current],stored=R.byState&&R.byState[current]||{},selected=stored.resource||profile.resource;
  var leadLine=leads.length?'<div class="sw-leads">'+leads.map(function(id){return '<span>'+esc(tx(STATES[id].title))+'</span>'}).join('')+'</div>':'';
  var tabs=Object.keys(STATES).map(function(id){return '<button type="button" class="sw-tab'+(id===current?' active':'')+'" data-state="'+id+'">'+esc(tx(STATES[id].title))+'</button>'}).join('');
  var opts=RESOURCES.map(function(x){return '<option value="'+x.id+'"'+(x.id===selected?' selected':'')+'>'+esc(tx(x.name))+'</option>'}).join('');
