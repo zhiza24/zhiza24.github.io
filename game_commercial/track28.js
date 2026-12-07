@@ -1240,7 +1240,7 @@ function bind(){
       GPro.restoreBackup(function(ok){if(ok){alert('Резервная копия восстановлена. Игра перезагрузится.');location.reload()}else alert('Не удалось восстановить резервную копию.')});
       return;
     }
-    if(act==='start-cycle'){T.strategySeen=true;T.space='day';T.view='day';if(!T.start||!filledCount(T))T.start=Date.now();if(window.GGoalPath){GGoalPath.activateCycle(T,T.start);GGoalPath.syncDirections(T,T.start);GGoalPath.snapshotDay(T,todayNum(T),T.start)}if(!P.cycleBaseline){P.cycleBaseline={wheel:(Array.isArray(P.wheel)?P.wheel:[]).slice(),research:mirrorInitialResearch(P),cycle:T.cycle||1,capturedAt:Date.now(),source:'initial'};}T.openDay=todayNum(T);save(P);render();try{window.scrollTo(0,0)}catch(e){}return}
+    if(act==='start-cycle'){T.strategySeen=true;T.space='map';T.view='month';if(!T.start||!filledCount(T))T.start=Date.now();if(window.GGoalPath){GGoalPath.activateCycle(T,T.start);GGoalPath.syncDirections(T,T.start);GGoalPath.snapshotDay(T,todayNum(T),T.start)}if(!P.cycleBaseline){P.cycleBaseline={wheel:(Array.isArray(P.wheel)?P.wheel:[]).slice(),research:mirrorInitialResearch(P),cycle:T.cycle||1,capturedAt:Date.now(),source:'initial'};}T.openDay=todayNum(T);save(P);render();try{window.scrollTo(0,0)}catch(e){}return}
     if(act==='open'){
       var nn=+b.getAttribute('data-n');
       T.space='day'; T.view='day'; T.openDay=nn;
