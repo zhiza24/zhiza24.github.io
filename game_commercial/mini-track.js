@@ -54,7 +54,7 @@ function joyCycleReport(){var st=joyStats(1,LEN),h='<div class="mt-card mt-joy-r
 function level(p){var cur=LV[0],nx=null;LV.forEach(function(l,i){if(p>=l[0]){cur=l;nx=LV[i+1]||null}});return {name:cur[1],from:cur[0],to:nx?nx[0]:null,next:nx?nx[1]:null}}
 function streak(upTo){var s=0;for(var d=upTo;d>=1;d--){if(doneIn(d)>0)s++;else if(d===upTo)continue;else break}return s}
 function bestStreak(){var b=0,c=0;for(var d=1;d<=dayNow();d++){if(doneIn(d)>0){c++;b=Math.max(b,c)}else c=0}return b}
-function toast(t){var e=$('#mtToast');e.textContent=gx(t);e.className='mt-toast on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className='mt-toast'},2600)}
+function toast(t,duration){var e=$('#mtToast');e.textContent=gx(t);e.className='mt-toast on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className='mt-toast'},duration||2600)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 
 var view='day', sel=0;
@@ -133,7 +133,7 @@ function collect(){var its=[],W=wishes();
   document.querySelectorAll('.mt-hb.on').forEach(function(e){var id=e.dataset.h,inp=e.querySelector('.mt-own'),t=inp?inp.value.trim():HAB[+id.slice(1)];if(!t)return;its.push({id:id,kind:'h',title:t,days:[].map.call(e.querySelectorAll('[data-wd].on'),function(x){return +x.dataset.wd}),hour:+e.querySelector('select').value})});
   return its}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.save){var savedDay=sel||dayNow(),savedMoments=M.selfMoments['d'+savedDay]||[];save();view='day';sel=0;render();if(savedDay>dayNow())toast('План сохранен. В нужный день ты сможешь вернуться к нему.');else if(savedMoments.length)toast(gx('В этот день ты {сделал|сделала} для себя: ')+savedMoments.map(function(x){return x.text}).join(', ')+'. Замечай это хорошее.');else toast(gx('{Ты классный|Ты классная}. Не забывай о себе — порадуй себя чем-нибудь приятным. В твоем мире есть место для тебя.'));return}
+  if(b.dataset.save){var savedDay=sel||dayNow(),savedMoments=M.selfMoments['d'+savedDay]||[];save();view='day';sel=0;render();if(savedDay>dayNow())toast('План сохранен. В нужный день ты сможешь вернуться к нему.',3800);else if(savedMoments.length)toast(gx('В этот день ты {сделал|сделала} для себя: ')+savedMoments.map(function(x){return x.text}).join(', ')+'. Замечай это хорошее.',5200);else toast(gx('{Ты классный|Ты классная}. Не забывай о себе — порадуй себя чем-нибудь приятным. В твоем мире есть место для тебя.'),5200);return}
   if(b.dataset.home){view='day';sel=0;render();return}
   if(b.dataset.joyNext){var jd=sel||dayNow();M.joyIdea['d'+jd]=((M.joyIdea['d'+jd]==null?((jd*3)%JOY.length):+M.joyIdea['d'+jd])+1)%JOY.length;save();render.keep=true;render();return}
   if(b.dataset.joyDone){var jd=sel||dayNow(),ji=joyCurrent(jd);joyRows(jd).push({text:ji[0],group:ji[1],at:Date.now()});M.joyIdea['d'+jd]=((M.joyIdea['d'+jd]==null?((jd*3)%JOY.length):+M.joyIdea['d'+jd])+1)%JOY.length;save();render.keep=true;render();toast('Ты выбрал(а) приятное для себя. Заметь этот момент.');return}
