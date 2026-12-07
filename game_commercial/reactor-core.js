@@ -5,12 +5,12 @@
 var H={};
 var SPH=[{k:'health',n:'Здоровье и Энергия',s:'Здор.'},{k:'money',n:'Финансы',s:'Фин.'},{k:'work',n:'Карьера/Работа/Бизнес',s:'Карьера'},{k:'relationships',n:'Отношения/Любовь',s:'Отнош.'},{k:'family',n:'Семья',s:'Семья'},{k:'friends',n:'Друзья/Социальная жизнь',s:'Друзья'},{k:'growth',n:'Личностный рост/Развитие',s:'Рост'},{k:'rest',n:'Отдых и Хобби',s:'Отдых'}];
 var STATE=[
- {key:'energy',name:'Энергия',q:'Сколько у меня сейчас сил?',color:'#C4A35A'},
- {key:'mood',name:'Настроение',q:'Каков мой эмоциональный фон?',color:'#7FA968'},
- {key:'well',name:'Самочувствие',q:'Как я ощущаю себя физически?',color:'#6C86A0'},
- {key:'presence',name:'Присутствие',q:'Насколько я здесь, в настоящем?',color:'#B4552D'},
- {key:'support',name:'Внутренняя опора',q:'Насколько я чувствую опору на себя?',color:'#C47A8A'}
+ {key:'energy',name:'Энергия',q:'Сколько у меня сейчас сил?',color:'#C4A35A',low:'Мало сил',high:'Много сил'},
+ {key:'well',name:'Самочувствие',q:'Как я ощущаю себя физически?',color:'#6C86A0',low:'Плохо',high:'Отлично'},
+ {key:'satisfaction',name:'Удовлетворенность',q:'Насколько меня устраивает то, как складывается день?',color:'#B88A58',low:'Не устраивает',high:'Устраивает'},
+ {key:'emotion',name:'Эмоция',q:'Что я чувствую сейчас?',color:'#A98BBD',low:'',high:''}
 ];
+var EMOTIONS=['Спокойствие','Радость','Интерес','Воодушевление','Благодарность','Удовольствие','Грусть','Разочарование','Обида','Тревога','Страх','Раздражение','Гнев','Вина','Стыд','Одиночество','Усталость'];
 var PERIODS=[{a:1,b:7,t:'Настройка и наблюдение'},{a:8,b:14,t:'Обнаружение повторяющихся закономерностей'},{a:15,b:21,t:'Проверка новых решений в жизни'},{a:22,b:28,t:'Закрепление и подготовка итогов'}];
 var KIND=[['act','{делал|делала}'],['mind','{думал|думала}, {переживал|переживала}'],['wish','хотелось, но не случилось']];
 var INIT=[['self','сам{|а}'],['must','надо']];
@@ -123,12 +123,55 @@ function threeWheels(P,T,init,fin){
 }
 
 /* ---------- Мой день: Состояние Героя ---------- */
-function simsBars(vals,editable,part){
- return STATE.map(function(m){var v=vals[m.key],pct=v==null?0:v*10;
-  var h='<div class="rx-bar"><div class="rx-bar-h"><b>'+m.name+'</b><span>'+(v==null?'нет отметки':pct+'/100')+'</span></div><small>'+esc(m.q)+'</small><div class="rx-track"><i style="width:'+pct+'%;background:'+m.color+'"></i></div>';
-  if(editable){h+='<div class="rx-ten">';for(var i=1;i<=10;i++)h+='<button type="button" class="'+(v===i?'on':'')+'" data-act="rx-state" data-k="'+m.key+'" data-v="'+i+'" data-part="'+part+'">'+i+'</button>';h+='</div>'}
-  return h+'</div>'}).join('');
+function stateLog(T,n){T.stateLog=T.stateLog||{};T.stateLog[n]=T.stateLog[n]||[];return T.stateLog[n]}
+function latestState(T,n){var a=stateLog(T,n);return a.length?a[a.length-1]:null}
+function stateDraft(T,n){
+ var d=dayOf(T,n),last=latestState(T,n),src=T.stateDraft&&T.stateDraft.n===n?T.stateDraft:null;
+ var v={n:n,energy:src?src.energy:(last?last.energy:num(d.sliders&&d.sliders.energy)||5),
+ well:src?src.well:(last?last.well:num(d.sliders&&d.sliders.well)||5),
+ satisfaction:src?src.satisfaction:(last?last.satisfaction:num(d.sliders&&d.sliders.satisfaction)||5),
+ emotion:src?src.emotion:(last?last.emotion:'Спокойствие')};
+ return v;
 }
+function stateControls(T,n){
+ var v=stateDraft(T,n),h='<div class="rx-state-intro"><p>Отмечай состояние в любой момент дня. Можно возвращаться к шкалам несколько раз — каждая сохраненная отметка попадет в историю с точным временем.</p></div><div class="rx-vertical-grid">';
+ STATE.forEach(function(m){
+  if(m.key==='emotion'){
+   var ix=Math.max(0,EMOTIONS.indexOf(v.emotion));
+   h+='<div class="rx-vslider emotion"><b>'+m.name+'</b><small>'+m.q+'</small><div class="rx-vtrack"><span class="rx-vtop">выше</span><input aria-label="Выбрать эмоцию" type="range" min="0" max="'+(EMOTIONS.length-1)+'" step="1" value="'+ix+'" data-act="rx-draft" data-k="emotion"><span class="rx-vbottom">ниже</span></div><strong class="rx-vvalue" data-emotion-value>'+esc(v.emotion)+'</strong><div class="rx-emotion-ends"><span>'+esc(EMOTIONS[0])+'</span><span>'+esc(EMOTIONS[EMOTIONS.length-1])+'</span></div></div>';
+  }else{
+   h+='<div class="rx-vslider"><b>'+m.name+'</b><small>'+m.q+'</small><div class="rx-vtrack"><span class="rx-vtop">'+m.high+'</span><input aria-label="'+m.name+'" type="range" min="1" max="10" step="1" value="'+v[m.key]+'" data-act="rx-draft" data-k="'+m.key+'"><span class="rx-vbottom">'+m.low+'</span></div><strong class="rx-vvalue" data-value="'+m.key+'">'+v[m.key]+'/10</strong></div>';
+  }
+ });
+ h+='</div><button type="button" class="go rx-state-save" data-act="rx-state-save">Сохранить отметку сейчас</button><p class="rx-state-time">Каждая новая отметка сохраняется отдельно. Пропущенные часы остаются пустыми.</p>';
+ var logs=stateLog(T,n);
+ if(logs.length)h+='<div class="rx-state-history"><b>Сегодня уже отмечено</b>'+logs.slice().reverse().slice(0,6).map(function(x){return '<div><span>'+new Date(x.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</span><strong>'+esc(x.emotion||'—')+'</strong><small>Энергия '+(x.energy||'—')+' · Самочувствие '+(x.well||'—')+' · Удовлетворенность '+(x.satisfaction||'—')+'</small></div>'}).join('')+'</div>';
+ return h;
+}
+function stateReport(T,today){
+ var rows=[],counts={},samples=0;
+ for(var n=1;n<=Math.min(28,today);n++){
+  var a=stateLog(T,n);if(!a.length)continue;
+  var vals={energy:[],well:[],satisfaction:[]};
+  a.forEach(function(x){['energy','well','satisfaction'].forEach(function(k){if(num(x[k])!=null)vals[k].push(+x[k])});if(x.emotion)counts[x.emotion]=(counts[x.emotion]||0)+1;samples++});
+  rows.push({day:n,energy:avg(vals.energy),well:avg(vals.well),satisfaction:avg(vals.satisfaction),count:a.length});
+ }
+ var h='<section class="rx-state-report"><h2>Динамика состояния</h2><p class="mute">Среднее значение по сохраненным отметкам каждого дня. Пустые дни не учитываются.</p>';
+ if(!samples)return h+'<p class="mute">График появится после первых отметок состояния.</p></section>';
+ ['energy','well','satisfaction'].forEach(function(k){
+  var m=STATE.filter(function(x){return x.key===k})[0],max=10,w=560,ht=150,l=28,r=12,t=12,b=25,iw=w-l-r,ih=ht-t-b,pts=[],dots='';
+  rows.forEach(function(x){var v=x[k];if(v==null)return;var xx=l+(x.day-1)/27*iw,yy=t+ih-v/10*ih;pts.push(xx.toFixed(1)+','+yy.toFixed(1));dots+='<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="3" fill="'+m.color+'"><title>День '+x.day+': '+v.toFixed(1)+'/10</title></circle>'});
+  var path='';rows.forEach(function(x,i){if(x[k]==null)return;var xx=l+(x.day-1)/27*iw,yy=t+ih-x[k]/10*ih;path+=(path?' L':'M')+xx.toFixed(1)+','+yy.toFixed(1)});
+  h+='<div class="rx-state-chart"><b>'+m.name+'</b><svg viewBox="0 0 '+w+' '+ht+'" role="img" aria-label="'+m.name+' за 28 дней"><line x1="'+l+'" y1="'+(t+ih)+'" x2="'+(w-r)+'" y2="'+(t+ih)+'" stroke="#9b8b73" opacity=".5"/><line x1="'+l+'" y1="'+(t+ih/2)+'" x2="'+(w-r)+'" y2="'+(t+ih/2)+'" stroke="#9b8b73" opacity=".25"/><path d="'+path+'" fill="none" stroke="'+m.color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'<text x="'+l+'" y="'+(ht-5)+'" fill="currentColor" font-size="10">1</text><text x="'+(w-r)+'" y="'+(ht-5)+'" fill="currentColor" text-anchor="end" font-size="10">28</text></svg></div>';
+ });
+ var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]});
+ h+='<div class="rx-emotion-report"><b>Какие эмоции отмечались</b>';
+ if(keys.length){var total=keys.reduce(function(p,k){return p+counts[k]},0);h+=keys.map(function(k){var pct=Math.round(counts[k]/total*100);return '<div class="rx-emotion-row"><span>'+esc(k)+'</span><i><em style="width:'+pct+'%"></em></i><strong>'+counts[k]+'</strong></div>'}).join('');h+='<p class="mute">'+total+' отметок эмоций. Это частота записей, а не оценка эмоционального здоровья.</p>'}
+ h+='</div><div class="rx-state-days"><b>Отметки по дням</b>'+rows.map(function(x){return '<span>День '+x.day+' · '+x.count+' '+(x.count===1?'отметка':'отметки')+'</span>'}).join('')+'</div></section>';
+ return h;
+}
+function simsBlock(T,n){return stateControls(T,n)}
+function simsSub(T,n){var a=stateLog(T,n);return a.length?'отметок состояния: '+a.length:'можно отмечать в течение дня'}
 function dayResources(T,n){
  var d=dayOf(T,n),ms=marksOf(T,n),evs=(T.events24||{})[n]||[],min=0,act=0,mind=0,planned=0,done=0;
  evs.forEach(function(e){var a=+e.startMin,b=+e.endMin;if(isFinite(a)&&isFinite(b)&&b>a)min+=Math.min(b,1440)-a;if(e.completion!=='not_done')act++});
@@ -296,14 +339,10 @@ function together(T,today){
  return '<ul class="rx-obs">'+out.slice(0,4).map(function(o){return '<li>'+esc(o)+'</li>'}).join('')+'</ul><p class="mute">Это замечено вместе и не говорит о причине.</p>';
 }
 function viewState(P,T){
- var today=H.todayNum?H.todayNum(T):1,n=+T.openDay||today,d=dayOf(T,n),vals={};STATE.forEach(function(m){vals[m.key]=stateVal(d,m.key)});
- var h='<div class="t28"><p class="dk">Состояние Героя · день '+n+'</p><h1>Как ты сейчас</h1>'+periodLine(n);
- h+='<div class="rx-sims">'+simsBars(vals,false)+'</div>'+resourcesHtml(T,n);
- h+='<button type="button" class="quiet-btn" data-act="space" data-s="day">Отметить в «Моем дне»</button>';
- h+='<h2>Динамика за 28 дней</h2>';
- h+=lineChart(T,['energy','mood'],'Энергия и настроение',today)+lineChart(T,['well','presence'],'Самочувствие и присутствие',today)+lineChart(T,['support'],'Внутренняя опора',today);
- h+=weekCompare(T,today);
- h+='<h2>Замечено вместе</h2>'+together(T,today);
+ var today=H.todayNum?H.todayNum(T):1,n=+T.openDay||today;
+ var h='<div class="t28"><p class="dk">Состояние за цикл</p><h1>Твоя динамика</h1>'+periodLine(n);
+ h+=stateReport(T,today);
+ h+='<button type="button" class="quiet-btn" data-act="space" data-s="map">Вернуться к 28 дням</button>';
  return h+'</div>';
 }
 function viewWheel(P,T){
@@ -321,6 +360,11 @@ function viewWheel(P,T){
 /* ---------- события ---------- */
 function click(act,b,P,T,n){
  var d=dayOf(T,n);
+ if(act==='rx-state-save'){
+  var dr=stateDraft(T,n),a=stateLog(T,n),entry={id:'st'+Date.now().toString(36),at:Date.now(),energy:+dr.energy,well:+dr.well,satisfaction:+dr.satisfaction,emotion:dr.emotion||'Спокойствие'};
+  a.push(entry);d.sliders=d.sliders||{};d.sliders.energy=entry.energy;d.sliders.well=entry.well;d.sliders.satisfaction=entry.satisfaction;d.sliders.emotion=entry.emotion;T.stateDraft=null;H.save(P);H.render();H.openAcc('state');return true;
+ }
+
  if(act==='rx-state'){var k=b.getAttribute('data-k'),v=+b.getAttribute('data-v'),part=b.getAttribute('data-part');if(part==='am'){d.am=d.am||{};d.am[k]=v}else d.sliders[k]=v;H.save(P);H.render();H.openAcc('state');return true}
  if(act==='rx-part'){T.statePart=b.getAttribute('data-p');H.save(P);H.render();H.openAcc('state');return true}
  if(act==='rx-md'){var dr=(T.markDraft&&T.markDraft.n===n)?T.markDraft:{n:n,kind:'act'},f=b.getAttribute('data-f'),v2=b.getAttribute('data-v');if(f==='dur')v2=+v2;dr[f]=(dr[f]===v2&&f!=='sph'&&f!=='kind')?'':v2;T.markDraft=dr;H.save(P);H.render();H.openAcc('quick');return true}
@@ -342,10 +386,19 @@ function click(act,b,P,T,n){
  return false;
 }
 function input(act,el,P,T,n){
+ if(act==='rx-draft'){
+  var dr=stateDraft(T,n),k=el.getAttribute('data-k');
+  if(k==='emotion')dr.emotion=EMOTIONS[+el.value]||EMOTIONS[0];else dr[k]=+el.value;
+  T.stateDraft=dr;H.save(P);
+  var root=el.closest('.rx-vslider');
+  if(root){var out=root.querySelector('.rx-vvalue');if(out)out.textContent=k==='emotion'?dr.emotion:dr[k]+'/10'}
+  return true;
+ }
+
  if(act==='rx-mtext'){var dr=(T.markDraft&&T.markDraft.n===n)?T.markDraft:{n:n,kind:'act'};dr.text=el.value;T.markDraft=dr;H.save(P);return true}
  if(act==='rx-step'||act==='rx-small'){var gi=+el.getAttribute('data-g'),g=ladder(T,gi,goals(P,T)[gi]),W=g.weeks[+el.getAttribute('data-w')];if(act==='rx-step')W.t=el.value;else W.small=el.value;H.save(P);return true}
  return false;
 }
 function init(h){H=h||{}}
-window.GReactor={init:init,PERIODS:PERIODS,STATE:STATE,periodOf:periodOf,periodLine:periodLine,simsBlock:simsBlock,simsSub:simsSub,quickBody:quickBody,quickSub:quickSub,goalToday:goalToday,goalsEditor:goalsEditor,sectionsBlock:sectionsBlock,viewState:viewState,viewWheel:viewWheel,threeWheels:threeWheels,sphereStats:sphereStats,observations:observations,click:click,input:input};
+window.GReactor={init:init,PERIODS:PERIODS,STATE:STATE,EMOTIONS:EMOTIONS,periodOf:periodOf,periodLine:periodLine,simsBlock:simsBlock,simsSub:simsSub,quickBody:quickBody,quickSub:quickSub,goalToday:goalToday,goalsEditor:goalsEditor,sectionsBlock:sectionsBlock,viewState:viewState,viewWheel:viewWheel,threeWheels:threeWheels,sphereStats:sphereStats,observations:observations,click:click,input:input};
 })();
