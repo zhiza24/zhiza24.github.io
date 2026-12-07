@@ -214,3 +214,43 @@
 .rx-state-inline-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
 .rx-state-inline-head b{font:600 19px Georgia,serif;color:#e4c58d}
 .rx-state-inline-head span{font-size:11px;color:#b9ad9b;text-align:right}
+
+/* «Для себя» — отдельный теплый бонус Реактора, не входит в план и проценты выполнения */
+.rx-joy-card{margin:18px 0;padding:16px 14px;border:1px solid rgba(201,164,106,.42);border-radius:18px;background:linear-gradient(145deg,#292016,#1d1712);color:#f2e7d5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.rx-joy-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rx-joy-head>div{display:grid;gap:3px}
+.rx-joy-head>div>b{font:600 23px Georgia,serif;color:#f0d39a}
+.rx-joy-kicker{display:block;color:#bda16e;font:700 9px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.rx-joy-count{flex:0 0 auto;padding:5px 9px;border:1px solid rgba(201,164,106,.3);border-radius:99px;color:#dfc28b;font-size:11px}
+.rx-joy-intro{margin:9px 0 12px;color:#c9bdab;font-size:12px;line-height:1.45}
+.rx-joy-prompt{padding:12px;border:1px solid rgba(201,164,106,.28);border-radius:13px;background:rgba(255,255,255,.035)}
+.rx-joy-prompt>small{display:block;margin-bottom:6px;color:#bda16e;font-size:10px}
+.rx-joy-prompt>b{display:block;color:#f2e7d5;font:600 16px/1.4 Georgia,serif}
+.rx-joy-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rx-joy-actions button{min-height:38px;border-radius:999px;padding:8px 13px;font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}
+.rx-joy-done{border:1px solid #c9a46a;background:#c9a46a;color:#211a14}
+.rx-joy-next{border:1px solid rgba(201,164,106,.38);background:transparent;color:#e5d4b8}
+.rx-joy-own,.rx-joy-history{margin-top:10px;border-top:1px solid rgba(201,164,106,.16);padding-top:9px}
+.rx-joy-own summary,.rx-joy-history summary{cursor:pointer;color:#d9c49e;font-size:12px;list-style-position:inside}
+.rx-joy-own input{display:block;width:100%;box-sizing:border-box;margin:9px 0;padding:10px 11px;border:1px solid rgba(201,164,106,.35);border-radius:9px;background:#17120e;color:#f2e7d5;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.rx-joy-own .quiet-btn{margin:0}
+.rx-joy-list{margin-top:7px}
+.rx-joy-list>div{display:grid;grid-template-columns:42px 1fr 24px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(201,164,106,.12)}
+.rx-joy-list>div>span{color:#bda16e;font-size:11px}
+.rx-joy-list>div>b{color:#eee2cf;font-size:12px;font-weight:500}
+.rx-joy-list>div>button{border:0;background:transparent;color:#bda16e;font-size:18px;cursor:pointer}
+.rx-joy-summary{margin:18px 0;padding:15px;border:1px solid rgba(201,164,106,.28);border-radius:15px;background:rgba(201,164,106,.055);color:#e9ddca}
+.rx-joy-summary>b{display:block;margin-bottom:5px;color:#e4c58d;font:600 17px Georgia,serif}
+.rx-joy-summary p{margin:7px 0;color:#c9bdab;font-size:13px;line-height:1.5}
+.rx-joy-cycle h2{margin:5px 0 8px;color:#f0d39a;font:600 23px Georgia,serif}
+.rx-joy-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rx-joy-tags span{padding:5px 8px;border:1px solid rgba(201,164,106,.22);border-radius:99px;color:#dfc28b;font-size:10px}
+.rx-joy-weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.rx-joy-weeks>span{display:grid;gap:3px;padding:9px 5px;text-align:center;border-radius:10px;background:rgba(255,255,255,.045)}
+.rx-joy-weeks b{color:#f0d39a;font:600 19px Georgia,serif}
+.rx-joy-weeks small{color:#b9ad9b;font-size:10px}
+.rx-joy-summary .rx-joy-note{margin-top:12px;color:#e5d4b8;font:italic 13px/1.5 Georgia,serif}
+.rx-archive-joy{margin:8px 0;padding:9px 11px;border-left:2px solid #b99754;background:rgba(201,164,106,.06)}
+.rx-archive-joy>b{color:#b99754}
+.rx-archive-joy p{margin:4px 0;color:inherit;font-size:13px}
+@media(max-width:420px){.rx-joy-card{padding:13px 11px}.rx-joy-head>div>b{font-size:21px}.rx-joy-actions button{flex:1}.rx-joy-weeks{gap:4px}.rx-joy-weeks>span{padding:8px 2px}}
