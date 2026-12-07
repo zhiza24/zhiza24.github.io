@@ -209,3 +209,8 @@
 .rx-emotion-row>strong{text-align:right;color:#e4c58d}
 .rx-state-days{display:flex;flex-wrap:wrap;gap:7px;font-size:11px;color:#b9ad9b}
 @media(max-width:520px){.rx-vertical-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rx-vslider{padding:10px 5px}.rx-vtrack{height:170px}.rx-vtrack input[type=range]{height:120px}}
+
+.rx-state-inline{margin:22px 0;padding:16px 12px 14px;border:1px solid rgba(201,164,106,.35);border-radius:18px;background:#211a14;color:#f2e7d5}
+.rx-state-inline-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.rx-state-inline-head b{font:600 19px Georgia,serif;color:#e4c58d}
+.rx-state-inline-head span{font-size:11px;color:#b9ad9b;text-align:right}
