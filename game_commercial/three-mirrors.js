@@ -9,6 +9,18 @@ function save(P){try{if(w.GPro)w.GPro.save(P);else localStorage.setItem(KEY,JSON
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function tx(s){return String(s==null?'':s).replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,m,f){return w.GG?w.GG(m,f):m})}
 function profileData(){return w.GBGS16&&w.GBGS16.PROFILES||{}}
+var ESSENCE={
+ NT:{title:'Когда ошибка становится выводом о себе',summary:'В сложной ситуации внимание может быстро переключаться с того, что произошло, на то, что это будто бы говорит о тебе. Тогда один промах или чужая реакция начинают весить больше конкретных обстоятельств.',focus:'Что ты в этот момент заключаешь о себе? И какие факты относятся к ситуации, а не к твоей ценности?'},
+ RZ:{title:'Когда ожидание гаснет раньше времени',summary:'Если результат задерживается или человек отвечает не так, как хотелось, может появиться желание перестать рассчитывать и эмоционально отойти. Это иногда бережет от повторного разочарования, но может заставить завершить историю раньше, чем появились новые данные.',focus:'В какой момент ты перестаешь ждать и вкладываться? Что уже известно к этому моменту, а что пока только предполагается?'},
+ ZH:{title:'Когда невысказанное копится внутри',summary:'Если вклад или потребность остаются незамеченными, может расти ощущение несправедливости. Вместо прямого разговора иногда остаются терпение, обида или дистанция — и окружающие не всегда понимают, чего ты ждешь.',focus:'Что тебе важно получить или изменить? Было ли это сказано прямо и понятно?'},
+ SR:{title:'Когда неопределенность забирает внимание',summary:'Когда нет ясного ответа, внимание может уходить на поиск рисков и просчет того, что способно пойти не так. Подготовка дает ощущение контроля, но решение иногда откладывается до полной уверенности, которой может не быть.',focus:'Какая ясность тебе действительно нужна для следующего шага, а какую невозможно получить заранее?'},
+ ZS:{title:'Когда свое откладывается ради чужого',summary:'Ты можешь быстро замечать ожидания других и подстраиваться, чтобы сохранить контакт и не разочаровать. Это помогает ладить, но собственные желания рискуют постоянно ждать своей очереди.',focus:'Чего ты сам хочешь в этой ситуации, если на минуту отложить ожидания окружающих?'},
+ TI:{title:'Когда спокойствие зависит от контроля',summary:'Если ситуация выходит из привычного плана, может возникать импульс настоять, ускорить или взять управление на себя. Так проще вернуть определенность, но не всегда остается место для чужой позиции и совместного решения.',focus:'Что здесь действительно требует твоего контроля, а где можно прояснить позиции и договориться?'}
+};
+function crossThreads(P){
+ var im=P.im||P.modules&&P.modules.im&&P.modules.im.result||{};
+ return (Array.isArray(im.threads)?im.threads:[]).filter(function(x){return x&&x.text}).slice(0,3);
+}
 function getStates(P){
  var B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{};
  var group=B.groups&&B.groups.protective||{};
@@ -21,11 +33,10 @@ function getStates(P){
    return (Number(b.points)||0)-(Number(a.points)||0)||(Number(b.share)||0)-(Number(a.share)||0);
  }).slice(0,3).map(function(f){
    var p=profiles[f.id];
-   return {id:f.id,title:p.title,formula:p.formula||'',summary:p.summary||p.description||'',
-     manifestations:Array.isArray(p.manifestations)?p.manifestations:[],
-     echo:p.echo||'',direction:p.direction||'',cost:p.cost||'',
-     points:Number(f.points)||0,share:Number(f.share)||0,
-     evidence:Array.isArray(p.subs)?p.subs:[]};
+   var human=ESSENCE[f.id]||{title:'Повторяющийся способ реагировать',summary:'В нескольких ситуациях проявился похожий ход реакции. Посмотри, в каких обстоятельствах он действительно тебе знаком, а где не подходит.',focus:'Что общего у этих ситуаций и что в них различается?'};
+   var evidence=Array.isArray(f.evidence)?f.evidence:[];
+   var spheres=evidence.map(function(x){return x&&x.sphere||''}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i});
+   return {id:f.id,title:human.title,summary:human.summary,focus:human.focus,points:Number(f.points)||0,share:Number(f.share)||0,evidence:evidence,spheres:spheres};
  });
 }
 function blankAnswers(){return {example:'',rule:'',evidence:'',exception:'',alternative:''}}
@@ -34,11 +45,12 @@ function ensureDraft(P,states){
  var byId=old.byState&&typeof old.byState==='object'?old.byState:{};
  var next={};
  states.forEach(function(s){next[s.id]=Object.assign(blankAnswers(),byId[s.id]||{})});
+ var synthesis=old.synthesis&&typeof old.synthesis==='object'?old.synthesis:{};
  var ids=states.map(function(s){return s.id});
  if(!old.version||JSON.stringify(old.stateIds||[])!==JSON.stringify(ids)){
-   old={version:1,stateIds:ids,byState:next,activeIndex:Math.min(Number(old.activeIndex)||0,Math.max(0,states.length-1)),updatedAt:Date.now()};
+   old={version:1,stateIds:ids,byState:next,synthesis:synthesis,activeIndex:Math.min(Number(old.activeIndex)||0,Math.max(0,states.length-1)),updatedAt:Date.now()};
  }else{
-   old.byState=next;old.activeIndex=Math.min(Number(old.activeIndex)||0,Math.max(0,states.length-1));
+   old.byState=next;old.synthesis=synthesis;old.activeIndex=Math.min(Number(old.activeIndex)||0,Math.max(0,states.length-1));
  }
  P.threeMirrors=old;
  return old;
@@ -51,20 +63,24 @@ function css(){
  document.head.appendChild(s);
 }
 function diaryEntry(P,states,draft){
- var parts=[],answers=[];
+ var parts=[],answers=[],threads=crossThreads(P),syn=draft.synthesis||{};
  states.forEach(function(s,i){
   var a=draft.byState[s.id]||blankAnswers();
   parts.push('<h3>'+esc((i+1)+'. '+tx(s.title))+'</h3>');
+  parts.push('<p><b>Где проявлялось:</b> '+esc(s.spheres.join(', ')||'Сферы не уточнены')+'</p>');
   [['Как проявляется',a.example],['Привычное правило',a.rule],['Что говорит в его пользу',a.evidence],['Что не вписывается или остается неизвестным',a.exception],['Более точный взгляд',a.alternative]].forEach(function(pair){
     parts.push('<p><b>'+esc(pair[0])+':</b> '+esc(pair[1]||'Вопрос оставлен открытым')+'</p>');
     if(pair[1])answers.push(tx(s.title)+' · '+pair[0]+': '+pair[1]);
   });
  });
- var lead=states.length===3?'Исследованы три наиболее выраженных защитных фоновых состояния по твоим ответам.':states.length?'По имеющимся ответам выделено состояний: '+states.length+'. Недостающие состояния не добавляли искусственно.':'В исследовании пока недостаточно данных, чтобы выделить ведущие состояния.';
+ if(threads.length){parts.push('<h3>Нить между исследованиями</h3>');threads.forEach(function(t){parts.push('<p><b>'+esc(t.title||'Связь')+':</b> '+esc(t.text)+'</p>')})}
+ if(syn.commonThread)parts.push('<p><b>Что объединяет ситуации по твоему наблюдению:</b> '+esc(syn.commonThread)+'</p>');
+ if(syn.nextChoice)parts.push('<p><b>Что хочется попробовать иначе:</b> '+esc(syn.nextChoice)+'</p>');
+ var lead=states.length===3?'Сопоставлены три повторяющихся хода реакции и твои наблюдения о том, как они проявляются в жизни.':states.length?'По имеющимся ответам выделено ходов реакции: '+states.length+'. Недостающие не добавляли искусственно.':'В исследовании пока недостаточно данных, чтобы собрать персональную картину.';
  return {
   id:'three_mirrors',step:'slot.html?id=three_mirrors',title:'Три зеркала',passed:'Три зеркала',
-  lead:lead,strong:'В трех разборах собраны твои наблюдения о знакомых реакциях и правилах, которые могут за ними стоять.',
-  insight:'Это не ярлыки и не окончательные выводы. Важны твои примеры, контрпримеры и собственные формулировки.',
+  lead:lead,strong:threads.length?'В результатах игры найдены связи между разными сторонами твоего опыта. Они дополнены твоими примерами и проверкой.':'В трех разборах собраны твои наблюдения. Общую закономерность ты сформулировал(а) сам(а), без автоматических догадок.',
+  insight:'Персональное открытие строится на совпадениях между исследованиями и твоих собственных примерах. Возможные связи остаются гипотезами, а не окончательными выводами.',
   insightMore:parts.join(''),answers:answers,at:Date.now()
  };
 }
@@ -75,6 +91,7 @@ function mount(box){
   P=load();var d=P.threeMirrors&&P.threeMirrors.version===1?P.threeMirrors:draft;
   d.byState=d.byState||{};
   states.forEach(function(s){d.byState[s.id]=Object.assign(blankAnswers(),d.byState[s.id]||{},draft.byState&&draft.byState[s.id]||{});});
+  d.synthesis=Object.assign({},d.synthesis||{},draft.synthesis||{});
   d.activeIndex=draft.activeIndex;d.updatedAt=Date.now();P.threeMirrors=d;
   var ok=save(P);draft=d;
   var n=box.querySelector('.tm-save');if(n)n.textContent=ok?'Сохраняется автоматически':'Не удалось сохранить — проверь память браузера';
@@ -93,18 +110,18 @@ function mount(box){
   if(!count){renderNoData();return}
   var s=current(),a=draft.byState[s.id]||blankAnswers(),index=draft.activeIndex;
   var tabs=states.map(function(x,i){return '<button type="button" class="tm-tab '+(i===index?'active':'')+'" data-index="'+i+'">'+(i+1)+' · Зеркало<small>'+esc(tx(x.title))+'</small></button>'}).join('');
-  var examples=s.manifestations.slice(0,3);
-  var html='<div class="tm"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Три состояния, которые чаще других проявились в твоих ответах.':'В ответах выделились '+count+' состояния. Не будем додумывать недостающие.')+' Посмотри на каждое без попытки спорить с собой или немедленно его изменить.</p>'+
+  var evidenceCount=s.evidence.length;
+  var sphereText=s.spheres.length?' Сигналы отмечены в сферах: '+s.spheres.join(', ')+'.':'';
+  var html='<div class="tm"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Мы сопоставили три наиболее заметных повторяющихся хода реакции.':'В ответах проявилось '+count+' повторяющихся хода. Недостающие не будем додумывать.')+' Здесь важны не названия тестов, а то, как эти ходы могут проявляться в твоей жизни.</p>'+
    '<div class="tm-note">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+
-   '<div class="tm-tabs">'+tabs+'</div><div class="tm-panel"><div class="tm-k">Зеркало '+(index+1)+' из '+count+'</div><h2 class="tm-state-title">'+esc(tx(s.title))+'</h2><p class="tm-state-summary">'+esc(tx(s.summary))+'</p>'+
+   '<div class="tm-tabs">'+tabs+'</div><div class="tm-panel"><div class="tm-k">Зеркало '+(index+1)+' из '+count+'</div><h2 class="tm-state-title">'+esc(tx(s.title))+'</h2><p class="tm-state-summary">'+esc(tx(s.summary))+'</p><p class="tm-footer">'+(evidenceCount?'Этот ход отмечен в '+evidenceCount+' ситуациях.'+esc(sphereText):'По этому ходу пока мало конкретных ситуационных сигналов.')+'</p>'+
    '<div class="tm-meter"><i style="width:'+Math.round((index+1)/count*100)+'%"></i></div>'+
    '<section class="tm-section"><h2>1. Узнать знакомую реакцию</h2><p>В каких недавних ситуациях ты замечал(а) что-то похожее? Не обязательно искать большой эпизод — подойдет обычный разговор, решение или мысль.</p>'+
-   (s.echo?'<div class="tm-quote">Внутренний голос: «'+esc(tx(s.echo))+'»</div>':'')+
-   (examples.length?'<p>В ответах могли проявляться такие варианты:</p><div class="tm-options">'+examples.map(function(x){return '<button type="button" class="tm-chip" data-add="'+esc(x)+'" data-field="example">'+esc(tx(x))+'</button>'}).join('')+'</div>':'')+
-   field('Мой пример','example','Опиши ситуацию своими словами. Можно коротко.')+
+   '<p>Вспомни конкретный момент, когда это могло проявиться. Важно не название состояния, а то, что ты сделал(а), подумал(а) или решил(а) в той ситуации.</p>'+
+   field('Мой пример','example','Что произошло? Как ты отреагировал(а)? Что сделал(а) дальше.')+
    '</section><section class="tm-section"><h2>2. Какое правило звучит внутри?</h2><p>Когда возникает эта реакция, какое заключение о себе, людях или жизни кажется очевидным?</p>'+
-   '<div class="tm-quote">Возможная формулировка: «'+esc(tx(s.formula))+'»</div>'+
-   field('Мое привычное правило','rule','Запиши свою формулировку или измени предложенную.',[s.formula,s.echo].filter(Boolean))+
+   '<p>'+esc(tx(s.focus))+'</p>'+
+   field('Мое привычное правило','rule','Какое негласное правило будто бы управляет твоим решением?')+
    '</section><section class="tm-section"><h2>3. Проверить это правило</h2><p>Не нужно доказывать, что оно неверно. Сначала посмотри на факты с обеих сторон.</p>'+
    field('Что говорит в пользу этой мысли?','evidence','Какие конкретные события ты вспоминаешь?')+
    field('Что не вписывается? Были ли исключения?','exception','Когда было иначе? От чего это зависело?',['Были случаи, когда все складывалось иначе.','Это зависит от конкретной ситуации и людей.','Пока не нахожу исключений.'])+
@@ -149,10 +166,17 @@ function mount(box){
     '<p><b>Более точный взгляд:</b> '+esc(a.alternative||'Вопрос оставлен открытым')+'</p>'+
     '<button type="button" data-edit="'+i+'">Вернуться к этому зеркалу</button></section>';
   });
-  html+='<div class="tm-note">В дневнике сохранится полный разбор: твои примеры, исходные правила, факты, исключения и новые формулировки. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Дальше по маршруту — карта исходного положения, затем вход в Точку Б и «Небо желаний».</p></div>';
+  var Pnow=load(),threads=crossThreads(Pnow),syn=draft.synthesis||{};
+  html+='<section class="tm-final"><h2>Нить между зеркалами</h2>'+
+   (threads.length?threads.map(function(t){return '<p><b>'+esc(t.title||'Связь между исследованиями')+':</b> '+esc(t.text)+'</p>'}).join(''):'<p>Пока недостаточно подтвержденных связей между разными исследованиями. Не будем подменять их догадкой.</p>')+
+   '<p>Посмотри на три истории вместе. Что в них повторяется именно у тебя — не в названиях результатов, а в моменте выбора?</p>'+
+   '<label class="tm-label" for="tm-common">Что объединяет эти ситуации?</label><textarea id="tm-common" data-synthesis="commonThread" rows="3" placeholder="Своя мысль, наблюдение или пока открытый вопрос">'+esc(syn.commonThread||'')+'</textarea>'+
+   '<label class="tm-label" for="tm-choice">Что теперь хочется попробовать иначе?</label><textarea id="tm-choice" data-synthesis="nextChoice" rows="3" placeholder="Не обещание себе, а один возможный новый выбор">'+esc(syn.nextChoice||'')+'</textarea></section>'+
+   '<div class="tm-note">В дневнике сохранятся твои примеры, правила, факты, исключения, личная нить и связи с другими исследованиями. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Можно вернуться к любому зеркалу и дополнить исследование позже.</p></div>';
   box.innerHTML=html;
   box.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){draft.activeIndex=+b.dataset.edit;persist();render()}});
-  box.querySelector('#tm-finish').onclick=function(){finishAndAdvance(false)};
+  box.querySelectorAll('[data-synthesis]').forEach(function(el){el.oninput=function(){draft.synthesis=draft.synthesis||{};draft.synthesis[el.dataset.synthesis]=el.value;persist()}});
+  box.querySelector('#tm-finish').onclick=function(){persist();finishAndAdvance(false)};
  }
  function finishAndAdvance(noData){
   P=load();draft=P.threeMirrors||draft;draft.completedAt=Date.now();draft.noData=!!noData;draft.updatedAt=Date.now();P.threeMirrors=draft;save(P);
