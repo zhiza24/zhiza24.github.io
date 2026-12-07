@@ -376,5 +376,5 @@ function input(act,el,P,T,n){
  return false;
 }
 function init(h){H=h||{}}
-window.GReactor={init:init,PERIODS:PERIODS,STATE:STATE,EMOTIONS:EMOTIONS,periodOf:periodOf,periodLine:periodLine,simsBlock:simsBlock,simsSub:simsSub,quickBody:quickBody,quickSub:quickSub,goalToday:goalToday,goalsEditor:goalsEditor,sectionsBlock:sectionsBlock,viewState:viewState,viewWheel:viewWheel,threeWheels:threeWheels,sphereStats:sphereStats,observations:observations,click:click,input:input};
+window.GReactor={init:init,PERIODS:PERIODS,STATE:STATE,EMOTIONS:EMOTIONS,periodOf:periodOf,periodLine:periodLine,simsBlock:simsBlock,simsSub:simsSub,quickBody:quickBody,quickSub:quickSub,goalToday:goalToday,goalsEditor:goalsEditor,sectionsBlock:sectionsBlock,viewState:viewState,stateReport:stateReport,viewWheel:viewWheel,threeWheels:threeWheels,sphereStats:sphereStats,observations:observations,click:click,input:input};
 })();
