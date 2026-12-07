@@ -42,7 +42,7 @@ function render(){
   root.byState[current]={answers:answers,resource:resource,action:action,updatedAt:Date.now()};
   root.updatedAt=Date.now();var ok=save(P);R=root;return ok;
  }
- $('stateContent').querySelectorAll('[data-state]').forEach(function(b){b.onclick=function(){persistCurrent();current=b.dataset.state;render()}});
+ $('stateContent').querySelectorAll('[data-state]').forEach(function(b){b.onclick=function(){persistCurrent();current=b.dataset.state;P=read();P.backgroundProfile=P.backgroundProfile||{};P.backgroundProfile.stateReflection=P.backgroundProfile.stateReflection||{};P.backgroundProfile.stateReflection.selectedState=current;save(P);render()}});
  $('resourceState').onchange=function(){var r=resourceById(this.value);$('resourcePrompt').textContent=r.prompt};
  $('saveState').onclick=function(){
   if(persistCurrent())$('savedNote').textContent='Наблюдение сохранено на этом устройстве.';else $('savedNote').textContent='Не удалось сохранить. Попробуй еще раз.';
