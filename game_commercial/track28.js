@@ -139,11 +139,9 @@ function series(T,from,to,key){
 }
 var GMET=[
   {key:'s.energy', name:'Энергия', color:'#C4A35A'},
-  {key:'s.mood', name:'Настроение', color:'#7FA968'},
+  {key:'s.satisfaction', name:'Удовлетворенность', color:'#B88A58'},
   {key:'s.well', name:'Самочувствие', color:'#6C86A0'},
-  {key:'s.presence', name:'Присутствие', color:'#B4552D'},
-  {key:'s.support', name:'Внутренняя опора', color:'#C47A8A'},
-  {key:'signs', name:'Знаки дня', color:'#f0c870'},
+      {key:'signs', name:'Знаки дня', color:'#f0c870'},
   {key:'steps', name:'Шаги направлений', color:'#78b995'},
   {key:'grat', name:'Благодарности', color:'#d48eaa'},
   {key:'choose', name:'Сделано дел', color:'#77a9d3'},
@@ -626,7 +624,7 @@ function viewCycle(P,T){
   var today=todayNum(T), n=filledCount(T), L=levelOf(n), stk=streakOf(T);
   var h=viewMonth(P,T).replace(/<\/div>$/,'');
   h+='<div class="tstats"><div><b>'+n+'</b><span>дней с записью</span></div><div><b>'+stk+'</b><span>подряд</span></div><div><b>'+esc(L.t)+'</b><span>уровень пути</span></div></div>';
-  h+='<div class="tcard"><span class="tk">Состояние за цикл</span>'+svgChart(T,1,Math.max(7,today),T.hiddenMet||{},'')+'</div>';
+  h+='<div class="tcard"><span class="tk">Состояние за цикл</span><p class="mute">Энергия, самочувствие, удовлетворенность и эмоциональные отметки.</p><button type="button" class="quiet-btn" data-act="space" data-s="state">Открыть графики состояния</button></div>';
   if(today>=28||T.finale)h+='<button type="button" class="go" data-act="finale">'+(T.finale&&T.finale.done?'Финал цикла':'Перейти к финалу')+'</button>';
   else if(today>=21)h+='<button type="button" class="tbtn" data-act="monthg">Сверка 21 дня и итоги</button>';
   else h+='<button type="button" class="tbtn" data-act="monthg">Итоги и графики</button>';
@@ -1066,7 +1064,7 @@ function viewResults(P,T){
     }).join('');
     html+='</section>';
   }
-  html+=svgChart(T,1,28,T.hiddenMet||{},'')+recipeOf(T);
+  if(window.GReactor)html+=GReactor.stateReport(T,today);else html+=svgChart(T,1,28,T.hiddenMet||{},'');html+=recipeOf(T);
   var rew=[7,14,21,28].filter(function(d){return T.rewards[d]}).map(function(d){return '<p>День '+d+': '+esc(T.rewards[d])+'</p>'}).join('');
   html+='<div class="row-line"><b>Награда за цикл</b><input type="text" data-act="reward" data-d="28" maxlength="160" placeholder="награда себе за 28 дней" value="'+esc(T.rewards[28]||'')+'">'+rew+'</div>';
   if(today>=21){var M=T.mid||{};html+='<div class="card"><b>Сверка 21 дня</b><p class="mute">Три недели позади. Короткая сверка поможет пройти последнюю неделю точнее.</p>'+
