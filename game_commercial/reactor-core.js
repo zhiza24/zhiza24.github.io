@@ -172,30 +172,6 @@ function stateReport(T,today){
 }
 function simsBlock(T,n){return stateControls(T,n)}
 function simsSub(T,n){var a=stateLog(T,n);return a.length?'отметок состояния: '+a.length:'можно отмечать в течение дня'}
-function dayResources(T,n){
- var d=dayOf(T,n),ms=marksOf(T,n),evs=(T.events24||{})[n]||[],min=0,act=0,mind=0,planned=0,done=0;
- evs.forEach(function(e){var a=+e.startMin,b=+e.endMin;if(isFinite(a)&&isFinite(b)&&b>a)min+=Math.min(b,1440)-a;if(e.completion!=='not_done')act++});
- ms.forEach(function(m){if(m.kind==='mind')mind++;else if(m.kind==='act'){act++;min+=+m.dur||0}});
- (d.choose||[]).forEach(function(c){if(c.bonus)return;planned++;if(c.status==='done')done++});
- if(d.res&&d.res.v){planned++;if(d.res.v==='done'||d.res.v==='part'||d.res.v==='min')done++}else if(T.strategy)planned++;
- (d.dirState||[]).forEach(function(s){if(s==='done')act++});
- return {min:min,act:act,mind:mind,planned:planned,done:done};
-}
-function resourcesHtml(T,n){
- var r=dayResources(T,n);
- var rows=[['Время',r.min?fmtMin(r.min)+' записано':'нет записей',clamp(r.min/480,0,1)],['Внимание',(r.act+r.mind)?'в делах '+r.act+' · в мыслях '+r.mind:'нет отметок',(r.act+r.mind)?r.act/(r.act+r.mind):0],['Действия',r.act?String(r.act):'пока нет',clamp(r.act/5,0,1)],['Намерения',r.planned?r.done+' из '+r.planned+' подтверждено делом':'нет намерений',r.planned?r.done/r.planned:0]];
- return '<div class="rx-res"><p class="dk">Ресурсы дня · считаются из записей</p>'+rows.map(function(x){return '<div class="rx-res-row"><b>'+x[0]+'</b><div class="rx-track sm"><i style="width:'+Math.round(x[2]*100)+'%"></i></div><span>'+esc(x[1])+'</span></div>'}).join('')+'</div>';
-}
-function simsBlock(T,n){
- var d=dayOf(T,n),part=T.statePart||(new Date().getHours()<12?'am':'pm');
- var vals={};STATE.forEach(function(m){vals[m.key]=part==='am'?num(d.am&&d.am[m.key]):num(d.sliders&&d.sliders[m.key])});
- var h='<div class="rx-seg"><button type="button" class="'+(part==='am'?'on':'')+'" data-act="rx-part" data-p="am">Настрой дня · утро</button><button type="button" class="'+(part==='pm'?'on':'')+'" data-act="rx-part" data-p="pm">Итог дня · вечер</button></div>';
- h+='<p class="mute">'+(part==='am'?'Необязательно. Коротко отметь, с чем входишь в день.':'Главная отметка дня. Коснись числа от 1 до 10.')+'</p>';
- h+=simsBars(vals,true,part)+resourcesHtml(T,n);
- h+='<button type="button" class="quiet-btn" data-act="space" data-s="state">Графики состояния за 28 дней</button>';
- return h;
-}
-function simsSub(T,n){var d=dayOf(T,n),c=0;STATE.forEach(function(m){if(stateVal(d,m.key)!=null)c++});return c?'отмечено '+c+' из 5':'утро по желанию · вечером итог'}
 
 /* ---------- Мой день: быстрая отметка ---------- */
 function chips(field,items,cur){return '<div class="chips rx-chips">'+items.map(function(x){return '<button type="button" class="'+(String(cur)===String(x[0])?'on':'')+'" data-act="rx-md" data-f="'+field+'" data-v="'+x[0]+'">'+esc(gx(x[1]))+'</button>'}).join('')+'</div>'}
