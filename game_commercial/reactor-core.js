@@ -25,7 +25,7 @@ var SECTIONS=[
  ['Самость','фундаментальная работа с собой','href','samost.html'],
  ['Мой день','день, состояние, дела','space','day'],
  ['Колесо и Зеркало','начало, наблюдение, финал','space','wheel'],
- ['Состояние Героя','пять показателей и графики','space','state'],
+ ['Состояние Героя','четыре шкалы и графики','space','state'],
  ['Мои желания','цели и шаги по неделям','space','directions'],
  ['Благодарность','дневник благодарности','pr','grat'],
  ['Выбираю — делаю','импульс и его завершение','pr','choose'],
@@ -138,7 +138,7 @@ function stateControls(T,n){
  STATE.forEach(function(m){
   if(m.key==='emotion'){
    var ix=Math.max(0,EMOTIONS.indexOf(v.emotion));
-   h+='<div class="rx-vslider emotion"><b>'+m.name+'</b><small>'+m.q+'</small><div class="rx-vtrack"><span class="rx-vtop">выше</span><input aria-label="Выбрать эмоцию" type="range" min="0" max="'+(EMOTIONS.length-1)+'" step="1" value="'+ix+'" data-act="rx-draft" data-k="emotion"><span class="rx-vbottom">ниже</span></div><strong class="rx-vvalue" data-emotion-value>'+esc(v.emotion)+'</strong><div class="rx-emotion-ends"><span>'+esc(EMOTIONS[0])+'</span><span>'+esc(EMOTIONS[EMOTIONS.length-1])+'</span></div></div>';
+   h+='<div class="rx-vslider emotion"><b>'+m.name+'</b><small>'+m.q+'</small><div class="rx-vtrack"><span class="rx-vtop">выбери</span><input aria-label="Выбрать эмоцию" type="range" min="0" max="'+(EMOTIONS.length-1)+'" step="1" value="'+ix+'" data-act="rx-draft" data-k="emotion"><span class="rx-vbottom">эмоцию</span></div><strong class="rx-vvalue" data-emotion-value>'+esc(v.emotion)+'</strong><div class="rx-emotion-ends"><span>'+esc(EMOTIONS[0])+'</span><span>'+esc(EMOTIONS[EMOTIONS.length-1])+'</span></div></div>';
   }else{
    h+='<div class="rx-vslider"><b>'+m.name+'</b><small>'+m.q+'</small><div class="rx-vtrack"><span class="rx-vtop">'+m.high+'</span><input aria-label="'+m.name+'" type="range" min="1" max="10" step="1" value="'+v[m.key]+'" data-act="rx-draft" data-k="'+m.key+'"><span class="rx-vbottom">'+m.low+'</span></div><strong class="rx-vvalue" data-value="'+m.key+'">'+v[m.key]+'/10</strong></div>';
   }
