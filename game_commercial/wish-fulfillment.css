@@ -33,3 +33,7 @@ textarea::placeholder,.fulfillment input::placeholder{color:#9e8b6d}
 .letter .personal{padding:12px 14px;margin:14px 0;border-left:2px solid #c99a45;background:rgba(240,200,112,.06);color:#f0dfbd}
 .fh-footer{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;gap:10px;color:#8f7957;font-size:9px;letter-spacing:.14em;font-weight:700}
 @media(max-width:520px){.fulfillment{width:min(100% - 24px,720px)}.fh-head{font-size:8px}.wish-card p{font-size:22px}.letter{padding:18px 16px}.letter p{font-size:15px}.fh-footer{font-size:8px}}
+
+.fh-select{display:block;width:100%;border:1px solid rgba(214,174,103,.4);border-radius:13px;background:rgba(10,8,6,.78);color:#f5ecdc;padding:12px 14px;font:600 15px Manrope,Arial,sans-serif;outline:none}
+.fh-select:focus{border-color:#e7c17b;box-shadow:0 0 0 3px rgba(231,193,123,.1)}
+.fh-resource-note{margin:10px 0 16px;padding:12px 14px;border-left:2px solid #c99a45;background:rgba(240,200,112,.06);color:#f0dfbd;font-size:13px;line-height:1.65}
