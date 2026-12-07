@@ -254,3 +254,5 @@
 .rx-archive-joy>b{color:#b99754}
 .rx-archive-joy p{margin:4px 0;color:inherit;font-size:13px}
 @media(max-width:420px){.rx-joy-card{padding:13px 11px}.rx-joy-head>div>b{font-size:21px}.rx-joy-actions button{flex:1}.rx-joy-weeks{gap:4px}.rx-joy-weeks>span{padding:8px 2px}}
+
+.t28 .cal .joy-dot{display:inline-block;margin-left:2px;color:#d9ad65;font-style:normal;font-size:10px;line-height:1;vertical-align:1px}
