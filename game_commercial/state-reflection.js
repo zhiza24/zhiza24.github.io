@@ -18,11 +18,11 @@ var RESOURCES=[
  {id:'P6',name:'Могу договариваться',prompt:'Можно говорить о своем и слышать другого без давления и отказа от себя.'},
  {id:'P7',name:'Есть силы и опора',prompt:'Можно опереться на людей, занятия и ресурсы, которые помогают тебе двигаться.'}
 ];
-function read(){try{return window.GPro&&GPro.load?GPro.load():(JSON.parse(localStorage.getItem(KEY)||'{}')||{})}catch(e){return {}}}
+function read(){try{var p=window.GPro&&typeof GPro.load==='function'?GPro.load():(JSON.parse(localStorage.getItem(KEY)||'{}')||{});return p&&typeof p==='object'?p:{}}catch(e){return {}}}
 function save(P){try{if(window.GPro&&GPro.save)GPro.save(P);else localStorage.setItem(KEY,JSON.stringify(P));return true}catch(e){return false}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function tx(s){return String(s||'').replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,m,f){return (read().gender==='f'?f:m)})}
-function getLeads(P){var B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},G=B.groups&&B.groups.protective||{},ids=Array.isArray(G.leaders)?G.leaders.slice():[];if(!ids.length){ids=(G.families||[]).filter(function(x){return x&&x.points>0}).sort(function(a,b){return (b.points||0)-(a.points||0)}).slice(0,2).map(function(x){return x.id})}return ids.filter(function(id){return STATES[id]})}
+function getLeads(P){var B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},G=B.groups&&B.groups.protective||{},families=Array.isArray(G.families)?G.families:[],ids=Array.isArray(G.leaders)?G.leaders.slice():[];if(!ids.length){ids=families.filter(function(x){return x&&x.points>0}).sort(function(a,b){return (b.points||0)-(a.points||0)}).slice(0,2).map(function(x){return x.id})}return ids.filter(function(id){return STATES[id]})}
 var P=read(),B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},R=P.backgroundProfile&&P.backgroundProfile.stateReflection||{},leads=getLeads(P),current=STATES[R.selectedState]?R.selectedState:(leads[0]||'NT');
 function resourceById(id){return RESOURCES.filter(function(x){return x.id===id})[0]||RESOURCES[0]}
 function render(){
@@ -49,5 +49,5 @@ function render(){
  };
 }
 function $(id){return document.getElementById(id)}
-render();
+try{render()}catch(err){var host=document.getElementById('stateContent');if(host)host.innerHTML='<section class="sw-panel"><h1>Не удалось открыть проработку</h1><p>Попробуй обновить страницу. Если экран останется пустым, вернись в игру через меню и открой раздел еще раз.</p><p class="sw-small">Код ошибки: '+esc(err&&err.message||'неизвестная ошибка')+'</p><a class="sw-primary" href="tasks.html">Вернуться к заданиям</a></section>';if(window.console&&console.error)console.error('State reflection render failed',err)}
 })();
