@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="nav.css?v=map1">
-<link rel="stylesheet" href="wish-fulfillment.css?v=1">
+<link rel="stylesheet" href="wish-fulfillment.css?v=2">
 <script src="flow.js?v=m10"></script>
 <script src="route.js?v=m9"></script>
 </head>
@@ -23,6 +23,13 @@
     <h1>Раскрытие желания</h1>
     <p class="intro">Желание уже прозвучало. Но за каждым настоящим желанием есть нечто большее, чем сама формулировка. Давай приблизимся к тому, что оно значит именно для тебя.</p>
     <div class="wish-card"><small>ТВОЕ ЗАВЕТНОЕ ЖЕЛАНИЕ</small><p id="wishText">...</p></div>
+    <label class="fh-label" for="resourceState">Из какой внутренней позиции ты хочешь смотреть на это желание?</label>
+    <select id="resourceState" class="fh-select">
+      <option value="P1">Со мной все в порядке</option><option value="P2">Доверие к жизни</option><option value="P3">Автор своей жизни</option><option value="P4">Безопасность</option><option value="P5">Я ценен просто так</option><option value="P6">Могу договариваться</option><option value="P7">Есть силы и опора</option>
+    </select>
+    <div class="fh-resource-note" id="resourcePrompt">Ты замечаешь свой выбор и выбираешь следующий шаг.</div>
+    <label class="fh-label" for="nextStep">Какой следующий шаг из этой позиции поддержит твое желание?</label>
+    <textarea id="nextStep" rows="2" maxlength="400" placeholder="Небольшой шаг, который действительно зависит от тебя"></textarea>
     <label class="fh-label" for="meaning">Представь, что желание уже стало частью твоей жизни. Что изменилось для тебя? Что в этом самое важное?</label>
     <textarea id="meaning" rows="3" maxlength="600" placeholder="Не подбирай правильные слова. Напиши то, что первым приходит в голову."></textarea>
     <label class="fh-label" for="sign">По какому первому признаку ты поймешь, что желание приближается?</label>
@@ -41,7 +48,7 @@
   </section>
   <footer class="fh-footer"><span>ТВОЯ ЗВЕЗДА · ТВОЙ ПУТЬ</span><span>ЛИЧНОЕ ИССЛЕДОВАНИЕ</span></footer>
 </main>
-<script src="wish-fulfillment.js?v=1"></script>
+<script src="wish-fulfillment.js?v=2"></script>
 <script src="nav.js?v=m25"></script>
 </body>
 </html>
