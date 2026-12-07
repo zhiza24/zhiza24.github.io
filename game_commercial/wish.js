@@ -626,8 +626,11 @@ function starState(a){
   if(st>=1)return {k:'flick',n:'Звезда мерцает',t:'Шаги уже были, но отдавать ради этого сейчас ничего не хочется. Так тоже бывает.'};
   return {k:'far',n:'Далекая звезда',t:'Пока это мечта: шагов еще не было, и вкладываться сейчас не хочется. Пусть светит издалека.'};
 }
-function isVictim(P){
-  try{var g=P.backgroundProfile.backgroundState.groups.protective;return (g.leaders||[]).indexOf('ZH')>=0}catch(e){return false}
+function positiveBackgroundPosition(P){
+  var B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},G=B.groups&&B.groups.protective||{},fam=Array.isArray(G.families)?G.families:[];
+  var id=(G.leaders&&G.leaders[0])||(fam.slice().sort(function(a,b){return (b.points||0)-(a.points||0)})[0]||{}).id;
+  var map={NT:'Со мной все в порядке',RZ:'Доверие к жизни',ZH:'Автор своей жизни',SR:'Безопасность',ZS:'Моя ценность не зависит от заслуг',TI:'Могу договариваться'};
+  return map[id]||'Есть силы и опора';
 }
 function checkView(){
   var P=ensure(), ids=P.wishMod.confirmed||[], C=P.wishMod.chk||(P.wishMod.chk={i:0,q:0,ans:{}});
@@ -653,9 +656,10 @@ function checkView(){
     return;
   }
   var S=starState(a), ready=a.give&&a.give!=='none';
-  var vict=a.why==='fail'&&isVictim(P);
+  var B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},G=B.groups&&B.groups.protective||{},lead=(G.leaders&&G.leaders[0])||(G.families||[]).slice().sort(function(x,y){return (y.points||0)-(x.points||0)})[0];
+  var position=lead?positiveBackgroundPosition(P):'';
   shell(head+'<div class="glass"><h2>'+S.n+'</h2><p class="line">'+esc(gx(S.t))+'</p>'+
-    (vict?'<p class="line mute">'+esc(gx('Ты уже {делал|делала} шаги, а результата пока нет. В тесте фонового состояния у тебя ведущим вышел режим «Жертва». Возможно, мешает не само желание, а привычное состояние. Это разберем в Лабиринте желаний.'))+'</p>':'')+
+    (position?'<p class="line mute">Твоя точка опоры — <b>«'+esc(position)+'»</b>. '+esc(gx(position==='Автор своей жизни'?'Ты можешь влиять на путь через собственные решения и посильные действия.':position==='Доверие к жизни'?'Можно двигаться шаг за шагом, даже если пока не виден весь маршрут.':position==='Безопасность'?'Сначала найди то, что возвращает тебе опору, и уже из нее выбирай следующий шаг.':position==='Могу договариваться'?'Твои желания могут становиться предметом ясного разговора и взаимных решений.':position==='Моя ценность не зависит от заслуг'?'Тебе не нужно заслуживать право хотеть и выбирать важное.':'Ты можешь опираться на себя и на то, что помогает тебе двигаться.'))+'</p>':'')+
     '<p class="mute">'+(ready?'Если берешь его в трекер, каждый день будет одно маленькое целевое действие.':'Можно поставить его на паузу до лучших времен и вернуться к нему, когда захочется.')+'</p>'+
     '<button class="go" id="cTr"'+(ready?'':' style="opacity:.85"')+'>Беру в трекер</button>'+
     '<button type="button" class="'+(ready?'quiet':'go')+'" id="cPa">Пусть пока постоит на паузе</button></div>','ctr');
