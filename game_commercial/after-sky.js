@@ -83,13 +83,13 @@ function routeHtml(P){
  var signal=tr&&tr.items[0]&&tr.items[0].text;
  var response=lead&&(lead.title||lead.id);
  var action=behavior|| (ld.inner?'Перед действием возникает препятствие: '+ld.inner:'В ответах пока нет одного явно выраженного способа действия');
- var gain=ld.after||ld.functions[0]||FN.av;
+ var gain=ld.after||ld.functions[0]||'';
  var cost=protective&&protective.name?('Повторение сигнала «'+protective.name+'» может забирать силы и сужать выбор.'): (ld.obstacle?'Движение может зависеть от того, изменятся ли обстоятельства.':'Если привычный способ включается автоматически, желание может оставаться на уровне намерения.');
  var nodes=[];
  if(signal)nodes.push(['СИТУАЦИЯ / СИГНАЛ',signal]);
  if(response)nodes.push(['ВНУТРЕННИЙ ОТКЛИК',response]);
  if(action)nodes.push(['ПРИВЫЧНЫЙ ОТВЕТ',action]);
- if(gain)nodes.push(['ЧТО ЭТО ДАЕТ',gain]);
+ if(gain)nodes.push(['ЧТО ЭТО МОЖЕТ ДАВАТЬ',gain]);
  if(cost)nodes.push(['ВОЗМОЖНАЯ ЦЕНА',cost]);
  var formula=[];
  if(signal)formula.push('Когда возникает ситуация «'+signal.replace(/[«»]/g,'')+'»');
