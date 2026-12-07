@@ -14,7 +14,7 @@ var RESOURCES=[
  {id:'P2',name:'Доверие к жизни',prompt:'Можно пробовать, даже если пока не все понятно.'},
  {id:'P3',name:'Автор своей жизни',prompt:'Ты замечаешь свой выбор и выбираешь следующий шаг.'},
  {id:'P4',name:'Безопасность',prompt:'Можно сначала вернуть себе ощущение опоры, а затем действовать.'},
- {id:'P5',name:'Я ценен просто так',prompt:'Тебе не нужно заслуживать право на желание, отдых или заботу.'},
+ {id:'P5',name:'Я цен{ен|на} просто так',prompt:'Тебе не нужно заслуживать право на желание, отдых или заботу.'},
  {id:'P6',name:'Могу договариваться',prompt:'Можно говорить о своем и слышать другого без давления и отказа от себя.'},
  {id:'P7',name:'Есть силы и опора',prompt:'Можно опереться на людей, занятия и ресурсы, которые помогают тебе двигаться.'}
 ];
@@ -33,16 +33,19 @@ function render(){
  var opts=RESOURCES.map(function(x){return '<option value="'+x.id+'"'+(x.id===selected?' selected':'')+'>'+esc(tx(x.name))+'</option>'}).join('');
  var qs=profile.questions.map(function(q,i){return '<label class="sw-label" for="q'+i+'">'+(i+1)+'. '+esc(q)+'</label><textarea id="q'+i+'" rows="2" data-q="'+i+'" placeholder="Твое наблюдение">'+esc((stored.answers||{})[i]||'')+'</textarea>'}).join('');
  $('stateContent').innerHTML='<p class="sw-eyebrow">ТВОЯ КАРТА ФОНОВЫХ СОСТОЯНИЙ</p><h1>От привычной реакции к точке выбора</h1><p class="sw-intro">Это не ярлык и не характеристика личности. Здесь можно рассмотреть знакомый способ реагирования, понять, что он пытается защитить, и выбрать доступную опору для следующего шага.</p>'+leadLine+'<div class="sw-notice">'+(leads.length?'По твоим ответам чаще всего проявилось одно или несколько состояний. Начни с отмеченного в результатах — или выбери другое, если сейчас оно ближе.':'Исследование фонового состояния пока не сохранено. Можно познакомиться с любым из шести состояний и вернуться сюда после прохождения теста.')+'</div><nav class="sw-tabs" aria-label="Выбрать фоновое состояние">'+tabs+'</nav><article class="sw-panel"><h2>'+esc(tx(title))+'</h2><p class="sw-quote">'+esc(tx(profile.quote))+'</p><p>'+esc(profile.summary)+'</p><div class="sw-section"><h3>Что могла защищать эта реакция</h3><p>'+esc(profile.protect)+'</p></div><div class="sw-section"><h3>Как она может проявляться</h3><ul>'+profile.shows.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="sw-section"><h3>Чем она может обходиться</h3><p>'+esc(profile.cost)+'</p></div><div class="sw-section"><h3>Вопросы для себя</h3>'+qs+'</div><div class="sw-section"><h3>Выбери ресурсную позицию</h3><p>Это не обязанность немедленно стать другим человеком. Выбери состояние, из которого тебе хотелось бы посмотреть на ситуацию и сделать следующий шаг. Можно выбрать не предложенный по умолчанию вариант.</p><label class="sw-label" for="resourceState">Моя опора</label><select id="resourceState">'+opts+'</select><div class="sw-resource-note" id="resourcePrompt">'+esc(resourceById(selected).prompt)+'</div><label class="sw-label" for="action">Мой небольшой шаг</label><textarea id="action" rows="3" placeholder="'+esc(profile.action)+'">'+esc(stored.action||'')+'</textarea></div><button class="sw-primary" id="saveState">Сохранить наблюдение</button><div class="sw-saved" id="savedNote"></div></article>';
- $('stateContent').querySelectorAll('[data-state]').forEach(function(b){b.onclick=function(){current=b.dataset.state;render()}});
- $('resourceState').onchange=function(){var r=resourceById(this.value);$('resourcePrompt').textContent=r.prompt};
- $('saveState').onclick=function(){
+ function persistCurrent(){
   P=read();P.backgroundProfile=P.backgroundProfile||{};P.backgroundProfile.stateReflection=P.backgroundProfile.stateReflection||{};
   var root=P.backgroundProfile.stateReflection,answers={};
   $('stateContent').querySelectorAll('[data-q]').forEach(function(el){answers[el.dataset.q]=el.value.trim()});
   var resource=$('resourceState').value,action=$('action').value.trim();
-  root.selectedState=current;root.resourceState=resource;root.byState=root.byState||{};root.byState[current]={answers:answers,resource:resource,action:action,updatedAt:Date.now()};
-  root.updatedAt=Date.now();
-  if(save(P))$('savedNote').textContent='Наблюдение сохранено на этом устройстве.';else $('savedNote').textContent='Не удалось сохранить. Попробуй еще раз.';
+  root.selectedState=current;root.resourceState=resource;root.byState=root.byState||{};
+  root.byState[current]={answers:answers,resource:resource,action:action,updatedAt:Date.now()};
+  root.updatedAt=Date.now();var ok=save(P);R=root;return ok;
+ }
+ $('stateContent').querySelectorAll('[data-state]').forEach(function(b){b.onclick=function(){persistCurrent();current=b.dataset.state;render()}});
+ $('resourceState').onchange=function(){var r=resourceById(this.value);$('resourcePrompt').textContent=r.prompt};
+ $('saveState').onclick=function(){
+  if(persistCurrent())$('savedNote').textContent='Наблюдение сохранено на этом устройстве.';else $('savedNote').textContent='Не удалось сохранить. Попробуй еще раз.';
  };
 }
 function $(id){return document.getElementById(id)}
