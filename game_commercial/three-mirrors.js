@@ -57,7 +57,7 @@ function diaryEntry(P,states,draft){
   parts.push('<h3>'+esc((i+1)+'. '+tx(s.title))+'</h3>');
   [['Как проявляется',a.example],['Привычное правило',a.rule],['Что говорит в его пользу',a.evidence],['Что не вписывается или остается неизвестным',a.exception],['Более точный взгляд',a.alternative]].forEach(function(pair){
     parts.push('<p><b>'+esc(pair[0])+':</b> '+esc(pair[1]||'Вопрос оставлен открытым')+'</p>');
-    if(a[pair[0]])answers.push(tx(s.title)+' · '+pair[0]+': '+a[pair[1]]);
+    if(pair[1])answers.push(tx(s.title)+' · '+pair[0]+': '+pair[1]);
   });
  });
  var lead=states.length===3?'Исследованы три наиболее выраженных защитных фоновых состояния по твоим ответам.':states.length?'По имеющимся ответам удалось выделить '+states.length+' состояния. Третье не добавляли искусственно.':'В исследовании пока недостаточно данных, чтобы выделить ведущие состояния.';
@@ -74,7 +74,7 @@ function mount(box){
  function persist(){
   P=load();var d=P.threeMirrors&&P.threeMirrors.version===1?P.threeMirrors:draft;
   d.byState=d.byState||{};
-  states.forEach(function(s){d.byState[s.id]=Object.assign(blankAnswers(),d.byState[s.id]||{});});
+  states.forEach(function(s){d.byState[s.id]=Object.assign(blankAnswers(),d.byState[s.id]||{},draft.byState&&draft.byState[s.id]||{});});
   d.activeIndex=draft.activeIndex;d.updatedAt=Date.now();P.threeMirrors=d;
   var ok=save(P);draft=d;
   var n=box.querySelector('.tm-save');if(n)n.textContent=ok?'Сохраняется автоматически':'Не удалось сохранить — проверь память браузера';
