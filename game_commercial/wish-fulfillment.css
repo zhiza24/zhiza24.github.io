@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b0806;color:#f5ecdc;font-family:Manrope,Arial,sans-serif}
+body{min-height:100svh;background:radial-gradient(ellipse at 50% 12%,#382513 0,#17100a 38%,#090706 78%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 12% 18%,#f6d99c 55%,transparent 100%),radial-gradient(1px 1px at 81% 13%,#f6d99c 55%,transparent 100%),radial-gradient(1px 1px at 67% 42%,#f6d99c 55%,transparent 100%),radial-gradient(1px 1px at 22% 71%,#f6d99c 55%,transparent 100%),radial-gradient(1px 1px at 91% 83%,#f6d99c 55%,transparent 100%);z-index:0}
+.fulfillment{position:relative;z-index:1;width:min(100% - 28px,720px);min-height:100svh;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 0 calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.fh-head{display:flex;justify-content:space-between;gap:12px;color:#b99a68;font-size:9px;letter-spacing:.15em;font-weight:800}
+.fh-progress{height:2px;background:#4a3822;margin:13px 0 0;overflow:hidden}.fh-progress i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#9b6a2d,#f6d999);transition:width .5s}
+.fh-scene{display:none;flex:1;padding:clamp(22px,5vh,48px) 0 26px;animation:fhAppear .6s ease both}.fh-scene.active{display:block}
+@keyframes fhAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.eyebrow{color:#d1a75f;font-size:10px;letter-spacing:.2em;font-weight:800;margin:0 0 12px;text-align:center}
+h1{font:600 clamp(34px,7vw,52px)/1.08 'Cormorant Garamond',Georgia,serif;color:#f2d18e;text-align:center;margin:0 0 14px}
+.intro{max-width:580px;margin:0 auto 22px;text-align:center;color:#d6c4a5;font-size:15px;line-height:1.7}
+.fh-orbit{width:104px;height:104px;margin:0 auto 22px;position:relative;display:grid;place-items:center;border:1px solid rgba(231,193,123,.45);border-radius:50%;box-shadow:0 0 35px rgba(231,193,123,.13),inset 0 0 24px rgba(231,193,123,.12);animation:fhPulse 3.4s ease-in-out infinite}
+.fh-orbit:before,.fh-orbit:after{content:"";position:absolute;inset:9px;border:1px solid rgba(231,193,123,.3);border-radius:50%;transform:rotate(35deg) scaleX(1.5)}
+.fh-orbit:after{transform:rotate(-35deg) scaleX(1.5)}
+.fh-orbit span{font-size:42px;color:#fff1c8;text-shadow:0 0 12px #ffe5a5,0 0 30px #d9a94f;z-index:1}
+.fh-orbit i,.fh-orbit b{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe6a7;box-shadow:0 0 10px #f5cb77;top:4px;left:50%}
+.fh-orbit b{top:auto;left:auto;bottom:12px;right:6px}
+@keyframes fhPulse{50%{transform:scale(1.05);box-shadow:0 0 50px rgba(231,193,123,.28),inset 0 0 30px rgba(231,193,123,.18)}}
+.wish-card{max-width:600px;margin:0 auto 22px;padding:18px 20px;border:1px solid rgba(214,174,103,.42);border-radius:18px;background:linear-gradient(135deg,rgba(67,46,22,.72),rgba(20,14,8,.86));text-align:center;box-shadow:0 10px 35px rgba(0,0,0,.18)}
+.wish-card small{font-size:9px;letter-spacing:.18em;color:#c5a46d;font-weight:800}.wish-card p{font:600 25px/1.25 'Cormorant Garamond',Georgia,serif;color:#ffe7b3;margin:8px 0 0}
+.fh-label{display:block;margin:18px 0 8px;color:#ead6b2;font:600 20px/1.3 'Cormorant Garamond',Georgia,serif}
+textarea,.fulfillment input{display:block;width:100%;border:1px solid rgba(214,174,103,.4);border-radius:13px;background:rgba(10,8,6,.65);color:#f5ecdc;padding:12px 14px;font:500 15px/1.5 Manrope,Arial,sans-serif;outline:none;resize:vertical}
+textarea:focus,.fulfillment input:focus{border-color:#e7c17b;box-shadow:0 0 0 3px rgba(231,193,123,.1)}
+textarea::placeholder,.fulfillment input::placeholder{color:#9e8b6d}
+.fh-note{font-size:12px;color:#aa9879;margin:8px 0 16px}
+.fh-primary{display:block;width:min(100%,420px);margin:22px auto 0;padding:14px 20px;border:0;border-radius:999px;background:linear-gradient(#ffe9a8,#e0a940 55%,#a8692a);color:#2a1606;font:800 16px Manrope,Arial,sans-serif;box-shadow:0 0 20px rgba(255,207,90,.25);cursor:pointer}
+.fh-primary span{margin-left:8px}.fh-quiet{display:block;margin:10px auto 0;border:0;background:none;color:#c9a46a;text-decoration:underline;text-underline-offset:3px;font:600 14px Manrope,Arial,sans-serif;cursor:pointer}
+.letter{max-width:620px;margin:0 auto;padding:22px 22px 18px;border:1px solid rgba(214,174,103,.4);border-radius:20px;background:linear-gradient(150deg,rgba(47,32,17,.92),rgba(13,10,7,.94));box-shadow:0 18px 60px rgba(0,0,0,.24)}
+.letter p{color:#e9dcc4;font:500 16px/1.75 Manrope,Arial,sans-serif;margin:0 0 15px}.letter p:last-child{margin-bottom:0}
+.letter .salute{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;color:#f5d590;margin-bottom:18px}
+.letter .sign{margin-top:20px;text-align:right;color:#d8b879;font:600 21px 'Cormorant Garamond',Georgia,serif}
+.letter .personal{padding:12px 14px;margin:14px 0;border-left:2px solid #c99a45;background:rgba(240,200,112,.06);color:#f0dfbd}
+.fh-footer{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;gap:10px;color:#8f7957;font-size:9px;letter-spacing:.14em;font-weight:700}
+@media(max-width:520px){.fulfillment{width:min(100% - 24px,720px)}.fh-head{font-size:8px}.wish-card p{font-size:22px}.letter{padding:18px 16px}.letter p{font-size:15px}.fh-footer{font-size:8px}}
