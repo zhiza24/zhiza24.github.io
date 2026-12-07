@@ -17,14 +17,15 @@ function stateData(P){
 function labelForAnswer(DATA,v,stored){if(stored)return stored;var o=arr(DATA&&DATA.scale).filter(function(x){return x.v===v})[0];return o?o.l:String(v)}
 function innerData(P){
  var S=P.innerMechanism||{},R=S.result||{},DATA=window.GIM_DATA,answers=S.answers||{},families=DATA&&DATA.families||{},sections=DATA&&DATA.sections||[];
- if(!sections.length)return {families:arr(R.families),triggers:arr(R.triggers&&R.triggers.groups),resources:arr(R.resourceSignals),protective:arr(R.protectiveSignals),answered:R.answered||0,total:R.total||60,episodes:S.episodes||{}};
- var scores={},counts={},rows=[],triggerRows=[],resourceRows=[],answered=0;
+ if(!sections.length)return {families:arr(R.families),triggers:arr(R.triggers&&R.triggers.groups),resources:arr(R.resourceSignals),costs:[],protective:arr(R.protectiveSignals),answered:R.answered||0,total:R.total||60,episodes:S.episodes||{}};
+ var scores={},counts={},rows=[],triggerRows=[],resourceRows=[],costRows=[],answered=0;
  sections.forEach(function(sec){
   sec.items.forEach(function(q){
    var v=answers[q[0]];if(v===undefined||v===null||typeof v!=='number')return;answered++;
    var id=q[2],kind=q[3];scores[id]=(scores[id]||0)+v;counts[id]=(counts[id]||0)+1;
    var item={id:q[0],text:q[1],value:v,label:labelForAnswer(DATA,v,S.answerLabels&&S.answerLabels[q[0]]),section:sec.title,family:id,kind:kind};
    if(sec.id==='triggers'&&kind==='protective'&&v>=1)triggerRows.push(item);
+   if(sec.id==='cost'&&kind==='protective'&&v>=2)costRows.push(item);
    if(kind==='resource'&&v>=2)resourceRows.push(item);
   });
  });
@@ -35,8 +36,8 @@ function innerData(P){
  rows.sort(function(a,b){return b.percent-a.percent});
  var by={};triggerRows.forEach(function(x){var g=by[x.family]||(by[x.family]={id:x.family,name:families[x.family]||x.family,items:[],score:0});g.items.push(x);g.score+=x.value});
  var triggers=Object.keys(by).map(function(k){var g=by[k];g.items.sort(function(a,b){return b.value-a.value});g.score=g.score/g.items.length;return g}).sort(function(a,b){return b.score-a.score});
- triggerRows.sort(function(a,b){return b.value-a.value});resourceRows.sort(function(a,b){return b.value-a.value});
- return {families:rows,triggers:triggers,resources:resourceRows,protective:rows.filter(function(x){return x.kind==='protective'}),answered:answered,total:60,episodes:S.episodes||{}};
+ triggerRows.sort(function(a,b){return b.value-a.value});resourceRows.sort(function(a,b){return b.value-a.value});costRows.sort(function(a,b){return b.value-a.value});
+ return {families:rows,triggers:triggers,resources:resourceRows,costs:costRows,protective:rows.filter(function(x){return x.kind==='protective'}),answered:answered,total:60,episodes:S.episodes||{}};
 }
 function stateHtml(P){
  var d=stateData(P),max=d.leaders.length?Math.max.apply(null,d.leaders.map(function(x){return x.points||0})):1;
@@ -84,7 +85,7 @@ function routeHtml(P){
  var response=lead&&(lead.title||lead.id);
  var action=behavior|| (ld.inner?'Перед действием возникает препятствие: '+ld.inner:'В ответах пока нет одного явно выраженного способа действия');
  var gain=ld.after||ld.functions[0]||'';
- var cost=protective&&protective.name?('Повторение сигнала «'+protective.name+'» может забирать силы и сужать выбор.'): (ld.obstacle?'Движение может зависеть от того, изменятся ли обстоятельства.':'Если привычный способ включается автоматически, желание может оставаться на уровне намерения.');
+ var cost=im.costs&&im.costs[0]?im.costs[0].text:'';
  var nodes=[];
  if(signal)nodes.push(['СИТУАЦИЯ / СИГНАЛ',signal]);
  if(response)nodes.push(['ВНУТРЕННИЙ ОТКЛИК',response]);
@@ -113,10 +114,13 @@ var CHOICES=[
 function personalizedSamost(P){
  var ld=desireData(P),im=innerData(P),sd=stateData(P),lead=sd.leaders[0],tr=im.triggers[0],wish=ld.wish;
  var situation=tr&&tr.items[0]&&tr.items[0].text;
+ var behavior=ld.state.behavior;
  var want=wish?'<p class="personal-prompt"><b>Твое желание:</b> '+esc(gx(wish))+'</p>':'';
- var example=situation?'<p class="personal-prompt"><b>Ситуация, которая может тебя задевать:</b> '+esc(situation)+'</p>':'';
+ var example=situation?'<p class="personal-prompt"><b>Ситуация из твоих ответов:</b> '+esc(situation)+'</p>':'';
  var state=lead?'<p class="personal-prompt"><b>Фоновое состояние:</b> '+esc(gx(lead.title||lead.id))+'</p>':'';
- $('samostContext').innerHTML=want+example+state;
+ var response=behavior?'<p class="personal-prompt"><b>Привычный ответ на пути к желанию:</b> '+esc(gx(behavior))+'</p>':'';
+ var prompt=situation?'<p class="samost-question">В следующий раз попробуй разделить две вещи: что произошло на самом деле — и какой смысл ты сразу этому придал. Между ними может появиться пространство для твоего выбора.</p>':'';
+ $('samostContext').innerHTML=want+example+state+response+prompt;
 }
 function choicesHtml(){return CHOICES.map(function(x){return '<button type="button" class="choice'+(selected===x[0]?' selected':'')+'" data-choice="'+x[0]+'">'+esc(x[1])+'</button>'}).join('')}
 function renderChoices(){ $('switchChoices').innerHTML=choicesHtml();$('switchChoices').querySelectorAll('[data-choice]').forEach(function(b){b.onclick=function(){selected=b.dataset.choice;renderChoices()}})}
