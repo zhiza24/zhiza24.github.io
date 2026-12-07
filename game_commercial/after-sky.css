@@ -35,3 +35,21 @@ h3{font-size:26px;line-height:1.08;margin:0 0 8px}
 @media(min-width:700px){.journey{padding-top:28px}.scene{padding-top:64px}.primary{max-width:420px;margin-left:auto;margin-right:auto}.sigil{margin-top:10px}}
 @media(max-width:420px){.topline{font-size:8px}.scene{padding-top:38px}.data-card{padding:14px}.route-node{padding-left:52px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Сборка персональной карты: общий шрифт и ритм коммерческих экранов игры */
+h1,h2,h3,.quote,.rank b,.switch-steps b{font-family:'Cormorant Garamond',Georgia,serif}
+.data-card h3{font-size:clamp(25px,4vw,30px);line-height:1.08}
+.data-card p{font-size:14px;line-height:1.68}
+.signal{padding:11px 0;border-top:1px solid rgba(214,174,103,.17)}
+.signal:first-of-type{border-top:0}
+.signal>b{display:block;color:#f1d49d;font:600 21px 'Cormorant Garamond',Georgia,serif;margin-bottom:5px}
+.signal p{margin:5px 0}
+.formula-card{position:relative;overflow:hidden;padding:23px 20px;margin:18px 0 20px;border:1px solid rgba(234,194,119,.6);border-radius:19px;background:radial-gradient(ellipse at 50% 0,rgba(193,139,57,.2),transparent 72%),linear-gradient(145deg,rgba(61,43,23,.96),rgba(17,12,8,.98));box-shadow:0 0 40px rgba(193,139,57,.12)}
+.formula-card:before{content:"✦";position:absolute;right:14px;top:4px;color:rgba(241,212,157,.16);font-size:70px}
+.formula-card .meta{color:#d6ae6b;font-size:10px;letter-spacing:.16em}
+.formula-card p{position:relative;color:#f3e4c7;font:500 21px/1.48 'Cormorant Garamond',Georgia,serif;margin:13px 0}
+.formula-card small{display:block;color:#bba987;font:11px/1.55 Manrope,Arial,sans-serif}
+.route-map-inner{display:grid;gap:9px;margin:18px 0}
+.personal-prompt{padding:12px 13px;margin:9px 0;border-left:2px solid #c89a54;background:rgba(96,66,31,.18);color:#e8d6b4;font-size:13px;line-height:1.55}
+.samost-context{margin:14px 0}
+@media(max-width:420px){.formula-card{padding:19px 16px}.formula-card p{font-size:19px}}
