@@ -124,3 +124,36 @@ body.mtb{background:linear-gradient(180deg,#fbf6ec 0%,#f6eedf 100%);color:#2d214
 .mt-row{border-top-color:rgba(0,0,0,.06)}
 
 .mt-menu{grid-template-columns:repeat(4,1fr)}.mt-menu button{font-size:12px}
+
+/* «Для себя» — бонусная зона радости, отдельно от плана и счетчика шагов */
+.mt-joy{border-color:rgba(217,138,43,.55);background:linear-gradient(145deg,#fffaf0,#fff 72%);box-shadow:0 8px 24px rgba(120,80,30,.12)}
+.mt-joy-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mt-joy-head>div{min-width:0}
+.mt-joy-head .mt-k{margin:0 0 3px;font-size:10px;letter-spacing:.12em}
+.mt-joy-head h2{margin:0;color:#9b611c;font-size:23px}
+.mt-joy-count{flex:0 0 auto;padding:5px 9px;border:1px solid rgba(217,138,43,.35);border-radius:99px;color:#a86a20;font-size:11px}
+.mt-joy-prompt{margin:10px 0;padding:13px;border:1px solid rgba(217,138,43,.3);border-radius:14px;background:linear-gradient(135deg,#fff4d9,#fffaf0)}
+.mt-joy-prompt>small{display:block;margin-bottom:6px;color:#a86a20;font-size:11px;font-weight:700}
+.mt-joy-prompt>b{display:block;color:#3a2a19;font:700 16px/1.4 Georgia,serif}
+.mt-joy-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mt-joy-actions button,.mt-joy-own button{min-height:38px;padding:8px 13px;border:1px solid rgba(217,138,43,.4);border-radius:999px;background:#fff;color:#6b461b;font:700 12px Manrope,sans-serif}
+.mt-joy-actions button:first-child{background:linear-gradient(90deg,#f6c768,#d98a2b);border-color:transparent;color:#3a1d06}
+.mt-joy-list{margin-top:12px}
+.mt-joy-list>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(217,138,43,.15);font-size:13px;color:#3a2a19}
+.mt-joy-list>div button{flex:0 0 auto;border:1px solid rgba(217,138,43,.35);border-radius:99px;background:#fff8e9;color:#9b611c;padding:5px 9px;font-size:11px}
+.mt-joy-history,.mt-joy-own{margin-top:10px;padding-top:9px;border-top:1px solid rgba(217,138,43,.18)}
+.mt-joy-history summary,.mt-joy-own summary{cursor:pointer;color:#9b611c;font-size:12px;font-weight:700}
+.mt-joy-history p{margin:7px 0;color:#55432e;font-size:13px}
+.mt-joy-history small{color:#a86a20}
+.mt-joy-own input{display:block;width:100%;box-sizing:border-box;margin:9px 0;padding:10px 11px;border:1px solid rgba(217,138,43,.4);border-radius:9px;background:#fffaf1;color:#2d2140;font:14px Manrope,sans-serif}
+.mt-joy-own button{background:#fff4d9}
+.mt-joy-report{border-color:rgba(217,138,43,.45);background:linear-gradient(145deg,#fff8e9,#fff)}
+.mt-joy-report h2{color:#9b611c}
+.mt-joy-weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.mt-joy-weeks span{display:grid;gap:3px;padding:9px 4px;border-radius:10px;background:#fff4d9;text-align:center}
+.mt-joy-weeks b{color:#a86a20;font:700 20px Georgia,serif}
+.mt-joy-weeks small{color:#76624b;font-size:10px}
+.mt-joy-week{margin:4px 0 12px!important;color:#9b611c!important;font-size:12px!important}
+.mt-future-note{color:#9a805d!important;font-size:12px!important;font-weight:500!important}
+.mt-sq{position:relative}
+.mt-joy-mark{position:absolute;right:5px;bottom:2px;color:#b86e12;font-size:10px;font-style:normal}
