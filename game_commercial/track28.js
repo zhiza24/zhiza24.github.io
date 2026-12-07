@@ -298,7 +298,7 @@ function dirs(T){return ((T&&T.directions)||[]).map(function(d){if(typeof d==='s
 
 function dayFilled(T,n){
   var d=dayRec(T,n);
-  if(d.hintSeen||d.wishMark||d.note||d.res||(d.selfMoments||[]).length)return true;
+  if(d.hintSeen||d.wishMark||d.note||d.res)return true;
   if((d.signs||[]).length||(d.grat||[]).length||(d.choose||[]).length||(d.brakeWords||[]).length||(d.betrayMarks||[]).length)return true;
   if((d.dirState||[]).some(function(s){return s==='done'||s==='do'}))return true;
   if((d.dirMarks||[]).some(function(s){return !!s}))return true;
@@ -327,10 +327,11 @@ function growthHtml(T){
 }
 
 function cellMark(T,n){
-  var d=dayRec(T,n);
-  if((d.signs||[]).length)return '<i class="star"></i>';
-  if(dayFilled(T,n))return '<i class="dot"></i>';
-  return '';
+  var d=dayRec(T,n),marks='';
+  if((d.signs||[]).length)marks+='<i class="star"></i>';
+  if(dayFilled(T,n))marks+='<i class="dot"></i>';
+  if((d.selfMoments||[]).length)marks+='<i class="joy-dot" aria-label="Есть приятные моменты">♥</i>';
+  return marks;
 }
 
 function weekPlan(T,w){
@@ -1234,7 +1235,7 @@ function viewReview(P,T){
   if(d.wishMark==='better'||(d.dirMarks||[]).indexOf('better')>=0)lines.push('Есть отметка «стало лучше».');
   if((d.brakeWords||[]).length)lines.push(gx('{Поймал|Поймала} слово-тормоз и {увидел|увидела} мягкую замену.'));
   var joy=(d.selfMoments||[]).filter(function(x){return x&&x.text;});
-   if(joy.length)lines.push('И сегодня ты сделал(а) для себя: '+joy.map(function(x){return '«'+x.text+'»'}).join(', ')+'. Замечай это хорошее.');
+   if(joy.length)lines.push('И в этот день ты сделал(а) для себя: '+joy.map(function(x){return '«'+x.text+'»'}).join(', ')+'. Замечай это хорошее.');
    else lines.push(gx('{Ты классный|Ты классная}. Не забывай и о себе: порадуй себя чем-нибудь приятным, даже совсем небольшим. В твоем мире есть место для тебя и всего хорошего.'));
    var RV={done:'Шаг дня сделан.',part:'Шаг сделан частично. Это тоже движение.',min:'Ты выбрал(а) минимальную версию. Так система остается гибкой в трудные дни.',other:'Ты выбрал(а) другой шаг. Он тоже засчитан.',fail:'Сегодня не получилось. Ничего не обнуляется: завтра игра предложит шаг полегче.'};
   if(d.res&&RV[d.res.v])lines.unshift(gx(RV[d.res.v]));
