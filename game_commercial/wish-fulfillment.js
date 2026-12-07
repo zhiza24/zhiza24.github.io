@@ -60,7 +60,7 @@ function renderLetter(){
 }
 $('wishText').textContent=wish;$('meaning').value=F.meaning||'';$('sign').value=F.sign||'';$('nextStep').value=F.nextStep||'';
  $('resourceState').value=resourceChoice();
- if(P.gender==='f'){$('resourceState').querySelector('option[value="P5"]').textContent='Я ценна просто так'}
+ $('resourceState').querySelector('option[value="P5"]').textContent=P.gender==='f'?'Я ценна просто так':'Я ценен просто так'
  setResourcePrompt();$('resourceState').onchange=setResourcePrompt;
 function openMessage(){
  P=read();P.wishMod=P.wishMod||{};P.wishMod.fulfillment=P.wishMod.fulfillment||{};
