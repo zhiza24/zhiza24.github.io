@@ -60,10 +60,10 @@ function diaryEntry(P,states,draft){
     if(pair[1])answers.push(tx(s.title)+' · '+pair[0]+': '+pair[1]);
   });
  });
- var lead=states.length===3?'Исследованы три наиболее выраженных защитных фоновых состояния по твоим ответам.':states.length?'По имеющимся ответам удалось выделить '+states.length+' состояния. Третье не добавляли искусственно.':'В исследовании пока недостаточно данных, чтобы выделить ведущие состояния.';
+ var lead=states.length===3?'Исследованы три наиболее выраженных защитных фоновых состояния по твоим ответам.':states.length?'По имеющимся ответам выделено состояний: '+states.length+'. Недостающие состояния не добавляли искусственно.':'В исследовании пока недостаточно данных, чтобы выделить ведущие состояния.';
  return {
   id:'three_mirrors',step:'slot.html?id=three_mirrors',title:'Три зеркала',passed:'Три зеркала',
-  lead:lead,strong:'Ты рассмотрел(а), как знакомые реакции проявляются в жизни и какие правила могут за ними стоять.',
+  lead:lead,strong:'В трех разборах собраны твои наблюдения о знакомых реакциях и правилах, которые могут за ними стоять.',
   insight:'Это не ярлыки и не окончательные выводы. Важны твои примеры, контрпримеры и собственные формулировки.',
   insightMore:parts.join(''),answers:answers,at:Date.now()
  };
@@ -94,7 +94,7 @@ function mount(box){
   var s=current(),a=draft.byState[s.id]||blankAnswers(),index=draft.activeIndex;
   var tabs=states.map(function(x,i){return '<button type="button" class="tm-tab '+(i===index?'active':'')+'" data-index="'+i+'">'+(i+1)+' · Зеркало<small>'+esc(tx(x.title))+'</small></button>'}).join('');
   var examples=s.manifestations.slice(0,3);
-  var html='<div class="tm"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">Три состояния, которые чаще других проявились в твоих ответах. Посмотри на каждое без попытки спорить с собой или немедленно его изменить.</p>'+
+  var html='<div class="tm"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Три состояния, которые чаще других проявились в твоих ответах.':'В ответах выделились '+count+' состояния. Не будем додумывать недостающие.')+' Посмотри на каждое без попытки спорить с собой или немедленно его изменить.</p>'+
    '<div class="tm-note">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+
    '<div class="tm-tabs">'+tabs+'</div><div class="tm-panel"><div class="tm-k">Зеркало '+(index+1)+' из '+count+'</div><h2 class="tm-state-title">'+esc(tx(s.title))+'</h2><p class="tm-state-summary">'+esc(tx(s.summary))+'</p>'+
    '<div class="tm-meter"><i style="width:'+Math.round((index+1)/count*100)+'%"></i></div>'+
@@ -112,7 +112,7 @@ function mount(box){
    field('Мой более точный взгляд','alternative','Можно написать свою версию или пока оставить вопрос открытым.',['Это первая мысль, а не доказанный факт.','Даже если часть этого верна, она не описывает всю ситуацию.','Мне пока не хватает данных, чтобы сделать вывод.'])+
    '</section><div class="tm-save">Ответы сохраняются автоматически</div><div class="tm-actions">'+
    '<button type="button" id="tm-prev" '+(index===0?'disabled':'')+'>Назад</button>'+
-   '<button type="button" class="primary" id="tm-next">'+(index===count-1?'Посмотреть все три зеркала':'Следующее зеркало')+'</button></div></div>'+
+   '<button type="button" class="primary" id="tm-next">'+(index===count-1?(count===3?'Посмотреть все три зеркала':'Посмотреть итог'):'Следующее зеркало')+'</button></div></div>'+
    '<p class="tm-footer">Можно вернуться к любому зеркалу и изменить ответы. Пропущенный вопрос не нужно заполнять ради завершения.</p></div>';
   box.innerHTML=html;bind();
  }
@@ -140,7 +140,7 @@ function mount(box){
   box.querySelector('#tm-no-data').onclick=function(){finishAndAdvance(true)};
  }
  function renderSummary(){
-  var html='<div class="tm"><span class="tag">Точка А · Итог</span><h1>Что показали три зеркала</h1><p class="tm-lead">Ты можешь вернуться к любому состоянию, дополнить ответы или оставить часть вопросов открытыми.</p>';
+  var html='<div class="tm"><span class="tag">Точка А · Итог</span><h1>Что показали зеркала</h1><p class="tm-lead">Ты можешь вернуться к любому состоянию, дополнить ответы или оставить часть вопросов открытыми.</p>';
   states.forEach(function(s,i){var a=draft.byState[s.id]||blankAnswers();
    html+='<section class="tm-final"><h2>'+(i+1)+'. '+esc(tx(s.title))+'</h2>'+
     '<p><b>Пример:</b> '+esc(a.example||'Вопрос оставлен открытым')+'</p>'+
@@ -149,7 +149,7 @@ function mount(box){
     '<p><b>Более точный взгляд:</b> '+esc(a.alternative||'Вопрос оставлен открытым')+'</p>'+
     '<button type="button" data-edit="'+i+'">Вернуться к этому зеркалу</button></section>';
   });
-  html+='<div class="tm-note">В дневнике сохранится полный разбор: твои примеры, исходные правила, факты, исключения и новые формулировки. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Следующий этап маршрута — карта исходного положения. После нее ты перейдешь к «Небу желаний».</p></div>';
+  html+='<div class="tm-note">В дневнике сохранится полный разбор: твои примеры, исходные правила, факты, исключения и новые формулировки. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Дальше по маршруту — карта исходного положения, затем вход в Точку Б и «Небо желаний».</p></div>';
   box.innerHTML=html;
   box.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){draft.activeIndex=+b.dataset.edit;persist();render()}});
   box.querySelector('#tm-finish').onclick=function(){finishAndAdvance(false)};
