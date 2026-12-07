@@ -298,7 +298,7 @@ function dirs(T){return ((T&&T.directions)||[]).map(function(d){if(typeof d==='s
 
 function dayFilled(T,n){
   var d=dayRec(T,n);
-  if(d.hintSeen||d.wishMark||d.note||d.res)return true;
+  if(d.hintSeen||d.wishMark||d.note||d.res||(d.selfMoments||[]).length)return true;
   if((d.signs||[]).length||(d.grat||[]).length||(d.choose||[]).length||(d.brakeWords||[]).length||(d.betrayMarks||[]).length)return true;
   if((d.dirState||[]).some(function(s){return s==='done'||s==='do'}))return true;
   if((d.dirMarks||[]).some(function(s){return !!s}))return true;
@@ -604,7 +604,7 @@ function bwHint(P,n){
 function viewDay(P,T){
   var today=todayNum(T), n=+T.openDay||today; if(n<1||n>28)n=today;
   var per=window.GReactor&&GReactor.periodOf?GReactor.periodOf(n):null;
-  var h='<div class="t28 tday"><div class="tday-head"><button type="button" class="tday-arr" data-act="dnav" data-d="-1"'+(n<=1?' disabled':'')+' aria-label="Предыдущий день">‹</button><div class="tday-mid"><p class="dk">'+(n===today?'Сегодня · ':'')+'день '+n+' из 28</p><h1>'+esc(per?per.t:'Мой день')+'</h1></div><button type="button" class="tday-arr" data-act="dnav" data-d="1"'+(n>=today?' disabled':'')+' aria-label="Следующий день">›</button></div>';
+  var h='<div class="t28 tday"><div class="tday-head"><button type="button" class="tday-arr" data-act="dnav" data-d="-1"'+(n<=1?' disabled':'')+' aria-label="Предыдущий день">‹</button><div class="tday-mid"><p class="dk">'+(n===today?'Сегодня · ':'')+'день '+n+' из 28</p><h1>'+esc(per?per.t:'Мой день')+'</h1></div><button type="button" class="tday-arr" data-act="dnav" data-d="1"'+(n>=28?' disabled':'')+' aria-label="Следующий день">›</button></div>';
   var M=T.mid||{};
   if(today>=28&&!(T.finale&&T.finale.done))h+='<div class="tcard tmile"><b>28 дней пройдены</b><p>'+esc(gx('Ты {дошел|дошла} до конца цикла. Осталось подвести итог и увидеть, что изменилось.'))+'</p><button type="button" class="tbtn" data-act="finale">Перейти к финалу</button></div>';
   else if(today>=21&&!(M.ok||M.ch||M.fix))h+='<div class="tcard tmile"><b>Сверка 21 дня</b><p>Три недели позади. Короткая сверка поможет пройти последнюю неделю точнее.</p><button type="button" class="tbtn" data-act="monthg">Открыть сверку</button></div>';
@@ -774,11 +774,76 @@ function markBtns(cur,attr){
   }).join('')+'</div>';
 }
 
+
+/* «Для себя»: небольшие радости, которые человек сам создает и замечает. */
+var SELF_JOY_IDEAS=[
+ {text:'Выпить любимый кофе или чай без спешки',group:'Удовольствие'},
+ {text:'Выйти на воздух и немного прогуляться',group:'Забота о себе'},
+ {text:'Послушать любимую музыку, ни на что не отвлекаясь',group:'Удовольствие'},
+ {text:'Купить себе цветы или поставить дома что-то красивое',group:'Красота'},
+ {text:'Приготовить себе что-нибудь вкусное',group:'Забота о себе'},
+ {text:'Почитать несколько страниц просто для удовольствия',group:'Интерес'},
+ {text:'Принять душ или ванну и не торопиться',group:'Забота о себе'},
+ {text:'Надеть то, в чем себе нравишься',group:'Самовыражение'},
+ {text:'Побыть немного в тишине, без телефона',group:'Отдых'},
+ {text:'Написать или позвонить человеку, с которым приятно общаться',group:'Близость'},
+ {text:'Провести несколько минут на солнце или у окна',group:'Красота'},
+ {text:'Сделать для себя то небольшое дело, которое давно хотелось',group:'Свое желание'},
+ {text:'Разрешить себе короткий отдых без чувства вины',group:'Отдых'},
+ {text:'Порадовать себя любимой небольшой мелочью',group:'Удовольствие'},
+ {text:'Потанцевать или немного подвигаться под любимую музыку',group:'Игра'},
+ {text:'Сделать уголок вокруг себя чуть уютнее',group:'Пространство'},
+ {text:'Запланировать маленькое приятное событие',group:'Предвкушение'},
+ {text:'Сказать себе что-нибудь доброе и поддерживающее',group:'Отношение к себе'}
+];
+function selfJoyRecords(d){if(!Array.isArray(d.selfMoments))d.selfMoments=[];return d.selfMoments}
+function selfJoyIdea(T,n){
+ var ix=(T.selfJoyIdea&&T.selfJoyIdea[n]!=null)?+T.selfJoyIdea[n]:((n*3)%SELF_JOY_IDEAS.length);
+ return SELF_JOY_IDEAS[((ix%SELF_JOY_IDEAS.length)+SELF_JOY_IDEAS.length)%SELF_JOY_IDEAS.length];
+}
+function selfJoyCard(T,n,d){
+ var rows=selfJoyRecords(d),idea=selfJoyIdea(T,n);
+ var h='<section class="rx-joy-card"><div class="rx-joy-head"><div><span class="rx-joy-kicker">НЕБОЛЬШОЙ БОНУС ДЛЯ ТЕБЯ</span><b>Для себя ✨</b></div><span class="rx-joy-count">'+rows.length+' '+(rows.length===1?'момент':rows.length>=2&&rows.length<=4?'момента':'моментов')+'</span></div>';
+ h+='<p class="rx-joy-intro">Не за заслуги и не после всех дел. Просто потому, что ты тоже важная часть своего мира.</p>';
+ h+='<div class="rx-joy-prompt"><small>Идея на сегодня · '+esc(idea.group)+'</small><b>'+esc(idea.text)+'</b><div class="rx-joy-actions"><button type="button" class="rx-joy-done" data-act="joy-done">Я это сделал(а)</button><button type="button" class="rx-joy-next" data-act="joy-next">Другая идея</button></div></div>';
+ h+='<details class="rx-joy-own"><summary>Записать свой приятный момент</summary><input type="text" maxlength="180" data-act="joy-text" placeholder="Что ты сделал(а) приятного или что сегодня порадовало?"><button type="button" class="quiet-btn" data-act="joy-add">Сохранить момент</button></details>';
+ if(rows.length){
+  h+='<details class="rx-joy-history"><summary>Мои моменты сегодня · '+rows.length+'</summary><div class="rx-joy-list">'+rows.slice().reverse().map(function(x){return '<div><span>'+new Date(x.at||Date.now()).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</span><b>'+esc(x.text)+'</b><button type="button" aria-label="Удалить запись" data-act="joy-delete" data-id="'+esc(x.id)+'">×</button></div>'}).join('')+'</div></details>';
+ }
+ h+='</section>';return h;
+}
+function selfJoyStats(T,from,to){
+ var total=0,days=0,groups={},byWeek=[0,0,0,0];
+ for(var n=from||1;n<=(to||28);n++){
+  var d=(T.days||{})[String(n)]||{},a=Array.isArray(d.selfMoments)?d.selfMoments:[];
+  if(a.length)days++;
+  a.forEach(function(x){total++;groups[x.group||'Свои моменты']=(groups[x.group||'Свои моменты']||0)+1;byWeek[Math.floor((n-1)/7)]=(byWeek[Math.floor((n-1)/7)]||0)+1});
+ }
+ return {total:total,days:days,groups:groups,byWeek:byWeek};
+}
+function selfJoyWeeklyLine(T,from,to){
+ var st=selfJoyStats(T,from,to);
+ return '<section class="rx-joy-summary"><b>Моменты для себя</b><p>'+(st.total?'На этой неделе ты сохранил(а) '+st.total+' '+(st.total===1?'приятный момент':st.total>=2&&st.total<=4?'приятных момента':'приятных моментов')+' в '+st.days+' '+(st.days===1?'день':st.days>=2&&st.days<=4?'дня':'дней')+'.':'Здесь можно собирать маленькие приятные моменты. Они не являются обязательным планом.')+'</p></section>';
+}
+function selfJoyCycleReport(T){
+ var st=selfJoyStats(T,1,28),h='<section class="rx-joy-summary rx-joy-cycle"><span class="rx-joy-kicker">ТВОЕ ХОРОШЕЕ ЗА ЦИКЛ</span><h2>Для себя</h2>';
+ if(!st.total)h+='<p>В этом цикле ты пока не сохранял(а) такие моменты. Это не пропуск и не долг. В любой день можно начать замечать и создавать приятное для себя.</p>';
+ else{
+  h+='<p>За цикл ты сохранил(а) <b>'+st.total+'</b> '+(st.total===1?'приятный момент':st.total>=2&&st.total<=4?'приятных момента':'приятных моментов')+' в <b>'+st.days+'</b> '+(st.days===1?'день':st.days>=2&&st.days<=4?'дня':'дней')+'. Это твоя личная коллекция хорошего — не рейтинг и не норматив.</p>';
+  var top=Object.keys(st.groups).sort(function(a,b){return st.groups[b]-st.groups[a]}).slice(0,4);
+  if(top.length)h+='<p class="rx-joy-tags">'+top.map(function(k){return '<span>'+esc(k)+' · '+st.groups[k]+'</span>'}).join('')+'</p>';
+ }
+ h+='<div class="rx-joy-weeks">'+st.byWeek.map(function(v,i){return '<span><b>'+v+'</b><small>Неделя '+(i+1)+'</small></span>'}).join('')+'</div>';
+ h+='<p class="rx-joy-note">Ты не только выполняешь дела. Ты можешь сам(а) создавать в своей жизни то, что радует.</p></section>';
+ return h;
+}
+
 function dayPanel(P,T,n){
   var d=dayRec(T,n), today=todayNum(T);
   var html='<div class="day-card" data-day="'+n+'">';
   html+=stepCard(P,T,n);
   if(window.GReactor){var stx=T.strategy&&window.GStrategy?GStrategy.adapt(T,n):null;html+=GReactor.goalToday(P,T,n,stx?stx.dir:-1)}
+  html+=selfJoyCard(T,n,d);
 
   if(!T.strategy){
   html+='<div class="row-line">';
@@ -1001,7 +1066,7 @@ function viewWeek(P,T){
   T.rewards=T.rewards||{};
   var html='<div class="t28"><p class="dk">Дни '+a+'–'+b+'</p><h1>Неделя '+week+'</h1>'+
     (T.strategy?weekStrat(T,w):numsHtml(N))+
-    svgChart(T,a,b,T.hiddenMet||{},'');
+    svgChart(T,a,b,T.hiddenMet||{},'')+selfJoyWeeklyLine(T,a,b);
   if(!T.strategy){html+='<div class="row-line"><b>План недели</b><div class="plan">';
   for(var i=0;i<3;i++){
     html+='<div class="it"><input type="checkbox" data-act="plan-done" data-i="'+i+'" '+(plan.done[i]?'checked':'')+'><input type="text" data-act="plan-text" data-i="'+i+'" maxlength="160" placeholder="'+(i<2?'ключевое действие':'еще одно, если нужно')+'" value="'+esc(plan.actions[i]||'')+'"></div>';
@@ -1057,14 +1122,15 @@ function viewResults(P,T){
       var date=a.archivedAt||a.cycleEndedAt||a.start||Date.now(),filled=0,events=0;
       for(var d=1;d<=28;d++){
         var rec=(a.days||{})[String(d)]||{},dayEvents=(a.events24||{})[d]||[],dayPoints=(a.checkpoints24||{})[d]||[];
-        if(rec.note||rec.res||rec.wishMark||(rec.signs||[]).length||(rec.grat||[]).length||(rec.choose||[]).length||Object.keys(rec.sliders||{}).length||Object.keys(rec.journal||{}).length||Object.keys(rec.hours||{}).length||dayEvents.length||dayPoints.length)filled++;
+        if(rec.note||rec.res||rec.wishMark||(rec.selfMoments||[]).length||(rec.signs||[]).length||(rec.grat||[]).length||(rec.choose||[]).length||Object.keys(rec.sliders||{}).length||Object.keys(rec.journal||{}).length||Object.keys(rec.hours||{}).length||dayEvents.length||dayPoints.length)filled++;
       }
       Object.keys(a.events24||{}).forEach(function(k){events+=(a.events24[k]||[]).length});
       return '<div class="archive-cycle"><b>Цикл '+(a.cycle||i+1)+'</b><span>'+new Date(date).toLocaleDateString('ru-RU')+' · дней с записями: '+filled+'/28 · событий: '+events+'</span><button type="button" class="quiet-btn" data-act="archive-open" data-i="'+i+'">Открыть дневник цикла</button>'+(a.mirror&&a.mirror.phase==='report'?'<button type="button" class="quiet-btn" data-act="mirror-archive" data-i="'+i+'">Открыть отчет Зеркала</button>':'')+'</div>';
     }).join('');
     html+='</section>';
   }
-  if(window.GReactor)html+=GReactor.stateReport(T,today);else html+=svgChart(T,1,28,T.hiddenMet||{},'');html+=recipeOf(T);
+  if(window.GReactor)html+=GReactor.stateReport(T,today);else html+=svgChart(T,1,28,T.hiddenMet||{},'');
+  html+=selfJoyCycleReport(T);html+=recipeOf(T);
   var rew=[7,14,21,28].filter(function(d){return T.rewards[d]}).map(function(d){return '<p>День '+d+': '+esc(T.rewards[d])+'</p>'}).join('');
   html+='<div class="row-line"><b>Награда за цикл</b><input type="text" data-act="reward" data-d="28" maxlength="160" placeholder="награда себе за 28 дней" value="'+esc(T.rewards[28]||'')+'">'+rew+'</div>';
   if(today>=21){var M=T.mid||{};html+='<div class="card"><b>Сверка 21 дня</b><p class="mute">Три недели позади. Короткая сверка поможет пройти последнюю неделю точнее.</p>'+
@@ -1083,10 +1149,11 @@ function viewArchive(P,T){
   if(A.directions&&A.directions.length)html+='<section class="row-line"><b>Направления цикла</b>'+A.directions.map(function(x){return '<p>'+esc(typeof x==='string'?x:(x.text||x.t||x.name||''))+'</p>'}).join('')+'</section>';
   for(var n=1;n<=28;n++){
     var d=(A.days||{})[String(n)]||{},evs=(A.events24||{})[n]||[],cps=(A.checkpoints24||{})[n]||[],proofs=(A.proofs||[]).filter(function(x){return +x.day===n});
-    var has=!!(d.note||d.res||d.wishMark||(d.signs||[]).length||(d.grat||[]).length||(d.choose||[]).length||Object.keys(d.sliders||{}).length||Object.keys(d.journal||{}).length||evs.length||cps.length||proofs.length);
+    var has=!!(d.note||d.res||d.wishMark||(d.selfMoments||[]).length||(d.signs||[]).length||(d.grat||[]).length||(d.choose||[]).length||Object.keys(d.sliders||{}).length||Object.keys(d.journal||{}).length||evs.length||cps.length||proofs.length);
     if(!has)continue;
     html+='<section class="row-line diary-day"><b>День '+n+'</b>';
     if(d.note)html+='<p>'+esc(d.note)+'</p>';
+     if((d.selfMoments||[]).length)html+='<div class="rx-archive-joy"><b>Для себя</b>'+d.selfMoments.map(function(x){return '<p>'+esc(x.text||'')+'</p>'}).join('')+'</div>';
     if(d.custom)html+='<p><b>Своя запись</b> · '+esc(d.custom)+'</p>';
     if(d.res&&(d.res.saw||d.res.proof))html+='<p>'+esc(d.res.saw||'')+' '+esc(d.res.proof||'')+'</p>';
     if(Object.keys(d.sliders||{}).length)html+='<div><b>Отметки состояния</b>'+Object.keys(d.sliders).map(function(k){return '<p>'+esc(k)+': '+esc(d.sliders[k])+'</p>'}).join('')+'</div>';
@@ -1166,13 +1233,16 @@ function viewReview(P,T){
   if(done)lines.push('Маленький шаг выполнен'+(done>1?': '+done+'.':'.'));
   if(d.wishMark==='better'||(d.dirMarks||[]).indexOf('better')>=0)lines.push('Есть отметка «стало лучше».');
   if((d.brakeWords||[]).length)lines.push(gx('{Поймал|Поймала} слово-тормоз и {увидел|увидела} мягкую замену.'));
-  var RV={done:'Шаг дня сделан.',part:'Шаг сделан частично. Это тоже движение.',min:'Ты выбрал(а) минимальную версию. Так система остается гибкой в трудные дни.',other:'Ты выбрал(а) другой шаг. Он тоже засчитан.',fail:'Сегодня не получилось. Ничего не обнуляется: завтра игра предложит шаг полегче.'};
+  var joy=(d.selfMoments||[]).filter(function(x){return x&&x.text;});
+   if(joy.length)lines.push('И сегодня ты сделал(а) для себя: '+joy.map(function(x){return '«'+x.text+'»'}).join(', ')+'. Замечай это хорошее.');
+   else lines.push(gx('{Ты классный|Ты классная}. Не забывай и о себе: порадуй себя чем-нибудь приятным, даже совсем небольшим. В твоем мире есть место для тебя и всего хорошего.'));
+   var RV={done:'Шаг дня сделан.',part:'Шаг сделан частично. Это тоже движение.',min:'Ты выбрал(а) минимальную версию. Так система остается гибкой в трудные дни.',other:'Ты выбрал(а) другой шаг. Он тоже засчитан.',fail:'Сегодня не получилось. Ничего не обнуляется: завтра игра предложит шаг полегче.'};
   if(d.res&&RV[d.res.v])lines.unshift(gx(RV[d.res.v]));
   if(T.strategy&&n<28){var nx=GStrategy.adapt(T,n+1);if(nx)lines.push('Завтра: '+nx.m)}
   if(!lines.length)lines.push('День можно дозаполнить позже. Без штрафа.');
   return '<div class="t28 review"><p class="dk">День '+n+'</p><h1>Короткий разбор</h1>'+
     lines.map(function(s){return '<p>'+esc(s)+'</p>'}).join('')+
-    '<button class="go" type="button" data-act="back">К сетке</button></div>';
+    '<button class="quiet-btn" type="button" data-act="open" data-n="'+n+'">Вернуться к дню</button><button class="go" type="button" data-act="back">К сетке</button></div>';
 }
 
 function maybeBonus(d,T){
@@ -1202,6 +1272,10 @@ function bind(){
     if(act.indexOf('rx-')===0&&window.GReactor&&GReactor.click(act,b,P,T,n))return;
     if(act==='learn-open'){if(window.GLearning)GLearning.openModal(b.getAttribute('data-id'));return}
     if(act==='archive-open'){T.archiveIndex=+b.getAttribute('data-i');save(P);render();return}
+     if(act==='joy-next'){T.selfJoyIdea=T.selfJoyIdea||{};T.selfJoyIdea[n]=((T.selfJoyIdea[n]==null?((n*3)%SELF_JOY_IDEAS.length):+T.selfJoyIdea[n])+1)%SELF_JOY_IDEAS.length;save(P);render();return}
+     if(act==='joy-done'){var ji=selfJoyIdea(T,n);selfJoyRecords(d).push({id:uid(),text:ji.text,group:ji.group,kind:'made',at:Date.now()});T.selfJoyIdea=T.selfJoyIdea||{};T.selfJoyIdea[n]=((T.selfJoyIdea[n]==null?((n*3)%SELF_JOY_IDEAS.length):+T.selfJoyIdea[n])+1)%SELF_JOY_IDEAS.length;save(P);render();return}
+     if(act==='joy-add'){var joyInput=host.querySelector('[data-act="joy-text"]'),jt=String(joyInput&&joyInput.value||'').trim();if(!jt)return;selfJoyRecords(d).push({id:uid(),text:jt,group:'Свое',kind:'own',at:Date.now()});save(P);render();return}
+     if(act==='joy-delete'){var jid=b.getAttribute('data-id');d.selfMoments=selfJoyRecords(d).filter(function(x){return x.id!==jid});save(P);render();return}
     if(act==='archive-close'){delete T.archiveIndex;save(P);render();return}
     if(act==='tab'){
       var tb=b.getAttribute('data-t');
@@ -1213,7 +1287,7 @@ function bind(){
     }
     if(act==='sheet-close'){var shc=host.querySelector('.tsheet');if(shc)shc.hidden=true;return}
     if(act==='self-voice'){var shv=host.querySelector('.tsheet');if(shv)shv.hidden=true;if(window.GSelf)GSelf.voice('tracker',{everyTime:true,delay:0});return}
-    if(act==='dnav'){var nd=(+T.openDay||todayNum(T))+(+b.getAttribute('data-d'));T.openDay=Math.max(1,Math.min(todayNum(T),nd));T.space='day';T.view='day';save(P);render();try{window.scrollTo(0,0)}catch(e){}return}
+    if(act==='dnav'){var nd=(+T.openDay||todayNum(T))+(+b.getAttribute('data-d'));T.openDay=Math.max(1,Math.min(28,nd));T.space='day';T.view='day';save(P);render();try{window.scrollTo(0,0)}catch(e){}return}
     if(act==='ws-pick'){var wk=b.getAttribute('data-k'),wv=b.getAttribute('data-v');wsD.saved='';if(wk==='strategy'&&wsD.strategy!==wv){wsD={strategy:wv}}else wsD[wk]=wsD[wk]===wv?null:wv;render();return}
     if(act==='ws-save'&&window.GWorkshop){if(!wsD.strategy)return;var wid=null;try{if(window.GGoalPath&&GGoalPath.goalId&&(T.directions||[])[0])wid=GGoalPath.goalId(T.directions[0],0)}catch(e){}var wr=GWorkshop.addEntry(P,wsD,{day:todayNum(T),cycle:T.cycle||1,goalId:wid});if(!wr.ok)return;save(P);var wexp=wr.entry.experiment&&wr.entry.experiment!=='none'?GWorkshop.label(GWorkshop.options(wr.entry.strategy).experiments,wr.entry.experiment):'';wsD={saved:wexp?gx('Сохранено. Эксперимент на неделю: '+wexp.toLowerCase()+'.'):'Сохранено.'};render();try{window.scrollTo(0,0)}catch(e){}return}
     if(act==='ws-review'&&window.GWorkshop){if((GWorkshop.reviewExperiment(P,b.getAttribute('data-id'),b.getAttribute('data-v')))){save(P);wsD={saved:'Спасибо, отметка сохранена.'}}render();return}
