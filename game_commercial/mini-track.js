@@ -7,12 +7,13 @@ function fem(){try{return window.GGender&&GGender()==='f'}catch(e){return false}
 function gx(s){var f=fem();return String(s).replace(/\{([^|}]*)\|([^}]*)\}/g,function(_,m,w){return f?w:m})}
 function load(){try{return window.GPro?GPro.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')}catch(e){return {}}}
 function save(){try{if(window.GPro)GPro.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}catch(e){}}
-var P=load(); if(/[?&]new=1/.test(location.search)){P.mt={};if(P.tracker)delete P.tracker.finale;history.replaceState(null,'',location.pathname+location.search.replace(/[?&]new=1/,'').replace(/^&/,'?'))} P.mt=P.mt||{}; var M=P.mt; M.marks=M.marks||{}; M.mood=M.mood||{}; M.grat=M.grat||{}; M.final=M.final||{};
+var P=load(); if(/[?&]new=1/.test(location.search)){P.mt={};if(P.tracker)delete P.tracker.finale;history.replaceState(null,'',location.pathname+location.search.replace(/[?&]new=1/,'').replace(/^&/,'?'))} P.mt=P.mt||{}; var M=P.mt; M.marks=M.marks||{}; M.mood=M.mood||{}; M.grat=M.grat||{}; M.final=M.final||{}; M.selfMoments=M.selfMoments||{}; M.selfPlans=M.selfPlans||{}; M.joyIdea=M.joyIdea||{};
 
 var OLD=['Один маленький шаг на 15 минут','Узнать одну полезную вещь по теме','Написать или позвонить одному человеку','Убрать одно препятствие на пути','Подготовить что-то одно к следующему шагу','5 минут представить, что это уже есть'];
 var STEPS=['Сделать один маленький шаг к желанию','Узнать одну полезную вещь по теме','Написать или позвонить нужному человеку','Убрать одно препятствие на пути','Подготовить что-то к следующему шагу','Побыть несколько минут в состоянии, будто желание уже исполнилось'];
 (M.items||[]).forEach(function(it){var k=OLD.indexOf(it.step);if(k>=0)it.step=STEPS[k]});
 var HAB=['Стакан воды после пробуждения','Зарядка 10 минут','Прогулка 20 минут','Первый час после пробуждения без телефона','Чтение 10 страниц','Тишина или медитация 5 минут','Три благодарности за день','Ложиться спать в одно и то же время'];
+var JOY=[['Выпить любимый кофе или чай без спешки','Удовольствие'],['Выйти на воздух и немного прогуляться','Забота о себе'],['Послушать любимую музыку, ни на что не отвлекаясь','Удовольствие'],['Купить себе цветы или поставить дома что-то красивое','Красота'],['Приготовить себе что-нибудь вкусное','Забота о себе'],['Почитать несколько страниц просто для удовольствия','Интерес'],['Принять душ или ванну и не торопиться','Забота о себе'],['Надеть то, в чем себе нравишься','Самовыражение'],['Побыть немного в тишине, без телефона','Отдых'],['Позвонить человеку, с которым приятно общаться','Близость'],['Провести несколько минут на солнце или у окна','Красота'],['Сделать для себя то небольшое дело, которое давно хотелось','Свое желание'],['Разрешить себе короткий отдых без чувства вины','Отдых'],['Порадовать себя любимой небольшой мелочью','Удовольствие'],['Потанцевать под любимую музыку','Игра'],['Сделать уголок вокруг себя чуть уютнее','Пространство'],['Запланировать маленькое приятное событие','Предвкушение'],['Сказать себе что-нибудь доброе и поддерживающее','Отношение к себе']];
 var WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 function wdOf(d){return (new Date(M.start+(d-1)*DAY).getDay()+6)%7}
 function on(it,d){return !it.days||!it.days.length||it.days.indexOf(wdOf(d))>=0}
@@ -36,6 +37,20 @@ function items(){return (M.items||[]).slice().sort(function(a,b){return (a.hour<
 function mk(d){return M.marks['d'+d]||(M.marks['d'+d]={})}
 function doneIn(d){var m=M.marks['d'+d]||{},n=0;(M.items||[]).forEach(function(it){if(m[it.id]===1)n++});return n}
 function points(){var n=0;for(var d=1;d<=LEN;d++)n+=doneIn(d);return n}
+function joyRows(d){return M.selfMoments['d'+d]||(M.selfMoments['d'+d]=[])}
+function joyPlans(d){return M.selfPlans['d'+d]||(M.selfPlans['d'+d]=[])}
+function joyCurrent(d){var i=M.joyIdea['d'+d];if(i==null)i=(d*3)%JOY.length;return JOY[((+i%JOY.length)+JOY.length)%JOY.length]}
+function joyStats(a,b){var total=0,days=0,byWeek=[0,0,0,0],rows=[];for(var d=a;d<=b;d++){var r=M.selfMoments['d'+d]||[];if(r.length)days++;r.forEach(function(x){total++;byWeek[Math.floor((d-1)/7)]++;rows.push({day:d,text:x.text,at:x.at||0})})}return {total:total,days:days,byWeek:byWeek,rows:rows}}
+function joyCard(d){var future=d>dayNow(),done=joyRows(d),plans=joyPlans(d),idea=joyCurrent(d),h='<div class="mt-card mt-joy"><div class="mt-joy-head"><div><small class="mt-k">НЕБОЛЬШОЙ БОНУС ДЛЯ ТЕБЯ</small><h2>Для себя ✨</h2></div><b class="mt-joy-count">'+done.length+' '+(done.length===1?'момент':done.length>=2&&done.length<=4?'момента':'моментов')+'</b></div><p class="mt-mute">Не за заслуги и не после всех дел. Просто потому, что ты тоже важная часть своего мира.</p><div class="mt-joy-prompt"><small>Идея на сегодня · '+esc(idea[1])+'</small><b>'+esc(idea[0])+'</b><div class="mt-joy-actions">'+(future?'<button data-joy-plan="1">Запланировать</button>':'<button data-joy-done="1">Я это сделал(а)</button>')+'<button data-joy-next="1">Другая идея</button></div></div>';
+ if(plans.length)h+='<div class="mt-joy-list"><small class="mt-k">Запланировано для себя</small>'+plans.map(function(x,i){return '<div><span>'+esc(x.text)+'</span>'+(future?'<button data-joy-plan-remove="'+i+'">×</button>':'<button data-joy-plan-done="'+i+'">Сделал(а)</button>')+'</div>'}).join('')+'</div>';
+ if(done.length)h+='<details class="mt-joy-history"><summary>Мои приятные моменты · '+done.length+'</summary>'+done.slice().reverse().map(function(x){return '<p>✦ '+esc(x.text)+'</p>'}).join('')+'</details>';
+ h+='<details class="mt-joy-own"><summary>'+(future?'Добавить свое приятное в план':'Записать свой приятный момент')+'</summary><input id="mtJoyOwn" maxlength="180" placeholder="'+(future?'Что хотелось бы устроить для себя?':'Что ты сделал(а) приятного или что сегодня порадовало?')+'"><button data-joy-own="1">'+(future?'Добавить в план':'Сохранить момент')+'</button></details></div>';return h}
+function joyCycleReport(){var st=joyStats(1,LEN),h='<div class="mt-card mt-joy-report"><small class="mt-k">ТВОЕ ХОРОШЕЕ ЗА ЦИКЛ</small><h2>Для себя</h2>';
+ if(!st.total)h+='<p>В этом цикле ты пока не сохранял(а) такие моменты. Это не долг и не пропуск. В любой день можно начать замечать и создавать приятное для себя.</p>';
+ else h+='<p>За цикл ты сохранил(а) <b>'+st.total+'</b> '+(st.total===1?'приятный момент':st.total>=2&&st.total<=4?'приятных момента':'приятных моментов')+' в <b>'+st.days+'</b> '+(st.days===1?'день':st.days>=2&&st.days<=4?'дня':'дней')+'. Это твоя личная коллекция хорошего — не рейтинг и не норматив.</p>';
+ h+='<div class="mt-joy-weeks">'+st.byWeek.map(function(v,i){return '<span><b>'+v+'</b><small>Неделя '+(i+1)+'</small></span>'}).join('')+'</div>';
+ if(st.rows.length)h+='<details class="mt-joy-history"><summary>Открыть коллекцию приятных моментов</summary>'+st.rows.map(function(x){return '<p><small>День '+x.day+'</small> · '+esc(x.text)+'</p>'}).join('')+'</details>';
+ h+='<p class="mt-mute">Ты не только выполняешь дела. Ты можешь сам(а) создавать в своей жизни то, что радует.</p></div>';return h}
 function level(p){var cur=LV[0],nx=null;LV.forEach(function(l,i){if(p>=l[0]){cur=l;nx=LV[i+1]||null}});return {name:cur[1],from:cur[0],to:nx?nx[0]:null,next:nx?nx[1]:null}}
 function streak(upTo){var s=0;for(var d=upTo;d>=1;d--){if(doneIn(d)>0)s++;else if(d===upTo)continue;else break}return s}
 function bestStreak(){var b=0,c=0;for(var d=1;d<=dayNow();d++){if(doneIn(d)>0){c++;b=Math.max(b,c)}else c=0}return b}
@@ -67,25 +82,26 @@ function grid(cur){var today=dayNow(),h='<div class="mt-card"><div class="mt-gr"
   for(var d=1;d<=LEN;d++){var its=its4(d),m=M.marks['d'+d]||{},fut=d>today,n=0;
     var dots=its.map(function(it){var v=m[it.id];if(v===1)n++;return '<i class="'+(v===1?'y':v===0?'n':'')+'" style="--c:'+colOf(it)+'"></i>'}).join('');
     var full=its.length&&n===its.length;
-    h+='<button class="mt-sq'+(full?' full':'')+(fut?' fut':'')+(d===today?' now':'')+(d===cur?' sel':'')+'" '+(fut?'disabled':'data-day="'+d+'"')+'><b>'+d+'</b><em>'+WD[wdOf(d)]+'</em><span>'+dots+'</span></button>'}
+    h+='<button class="mt-sq'+(full?' full':'')+(fut?' fut':'')+(d===today?' now':'')+(d===cur?' sel':'')+'" data-day="'+d+'"><b>'+d+'</b><em>'+WD[wdOf(d)]+'</em><span>'+dots+'</span>'+(joyRows(d).length?'<i class="mt-joy-mark">♥</i>':'')+'</button>'}
   h+='</div><div class="mt-leg">'+(M.items||[]).map(function(it){return '<span><i style="--c:'+colOf(it)+'"></i>'+esc(it.title)+'</span>'}).join('')+'</div></div>';
   return h}
-function dayView(d){var m=mk(d),st=M.start+(d-1)*DAY,its=its4(d),n=doneIn(d);
+function dayView(d){var m=mk(d),st=M.start+(d-1)*DAY,its=its4(d),n=doneIn(d),future=d>dayNow();
   var h=head()+grid(d)+'<div class="mt-card" id="mtDay"><div class="mt-dh"><div><small>День '+d+' · неделя '+Math.ceil(d/7)+' · '+WD[wdOf(d)]+'</small><h2>'+(d===dayNow()?'Сегодня':'День '+d)+'</h2><p class="mt-mute">'+dt(st)+' — '+dt(st+DAY)+'</p></div><div class="mt-ring">'+n+'/'+its.length+'</div></div>';
   h+=its.map(function(it){var v=m[it.id];var tm=it.kind==='w'?'Шаг':hh(it.hour),note=daysName(it)!=='Каждый день'?'<span class="mt-wn">Дни: '+daysName(it)+'</span>':'';
-  return '<div class="mt-it '+(v===1?'yes':v===0?'no':'')+'" style="--c:'+colOf(it)+'"><div class="mt-t">'+tm+'</div><div class="mt-x"><small>'+(it.kind==='w'?'✦ Звезда · '+esc(it.title):'◌ Привычка')+'</small><p>'+esc(it.kind==='w'?it.step:it.title)+'</p>'+note+'<div class="mt-b"><button data-m="'+it.id+'" data-v="1" class="'+(v===1?'on':'')+'">Сделано</button><button data-m="'+it.id+'" data-v="0" class="'+(v===0?'on':'')+'">Не сегодня</button></div></div></div>'}).join('');
-  h+='</div><div class="mt-card"><small class="mt-k">С каким настроением ты проживаешь этот день?</small><div class="mt-chips">'+MOODS.map(function(x){return '<button data-mood="'+x+'" class="'+(M.mood['d'+d]===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>';
-  h+='<small class="mt-k">Мои наблюдения и заметки</small><textarea id="mtNt" rows="4" placeholder="Что получилось, что заметно, какие мысли пришли">'+esc((M.note||{})['d'+d]||'')+'</textarea><small class="mt-k">За что я {благодарен|благодарна} сегодня</small><textarea id="mtGr" rows="3" placeholder="Можно пару слов">'+esc(M.grat['d'+d]||'')+'</textarea></div>';
-  var nav='<div class="mt-nav">'+(d>1?'<button data-day="'+(d-1)+'">‹ День '+(d-1)+'</button>':'<span></span>')+(d<dayNow()?'<button data-day="'+(d+1)+'">День '+(d+1)+' ›</button>':'<span></span>')+'</div>';
-  return gx(h)+'<button class="mt-go" data-save="1">Сохранить день и вернуться к 28 дням</button>'+nav+''}
+  return '<div class="mt-it '+(v===1?'yes':v===0?'no':'')+'" style="--c:'+colOf(it)+'"><div class="mt-t">'+tm+'</div><div class="mt-x"><small>'+(it.kind==='w'?'✦ Звезда · '+esc(it.title):'◌ Привычка')+'</small><p>'+esc(it.kind==='w'?it.step:it.title)+'</p>'+note+(future?'<p class="mt-future-note">Этот день еще впереди. Отметить выполнение можно будет в сам день.</p>':'<div class="mt-b"><button data-m="'+it.id+'" data-v="1" class="'+(v===1?'on':'')+'">Сделано</button><button data-m="'+it.id+'" data-v="0" class="'+(v===0?'on':'')+'">Не сегодня</button></div>')+'</div></div>'}).join('');
+  h+='</div>'+joyCard(d);
+  h+='<div class="mt-card">'+(future?'<small class="mt-k">Намерение на этот день</small><p class="mt-mute">Этот день впереди. Здесь можно заранее оставить заметку или выбрать, что хотелось бы почувствовать.</p>':'<small class="mt-k">С каким настроением ты проживаешь этот день?</small><div class="mt-chips">'+MOODS.map(function(x){return '<button data-mood="'+x+'" class="'+(M.mood['d'+d]===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>');
+  h+='<small class="mt-k">'+(future?'Мои планы и заметки':'Мои наблюдения и заметки')+'</small><textarea id="mtNt" rows="4" placeholder="'+(future?'Что хотелось бы предусмотреть или сделать?':'Что получилось, что заметно, какие мысли пришли')+'">'+esc((M.note||{})['d'+d]||'')+'</textarea>'+(future?'':'<small class="mt-k">За что я {благодарен|благодарна} сегодня</small><textarea id="mtGr" rows="3" placeholder="Можно пару слов">'+esc(M.grat['d'+d]||'')+'</textarea>')+'</div>';
+  var nav='<div class="mt-nav">'+(d>1?'<button data-day="'+(d-1)+'">‹ День '+(d-1)+'</button>':'<span></span>')+(d<LEN?'<button data-day="'+(d+1)+'">День '+(d+1)+' ›</button>':'<span></span>')+'</div>';
+  return gx(h)+'<button class="mt-go" data-save="1">'+(future?'Сохранить план и вернуться к 28 дням':'Сохранить день и вернуться к 28 дням')+'</button>'+nav+''}
 function rangeView(N){var today=dayNow(),its=M.items||[],h=head();
   h+='<div class="mt-card"><small class="mt-k">'+(N===7?'Первые 7 дней':N+' дней')+'</small><div class="mt-cal">';
   for(var d=1;d<=N;d++){var pl=planRange(d,d),f=pl?Math.min(1,doneIn(d)/pl):0,fut=d>today;
-    h+='<button class="mt-dc'+(fut?' fut':'')+(d===today?' now':'')+'" '+(fut?'disabled':'data-day="'+d+'"')+' style="--f:'+f.toFixed(2)+'"><span>'+d+'</span><em>'+WD[wdOf(d)]+'</em></button>'}
-  h+='</div><p class="mt-mute">Чем ярче день, тем больше шагов в нем сделано. Нажми на прошедший день, чтобы открыть его.</p></div>';
+    h+='<button class="mt-dc'+(fut?' fut':'')+(d===today?' now':'')+'" data-day="'+d+'" style="--f:'+f.toFixed(2)+'"><span>'+d+'</span><em>'+WD[wdOf(d)]+'</em></button>'}
+  h+='</div><p class="mt-mute">Чем ярче день, тем больше шагов в нем сделано. Нажми на любой день — прошедший, сегодняшний или будущий.</p></div>';
   h+='<div class="mt-card"><small class="mt-k">Недели</small>';
   for(var w=1;w<=N/7;w++){var dn=0,all=0;for(var d2=(w-1)*7+1;d2<=w*7;d2++){if(d2<=today){dn+=doneIn(d2);all+=its.length}}
-    var pw=planRange((w-1)*7+1,w*7),pc=pw?Math.min(100,Math.round(dn/pw*100)):0;h+='<div class="mt-wk"><span>Неделя '+w+'</span><div class="mt-bar sm"><i style="width:'+pc+'%"></i></div><b>'+dn+' из '+pw+'</b></div>'}
+    var pw=planRange((w-1)*7+1,w*7),pc=pw?Math.min(100,Math.round(dn/pw*100)):0,js=joyStats((w-1)*7+1,w*7);h+='<div class="mt-wk"><span>Неделя '+w+'</span><div class="mt-bar sm"><i style="width:'+pc+'%"></i></div><b>'+dn+' из '+pw+'</b></div><p class="mt-joy-week">Для себя: '+js.total+' приятных моментов · '+js.days+' '+(js.days===1?'день':js.days>=2&&js.days<=4?'дня':'дней')+'</p>'}
   h+='<p class="mt-mute">Как в системе «12 недель в году»: неделя — главный отрезок. Важно не идеально, а регулярно.</p></div>';
   h+='<div class="mt-card"><small class="mt-k">По каждому пункту</small>'+its.map(function(it){var c=0;for(var d3=1;d3<=Math.min(N,today);d3++)if((M.marks['d'+d3]||{})[it.id]===1)c++;return '<div class="mt-row"><span>'+(it.kind==='w'?'✦ ':'◌ ')+esc(it.kind==='w'?it.title:it.title)+'</span><b>'+c+' из '+planRange(1,N,it)+'</b></div>'}).join('')+'</div>';
   return h}
@@ -93,6 +109,7 @@ function finView(){var its=M.items||[],today=dayNow(),p=points(),L=level(p),g=0,
   for(var d=1;d<=LEN;d++){if((M.grat['d'+d]||'').trim())g++;var mo=M.mood['d'+d];if(mo)moods[mo]=(moods[mo]||0)+1}
   var top=Object.keys(moods).sort(function(a,b){return moods[b]-moods[a]})[0];
   var h='<div class="mt-card mt-fin"><small class="mt-k">Итог 28 дней</small><h2>Ступень «'+L.name+'»</h2><div class="mt-stat"><div><b>'+p+'</b><small>шагов сделано</small></div><div><b>'+bestStreak()+'</b><small>самая длинная серия</small></div><div><b>'+g+'</b><small>дней с благодарностью</small></div></div>'+(top?'<p>Чаще всего ты {отмечал|отмечала} состояние «'+esc(top)+'».</p>':'')+'</div>';
+   h+=joyCycleReport();
   h+='<div class="mt-card"><small class="mt-k">Как сейчас твои желания?</small>'+wishes().map(function(w){var v=M.final[w.id];return '<p class="mt-fw">✦ '+esc(w.text)+'</p><div class="mt-chips">'+['Пока так же','Немного ближе','Заметно ближе','Уже сбылось'].map(function(x){return '<button data-fin="'+w.id+'" data-fv="'+x+'" class="'+(v===x?'on':'')+'">'+x+'</button>'}).join('')+'</div>'}).join('')+'</div>';
   h+=(today<LEN?'<p class="mt-mute mt-c">Сейчас день '+today+'. Итог обычно подводят на 28 день, но можно и раньше.</p>':'')+'<button class="mt-go" id="mtEnd">Завершить 28 дней и идти дальше</button>';
   return gx(h)}
@@ -116,8 +133,14 @@ function collect(){var its=[],W=wishes();
   document.querySelectorAll('.mt-hb.on').forEach(function(e){var id=e.dataset.h,inp=e.querySelector('.mt-own'),t=inp?inp.value.trim():HAB[+id.slice(1)];if(!t)return;its.push({id:id,kind:'h',title:t,days:[].map.call(e.querySelectorAll('[data-wd].on'),function(x){return +x.dataset.wd}),hour:+e.querySelector('select').value})});
   return its}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.save){save();view='day';sel=0;render();toast('День сохранен. Вот весь твой путь.');return}
+  if(b.dataset.save){var savedDay=sel||dayNow(),savedMoments=M.selfMoments['d'+savedDay]||[];save();view='day';sel=0;render();if(savedDay>dayNow())toast('План сохранен. В нужный день ты сможешь вернуться к нему.');else if(savedMoments.length)toast(gx('В этот день ты {сделал|сделала} для себя: ')+savedMoments.map(function(x){return x.text}).join(', ')+'. Замечай это хорошее.');else toast(gx('{Ты классный|Ты классная}. Не забывай о себе — порадуй себя чем-нибудь приятным. В твоем мире есть место для тебя.'));return}
   if(b.dataset.home){view='day';sel=0;render();return}
+  if(b.dataset.joyNext){var jd=sel||dayNow();M.joyIdea['d'+jd]=((M.joyIdea['d'+jd]==null?((jd*3)%JOY.length):+M.joyIdea['d'+jd])+1)%JOY.length;save();render.keep=true;render();return}
+  if(b.dataset.joyDone){var jd=sel||dayNow(),ji=joyCurrent(jd);joyRows(jd).push({text:ji[0],group:ji[1],at:Date.now()});M.joyIdea['d'+jd]=((M.joyIdea['d'+jd]==null?((jd*3)%JOY.length):+M.joyIdea['d'+jd])+1)%JOY.length;save();render.keep=true;render();toast('Ты выбрал(а) приятное для себя. Заметь этот момент.');return}
+  if(b.dataset.joyPlan){var jd=sel||dayNow(),ji=joyCurrent(jd),pl=joyPlans(jd);if(!pl.some(function(x){return x.text===ji[0]}))pl.push({text:ji[0],group:ji[1]});M.joyIdea['d'+jd]=((M.joyIdea['d'+jd]==null?((jd*3)%JOY.length):+M.joyIdea['d'+jd])+1)%JOY.length;save();render.keep=true;render();toast('Добавлено в планы на этот день.');return}
+  if(b.dataset.joyOwn){var jd=sel||dayNow(),inp=$('#mtJoyOwn'),txt=(inp&&inp.value||'').trim();if(!txt)return;if(jd>dayNow())joyPlans(jd).push({text:txt,group:'Свое'});else joyRows(jd).push({text:txt,group:'Свое',at:Date.now()});save();render.keep=true;render();toast(jd>dayNow()?'Добавлено в планы для себя.':'Приятный момент сохранен.');return}
+  if(b.dataset.joyPlanDone!=null){var jd=sel||dayNow(),idx=+b.dataset.joyPlanDone,pl=joyPlans(jd),x=pl.splice(idx,1)[0];if(x)joyRows(jd).push({text:x.text,group:x.group||'Свое',at:Date.now()});save();render.keep=true;render();toast('Ты сделал(а) что-то хорошее для себя.');return}
+  if(b.dataset.joyPlanRemove!=null){var jd=sel||dayNow();joyPlans(jd).splice(+b.dataset.joyPlanRemove,1);save();render.keep=true;render();return}
   if(b.dataset.menu==='game'){location.href='wish.html?sky=1';return}
   if(b.dataset.menu){view=b.dataset.menu==='main'?'day':b.dataset.menu;sel=0;render();return}
   if(b.dataset.tab){view=b.dataset.tab;sel=0;render();return}
@@ -126,7 +149,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   if(b.dataset.st!=null){b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');return}
   if(b.classList.contains('mt-hc')){if(e.target.tagName==='INPUT'&&b.parentNode.classList.contains('on'))return;var hb=b.parentNode;if(!hb.classList.contains('on')&&document.querySelectorAll('.mt-hb.on').length>=3){toast('Не больше трех привычек: так их легче удержать.');return}hb.classList.toggle('on');b.querySelector('i').textContent=hb.classList.contains('on')?'✓':'';var ip=b.querySelector('input');if(ip&&hb.classList.contains('on'))ip.focus();return}
   if(b.id==='mtStart'){M.items=collect();if(!M.start)M.start=Date.now();save();view='day';sel=0;render();toast('Сохранено.');return}
-  if(b.dataset.m){var d=sel||dayNow(),m=mk(d),v=+b.dataset.v;m[b.dataset.m]=(m[b.dataset.m]===v?undefined:v);save();render.keep=true;render();if(m[b.dataset.m]===1)toast(doneIn(d)>=its4(d).length?'Все шаги дня сделаны. Это настоящий день алхимика!':pick(YES));else if(m[b.dataset.m]===0)toast(pick(NO));return}
+  if(b.dataset.m){var d=sel||dayNow();if(d>dayNow()){toast('Этот день еще впереди. Можно посмотреть план и добавить намерение.');return}var m=mk(d),v=+b.dataset.v;m[b.dataset.m]=(m[b.dataset.m]===v?undefined:v);save();render.keep=true;render();if(m[b.dataset.m]===1)toast(doneIn(d)>=its4(d).length?'Все шаги дня сделаны. Это настоящий день алхимика!':pick(YES));else if(m[b.dataset.m]===0)toast(pick(NO));return}
   if(b.dataset.mood){M.mood['d'+(sel||dayNow())]=b.dataset.mood;save();render.keep=true;render();return}
   if(b.dataset.fin){M.final[b.dataset.fin]=b.dataset.fv;save();render();return}
   if(b.id==='mtEnd'){M.done=Date.now();P.tracker=P.tracker||{};P.tracker.finale={done:true,at:M.done};P.reactor=P.reactor||{};P.reactor.day=Math.max(+P.reactor.day||0,dayNow());save();
