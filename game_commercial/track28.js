@@ -209,7 +209,7 @@ function appTab(T){
   if(s==='day'&&T.view!=='settings')return 'day';
   return 'more';
 }
-var MORE=[['space','directions','Желание и цели','шаги по неделям'],['space','practs','Практики','включить на выбор'],['space','state','Состояние Героя','пять показателей'],['space','wheel','Колесо и Зеркало','начало и финал'],['space','diary','Записи дня','24 часа и заметки'],['space','labs','Лаборатории','глубже, по желанию'],['space','results','Итоги цикла','графики и финал'],['voice','','Голос Самости','перечитать'],['href','learning.html','Открытия','короткие уроки'],['href','samost.html','Самость','работа с собой'],['href','pattern-map-lab.html','Что повторяется','карта твоих ситуаций'],['space','workshop','Мастерская стратегий','как ты идешь к результату'],['href','wish.html','Небо желаний','желание и цели'],['settings','','Настройки','напоминание и копия']];
+var MORE=[['space','directions','Желание и цели','шаги по неделям'],['space','practs','Практики','включить на выбор'],['space','state','Состояние Героя','четыре шкалы'],['space','wheel','Колесо и Зеркало','начало и финал'],['space','diary','Записи дня','24 часа и заметки'],['space','labs','Лаборатории','глубже, по желанию'],['space','results','Итоги цикла','графики и финал'],['voice','','Голос Самости','перечитать'],['href','learning.html','Открытия','короткие уроки'],['href','samost.html','Самость','работа с собой'],['href','pattern-map-lab.html','Что повторяется','карта твоих ситуаций'],['space','workshop','Мастерская стратегий','как ты идешь к результату'],['href','wish.html','Небо желаний','желание и цели'],['settings','','Настройки','напоминание и копия']];
 function moreSheet(){
   return '<div class="tsheet" hidden><div class="tsheet-bg" data-act="sheet-close"></div><div class="tsheet-pn" role="dialog" aria-label="Еще"><div class="tsheet-grab"></div><div class="tsheet-grid">'+MORE.map(function(m){
     var inner='<b>'+esc(m[2])+'</b><span>'+esc(m[3])+'</span>';
@@ -811,7 +811,7 @@ function dayPanel(P,T,n){
   });
   stateBody+='</div>';
   if(window.GSelf&&GSelf.dailyQuestion){var dqq=GSelf.dailyQuestion(P);html+=acc('dq','Вопрос дня',d.dq?'есть ответ':'один вопрос к себе','<p class="mute">'+esc(dqq)+'</p><textarea data-act="dq" rows="2" maxlength="300" placeholder="Пара слов, если хочется">'+esc(d.dq||'')+'</textarea>'+'<button type="button" class="quiet-btn" data-act="self-voice">Голос Самости: возвращение к себе в обычном дне</button>')}
-  if(window.GReactor){html+=acc('state','Состояние Героя',GReactor.simsSub(T,n),GReactor.simsBlock(T,n));html+=acc('quick','Быстрая отметка дела',GReactor.quickSub(T,n),GReactor.quickBody(T,n))}
+  if(window.GReactor){html+='<section class="rx-state-inline"><div class="rx-state-inline-head"><b>Состояние сейчас</b><span>'+esc(GReactor.simsSub(T,n))+'</span></div>'+GReactor.simsBlock(T,n)+'</section>';html+=acc('quick','Быстрая отметка дела',GReactor.quickSub(T,n),GReactor.quickBody(T,n))}
   else html+=acc('state','Состояние сейчас','пять оценок · по желанию',stateBody);
   var qualityBody='<p class="mute">Жизнь не обязана ждать идеальных обстоятельств. Что сегодня было живым и ценным для тебя — удовольствие, интерес, красота, близость, смысл, спокойствие или что-то свое? Это не оценка и не задача. Если нечего добавить, поле можно оставить пустым.</p><textarea data-act="quality" rows="2" maxlength="300" placeholder="Один момент, ощущение или эпизод">'+esc(d.quality||'')+'</textarea>';
   html+=acc('quality','Качество проживаемого опыта','по желанию · без оценки',qualityBody);
