@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var KEY='alch_v5_profile',index=0,selected='';
+var KEY='alch_v5_profile',index=0,selected='',reflectionMode=new URLSearchParams(location.search).get('reflection')==='1';
 var $=function(id){return document.getElementById(id)};
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
 function write(P){try{localStorage.setItem(KEY,JSON.stringify(P));return true}catch(e){return false}}
@@ -135,10 +135,11 @@ function show(n){
 }
 document.querySelectorAll('.next').forEach(function(b){b.onclick=function(){show(index+1)}});
 $('backBtn').onclick=function(){show(index-1)};
-$('skipBtn').onclick=function(){if(window.confirm('Перейти в Реактор без этого разбора?'))goReactor()};
+$('skipBtn').onclick=function(){if(reflectionMode){location.href='tasks.html';return}if(window.confirm('Перейти в Реактор без этого разбора?'))goReactor()};
 function goReactor(){
  var P=read();P.afterSky=P.afterSky||{};P.afterSky.completedAt=Date.now();P.afterSky.choice=selected||null;P.afterSky.choiceText=CHOICES.filter(function(x){return x[0]===selected}).map(function(x){return x[1]})[0]||null;
  if(!write(P)){alert('Не удалось сохранить выбор. Попробуй еще раз.');return}
+ if(reflectionMode){location.href='tasks.html';return}
  if(window.GRoute&&GRoute.advance){location.href=GRoute.advance();}else{location.href='reactor.html'}
 }
 $('enterReactor').onclick=function(){if(!selected){$('switchChoices').scrollIntoView({behavior:'smooth',block:'center'});$('switchChoices').classList.add('needs-choice');setTimeout(function(){$('switchChoices').classList.remove('needs-choice')},1200);return}goReactor()};
@@ -147,5 +148,7 @@ var ld=desireData(P),d=stateData(P),lead=d.leaders[0]&&d.leaders[0].title,im=inn
 if(ld.state.behavior)$('checkQuestion').textContent='Ты узнаешь этот способ действия в своей жизни? В каких обстоятельствах он помогает, а в каких мешает?';
 else if(im.triggers.length)$('checkQuestion').textContent='Какая из показанных ситуаций действительно запускает у тебя сильную реакцию? Что происходит внутри за секунду до привычного ответа?';
 else if(lead)$('checkQuestion').textContent='В каких конкретных ситуациях это состояние включается чаще всего? Что помогает тебе не действовать на автомате?';
-renderChoices();show(0);
+renderChoices();
+if(reflectionMode){document.title='Карта препятствий — Путь современного Алхимика';var e0=document.querySelector('[data-scene="0"]');if(e0){var ey=e0.querySelector('.eyebrow'),hh=e0.querySelector('h1'),pp=e0.querySelector('.lead'),qq=e0.querySelector('.quote'),bb=e0.querySelector('.primary');if(ey)ey.textContent='ЛИЧНОЕ ИССЛЕДОВАНИЕ';if(hh)hh.innerHTML='Карта препятствий.<br><em>И точка выбора.</em>';if(pp)pp.textContent='Вернись к результатам своих исследований. Здесь собраны состояния, реакции и повторяющиеся маршруты, которые могут влиять на твои решения.';if(qq)qq.textContent='«Увидеть привычный маршрут — значит получить возможность выбрать другой».';if(bb)bb.innerHTML='Открыть мою карту <span>→</span>';}var enter=$('enterReactor');if(enter)enter.innerHTML='Сохранить ориентир <span>→</span>';var skip=$('skipBtn');if(skip)skip.textContent='К заданиям';}
+show(0);
 })();
