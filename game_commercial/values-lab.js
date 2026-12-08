@@ -90,14 +90,14 @@ function renderQuestion(){
  const q=node('h2','vl-question',item.q);screen.append(q);
  const context=node('p','vl-context',sec.sub);screen.append(context);
  const options=node('div','vl-options');
- [item.a,item.b].forEach((label,i)=>options.append(btn(label,()=>answer(i), 'vl-option')));
+ [item.a,item.b,'Оба варианта для меня равнозначны — 50 на 50'].forEach((label,i)=>options.append(btn(label,()=>answer(i), 'vl-option')));
  screen.append(options);
  app.append(screen);
 }
 function answer(i){
  const sec=sections[state.section],item=current();
  state.answers=state.answers.filter(a=>!(a.section===state.section&&a.index===state.index));
- state.answers.push({section:state.section,index:state.index,sectionTitle:sec.title,question:item.q,choice:i,answer:i?item.b:item.a,value:i?item.vb:item.va,kind:sec.kind});
+ state.answers.push({section:state.section,index:state.index,sectionTitle:sec.title,question:item.q,choice:i,answer:i?item.b:item.a,value:i===2?'Оба направления равнозначны':(i?item.vb:item.va),kind:sec.kind});
  state.index++;
  if(state.index>=sec.items.length){state.section++;state.index=0;}
  save();
