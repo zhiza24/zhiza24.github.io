@@ -12,31 +12,59 @@ h3{font-size:22px;line-height:1.25;margin:18px 0 7px}
 .bl-note{border:1px solid rgba(214,174,103,.35);background:rgba(240,200,112,.055);border-radius:15px;padding:13px 15px;color:#d9c8aa;font-size:13px;line-height:1.65;margin:16px 0}
 .bl-panel,.bl-card{border:1px solid rgba(214,174,103,.38);border-radius:20px;padding:20px;background:linear-gradient(150deg,rgba(47,32,17,.88),rgba(13,10,7,.94));box-shadow:0 18px 60px rgba(0,0,0,.2);margin:14px 0}
 .bl-panel p,.bl-card p{color:#e4d5bb;font-size:14px;line-height:1.7;margin:8px 0}
-.bl-label{display:block;color:#ead6b2;font:600 20px/1.3 'Cormorant Garamond',Georgia,serif;margin:14px 0 7px}
-.bl-help{font-size:12px!important;color:#bda783!important}
-.bl-panel textarea,.bl-panel select,.bl-panel input[type=text]{display:block;width:100%;border:1px solid rgba(214,174,103,.4);border-radius:12px;background:rgba(10,8,6,.72);color:#f5ecdc;padding:11px 13px;font:500 14px/1.5 Manrope,Arial,sans-serif;outline:none}
-.bl-panel textarea{min-height:88px;resize:vertical}
-.bl-panel textarea:focus,.bl-panel select:focus,.bl-panel input:focus{border-color:#e7c17b;box-shadow:0 0 0 3px rgba(231,193,123,.1)}
-.bl-panel textarea::placeholder,.bl-panel input::placeholder{color:#9e8b6d}
-.bl-range{width:100%;accent-color:#e0a940;margin:12px 0}
-.bl-range-row{display:flex;justify-content:space-between;gap:10px;color:#cbb58e;font-size:12px}
-.bl-quote{font:600 24px/1.4 'Cormorant Garamond',Georgia,serif;color:#f5d590;text-align:center;margin:16px 0}
-.bl-progress{height:5px;border-radius:99px;background:#302416;overflow:hidden;margin:12px 0 18px}
-.bl-progress i{display:block;height:100%;background:linear-gradient(90deg,#a8692a,#ffe9a8);transition:width .25s}
-.bl-step-meta{display:flex;justify-content:space-between;color:#c7ae7e;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.bl-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:18px 0}
-.bl-primary,.bl-secondary,.bl-chip{min-height:46px;padding:11px 17px;border-radius:999px;cursor:pointer;font:800 14px Manrope,Arial,sans-serif}
+.bl-help{font-size:12px!important;color:#bda783!important;line-height:1.65}
+.bl-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:20px 0 8px}
+.bl-primary,.bl-secondary{min-height:46px;padding:11px 18px;border-radius:999px;cursor:pointer;font:800 14px Manrope,Arial,sans-serif}
 .bl-primary{border:0;background:linear-gradient(#ffe9a8,#e0a940 55%,#a8692a);color:#2a1606}
+.bl-primary:disabled{opacity:.65;cursor:default}
 .bl-secondary{border:1px solid rgba(214,174,103,.45);background:transparent;color:#e7c17b}
-.bl-chip{border:1px solid rgba(214,174,103,.35);background:rgba(22,16,10,.88);color:#e9dcc4;font-weight:600;text-align:left;border-radius:12px}
-.bl-chip.selected{border-color:#f0c870;background:rgba(240,200,112,.15);color:#ffe7b3}
-.bl-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.bl-result{border-left:2px solid #c99a45;padding:12px 15px;background:rgba(240,200,112,.06);margin:12px 0;color:#f0dfbd;font-size:14px;line-height:1.7}
+.bl-spheres,.bl-beliefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.bl-sphere,.bl-belief{border:1px solid rgba(214,174,103,.3);border-radius:15px;background:rgba(10,8,6,.45);color:#f5ecdc;text-align:left;padding:16px;cursor:pointer;min-height:112px;display:flex;flex-direction:column;gap:7px}
+.bl-sphere strong,.bl-belief strong{font:600 23px/1.15 'Cormorant Garamond',Georgia,serif;color:#f2d18e}
+.bl-sphere span,.bl-belief span{font-size:12px;line-height:1.5;color:#cbb995}
+.bl-sphere em{font-size:10px;color:#b99a68;font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-top:auto}
+.bl-belief{min-height:130px;position:relative;padding:18px 16px 14px 48px}
+.bl-belief strong{font-size:21px}
+.bl-belief span:last-child{margin-top:auto;color:#d1a75f}
+.bl-belief-num{position:absolute;left:15px;top:17px;color:#9e7843!important;font:600 12px Manrope,Arial,sans-serif}
+.bl-sphere:hover,.bl-belief:hover,.bl-option:hover{border-color:#d6ae67;background:rgba(240,200,112,.08)}
+.bl-backlink{border:0;background:none;color:#c9a46a;font:600 13px Manrope,Arial,sans-serif;cursor:pointer;padding:0;margin:0 0 20px}
+.bl-current-belief{border:1px solid rgba(214,174,103,.38);border-radius:15px;padding:14px 18px;margin:16px 0 18px;text-align:center;color:#f5d590;font:600 23px/1.35 'Cormorant Garamond',Georgia,serif;background:rgba(240,200,112,.055)}
+.bl-formula{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0}
+.bl-formula-step{display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.38;text-align:center}
+.bl-formula-step span{width:26px;height:26px;border:1px solid #8e7045;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#e5c27e}
+.bl-formula-step small{font-size:9px;color:#d6c4a5;line-height:1.2}
+.bl-formula-step.active{opacity:1}
+.bl-formula-step.active span{background:#e2b85f;color:#211407;border-color:#e2b85f}
+.bl-formula-step.passed{opacity:.8}
+.bl-formula-step.passed span{background:rgba(214,174,103,.18)}
+.bl-step-meta{display:flex;justify-content:space-between;color:#c7ae7e;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.bl-progress{height:5px;border-radius:99px;background:#302416;overflow:hidden;margin:10px 0 18px}
+.bl-progress i{display:block;height:100%;background:linear-gradient(90deg,#a8692a,#ffe9a8);transition:width .25s}
+.bl-question{font-size:25px;margin:12px 0 6px}
+.bl-step-help{text-align:left;font-size:13px;margin:0 0 16px}
+.bl-options{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.bl-option{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;border:1px solid rgba(214,174,103,.28);border-radius:12px;background:rgba(10,8,6,.4);color:#e9dcc4;padding:13px 14px;font:500 13px/1.55 Manrope,Arial,sans-serif;cursor:pointer}
+.bl-option.selected{border-color:#e0b65f;background:rgba(240,200,112,.12);color:#ffe7b3}
+.bl-check{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(214,174,103,.12);color:#e5c27e;font-size:12px}
+.bl-option.selected .bl-check{background:#e0b65f;color:#211407}
+.bl-group-title{font:600 20px 'Cormorant Garamond',Georgia,serif;color:#e9cc91;margin:20px 0 6px}
+.bl-confidence{margin:22px 0 10px;padding:15px;border:1px solid rgba(214,174,103,.25);border-radius:13px}
+.bl-confidence label{font:600 18px 'Cormorant Garamond',Georgia,serif;color:#ead6b2}
+.bl-confidence input{width:100%;accent-color:#e0a940}
+.bl-range-labels{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#bda783;font-size:10px;margin:12px 0}
+.bl-range-labels strong{color:#f2d18e;font-size:13px}
+.bl-result-row{padding:12px 0;border-bottom:1px solid rgba(214,174,103,.17)}
+.bl-result-row small{color:#c99a45;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.bl-result-row p{margin:5px 0 0;color:#f0dfbd;font-size:14px;line-height:1.65}
+.bl-confidence-result{display:flex;justify-content:space-between;gap:12px;padding:14px 0;margin-top:8px;border-top:1px solid rgba(214,174,103,.3);color:#cbb995;font-size:12px}
+.bl-confidence-result strong{color:#f2d18e}
 .bl-archive{border-top:1px solid rgba(214,174,103,.2);margin-top:22px;padding-top:14px}
-.bl-archive-item{padding:12px 0;border-bottom:1px solid rgba(214,174,103,.16)}
-.bl-archive-item strong{display:block;color:#f2d18e;font:600 20px 'Cormorant Garamond',serif}
-.bl-archive-item small{color:#bda783}
+.bl-archive-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(214,174,103,.16)}
+.bl-archive-item strong{display:block;color:#f2d18e;font:600 18px 'Cormorant Garamond',serif}
+.bl-archive-item small{display:block;color:#bda783;font-size:10px;margin-top:4px}
+.bl-archive-item .bl-secondary{min-height:36px;padding:7px 12px;font-size:11px}
+.bl-empty{color:#bda783;text-align:center;font-size:13px}
 .bl-footer{display:flex;justify-content:center;gap:24px;margin-top:22px}
 .bl-footer a{color:#c9a46a;font-size:13px;text-underline-offset:3px}
-.bl-empty{color:#bda783;text-align:center;font-size:13px}
-@media(max-width:520px){.belief-work{width:min(100% - 24px,760px)}.bl-panel,.bl-card{padding:16px}.bl-presets{grid-template-columns:1fr}.bl-quote{font-size:21px}.bl-footer{gap:16px}}
+@media(max-width:520px){.belief-work{width:min(100% - 24px,760px)}.bl-panel,.bl-card{padding:16px}.bl-spheres,.bl-beliefs{grid-template-columns:1fr}.bl-formula{gap:2px}.bl-formula-step small{font-size:8px}.bl-current-belief{font-size:20px}.bl-confidence-result{flex-direction:column}}
