@@ -138,3 +138,48 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .bl-final-synthesis h2{margin:6px 0 8px;color:#f5dfb0;font:600 27px 'Cormorant Garamond',serif}
 .bl-final-synthesis p{margin:0;color:#e0d0b2;font-size:13px;line-height:1.75}
 @media(max-width:560px){.bl-pillars{grid-template-columns:1fr}.bl-pillar{min-height:90px}.bl-reality-grid{grid-template-columns:1fr}.bl-map-node{font-size:18px}.bl-branch-card{padding:14px}.bl-section-heading h2{font-size:22px}}
+
+
+/* Рекомендация к действию: отдельная заметная плашка в каждой линии результата */
+.bl-action-tip{
+  position:relative;
+  overflow:hidden;
+  margin:16px 0 5px;
+  padding:15px 18px 17px;
+  border:1px solid rgba(225,187,108,.55);
+  border-radius:15px;
+  background:radial-gradient(ellipse at 100% 0%,rgba(205,157,73,.2),transparent 58%),linear-gradient(135deg,rgba(68,48,23,.78),rgba(18,13,8,.88));
+  box-shadow:0 9px 25px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,231,184,.06);
+}
+.bl-action-tip:before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:12px;
+  bottom:12px;
+  width:3px;
+  border-radius:0 4px 4px 0;
+  background:linear-gradient(180deg,#f0d18d,#b78339);
+  box-shadow:0 0 12px rgba(225,187,108,.3);
+}
+.bl-action-tip>span{
+  display:block;
+  margin:0 0 7px;
+  color:#e4bd72;
+  font-size:10px;
+  line-height:1.4;
+  letter-spacing:.13em;
+  font-weight:800;
+}
+.bl-action-tip>p{
+  margin:0;
+  color:#fff0d1;
+  font-size:14px;
+  line-height:1.75;
+  font-weight:600;
+}
+@media(max-width:560px){
+  .bl-action-tip{margin-top:14px;padding:14px 14px 15px 16px}
+  .bl-action-tip>span{font-size:9px}
+  .bl-action-tip>p{font-size:13px;line-height:1.7}
+}
