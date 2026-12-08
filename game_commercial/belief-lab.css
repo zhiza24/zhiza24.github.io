@@ -78,3 +78,14 @@ h3{font-size:22px;line-height:1.25;margin:18px 0 7px}
 .bl-old-belief{color:#bda783;text-align:center;text-decoration:line-through;text-decoration-color:rgba(201,154,69,.65);font:500 19px/1.4 'Cormorant Garamond',Georgia,serif;padding:10px 0}
 .bl-result-arrow{text-align:center;color:#c99a45;font-size:25px;padding:4px}
 .bl-new-belief{border:1px solid rgba(111,189,121,.65);border-radius:15px;background:rgba(48,112,59,.13);padding:18px;text-align:center;color:#b9edc0;font:600 25px/1.35 'Cormorant Garamond',Georgia,serif;margin:8px 0 16px}
+
+/* Clean binary-question screen: one question, exactly two answer buttons. */
+.bl-in-question .bl-head,.bl-in-question .bl-footer{display:none}
+.bl-question-screen{min-height:62svh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:clamp(24px,7vh,72px) 0}
+.bl-question-screen .bl-eyebrow{margin-bottom:24px}
+.bl-question-screen .bl-question{max-width:680px;margin:0 auto 34px;text-align:center;font-size:clamp(29px,6vw,43px);line-height:1.2;color:#f2d18e}
+.bl-binary-options{display:grid;grid-template-columns:1fr;gap:12px;width:min(100%,620px);margin:0 auto}
+.bl-binary-option{min-height:64px;padding:17px 22px;border:1px solid rgba(214,174,103,.42);border-radius:15px;background:rgba(10,8,6,.58);color:#f2e4c9;font:600 16px/1.45 Manrope,Arial,sans-serif;text-align:center;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.bl-binary-option:hover{border-color:#e0b65f;background:rgba(240,200,112,.12);transform:translateY(-1px)}
+.bl-binary-option:focus-visible{outline:2px solid #e0b65f;outline-offset:3px}
+@media(max-width:520px){.bl-question-screen{min-height:58svh;padding:24px 0}.bl-question-screen .bl-question{font-size:30px;margin-bottom:28px}.bl-binary-option{font-size:15px;min-height:60px}}
