@@ -55,7 +55,7 @@ const sections=[
 {title:'Способы защищать важное',sub:'Это уже не ценности, а стратегии поведения. Один и тот же способ может обслуживать разные ценности — поэтому мы не будем автоматически приписывать ему мотив.',items:strategies,kind:'strategy'}
 ];
 let state=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{section:0,index:0,answers:[],history:[]};}catch(e){return {section:0,index:0,answers:[],history:[]};}}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.version===2)return saved;return {version:2,section:0,index:0,answers:[],history:saved&&Array.isArray(saved.history)?saved.history:[]};}catch(e){return {version:2,section:0,index:0,answers:[],history:[]};}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function btn(txt,fn,cls){const b=node('button',cls||'vl-primary',txt);b.type='button';b.addEventListener('click',fn);return b;}
