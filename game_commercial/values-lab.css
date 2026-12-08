@@ -34,3 +34,5 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .vl-archive{margin-top:24px;padding-top:14px;border-top:1px solid rgba(214,174,103,.2)}
 .vl-archive button{background:none;border:0;color:#d1a75f;text-decoration:underline;cursor:pointer}
 @media(max-width:520px){.vl-work{width:min(100% - 24px,760px)}.vl-panel{padding:16px}.vl-screen{min-height:58svh;padding:24px 0}.vl-question{font-size:30px}.vl-option{font-size:14px;min-height:60px}.vl-head{font-size:8px}}
+
+.vl-goal-input{display:block;width:100%;min-height:110px;padding:15px 16px;border:1px solid rgba(214,174,103,.45);border-radius:14px;background:rgba(10,8,6,.68);color:#f2e4c9;font:500 15px/1.6 Manrope,Arial,sans-serif;resize:vertical;outline:none;margin:12px 0 18px}.vl-goal-input::placeholder{color:#9e896b}.vl-goal-input:focus{border-color:#e0b65f;box-shadow:0 0 0 2px rgba(224,182,95,.12)}
