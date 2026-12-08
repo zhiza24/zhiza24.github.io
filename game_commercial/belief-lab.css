@@ -68,3 +68,7 @@ h3{font-size:22px;line-height:1.25;margin:18px 0 7px}
 .bl-footer{display:flex;justify-content:center;gap:24px;margin-top:22px}
 .bl-footer a{color:#c9a46a;font-size:13px;text-underline-offset:3px}
 @media(max-width:520px){.belief-work{width:min(100% - 24px,760px)}.bl-panel,.bl-card{padding:16px}.bl-spheres,.bl-beliefs{grid-template-columns:1fr}.bl-formula{gap:2px}.bl-formula-step small{font-size:8px}.bl-current-belief{font-size:20px}.bl-confidence-result{flex-direction:column}}
+
+.bl-formula-step.future{opacity:.22}
+.bl-formula-step.future span{border-style:dotted;color:#9e8765}
+.bl-confidence input{cursor:pointer;min-height:28px}
