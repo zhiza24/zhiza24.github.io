@@ -72,3 +72,9 @@ h3{font-size:22px;line-height:1.25;margin:18px 0 7px}
 .bl-formula-step.future{opacity:.22}
 .bl-formula-step.future span{border-style:dotted;color:#9e8765}
 .bl-confidence input{cursor:pointer;min-height:28px}
+
+.bl-belief-done{border:2px solid #6fbd79!important;background:rgba(48,112,59,.16)!important;box-shadow:0 0 0 1px rgba(111,189,121,.15),0 0 22px rgba(74,157,87,.12)}
+.bl-belief-done span:last-child{color:#8ed59a!important}
+.bl-old-belief{color:#bda783;text-align:center;text-decoration:line-through;text-decoration-color:rgba(201,154,69,.65);font:500 19px/1.4 'Cormorant Garamond',Georgia,serif;padding:10px 0}
+.bl-result-arrow{text-align:center;color:#c99a45;font-size:25px;padding:4px}
+.bl-new-belief{border:1px solid rgba(111,189,121,.65);border-radius:15px;background:rgba(48,112,59,.13);padding:18px;text-align:center;color:#b9edc0;font:600 25px/1.35 'Cormorant Garamond',Georgia,serif;margin:8px 0 16px}
