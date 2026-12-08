@@ -30,7 +30,7 @@ var NEEDS=[
  ['rest','Покой и восстановление','Иметь силы и возможность восстанавливаться']
 ];
 var state={v:3,sphere:null,goal:'',needs:[],primary:'',answers:[],stage:'intro',history:[]};
-function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.history))state.history=x.history;}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.history))state.history=x.history;if(x&&x.v===3)state=Object.assign(state,x);}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function reset(){var h=state.history||[];state={v:3,sphere:null,goal:'',needs:[],primary:'',answers:[],stage:'intro',history:h};save()}
