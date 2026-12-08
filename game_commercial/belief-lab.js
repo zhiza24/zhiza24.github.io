@@ -48,7 +48,7 @@ q('Можно ли отказать спокойно и уважительно, 
 {id:'self',name:'Самоценность',desc:'Право хотеть, ошибаться, отдыхать и выбирать себя',items:[
 belief('Чтобы меня ценили, я должен быть полезным',[
 q('Перестает ли человек заслуживать уважение, если временно не может помогать другим?','Нет, человеческая ценность не исчезает из-за этого','Да, ценят только тех, кто приносит пользу'),
-q('Разве близкие отношения могут существовать не только на обмене услугами?','Да, близость не сводится к пользе','Нет, отношения держатся только на взаимной выгоде'),
+q('Может ли близость между людьми существовать независимо от того, какую пользу каждый из них приносит?','Да, близость не определяется полезностью','Нет, отношения держатся только на взаимной выгоде'),
 q('Может ли помощь быть моим свободным выбором, а не платой за право быть принятым?','Да, может','Нет, чтобы меня не отвергли, я обязан быть полезным')
 ],'Моя ценность не сводится к тому, сколько пользы я приношу. Я могу помогать другим по желанию, а не как плату за принятие.'),
 belief('Отдых нужно заслужить',[
@@ -106,7 +106,96 @@ q('Можно ли постепенно создавать профессион�
 ],'Связи могут облегчать доступ к возможностям, но не являются единственным путем к успеху и не заменяют компетентность.')
 ]}
 ];
-var app=document.getElementById('beliefApp'),sphere=null,belief=null,step=0,answers=[],history=[],manual=false,manualStep=-1,manualText='',manualAnswers=[],manualNewText='';
+
+var BRANCH_QUESTIONS={
+'Большие деньги делают человека несчастным':[
+'Даже если среди людей с небольшими доходами встречаются счастливые, может ли сам по себе небольшой доход гарантировать счастье каждому?',
+'Даже если кому-то большие деньги приносят трудности, могут ли другие люди с высоким доходом быть счастливыми?',
+'Может ли один и тот же доход по-разному влиять на людей в зависимости от их обстоятельств, отношений и того, как они распоряжаются деньгами?'
+],
+'Большие деньги вредят здоровью':[
+'Может ли человек с небольшим доходом столкнуться с серьезными проблемами со здоровьем?',
+'Может ли обеспеченный человек заболеть, несмотря на доступные ему ресурсы?',
+'Может ли высокий доход помогать получать медицинскую помощь, даже если он не гарантирует здоровье?'
+],
+'Честным человеком нельзя быть и много зарабатывать':[
+'Может ли высокий доход появиться благодаря востребованному и честно выполненному труду?',
+'Можно ли оценить честность по конкретным поступкам, а не только по сумме дохода?',
+'Может ли человек зарабатывать больше, сохраняя собственные этические принципы?'
+],
+'Чтобы меня любили, нужно быть удобным':[
+'Могут ли близкие люди сохранять любовь друг к другу, даже когда у них разные мнения?',
+'Может ли постоянное согласие одного человека скрывать его собственные желания и потребности?',
+'Можно ли обозначать свои границы и при этом оставаться внимательным к другому человеку?'
+],
+'Все хорошие партнеры уже заняты':[
+'Может ли существовать подходящий тебе человек, о котором ты пока ничего не знаешь?',
+'Может ли новый человек появиться в твоей жизни позже, даже если раньше вы не встретились?',
+'Могут ли новые обстоятельства и знакомства расширить круг людей, с которыми ты можешь встретиться?'
+],
+'Я обязан жить так, как хотят родители':[
+'Может ли взрослый человек самостоятельно принимать решения о своей жизни, даже если родители с ними не согласны?',
+'Можно ли проявлять уважение к родителям, сохраняя собственное мнение?',
+'Может ли именно сам человек лучше других оценить последствия выбора, с которыми ему предстоит жить?'
+],
+'Нельзя отказывать родственникам':[
+'Может ли просьба родственника оказаться за пределами твоих возможностей или ресурсов?',
+'Может ли забота о собственных силах быть необходимой, чтобы помощь другим не разрушала твою жизнь?',
+'Можно ли отказать в конкретной просьбе и при этом продолжать любить и уважать родственника?'
+],
+'Чтобы меня ценили, я должен быть полезным':[
+'Может ли человек сохранять человеческое достоинство и ценность в период, когда он ничем не помогает другим?',
+'Может ли близость между людьми строиться на привязанности, интересе и совместной жизни, а не только на взаимных услугах?',
+'Может ли помощь быть свободным проявлением желания, а не условием права на принятие?'
+],
+'Отдых нужно заслужить':[
+'Может ли у человека оставаться незавершенная работа даже после того, как ему уже необходимо восстановиться?',
+'Может ли отдых помочь сохранить силы и качество работы, а не мешать результату?',
+'Может ли восстановление быть регулярной потребностью, а не наградой за выполненные задачи?'
+],
+'На любимом деле невозможно заработать':[
+'Может ли существовать человек, который получает доход от дела, которое ему действительно интересно?',
+'Может ли интерес к делу сочетаться с расчетом спроса, развитием навыков и поиском подходящего формата?',
+'Можно ли проверить возможность заработка небольшим экспериментом, не требуя от себя гарантии успеха заранее?'
+],
+'Уже поздно начинать новое дело':[
+'Может ли человек начать новое направление в возрасте, который не считается самым ранним стартом?',
+'Может ли изменившаяся стартовая позиция потребовать другой стратегии, а не означать невозможность результата?',
+'Можно ли сделать небольшой пробный шаг и оценить реальные условия вместо окончательного вывода заранее?'
+],
+'Если в семье были определенные болезни, меня ждет то же самое':[
+'Может ли семейная история указывать на повышенный риск, но не означать неизбежность заболевания?',
+'Могут ли на здоровье влиять факторы помимо наследственности?',
+'Можно ли учитывать семейную историю и заниматься профилактикой, не считая диагноз заранее предрешенным?'
+],
+'Чтобы изменить тело, придется постоянно себя ограничивать':[
+'Могут ли изменения происходить постепенно, без жестких запретов и крайностей?',
+'Могут ли устойчивые привычки влиять на состояние тела и самочувствие?',
+'Может ли подход, который учитывает здоровье и подходит человеку надолго, быть эффективнее постоянных жестких ограничений?'
+],
+'После 50 жизнь уже не начать заново':[
+'Может ли человек после 50 изменить хотя бы одну важную сферу своей жизни?',
+'Могут ли новые возможности появляться даже тогда, когда часть прежних вариантов уже недоступна?',
+'Можно ли выстраивать следующий этап с учетом нынешних ресурсов, а не только сравнивать его с прошлым?'
+],
+'Учиться новому уже поздно':[
+'Может ли взрослый человек осваивать новые знания и навыки?',
+'Может ли собственный темп обучения быть подходящим, даже если он отличается от темпа других людей?',
+'Можно ли начать с небольшого учебного шага и проверить, какой формат тебе подходит?'
+],
+'Успех зависит только от удачи':[
+'Могут ли подготовка, навыки и решения влиять на вероятность успеха, даже если удача тоже имеет значение?',
+'Могут ли подготовка и удачное стечение обстоятельств сработать одновременно?',
+'Есть ли действия, которые повышают вероятность результата, хотя и не дают полной гарантии?'
+],
+'Без связей невозможно добиться успеха':[
+'Может ли профессиональная возможность открыться через открытый конкурс, качество работы или собственный проект?',
+'Могут ли компетентность и результат иметь значение наряду с полезными знакомствами?',
+'Можно ли постепенно создавать профессиональные контакты через общение, сотрудничество и собственные проекты?'
+]
+};
+
+var app=document.getElementById('beliefApp'),sphere=null,belief=null,step=0,answers=[],history=[],manual=false,manualStep=-1,manualText='',manualAnswers=[],manualNewText='',pendingBranch=null;
 var MANUAL_STEPS=[
 q('Это утверждение верно абсолютно во всех случаях?','Да, без исключений','Нет, бывают исключения'),
 q('Может ли существовать ситуация, в которой верно обратное?','Да, такая ситуация возможна','Нет, обратного случая не бывает'),
@@ -117,8 +206,8 @@ q('Можно ли сформулировать эту мысль точнее, 
 ];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function read(){try{var x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&typeof x==='object'?x:{}}catch(e){return {}}}
-function write(){try{localStorage.setItem(KEY,JSON.stringify({draft:sphere&&belief?{sphere:sphere.id,belief:belief.t,step:step,answers:answers}:manual?{type:'manual',step:manualStep,text:manualText,answers:manualAnswers,newText:manualNewText}:null,history:history}))}catch(e){}}
-function load(){var x=read();history=Array.isArray(x.history)?x.history:[];if(x.draft&&x.draft.type==='manual'){manual=true;manualStep=Number.isFinite(Number(x.draft.step))?Number(x.draft.step):-1;manualText=x.draft.text||'';manualAnswers=Array.isArray(x.draft.answers)?x.draft.answers:[];manualNewText=x.draft.newText||'';}else if(x.draft&&x.draft.sphere){sphere=SPHERES.find(function(s){return s.id===x.draft.sphere})||null;belief=sphere&&sphere.items.find(function(b){return b.t===x.draft.belief})||null;if(belief){step=Math.max(0,Math.min(belief.qs.length,Number(x.draft.step)||0));answers=Array.isArray(x.draft.answers)?x.draft.answers:[]}}}
+function write(){try{localStorage.setItem(KEY,JSON.stringify({draft:sphere&&belief?{sphere:sphere.id,belief:belief.t,step:step,answers:answers,pendingBranch:pendingBranch}:manual?{type:'manual',step:manualStep,text:manualText,answers:manualAnswers,newText:manualNewText}:null,history:history}))}catch(e){}}
+function load(){var x=read();history=Array.isArray(x.history)?x.history:[];if(x.draft&&x.draft.type==='manual'){manual=true;manualStep=Number.isFinite(Number(x.draft.step))?Number(x.draft.step):-1;manualText=x.draft.text||'';manualAnswers=Array.isArray(x.draft.answers)?x.draft.answers:[];manualNewText=x.draft.newText||'';}else if(x.draft&&x.draft.sphere){sphere=SPHERES.find(function(s){return s.id===x.draft.sphere})||null;belief=sphere&&sphere.items.find(function(b){return b.t===x.draft.belief})||null;if(belief){step=Math.max(0,Math.min(belief.qs.length,Number(x.draft.step)||0));answers=Array.isArray(x.draft.answers)?x.draft.answers:[];pendingBranch=x.draft.pendingBranch==null?null:Number(x.draft.pendingBranch)}}}
 function done(s,b){return history.some(function(x){return x.sphereId===s.id&&x.belief===b.t&&x.completed})}
 function archive(){return '<section class="bl-card bl-archive"><h3>Мои разборы</h3>'+(history.length?history.slice().reverse().map(function(x,i){return '<div class="bl-archive-item"><strong>'+esc(x.belief)+'</strong><small>'+esc(x.sphere)+' · '+new Date(x.date).toLocaleDateString('ru-RU')+'</small><button class="bl-secondary" data-archive="'+(history.length-1-i)+'">Открыть</button></div>'}).join(''):'<p class="bl-empty">Здесь будут собираться завершенные разборы.</p>')+'</section>'}
 function wireArchive(){app.querySelectorAll('[data-archive]').forEach(function(el){el.onclick=function(){showSaved(history[Number(el.dataset.archive)])}})}
@@ -127,7 +216,8 @@ function renderBeliefs(){document.body.classList.remove('bl-in-question');app.in
 function renderManualStart(){document.body.classList.remove('bl-in-question');app.innerHTML='<button class="bl-backlink" id="manualBack">← К сферам</button><p class="bl-eyebrow">САМОСТОЯТЕЛЬНАЯ ПРОРАБОТКА</p><h1>Проверь свою мысль</h1><section class="bl-panel"><h2>Какое утверждение хочешь проверить?</h2><p>Запиши фразу так, как она звучит у тебя в голове. Не старайся сделать ее правильной или красивой.</p><textarea id="manualBelief" class="bl-manual-input" rows="3" maxlength="240" placeholder="Например: «У меня уже ничего не получится»">'+esc(manualText)+'</textarea><div class="bl-actions"><button class="bl-primary" id="manualBegin">Начать проверку</button></div></section><p class="bl-help">Дальше будет шесть коротких вопросов. На каждом экране — один вопрос и два ответа. Здесь не нужно убеждать себя в обратном: задача — проверить, насколько точно сформулирована исходная мысль.</p>';document.getElementById('manualBack').onclick=renderStart;document.getElementById('manualBegin').onclick=function(){var v=document.getElementById('manualBelief').value.trim();if(!v)return;manualText=v;manualStep=0;manualAnswers=[];write();renderManualQuestion()}}
 function renderManualQuestion(){document.body.classList.add('bl-in-question');var item=MANUAL_STEPS[manualStep];app.innerHTML='<section class="bl-question-screen"><p class="bl-eyebrow">САМОСТОЯТЕЛЬНАЯ ПРОВЕРКА · '+(manualStep+1)+' / '+MANUAL_STEPS.length+'</p><div class="bl-manual-claim">'+esc(manualText)+'</div><h1 class="bl-question">'+esc(item.title)+'</h1><div class="bl-binary-options">'+item.options.map(function(v,i){return '<button type="button" class="bl-binary-option" data-manual-answer="'+i+'">'+esc(v)+'</button>'}).join('')+'</div></section>';app.querySelectorAll('[data-manual-answer]').forEach(function(el){el.onclick=function(){manualAnswers[manualStep]=Number(el.dataset.manualAnswer);manualStep++;write();if(manualStep<MANUAL_STEPS.length){renderManualQuestion()}else{renderManualResult()}window.scrollTo(0,0)}})}
 function renderManualResult(){document.body.classList.remove('bl-in-question');app.innerHTML='<p class="bl-eyebrow">ТВОЙ ВЫВОД</p><h1>Сформулируй точнее</h1><section class="bl-panel"><div class="bl-old-belief">'+esc(manualText)+'</div><p>Теперь запиши более точную мысль. Не обязательно позитивную. Она должна учитывать факты, исключения и реальные обстоятельства.</p><textarea id="manualNewText" class="bl-manual-input" rows="4" maxlength="500" placeholder="Моя более точная формулировка…">'+esc(manualNewText)+'</textarea><div class="bl-actions"><button class="bl-primary" id="manualSave">Сохранить открытие</button></div></section>';document.getElementById('manualSave').onclick=function(){var v=document.getElementById('manualNewText').value.trim();if(!v)return;manualNewText=v;history.push({sphere:'Самостоятельная проработка',sphereId:'manual',belief:manualText,accurate:manualNewText,answers:manualAnswers.slice(),date:new Date().toISOString(),completed:true});manual=false;manualStep=-1;manualText='';manualAnswers=[];manualNewText='';write();renderStart();window.scrollTo(0,0)}}
-function renderQuestion(){document.body.classList.add('bl-in-question');var item=belief.qs[step];app.innerHTML='<section class="bl-question-screen"><p class="bl-eyebrow">КРИТИЧЕСКОЕ МЫШЛЕНИЕ</p><h1 class="bl-question">'+esc(item.title)+'</h1><div class="bl-binary-options">'+item.options.map(function(v,i){return '<button type="button" class="bl-binary-option" data-answer="'+i+'">'+esc(v)+'</button>'}).join('')+'</div></section>';app.querySelectorAll('[data-answer]').forEach(function(el){el.onclick=function(){answers[step]=Number(el.dataset.answer);step++;write();if(step<belief.qs.length){renderQuestion()}else{renderResult()}window.scrollTo(0,0)}})}
+function renderBranch(){document.body.classList.add('bl-in-question');var text=(BRANCH_QUESTIONS[belief.t]||[])[pendingBranch];if(!text){pendingBranch=null;step++;write();if(step<belief.qs.length)renderQuestion();else renderResult();return;}app.innerHTML='<section class="bl-question-screen"><p class="bl-eyebrow">ПРОВЕРКА ОТВЕТА</p><h1 class="bl-question">'+esc(text)+'</h1><div class="bl-binary-options"><button type="button" class="bl-binary-option" data-branch-confirm>Да</button></div></section>';document.querySelector('[data-branch-confirm]').onclick=function(){pendingBranch=null;step++;write();if(step<belief.qs.length)renderQuestion();else renderResult();window.scrollTo(0,0)}}
+function renderQuestion(){document.body.classList.add('bl-in-question');if(pendingBranch!==null){renderBranch();return;}var item=belief.qs[step];app.innerHTML='<section class="bl-question-screen"><p class="bl-eyebrow">КРИТИЧЕСКОЕ МЫШЛЕНИЕ</p><h1 class="bl-question">'+esc(item.title)+'</h1><div class="bl-binary-options">'+item.options.map(function(v,i){return '<button type="button" class="bl-binary-option" data-answer="'+i+'">'+esc(v)+'</button>'}).join('')+'</div></section>';app.querySelectorAll('[data-answer]').forEach(function(el){el.onclick=function(){var choice=Number(el.dataset.answer);answers[step]=choice;if(choice===1){pendingBranch=step;write();renderBranch();}else{step++;write();if(step<belief.qs.length){renderQuestion()}else{renderResult()}}window.scrollTo(0,0)}})}
 function renderResult(){document.body.classList.remove('bl-in-question');app.innerHTML='<p class="bl-eyebrow">НОВАЯ ФОРМУЛИРОВКА</p><h1>Теперь точнее</h1><div class="bl-old-belief">'+esc(belief.t)+'</div><div class="bl-result-arrow">↓</div><div class="bl-new-belief">'+esc(belief.final)+'</div><div class="bl-actions"><button class="bl-primary" id="confirmDone">ДА</button></div>';document.getElementById('confirmDone').onclick=function(){history.push({sphere:sphere.name,sphereId:sphere.id,belief:belief.t,accurate:belief.final,answers:answers.slice(),date:new Date().toISOString(),completed:true});sphere=null;belief=null;step=0;answers=[];write();renderStart();window.scrollTo(0,0)}}
 function showSaved(x){document.body.classList.remove('bl-in-question');if(!x)return;app.innerHTML='<button class="bl-backlink" id="savedBack">← К сферам</button><p class="bl-eyebrow">СОХРАНЕННЫЙ РАЗБОР · '+esc(x.sphere||'')+'</p><h1>Мое открытие</h1><section class="bl-panel"><div class="bl-old-belief">'+esc(x.belief||'')+'</div><div class="bl-result-arrow">↓</div><div class="bl-new-belief">'+esc(x.accurate||x.balanced||'')+'</div></section>';document.getElementById('savedBack').onclick=renderStart}
 load();if(manual){if(manualStep<0)renderManualStart();else if(manualStep<MANUAL_STEPS.length)renderManualQuestion();else renderManualResult()}else if(sphere&&belief){if(step<belief.qs.length)renderQuestion();else renderResult()}else renderStart();
