@@ -116,7 +116,7 @@ const TAGS=[
  ['Вклад и помощь',['вклад','помог','польз','наслед']]
 ];
 function tagsFor(a){
- const text=(a.value+' '+a.answer+' '+a.question).toLowerCase();
+ const text=(a.value+' '+a.answer).toLowerCase();
  return TAGS.filter(([name,words])=>words.some(w=>text.includes(w))).map(([name])=>name);
 }
 function answerTags(kind){
