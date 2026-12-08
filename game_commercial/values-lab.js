@@ -44,7 +44,7 @@ const PROTECTS={
 };
 const LABELS=['деньги и материальная устойчивость','работа и профессиональная реализация','любовь и партнерство','семья и родительство','дружба и окружение','здоровье и тело','свобода и личная жизнь','обучение и развитие','творчество и самовыражение','отдых и удовольствие','признание и влияние','смысл и вклад'];
 let state=load();
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.version===3)return saved;return {version:3,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:saved&&Array.isArray(saved.history)?saved.history:[]};}catch(e){return {version:3,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:[]};}}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.version===4)return saved;return {version:4,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:saved&&Array.isArray(saved.history)?saved.history:[]};}catch(e){return {version:3,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:[]};}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function btn(txt,fn,cls){const b=node('button',cls||'vl-primary',txt);b.type='button';b.addEventListener('click',fn);return b;}
@@ -100,44 +100,111 @@ function renderQuestion(title,question,sub,choices,onPick,progress){
  screen.append(node('h2','vl-question',question));if(sub)screen.append(node('p','vl-context',sub));
  const opts=node('div','vl-options');choices.forEach((c,i)=>opts.append(btn(c,()=>onPick(i),'vl-option')));screen.append(opts);app.append(screen);
 }
+
+const VALUE_NAMES={
+ achievement:'достижение и результат',autonomy:'свобода и самостоятельность',
+ connection:'близость и принадлежность',security:'безопасность и устойчивость',
+ mastery:'мастерство и компетентность',novelty:'новизна и исследование',
+ authenticity:'подлинность и самовыражение',contribution:'польза и вклад',
+ recovery:'покой и восстановление',recognition:'признание и влияние',
+ integrity:'внутренние принципы',legacy:'долгосрочный смысл'
+};
+const CHOICE_TAGS=[
+ ['achievement','autonomy'],['mastery','autonomy'],['connection','autonomy'],
+ ['connection','autonomy'],['connection','authenticity'],['security','novelty'],
+ ['autonomy','connection'],['mastery','novelty'],['authenticity','contribution'],
+ ['recovery','novelty'],['integrity','recognition'],['legacy','contribution']
+];
+const GOAL_TAGS=[
+ [['achievement'],['security'],['autonomy']],
+ [['mastery'],['achievement'],['autonomy']],
+ [['connection'],['connection','security'],['autonomy']],
+ [['connection'],['autonomy'],['connection']],
+ [['connection'],['connection'],['authenticity']],
+ [['security'],['growth'],['recovery']],
+ [['autonomy'],['autonomy'],['autonomy']],
+ [['mastery'],['mastery'],['novelty']],
+ [['authenticity'],['mastery'],['recognition']],
+ [['recovery'],['novelty'],['recovery']],
+ [['recognition'],['recognition'],['influence']],
+ [['meaning'],['contribution'],['legacy']]
+];
 function renderDomain(){
  const i=state.domainIndex||0,d=domains[i];
- renderQuestion('Ценности во всех сферах',d.q,'Выбирай жизненный уклад, который действительно ближе тебе сейчас. Не тот, который выглядит правильнее.',[d.a,d.b,d.c],n=>{
-  state.answers[i]={sphere:d.n,choice:n,answer:[d.a,d.b,d.c][n],value:[d.va,d.vb,d.vc][n]};state.domainIndex=i+1;save();
-  if(state.domainIndex>=domains.length){state.step='other';renderOtherSphere();}else renderDomain();
+ renderQuestion('Жизненные выборы',d.q,
+ 'Представь, что оба варианта доступны, но сейчас можно сохранить только один. Выбирай тот, от которого тебе труднее отказаться.',
+ [d.a,d.b],n=>{
+  state.answers[i]={sphere:d.n,choice:n,answer:n===0?d.a:d.b,value:n===0?d.va:d.vb,tag:CHOICE_TAGS[i][n]};
+  state.domainIndex=i+1;save();
+  if(state.domainIndex>=domains.length){state.step='result';renderResult();}else renderDomain();
  },Math.round(i/domains.length*100));
 }
-function renderOtherSphere(){
- const choices=SPHERES.map(s=>s.name).concat(['Пока не вижу связи с другой сферой']);
- renderQuestion('Проверяем связь между сферами','Если движение к этой цели что-то осложнит в другой части жизни, где это вероятнее всего проявится?','Не выбирай сферу только потому, что она звучит значимой. Отметь ту, где ты действительно ожидаешь перемен или напряжения.',choices,n=>{state.otherSphere=n===12?null:n;state.step='price';save();renderPrice();},100);
+function tagCounts(excludeGoal){
+ const counts={};
+ state.answers.forEach((a,i)=>{if(!a||(excludeGoal&&i===state.goalSphere))return;counts[a.tag]=(counts[a.tag]||0)+1;});
+ return Object.entries(counts).sort((a,b)=>b[1]-a[1]);
 }
-function renderPrice(){
- const sphere=LABELS[state.goalSphere]||'этой цели';
- const opts=[
- 'Мне придется заметно изменить привычный уклад и распределение времени',
- 'Мне придется выдержать неопределенность, риск ошибки или неодобрение',
- 'Мне придется взять на себя больше ответственности и регулярно поддерживать результат'
- ];
- renderQuestion('Цена желаемого','Что из этого кажется самой трудной частью пути к результату в сфере «'+sphere+'»?', 'Выбирай не объективную цену, а то, что именно тебе представляется трудным или неприемлемым.',opts,n=>{state.price=n;state.step='collapse';save();renderCollapse();},100);
+const CONFLICTS={
+ 'achievement|connection':'Стремление к результату может сталкиваться с потребностью сохранять близость, быть доступным для своих или не менять привычное распределение ролей.',
+ 'achievement|security':'Движение к большему результату может восприниматься как риск потерять устойчивость и предсказуемость.',
+ 'achievement|recovery':'Цель может незаметно связываться с постоянной нагрузкой, тогда как внутренний приоритет — сохранять силы и возможность восстанавливаться.',
+ 'autonomy|connection':'Самостоятельность может переживаться как угроза близости или принадлежности, хотя эти ценности не обязательно исключают друг друга.',
+ 'recognition|connection':'Проявленность и признание могут сталкиваться с желанием не выделяться и сохранять спокойствие в отношениях.',
+ 'recognition|security':'Выход на виду может восприниматься как риск критики, сравнения или потери привычной опоры.',
+ 'novelty|security':'Новое направление может притягивать, но привычная устойчивость получает больший вес в решениях.',
+ 'mastery|recovery':'Развитие и высокие стандарты могут вступать в противоречие с потребностью в отдыхе и бережном ритме.',
+ 'contribution|autonomy':'Желание быть полезным другим может перетягивать время и силы, необходимые для собственных планов.',
+ 'authenticity|connection':'Самовыражение может ограничиваться стремлением сохранить принятие и не создавать напряжение в отношениях.'
+};
+function conflictText(goalTags,inner){
+ for(const g of goalTags){for(const [tag] of inner){const key=[g,tag].sort().join('|');if(CONFLICTS[key])return CONFLICTS[key];}}
+ return 'Пока нет достаточно выраженного противоречия между целью и повторяющимися приоритетами в других сферах. Возможно, дело не в конфликте ценностей, а в условиях, навыках, ресурсах или выбранном способе движения.';
 }
-function renderCollapse(){
- const opts=COLLAPSES.map(x=>x.name);
- renderQuestion('Точка остановки','На каком этапе ты чаще всего замечаешь, что движение к цели прекращается или буксует?','Выбирай то, что действительно происходит. Это поможет подобрать следующие вопросы под твой сценарий.',opts,n=>{state.collapse=n;state.step='belief';save();renderBelief();},100);
-}
-function renderBelief(){
- const c=COLLAPSES[state.collapse||0];
- renderQuestion('Внутреннее правило','Какая мысль больше всего похожа на правило, которое может стоять за этой остановкой?', 'Это не утверждение о тебе. Выбери гипотезу, которую стоит проверить. Если ни одна не подходит, используй вариант «пока не узнаю себя».',c.rule.concat(['Пока ни одна формулировка не похожа на мою']),n=>{state.belief=n===3?null:n;state.step='strategy';save();renderStrategy();},100);
-}
-function renderStrategy(){
- const c=COLLAPSES[state.collapse||0],opts=STRATEGIES[c.id];
- renderQuestion('Защитная стратегия','Что ты обычно делаешь, когда подходишь к этой точке?','Здесь мы фиксируем наблюдаемое поведение, а не объясняем его мотив.',opts.concat(['Такого поведения у меня нет']),n=>{state.strategy=n===3?null:n;state.step='protection';save();renderProtection();},100);
-}
-function renderProtection(){
- const c=COLLAPSES[state.collapse||0],opts=PROTECTS[c.id];
- renderQuestion('Что остается сохраненным?','Если ты не проходишь эту точку и остаешься в привычном сценарии, что в итоге удается сохранить или избежать?','Это возможная защитная функция. Она не обязательно является сознательной выгодой и может вообще не подходить к твоей ситуации.',opts.concat(['Ничего из этого не подходит']),n=>{state.protection=n===3?null:n;state.step='result';save();renderResult();},100);
+function renderResult(){
+ document.body.classList.remove('vl-question-mode');app.innerHTML='';
+ app.append(node('h1','','Карта твоей системы ценностей'));
+ app.append(node('p','vl-intro','Здесь сопоставлены твой осознанный ориентир и повторяющиеся приоритеты, которые проявились в выборе между разными жизненными укладами.'));
+ const p=panel();
+ const own=state.answers[state.goalSphere];
+ const goalTags=(GOAL_TAGS[state.goalSphere]||[])[state.goalBranch||0]||[];
+ p.append(renderInsight('ТВОЯ ОСОЗНАННАЯ ЦЕЛЬ',state.goal+' · '+SPHERES[state.goalSphere].name,'vl-result vl-result-conscious'));
+ p.append(renderInsight('С ЧЕМ ТЫ СВЯЗЫВАЕШЬ ЭТУ СФЕРУ',own?own.value:'Ответ не зафиксирован','vl-result vl-result-conscious'));
+ const inner=tagCounts(true);
+ const total=inner.reduce((n,x)=>n+x[1],0);
+ p.append(node('h2','','Что проявилось в остальных сферах'));
+ p.append(node('p','vl-context','Это не то, что ты назвал(а) главным напрямую. Это приоритеты, которые повторялись в твоих выборах вне выбранной цели.'));
+ if(inner.length){
+  const max=inner[0][1];
+  inner.forEach(([tag,count])=>{
+   const row=node('div','vl-rank');
+   const head=node('div','vl-rank-head');head.append(node('strong','',VALUE_NAMES[tag]||tag),node('span','',count+' из '+(domains.length-1)));
+   const bar=node('div','vl-rank-bar'),fill=node('i');fill.style.width=(count/max*100)+'%';bar.append(fill);
+   row.append(head,bar);p.append(row);
+  });
+  const leading=inner.filter(x=>x[1]===max).map(x=>VALUE_NAMES[x[0]]||x[0]);
+  p.append(renderInsight('Внутренние приоритеты, которые чаще проявлялись',leading.join(' · '),'vl-result vl-result-inner'));
+ } else p.append(renderInsight('Внутренние приоритеты','Пока недостаточно выборов для устойчивого рисунка.'));
+ p.append(node('h2','','Где встречаются две системы'));
+ const conflict=conflictText(goalTags,inner);
+ p.append(renderInsight('Возможная точка напряжения',conflict,'vl-result vl-result-conflict'));
+ const goalName=goalTags.map(t=>VALUE_NAMES[t]||t).join(' и ');
+ const innerNames=inner.slice(0,3).map(x=>VALUE_NAMES[x[0]]||x[0]).join(', ');
+ p.append(renderInsight('Как это может влиять на реализацию',
+  'Для выбранной цели важны ориентиры: '+(goalName||'цель пока не имеет выделенного профиля')+'. В других сферах чаще проявлялись: '+(innerNames||'пока нет повторяющегося приоритета')+'. Если эти направления воспринимаются как взаимоисключающие, человек может снова и снова выбирать сохранение внутренней опоры вместо шага к цели — даже когда сознательно хочет перемен.'));
+ p.append(node('h2','','Как использовать эту карту'));
+ [
+ 'Проверь, не считаешь ли ты, что ради цели обязательно придется отказаться от того, что для тебя важно.',
+ 'Ищи не выбор «или — или», а другой формат, условия или последовательность действий, в которых обе ценности получают место.',
+ 'Если цель требует одного, а привычный уклад защищает другое, меняй конструкцию движения: нагрузку, сроки, способ проявляться, распределение времени или поддержку.',
+ 'Ценность не обязана исчезать, чтобы желание реализовалось. Часто нужно пересмотреть правило, которое сталкивает их между собой.'
+ ].forEach((q,i)=>p.append(renderInsight('Подсказка '+(i+1),q)));
+ p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам, а не чтение мыслей и не диагноз. Повторяющийся выбор показывает значимый приоритет, но не доказывает его единственную причину. Реальные ограничения, обстоятельства и нехватка ресурсов тоже имеют значение.'));
+ p.append(btn('Сохранить исследование',()=>{state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
+ p.append(btn('Пройти заново с другой целью',()=>{reset();renderSphere();},'vl-secondary'));
+ app.append(p);
 }
 function renderNext(){
- const map={sphere:renderSphere,goal:renderGoal,domains:renderDomain,other:renderOtherSphere,price:renderPrice,collapse:renderCollapse,belief:renderBelief,strategy:renderStrategy,protection:renderProtection,result:renderResult};
+ const map={sphere:renderSphere,goal:renderGoal,domains:renderDomain,result:renderResult};
  (map[state.step]||renderSphere)();
 }
 function renderResult(){
