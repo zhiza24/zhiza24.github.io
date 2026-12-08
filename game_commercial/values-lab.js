@@ -121,13 +121,13 @@ const GOAL_TAGS=[
  [['connection'],['connection','security'],['autonomy']],
  [['connection'],['autonomy'],['connection']],
  [['connection'],['connection'],['authenticity']],
- [['security'],['growth'],['recovery']],
+ [['security'],['mastery'],['recovery']],
  [['autonomy'],['autonomy'],['autonomy']],
  [['mastery'],['mastery'],['novelty']],
  [['authenticity'],['mastery'],['recognition']],
  [['recovery'],['novelty'],['recovery']],
- [['recognition'],['recognition'],['influence']],
- [['meaning'],['contribution'],['legacy']]
+ [['recognition'],['recognition'],['recognition']],
+ [['legacy'],['contribution'],['legacy']]
 ];
 function renderDomain(){
  const i=state.domainIndex||0,d=domains[i];
@@ -149,11 +149,11 @@ const CONFLICTS={
  'achievement|security':'Движение к большему результату может восприниматься как риск потерять устойчивость и предсказуемость.',
  'achievement|recovery':'Цель может незаметно связываться с постоянной нагрузкой, тогда как внутренний приоритет — сохранять силы и возможность восстанавливаться.',
  'autonomy|connection':'Самостоятельность может переживаться как угроза близости или принадлежности, хотя эти ценности не обязательно исключают друг друга.',
- 'recognition|connection':'Проявленность и признание могут сталкиваться с желанием не выделяться и сохранять спокойствие в отношениях.',
+ 'connection|recognition':'Проявленность и признание могут сталкиваться с желанием не выделяться и сохранять спокойствие в отношениях.',
  'recognition|security':'Выход на виду может восприниматься как риск критики, сравнения или потери привычной опоры.',
  'novelty|security':'Новое направление может притягивать, но привычная устойчивость получает больший вес в решениях.',
  'mastery|recovery':'Развитие и высокие стандарты могут вступать в противоречие с потребностью в отдыхе и бережном ритме.',
- 'contribution|autonomy':'Желание быть полезным другим может перетягивать время и силы, необходимые для собственных планов.',
+ 'autonomy|contribution':'Желание быть полезным другим может перетягивать время и силы, необходимые для собственных планов.',
  'authenticity|connection':'Самовыражение может ограничиваться стремлением сохранить принятие и не создавать напряжение в отношениях.'
 };
 function conflictText(goalTags,inner){
