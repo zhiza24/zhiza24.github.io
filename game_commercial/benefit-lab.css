@@ -45,3 +45,17 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .bl-footer a{color:#c9a46a;font-size:13px;text-underline-offset:3px}
 @media(max-width:520px){.benefit-work{width:min(100% - 24px,760px)}.bl-panel{padding:16px}.bl-spheres{grid-template-columns:1fr}.bl-question-screen{min-height:58svh;padding:24px 0}.bl-question{font-size:30px;margin-bottom:28px}.bl-option{font-size:14px;min-height:60px}.bl-head{font-size:8px}}
 .bl-question-mode .bl-head,.bl-question-mode .bl-footer{display:none}
+.bl-choice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.bl-choice,.bl-select-card{border:1px solid rgba(214,174,103,.3);border-radius:13px;background:rgba(10,8,6,.45);color:#f2e4c9;text-align:left;padding:13px 15px;cursor:pointer;font:500 13px/1.5 Manrope,Arial,sans-serif}
+.bl-choice:hover,.bl-select-card:hover,.bl-choice.selected,.bl-select-card.selected{border-color:#d6ae67;background:rgba(240,200,112,.1)}
+.bl-field-label{display:block;color:#d8b979;font-size:12px;margin:18px 0 7px}
+.bl-text-input{display:block;width:100%;min-height:48px;border:1px solid rgba(214,174,103,.4);border-radius:12px;background:rgba(10,8,6,.58);color:#f5ecdc;padding:12px 14px;font:500 14px Manrope,Arial,sans-serif}
+.bl-text-input:focus{outline:2px solid rgba(224,182,95,.65);outline-offset:2px}
+.bl-select-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+.bl-select-card{display:flex;flex-direction:column;gap:5px;min-height:74px}
+.bl-select-card strong{color:#f2d18e;font-size:13px}
+.bl-select-card span{color:#cbb995;font-size:11px;line-height:1.5}
+.bl-select-card.selected{box-shadow:inset 0 0 0 1px rgba(214,174,103,.35)}
+.bl-probe-desc{max-width:620px;margin:0 auto 22px!important;text-align:center;color:#cbb995!important;font-size:13px!important}
+.bl-muted{color:#bda783!important;font-size:12px!important;line-height:1.6}
+@media(max-width:520px){.bl-choice-list,.bl-select-grid{grid-template-columns:1fr}.bl-choice,.bl-select-card{padding:13px}.bl-select-card{min-height:62px}}
