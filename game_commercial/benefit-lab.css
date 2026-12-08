@@ -59,3 +59,23 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .bl-probe-desc{max-width:620px;margin:0 auto 22px!important;text-align:center;color:#cbb995!important;font-size:13px!important}
 .bl-muted{color:#bda783!important;font-size:12px!important;line-height:1.6}
 @media(max-width:520px){.bl-choice-list,.bl-select-grid{grid-template-columns:1fr}.bl-choice,.bl-select-card{padding:13px}.bl-select-card{min-height:62px}}
+
+/* Result view: emphasize discoveries, not the raw answer log */
+.bl-result-panel{padding:clamp(18px,4vw,30px)}
+.bl-result-hero{padding:22px 20px;margin:-2px 0 24px;border:1px solid rgba(226,187,111,.38);border-radius:16px;background:linear-gradient(135deg,rgba(110,77,31,.24),rgba(15,11,7,.2))}
+.bl-result-kicker,.bl-discovery-count{display:block;color:#d7b36d;font-size:9px;letter-spacing:.16em;font-weight:800}
+.bl-result-hero h2{margin:9px 0 8px;font-size:30px}
+.bl-result-hero p{margin:0;color:#f0e2c7;font-size:14px;line-height:1.75}
+.bl-result-hero strong{color:#ffe3a2}
+.bl-insight-section{padding:21px 0;border-top:1px solid rgba(214,174,103,.2)}
+.bl-insight-section>h2{font-size:25px;margin-bottom:12px}
+.bl-need-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bl-need-chip{display:inline-flex;padding:8px 12px;border:1px solid rgba(224,182,95,.48);border-radius:999px;background:rgba(224,182,95,.09);color:#f4d99e;font-size:12px;font-weight:700}
+.bl-discovery-card{margin:12px 0;padding:17px 18px;border:1px solid rgba(214,174,103,.3);border-radius:15px;background:linear-gradient(145deg,rgba(41,29,16,.65),rgba(9,7,5,.42))}
+.bl-discovery-card h3{margin:7px 0 5px;font-size:23px}
+.bl-discovery-card>p{margin:4px 0;color:#e4d5bb;font-size:13px;line-height:1.7}
+.bl-next-check{margin-top:13px;padding:12px 14px;border-left:2px solid #c99a45;background:rgba(8,7,5,.35)}
+.bl-next-check strong{color:#e7c17b;font-size:11px}
+.bl-next-check p{margin:4px 0 0;color:#d6c4a5;font-size:12px;line-height:1.65}
+.bl-insight-section .bl-result-row strong{font-size:21px}
+@media(max-width:520px){.bl-result-hero{padding:18px 15px}.bl-result-hero h2{font-size:26px}.bl-discovery-card{padding:14px}.bl-insight-section{padding:17px 0}}
