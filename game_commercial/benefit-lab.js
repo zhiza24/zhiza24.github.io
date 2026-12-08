@@ -268,8 +268,8 @@ app.innerHTML=html;document.getElementById('saveBenefit').onclick=function(){sta
 load();
 if(state.v===6&&state.stage==='sphere')renderSphere();
 else if(state.v===6&&state.stage==='goal')renderGoal();
-else if(state.v===5&&state.stage==='needs')renderNeeds();
-else if(state.v===5&&state.stage==='primary')renderPrimary();
-else if(state.v===5&&state.stage&&state.stage.indexOf('need_')===0){var q=branchQueue().find(function(x){return x.id===state.stage});if(q)renderQuestion(q,String(state.answers.length+1));else{var nq=getNextQuestion();if(nq)renderQuestion(nq,String(state.answers.length+1));else renderResult()}}else if(state.v===5&&['crossAlternative','crossCost','behavior','reality'].indexOf(state.stage)>=0){var q=getNextQuestion();if(q)renderQuestion(q,String(state.answers.length+1));else renderResult()}
-else if(state.v===5&&state.stage==='result')renderResult();else intro();
+else if(state.v===6&&state.stage==='needs')renderNeeds();
+else if(state.v===6&&state.stage==='primary')renderPrimary();
+else if(state.v===6&&state.stage&&state.stage.indexOf('need_')===0){var q=branchQueue().find(function(x){return x.id===state.stage});if(q)renderQuestion(q,String(state.answers.length+1));else{var nq=getNextQuestion();if(nq)renderQuestion(nq,String(state.answers.length+1));else renderResult()}}else if(state.v===6&&['crossAlternative','crossCost','behavior','reality'].indexOf(state.stage)>=0){var q=getNextQuestion();if(q)renderQuestion(q,String(state.answers.length+1));else renderResult()}
+else if(state.v===6&&state.stage==='result')renderResult();else intro();
 })();
