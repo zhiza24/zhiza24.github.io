@@ -31,7 +31,7 @@ var NEEDS=[
  ['rest','Покой и восстановление','Иметь силы и возможность восстанавливаться']
 ];
 var state={v:6,sphere:null,goal:'',needs:[],primary:[],answers:[],stage:'intro',history:[]};
-function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.history))state.history=x.history;if(x&&(x.v===4||x.v===5||x.v===6)){state=Object.assign(state,x);if(!Array.isArray(state.primary))state.primary=state.primary?[state.primary]:[];state.v=6}}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(!x)return;var h=Array.isArray(x.history)?x.history:[];if(x.v===6){state=Object.assign(state,x);state.history=h;if(!Array.isArray(state.primary))state.primary=state.primary?[state.primary]:[];state.v=6}else{state={v:6,sphere:null,goal:'',needs:[],primary:[],answers:[],stage:'intro',history:h};save()}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function reset(){var h=state.history||[];state={v:6,sphere:null,goal:'',needs:[],primary:[],answers:[],stage:'intro',history:h};save()}
