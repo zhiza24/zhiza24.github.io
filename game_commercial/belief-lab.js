@@ -34,7 +34,7 @@ var SPHERES=[
 ]}
 ];
 var STEPS=[
-{key:'event',title:'Событие',question:'Что произошло на самом деле?',help:'Выбери конкретную ситуацию. Здесь пока нет объяснений, оценок и выводов о себе.',multi:false},
+{key:'event',title:'Ситуация',question:'С чем ты столкнулся?',help:'Выбери конкретный эпизод или положение дел. Это исходная точка разбора, а не объяснение причин и не вывод о себе.',multi:false},
 {key:'thought',title:'Моя мысль',question:'Какой вывод я сделал?',help:'Выбери мысль, которая ближе всего к твоей автоматической реакции. Это не факт, а то значение, которое ты придал событию.',multi:false},
 {key:'facts',title:'Факты',question:'Что подтверждает мысль, а что не доказывает ее целиком?',help:'Отмечай только то, что действительно наблюдалось. Неприятный факт не нужно отрицать, но важно не делать из него вывод шире, чем он позволяет.',multi:true,groups:[
 {title:'Что действительно говорит в ее пользу',items:['Есть конкретные повторяющиеся эпизоды, а не только один случай','Человек прямо сказал или сделал то, что я описываю','Есть объективные ограничения или обстоятельства','Я могу привести проверяемые примеры']},
@@ -89,7 +89,7 @@ document.getElementById('next').onclick=function(){var key=s.key;if(key==='facts
 var rg=document.getElementById('confidence');if(rg)rg.oninput=function(){confidenceAfter=Number(rg.value);document.getElementById('confidenceValue').textContent=confidenceAfter+'/100';write()};
 }
 function summaryRows(a){return [
-['Событие',a.event],['Моя мысль',a.thought],['Факты в пользу',a.facts0],['Что не доказывает общий вывод',a.facts1],['Возможная ловушка мышления',a.pattern],['Другие объяснения',a.alternatives],['Более точная мысль',a.accurate],['Следующий шаг',a.action]
+['Ситуация',a.event],['Моя мысль',a.thought],['Факты в пользу',a.facts0],['Что не доказывает общий вывод',a.facts1],['Возможная ловушка мышления',a.pattern],['Другие объяснения',a.alternatives],['Более точная мысль',a.accurate],['Следующий шаг',a.action]
 ]}
 function showResult(){
 var a=answers,rows=summaryRows(a),picked=rows.filter(function(r){return Array.isArray(r[1])?r[1].length:r[1]}),html=picked.map(function(r){return '<div class="bl-result-row"><small>'+r[0]+'</small><p>'+esc(Array.isArray(r[1])?r[1].join(' · '):r[1])+'</p></div>'}).join('');
