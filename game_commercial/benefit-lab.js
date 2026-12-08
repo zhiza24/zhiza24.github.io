@@ -278,26 +278,76 @@ authenticity:{name:'Потребность сохранять собственн
 adapt_to_audience:{name:'Настройка под ожидания аудитории',detail:'Реакция других может влиять на то, насколько свободно ты проявляешь собственный взгляд.',way:'Проверить небольшой формат, где можно одновременно учитывать аудиторию и не терять ключевые особенности своей работы.'}
 });
 
+function protectionFor(signal){
+var m={
+measured_risk:'возможность двигаться, не теряя контроля над риском',certainty_first:'предсказуемость и ощущение, что почва подготовлена',small_test:'право проверить путь без необратимых обязательств',
+planned_transition:'опору и постепенность в период перемен',preserve_order:'привычный порядок и устойчивость',
+negotiated_support:'поддержку без потери права принимать решения',self_reliance:'самостоятельность и отсутствие зависимости от чужих условий',boundaries:'личные границы и право выбора',
+flexible_commitment:'пространство для маневра',freedom_guard:'свободу и возможность менять направление',sustainable_commitment:'обязательства, которые можно выдерживать',
+predictability:'понятный и предсказуемый уклад',own_influence:'собственную зону влияния',coordination_first:'согласованность условий с другими людьми',adapt_to_change:'возможность перестраивать план',
+renegotiate_connection:'отношения, в которых можно договариваться заново',protect_connection:'близость и сохранение значимых связей',tolerate_disagreement:'контакт с людьми даже при несогласии',
+self_direction:'право самостоятельно определять свой путь',approval_check:'принятие и одобрение значимых людей',preserve_role:'привычную роль и свое место в отношениях',
+receive_support:'возможность опираться на помощь',avoid_obligation:'свободу от чувства долга и встречных ожиданий',
+assert_boundaries:'самоуважение и ясные границы',dignity_guard:'чувство собственного достоинства',stay_in_dialogue:'возможность отстаивать себя, не обрывая контакт',protect_dignity:'самоуважение в непростом разговоре',withdraw_from_conflict:'защиту от конфликта и эмоционального давления',
+visible_action:'возможность действовать и показывать результат',evaluation_protection:'защиту от оценки и критики',perfection_protection:'защиту от предъявления результата, пока он не кажется достаточно хорошим',
+identity_exploration:'право пробовать новую роль без окончательного выбора',identity_continuity:'связь с привычным образом себя',authentic_expression:'собственный голос и способ самовыражения',audience_approval:'принятие и положительную реакцию аудитории',
+exploration:'пространство для исследования без преждевременных обязательств',sustainable_effort:'посильный и устойчивый темп',wait_for_capacity:'сохранение сил до более подходящего момента',small_steps:'возможность двигаться небольшими шагами',all_or_nothing:'привычный масштаб и ощущение целостности усилий',recovery_first:'восстановление и защиту от перегрузки'
+};
+return m[signal]||'знакомые условия или ощущение безопасности';
+}
 function buildResultView(data,archived){
-var answers=data.answers||[];
-var signals=answers.filter(function(x){return x.id.indexOf('need_')===0}).map(function(x){return x.signal}).filter(function(s){return PATTERN_SIGNALS[s]});
-var counts={};signals.forEach(function(s){counts[s]=(counts[s]||0)+1});
-var ranked=Object.keys(counts).filter(function(s){return counts[s]>=2}).sort(function(a,b){return counts[b]-counts[a]});
-var goal=data.goal||'',primary=data.primary||[],needs=data.needs||[];
+var answers=data.answers||[],primary=data.primary||[],needs=data.needs||[];
+var goal=data.goal||'';
+var branches=primary.map(function(id){
+var rows=answers.filter(function(x){return x.id==='need_'+id+'_1'||x.id==='need_'+id+'_2'});
+var counts={};rows.forEach(function(x){if(x.signal&&PATTERN_SIGNALS[x.signal])counts[x.signal]=(counts[x.signal]||0)+1});
+var signals=Object.keys(counts).map(function(k){return {key:k,count:counts[k],info:PATTERN_SIGNALS[k]}}).sort(function(a,b){return b.count-a.count});
+return {id:id,name:needNames([id])[0]||id,rows:rows,signals:signals};
+});
+var global={};branches.forEach(function(b){b.signals.forEach(function(s){if(!global[s.key])global[s.key]={key:s.key,count:0,lines:0,info:s.info};global[s.key].count+=s.count;global[s.key].lines+=1})});
+var convergences=Object.keys(global).map(function(k){return global[k]}).filter(function(x){return x.lines>=2}).sort(function(a,b){return b.lines-a.lines||b.count-a.count});
 var behavior=answers.find(function(x){return x.id==='behavior'}),reality=answers.find(function(x){return x.id==='reality'});
 var alternative=answers.find(function(x){return x.id==='crossAlternative'}),cost=answers.find(function(x){return x.id==='crossCost'});
-var html='<p class="bl-eyebrow">'+(archived?'СОХРАНЕННОЕ ИССЛЕДОВАНИЕ':'ТВОЯ КАРТА НАБЛЮДЕНИЙ')+'</p><h1>Что стоит за желанием</h1><p class="bl-intro">'+esc(goal)+'</p><section class="bl-panel bl-result-panel">';
-html+='<div class="bl-result-hero"><span class="bl-result-kicker">ГЛАВНОЕ В ЭТОМ ЖЕЛАНИИ</span><h2>Ты ищешь не только сам результат</h2><p>За ним стоят важные для тебя потребности: <strong>'+esc(needNames(primary).join(', ')||needNames(needs).join(', '))+'</strong>. Именно через них стоит оценивать будущие решения и возможные альтернативы.</p></div>';
-html+='<div class="bl-insight-section"><h2>Что для тебя действительно важно</h2><div class="bl-need-chips">'+needNames(primary).map(function(n){return '<span class="bl-need-chip">'+esc(n)+'</span>'}).join('')+'</div><p class="bl-muted">В полном запросе также отмечено: '+esc(needNames(needs).join(' · '))+'. Сам желаемый объект может объединять несколько потребностей, но не обязательно является единственным способом их удовлетворить.</p></div>';
-if(ranked.length){html+='<div class="bl-insight-section"><h2>Повторяющиеся особенности</h2><p class="bl-muted">В нескольких ситуациях проявился похожий способ реагировать. Это не диагноз и не доказательство скрытой причины, а наиболее заметные закономерности твоих ответов.</p>';ranked.slice(0,4).forEach(function(s){var z=PATTERN_SIGNALS[s];html+='<article class="bl-discovery-card"><span class="bl-discovery-count">ПОВТОРИЛОСЬ В СИТУАЦИЯХ</span><h3>'+esc(z.name)+'</h3><p>'+esc(z.detail)+'</p><div class="bl-next-check"><strong>Что стоит проверить</strong><p>'+esc(z.way)+'</p></div></article>'});html+='</div>'}
-else{html+='<div class="bl-insight-section"><h2>Что показали ситуации</h2><div class="bl-note">Пока нет достаточно повторяющегося рисунка, чтобы выделить устойчивую закономерность. Это тоже важный результат: не нужно подгонять ответы под версию о вторичной выгоде. Возможно, на первый план выходят внешние условия, особенности самого запроса или еще не проверенные способы действий.</div></div>'}
-if(alternative){var altText=alternative.signal==='need_flexibility'?'Ты готов рассматривать другие способы получить важные для тебя вещи. Это дает возможность сравнить варианты по потребностям, а не только по внешней форме.':'Для тебя может иметь значение именно названный результат, а не только потребности, которые он должен закрыть. Альтернативы стоит сравнивать, но не считать автоматически равноценными.';html+='<div class="bl-insight-section"><h2>Обязательно ли нужен именно этот путь?</h2><p>'+esc(altText)+'</p></div>'}
-if(cost){var costText=cost.signal==='integrate_change'?'Ты обращаешь внимание на то, как встроить достигнутый результат в повседневную жизнь. Важно заранее продумать новые обязанности и опоры.':'Ты замечаешь возможную цену результата — новые обязательства, решения и изменения уклада. Это не отказ от цели, а повод заранее определить приемлемые условия.';html+='<div class="bl-insight-section"><h2>Что изменится вместе с результатом</h2><p>'+esc(costText)+'</p></div>'}
-html+='<div class="bl-insight-section"><h2>Сверка с реальностью</h2>';
-if(behavior){var did=behavior.signal==='real_action';html+='<div class="bl-result-row"><strong>'+(did?'Ты уже переходил к действиям':'Возможность пока не стала конкретным действием')+'</strong><p>'+(did?'Вспомненный эпизод показывает, что ты способен проверять возможности на практике. Важно понять, что помогло сделать этот шаг и можно ли повторить условия.':'Вспомненный эпизод указывает на паузу между возможностью и действием. Стоит проверить, чего именно не хватило: информации, ресурсов, подходящего момента или понятного следующего шага.')+'</p></div>'}
-if(reality){html+='<div class="bl-result-row"><strong>'+(reality.signal==='external_limits'?'Есть реальные внешние ограничения':'Существенные внешние ограничения сейчас не отмечены')+'</strong><p>'+(reality.signal==='external_limits'?'Ресурсы, сроки, обязанности или другие условия нужно учитывать как самостоятельную часть задачи. Их нельзя объяснять вторичными выгодами.':'Можно отдельно исследовать способ действий и последовательность шагов, не исключая обстоятельств, которые еще не были учтены.')+'</p></div>'}
-html+='</div><div class="bl-caution">Итог исследования — не вердикт о том, что тебе выгодно оставаться в нынешней ситуации. Он показывает, какие потребности стоят за желанием и какие возможные противоречия стоит проверить. Вывод становится надежнее только тогда, когда совпадает с повторяющимся поведением и реальными обстоятельствами. Если какая-то гипотеза тебе не подходит, ее не нужно принимать.</div>';
-if(!archived)html+='<div class="bl-actions"><button class="bl-primary" id="saveBenefit">Сохранить исследование</button><button class="bl-secondary" id="restartBenefit">Начать заново</button></div>';
+var html='<p class="bl-eyebrow">'+(archived?'СОХРАНЕННАЯ КАРТА':'ТВОЯ КАРТА ВНУТРЕННЕЙ СХЕМЫ')+'</p><h1>Что стоит за желанием</h1><p class="bl-intro">'+esc(goal)+'</p><section class="bl-panel bl-result-panel">';
+html+='<div class="bl-map-hero"><span class="bl-result-kicker">СМЫСЛ ЗАПРОСА</span><div class="bl-map-equation"><span class="bl-map-node">'+esc(goal)+'</span><i>↓</i><strong>то, что ты хочешь получить через этот результат</strong><i>↓</i><div class="bl-map-needs">'+needNames(primary).map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div></div><p>Желаемый объект — форма. Важнее понять, какие жизненные условия и ощущения ты пытаешься с его помощью создать.</p></div>';
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>01</span><div><h2>Три опоры твоего желания</h2><p>Ты сам отметил их как наиболее важные.</p></div></div><div class="bl-pillars">'+needNames(primary).map(function(n,i){return '<div class="bl-pillar"><span class="bl-pillar-no">0'+(i+1)+'</span><strong>'+esc(n)+'</strong><small>ключевая потребность</small></div>'}).join('')+'</div><p class="bl-muted">Это не рейтинг между потребностями: все выбранные опоры важны. Остальные отмеченные запросы: '+esc(needNames(needs.filter(function(n){return primary.indexOf(n)<0})).join(' · ')||'не выделены')+'.</p></div>';
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>02</span><div><h2>Как ты выбираешь в важных ситуациях</h2><p>Не перечень ответов, а повторяющиеся способы реагирования.</p></div></div>';
+branches.forEach(function(b,i){
+html+='<article class="bl-branch-card"><div class="bl-branch-head"><span class="bl-branch-index">ЛИНИЯ '+(i+1)+'</span><h3>'+esc(b.name)+'</h3></div>';
+if(!b.signals.length){html+='<p>По этой линии пока недостаточно данных для наблюдения.</p>'}
+else{
+b.signals.forEach(function(s){
+var pct=Math.round(s.count/2*100);
+html+='<div class="bl-signal-block"><div class="bl-signal-title"><strong>'+esc(s.info.name)+'</strong><span>'+s.count+'/2</span></div><div class="bl-evidence-meter" role="img" aria-label="Проявилось в '+s.count+' из двух ситуаций"><i style="width:'+pct+'%"></i></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО ЭТО МОЖЕТ ПОМОГАТЬ СОХРАНИТЬ</span><strong>'+esc(protectionFor(s.key))+'</strong></div><p class="bl-way"><b>Что проверить:</b> '+esc(s.info.way)+'</p></div>';
+});
+if(b.signals.length>1)html+='<p class="bl-muted">В двух связанных ситуациях проявились разные реакции. Это не единый устойчивый паттерн, а две стороны твоего выбора в зависимости от обстоятельств.</p>';
+}
+html+='</article>';
+});
+html+='</div>';
+if(convergences.length){
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Сквозной мотив</h2><p>Одна и та же тема проявилась в разных линиях исследования.</p></div></div>';
+convergences.slice(0,2).forEach(function(s){html+='<div class="bl-convergence"><div class="bl-convergence-top"><strong>'+esc(s.info.name)+'</strong><span>'+s.lines+' линии</span></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ВОЗМОЖНАЯ ЗАЩИТНАЯ ФУНКЦИЯ</span><strong>'+esc(protectionFor(s.key))+'</strong></div></div>'});
+html+='</div>';
+}else{
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Пока без единого сквозного мотива</h2><p>Ответы не свелись к одной повторяющейся стратегии в разных линиях. Это не недостаток результата: возможно, разные потребности включают разные способы выбора.</p></div></div></div>';
+}
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>04</span><div><h2>Другой путь к тому же смыслу</h2><p>Проверка: важен сам объект или то, что он должен дать?</p></div></div>';
+if(alternative){
+var alt=alternative.signal==='need_flexibility'?'Ты готов оценивать альтернативы по тому, насколько они закрывают твои реальные запросы. Значит, полезно сравнить несколько маршрутов, не обесценивая исходную цель.':'Сам желаемый результат имеет для тебя самостоятельную ценность. Альтернативы могут закрыть часть потребностей, но не обязаны быть равноценной заменой.';
+html+='<div class="bl-route-card"><div class="bl-route-node"><span>ЖЕЛАЕМЫЙ ОБЪЕКТ</span><strong>'+esc(goal)+'</strong></div><div class="bl-route-split"><i></i><i></i></div><div class="bl-route-node"><span>ПРОВЕРКА АЛЬТЕРНАТИВ</span><p>'+esc(alt)+'</p></div><p>'+esc(alt)+'</p></div>';
+}
+if(cost){
+var c=cost.signal==='integrate_change'?'Ты склонен заранее думать, как встроить новый результат в жизнь. Это ресурс для подготовки реалистичного плана.':'Ты замечаешь цену перемен и проверяешь, не окажутся ли новые условия слишком дорогими. Это не отказ от цели, а способ заранее обозначить приемлемые границы.';
+html+='<div class="bl-cost-card"><span>ЦЕНА ИЗМЕНЕНИЙ</span><strong>'+ (cost.signal==='integrate_change'?'Готовность встроить перемены':'Проверка новых обязательств')+'</strong><p>'+esc(c)+'</p></div>';
+}
+html+='</div><div class="bl-insight-section"><div class="bl-section-heading"><span>05</span><div><h2>Проверка реальностью</h2><p>Отделяем внутренние стратегии от внешних обстоятельств.</p></div></div><div class="bl-reality-grid">';
+if(behavior){var did=behavior.signal==='real_action';html+='<div class="bl-reality-card"><span>ФАКТИЧЕСКОЕ ДЕЙСТВИЕ</span><strong>'+(did?'Шаг уже был':'Шаг пока не сделан')+'</strong><p>'+(did?'Ты вспомнил конкретное действие. Важно понять, какие условия помогли его совершить и можно ли их повторить.':'Между возможностью и действием пока остается пауза. Ее причины еще нужно различить: ресурсы, информация, время, стратегия или внутреннее противоречие.')+'</p></div>'}
+if(reality){var ext=reality.signal==='external_limits';html+='<div class="bl-reality-card"><span>ВНЕШНИЕ УСЛОВИЯ</span><strong>'+(ext?'Ограничения присутствуют':'Ограничения не отмечены')+'</strong><p>'+(ext?'Ресурсы, сроки, обязанности и реальные условия — самостоятельная часть задачи. Их нельзя записывать во вторичные выгоды.':'Можно дополнительно проверить способ действий, сохраняя внимание к обстоятельствам, которые могли остаться за рамками ответов.')+'</p></div>'}
+html+='</div></div>';
+html+='<div class="bl-final-synthesis"><span>ГЛАВНЫЙ ВЫВОД</span><h2>'+(convergences.length?'Есть повторяющийся мотив, который стоит исследовать дальше':'Сейчас важнее не искать одну скрытую причину, а различить несколько способов выбора')+'</h2><p>'+(convergences.length?'В разных линиях проявилась тема «'+esc(convergences[0].info.name)+'». Она может объяснять часть осторожности или выбора, но сама по себе не доказывает вторичную выгоду. Сверь ее с реальными действиями и ограничениями.':'Твои ответы показывают несколько контекстных реакций. Не нужно сводить их к одной «выгоде»: сначала проверь, какие из них повторяются в реальной жизни и что действительно ограничивает движение.')+'</p></div>';
+html+='<div class="bl-caution">Это карта гипотез, а не психологический диагноз и не оценка силы мотива. Полосы показывают только то, сколько раз один способ ответа встретился в двух ситуациях конкретной линии. Они не являются процентом вероятности. Внешние ограничения, нехватка ресурсов и неподходящая стратегия остаются самостоятельными объяснениями.</div>';
+if(!archived)html+='<div class="bl-actions"><button class="bl-primary" id="saveBenefit">Сохранить карту</button><button class="bl-secondary" id="restartBenefit">Новое исследование</button></div>';
 return html+'</section>';
 }
 function renderResult(){app.innerHTML=buildResultView(state,false);document.getElementById('saveBenefit').onclick=function(){state.history.push({date:new Date().toISOString(),sphere:SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()});reset();intro();window.scrollTo(0,0)};document.getElementById('restartBenefit').onclick=function(){reset();renderSphere();window.scrollTo(0,0)}}
