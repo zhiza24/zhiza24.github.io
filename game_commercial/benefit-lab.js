@@ -335,7 +335,7 @@ html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03<
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>04</span><div><h2>Другой путь к тому же смыслу</h2><p>Проверка: важен сам объект или то, что он должен дать?</p></div></div>';
 if(alternative){
 var alt=alternative.signal==='need_flexibility'?'Ты готов оценивать альтернативы по тому, насколько они закрывают твои реальные запросы. Значит, полезно сравнить несколько маршрутов, не обесценивая исходную цель.':'Сам желаемый результат имеет для тебя самостоятельную ценность. Альтернативы могут закрыть часть потребностей, но не обязаны быть равноценной заменой.';
-html+='<div class="bl-route-card"><div class="bl-route-node"><span>ЖЕЛАЕМЫЙ ОБЪЕКТ</span><strong>'+esc(goal)+'</strong></div><div class="bl-route-split"><i></i><i></i></div><div class="bl-route-node"><span>ПРОВЕРКА АЛЬТЕРНАТИВ</span><p>'+esc(alt)+'</p></div><p>'+esc(alt)+'</p></div>';
+html+='<div class="bl-route-card"><div class="bl-route-node"><span>ЖЕЛАЕМЫЙ ОБЪЕКТ</span><strong>'+esc(goal)+'</strong></div><div class="bl-route-split"><i></i><i></i></div><div class="bl-route-node"><span>ТВОЯ ПОЗИЦИЯ</span><p>'+esc(alternative.answer)+'</p></div><p>'+esc(alt)+'</p></div>';
 }
 if(cost){
 var c=cost.signal==='integrate_change'?'Ты склонен заранее думать, как встроить новый результат в жизнь. Это ресурс для подготовки реалистичного плана.':'Ты замечаешь цену перемен и проверяешь, не окажутся ли новые условия слишком дорогими. Это не отказ от цели, а способ заранее обозначить приемлемые границы.';
