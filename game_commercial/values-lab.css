@@ -36,3 +36,13 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 @media(max-width:520px){.vl-work{width:min(100% - 24px,760px)}.vl-panel{padding:16px}.vl-screen{min-height:58svh;padding:24px 0}.vl-question{font-size:30px}.vl-option{font-size:14px;min-height:60px}.vl-head{font-size:8px}}
 
 .vl-goal-input{display:block;width:100%;min-height:110px;padding:15px 16px;border:1px solid rgba(214,174,103,.45);border-radius:14px;background:rgba(10,8,6,.68);color:#f2e4c9;font:500 15px/1.6 Manrope,Arial,sans-serif;resize:vertical;outline:none;margin:12px 0 18px}.vl-goal-input::placeholder{color:#9e896b}.vl-goal-input:focus{border-color:#e0b65f;box-shadow:0 0 0 2px rgba(224,182,95,.12)}
+/* Cross-sphere hierarchy */
+.vl-rank{padding:11px 0;border-bottom:1px solid rgba(214,174,103,.14)}
+.vl-rank-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:#e8d8bc;font-size:13px}
+.vl-rank-head strong{font-weight:700}
+.vl-rank-head span{white-space:nowrap;color:#c5a36d;font-size:11px}
+.vl-rank-bar{height:5px;margin-top:8px;border-radius:20px;background:rgba(214,174,103,.13);overflow:hidden}
+.vl-rank-bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9e7139,#f0d18b)}
+.vl-result-conscious{border-left:2px solid #c99a45;padding-left:13px}
+.vl-result-inner{border-left:2px solid #8da78a;padding-left:13px}
+.vl-result-conflict{border-left:2px solid #c57d63;padding-left:13px}
