@@ -40,14 +40,16 @@ function context(){
  var bg=obj(P.backgroundProfile&&P.backgroundProfile.backgroundState),fam=arr(bg.families),groups=obj(bg.groups);
  function leaders(group){return arr(obj(groups[group]).leaders).slice(0,3).map(function(id){var f=fam.filter(function(x){return x.id===id})[0];return f&&f.title||id})}
  var protective=leaders('protective'),resource=leaders('resource');
- var pk=obj(P.pocherk),nature=obj(P.nature);
+ var pk=obj(P.pocherk),nature=obj(P.nature),dialog=obj(P.dialog);
  var behavior=pk.mixed&&Array.isArray(pk.leads)&&pk.leads.length?pk.leads.map(function(k){return POCHERK[k]||''}).filter(Boolean).join(' · '):POCHERK[pk.lead]||'Пока не определен';
  var natureText=NATURE[nature.primary]||'';
+ var ego=Number(dialog.ego),self=Number(dialog.self);if(!isFinite(ego))ego=arr(dialog.answers).filter(function(x){return x.state==='ego'}).length;if(!isFinite(self))self=arr(dialog.answers).filter(function(x){return x.state==='self'}).length;
+ var dialogText=arr(dialog.answers).length?(ego>self?'Чаще включался Защитник':self>ego?'Чаще звучала Самость':'Защитник и Самость проявлялись одинаково')+' · '+ego+' / '+self:'';
  var vGoal=obj(vr.raw).goal||obj(vr.result).goalName||'';
  var bGoal=obj(br.raw).goal||'';
  var findings=arr(obj(P.researchLedger&&P.researchLedger.analysis).findings),vb=findings.filter(function(x){return x.id==='values-benefit'})[0];
  var tensions=arr(P.im&&P.im.tensions).map(function(x){return [x.title,x.detail||x.text].filter(Boolean).join(': ')}).filter(Boolean).slice(0,3);
- return {behavior:behavior,nature:natureText,background:protective,resource:resource,values:values,needs:needs,valuesGoal:vGoal,benefitGoal:bGoal,valuesBenefitText:vb&&vb.text||'',tensions:tensions,valuesStatus:vr.status||'no_data',benefitStatus:br.status||'no_data'};
+ return {behavior:behavior,nature:natureText,dialog:dialogText,background:protective,resource:resource,values:values,needs:needs,valuesGoal:vGoal,benefitGoal:bGoal,valuesBenefitText:vb&&vb.text||'',tensions:tensions,valuesStatus:vr.status||'no_data',benefitStatus:br.status||'no_data'};
 }
 function contextCard(title,main,sub){
  return '<div class="fp-context"><small>'+esc(title)+'</small><b>'+esc(main||'Пока нет подтвержденных данных')+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>';
@@ -58,6 +60,7 @@ function renderContext(){
  var html='<section class="fp-context-wrap"><div class="fp-section-head"><small>УЖЕ СОБРАНО В ИГРЕ</small><h2>Что важно учесть</h2><p>Это не новые тесты. Мы используем твои ответы и не делаем выводов там, где данных недостаточно.</p></div>';
  html+='<div class="fp-context-grid">';
  html+=contextCard('Твой способ включаться',behavior,'Подсказка о том, как тебе может быть удобнее начинать.');
+ html+=contextCard('Кто чаще выбирает',c.dialog,'Результат диалога Защитника и Самости.');
  html+=contextCard('Ведущий фон',c.background.join(' · '),c.resource.length?'Ресурсные позиции: '+c.resource.join(' · '):'');
  html+=contextCard('Приоритетные ценности',c.values.join(' · '),'То, что важно не потерять по дороге.');
  html+=contextCard('Выявленные потребности',c.needs.join(' · '),'Вторичные выгоды рассматриваем как то, что может быть важно сохранить, а не как саботаж.');
@@ -91,6 +94,7 @@ function weekCard(id,w,i){
 function wishHint(w){
  var c=context(),parts=[],prior=priorCheck(w.id);
  if(c.behavior&&c.behavior!=='Пока не определен')parts.push('Способ включаться: '+c.behavior.toLowerCase()+'.');
+ if(c.dialog)parts.push('В момент выбора замечай, кто говорит: '+c.dialog+'.');
  if(c.values.length)parts.push('Ценности, которые важно сохранить: '+c.values.join(', ')+'.');
  if(c.needs.length)parts.push('Потребности, которые стоит учесть: '+c.needs.join(', ')+'.');
  if(c.background.length)parts.push('Фоновое состояние, за которым полезно наблюдать: '+c.background.join(', ')+'.');
@@ -160,7 +164,7 @@ function savePlan(){
    });
    row.title=WEEK_DEFAULTS[i].title;weeks.push(row);
   }
-  var prior=priorCheck(id);prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,prior:{steps:prior.steps,why:prior.why,give:prior.give,star:prior.star},gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,background:context().background,values:context().values,needs:context().needs,tensions:context().tensions},updatedAt:Date.now()};
+  var prior=priorCheck(id);prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,prior:{steps:prior.steps,why:prior.why,give:prior.give,star:prior.star},gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,dialog:context().dialog,background:context().background,values:context().values,needs:context().needs,tensions:context().tensions},updatedAt:Date.now()};
   goalPlans[id]=prepared[id];
   var days=frequency==='daily'?[0,1,2,3,4,5,6]:frequency==='weekly'?[2]:[0,2,4];
   items.push({id:'w'+id,goalId:id,kind:'w',title:title,step:weeks[0].what,days:days,hour:-1});
