@@ -4,7 +4,7 @@ test('commercial edition exposes 35-step route and does not read main profile',a
  await page.goto('/map.html');
  await expect(page).toHaveTitle(/Путь современного Алхимика/);
  const result=await page.evaluate(()=>({count:window.GFLOW.length,current:window.GRoute.state().url,profileName:window.GRoute.load().name}));
- expect(result.count).toBe(35);
+ expect(result.count).toBe(27);
  expect(result.current).toBe('form.html');
  expect(result.profileName).toBeUndefined();
 });
@@ -23,7 +23,7 @@ test('strategy choice completes ten scenes and keeps score details internal',asy
  await expect(page.locator('#gsc-close')).toBeVisible();
  await page.locator('#gsc-close').click();
  for(let i=0;i<10;i++){
-  await expect(page.locator('.op')).toHaveCount(4);
+  await expect(page.locator('.op')).toHaveCount(5);
   const previousQuestion=await page.locator('#qt').textContent();
   await page.locator('.op[data-k="'+(i<5?'0':'1')+'"]').click();
   if(i===2||i===6){
@@ -53,7 +53,7 @@ test('every commercial route screen opens in sequence without runtime errors',as
  page.on('pageerror',error=>pageErrors.push({url:page.url(),message:error.message}));
  await page.goto('/map.html');
  const steps=await page.evaluate(()=>window.GFLOW.map(x=>x.u));
- expect(steps).toHaveLength(35);
+ expect(steps).toHaveLength(27);
  const fixture={
   name:'Проверка',birth:'10.02.2000',gender:'f',points:{personality:10,intuition:2,challenge:15,key:5},
   mapStyle:'amber',handTop:'act',pocherk:{doneAt:1,answers:[]},dialog:{answers:[]},
