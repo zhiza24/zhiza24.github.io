@@ -49,7 +49,9 @@ function context(){
  var bGoal=obj(br.raw).goal||'';
  var findings=arr(obj(P.researchLedger&&P.researchLedger.analysis).findings),vb=findings.filter(function(x){return x.id==='values-benefit'})[0];
  var tensions=arr(P.im&&P.im.tensions).map(function(x){return [x.title,x.detail||x.text].filter(Boolean).join(': ')}).filter(Boolean).slice(0,3);
- return {behavior:behavior,nature:natureText,dialog:dialogText,background:protective,resource:resource,values:values,needs:needs,valuesGoal:vGoal,benefitGoal:bGoal,valuesBenefitText:vb&&vb.text||'',tensions:tensions,valuesStatus:vr.status||'no_data',benefitStatus:br.status||'no_data'};
+ var reactions=arr(P.im&&P.im.fragments).filter(function(x){return x.domain==='Реакции'}).map(function(x){return x.title}).filter(Boolean).slice(0,3);
+ var links=arr(P.im&&P.im.links).map(function(x){return [x.title,x.detail].filter(Boolean).join(': ')}).filter(Boolean).slice(0,2);
+ return {behavior:behavior,nature:natureText,dialog:dialogText,reactions:reactions,links:links,background:protective,resource:resource,values:values,needs:needs,valuesGoal:vGoal,benefitGoal:bGoal,valuesBenefitText:vb&&vb.text||'',tensions:tensions,valuesStatus:vr.status||'no_data',benefitStatus:br.status||'no_data'};
 }
 function contextCard(title,main,sub){
  return '<div class="fp-context"><small>'+esc(title)+'</small><b>'+esc(main||'Пока нет подтвержденных данных')+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>';
@@ -61,6 +63,7 @@ function renderContext(){
  html+='<div class="fp-context-grid">';
  html+=contextCard('Твой способ включаться',behavior,'Подсказка о том, как тебе может быть удобнее начинать.');
  html+=contextCard('Кто чаще выбирает',c.dialog,'Результат диалога Защитника и Самости.');
+ html+=contextCard('Привычные реакции',c.reactions.join(' · '),'Уже собранные наблюдения из Зазеркалья — если они были выявлены.');
  html+=contextCard('Ведущий фон',c.background.join(' · '),c.resource.length?'Ресурсные позиции: '+c.resource.join(' · '):'');
  html+=contextCard('Приоритетные ценности',c.values.join(' · '),'То, что важно не потерять по дороге.');
  html+=contextCard('Выявленные потребности',c.needs.join(' · '),'Вторичные выгоды рассматриваем как то, что может быть важно сохранить, а не как саботаж.');
@@ -95,6 +98,8 @@ function wishHint(w){
  var c=context(),parts=[],prior=priorCheck(w.id);
  if(c.behavior&&c.behavior!=='Пока не определен')parts.push('Способ включаться: '+c.behavior.toLowerCase()+'.');
  if(c.dialog)parts.push('В момент выбора замечай, кто говорит: '+c.dialog+'.');
+ if(c.reactions.length)parts.push('Привычная реакция, за которой стоит наблюдать: '+c.reactions[0]+'.');
+ if(c.links.length)parts.push('Между исследованиями уже отмечена связь: '+c.links[0]+'.');
  if(c.values.length)parts.push('Ценности, которые важно сохранить: '+c.values.join(', ')+'.');
  if(c.needs.length)parts.push('Потребности, которые стоит учесть: '+c.needs.join(', ')+'.');
  if(c.background.length)parts.push('Фоновое состояние, за которым полезно наблюдать: '+c.background.join(', ')+'.');
@@ -164,7 +169,7 @@ function savePlan(){
    });
    row.title=WEEK_DEFAULTS[i].title;weeks.push(row);
   }
-  var prior=priorCheck(id);prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,prior:{steps:prior.steps,why:prior.why,give:prior.give,star:prior.star},gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,dialog:context().dialog,background:context().background,values:context().values,needs:context().needs,tensions:context().tensions},updatedAt:Date.now()};
+  var prior=priorCheck(id);prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,prior:{steps:prior.steps,why:prior.why,give:prior.give,star:prior.star},gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,dialog:context().dialog,reactions:context().reactions,links:context().links,background:context().background,values:context().values,needs:context().needs,tensions:context().tensions},updatedAt:Date.now()};
   goalPlans[id]=prepared[id];
   var days=frequency==='daily'?[0,1,2,3,4,5,6]:frequency==='weekly'?[2]:[0,2,4];
   items.push({id:'w'+id,goalId:id,kind:'w',title:title,step:weeks[0].what,days:days,hour:-1});
