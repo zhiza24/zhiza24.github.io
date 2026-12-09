@@ -4,51 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0806">
-<title>Раскрытие желания — Путь современного Алхимика</title>
+<title>Настройка пути — Путь Алхимика</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="nav.css?v=wishfix3">
-<link rel="stylesheet" href="wish-fulfillment.css?v=3">
+<link rel="stylesheet" href="wish-fulfillment.css?v=path28-1">
 <script src="flow.js?v=m11"></script>
 <script src="route.js?v=m11"></script>
 </head>
 <body data-page="task">
-<main class="fulfillment" id="fulfillment">
-  <header class="fh-head"><span>ПУТЬ СОВРЕМЕННОГО АЛХИМИКА</span><span id="chapter">РАСКРЫТИЕ · 1 / 2</span></header>
-  <div class="fh-progress"><i id="progress"></i></div>
-  <section class="fh-scene active" id="revealScene">
-    <div class="fh-orbit"><span>✦</span><i></i><b></b></div>
-    <p class="eyebrow">ТВОЯ ЗВЕЗДА УЖЕ ЗАЖЖЕНА</p>
-    <h1>Раскрытие желания</h1>
-    <p class="intro">Желание уже прозвучало. Но за каждым настоящим желанием есть нечто большее, чем сама формулировка. Давай приблизимся к тому, что оно значит именно для тебя.</p>
-    <div class="wish-card"><small>ТВОЕ ЗАВЕТНОЕ ЖЕЛАНИЕ</small><p id="wishText">...</p></div>
-    <label class="fh-label" for="resourceState">Из какой внутренней позиции ты хочешь смотреть на это желание?</label>
-    <select id="resourceState" class="fh-select">
-      <option value="P1">Со мной все в порядке</option><option value="P2">Доверие к жизни</option><option value="P3">Автор своей жизни</option><option value="P4">Безопасность</option><option value="P5">Моя ценность не зависит от заслуг</option><option value="P6">Могу договариваться</option><option value="P7">Есть силы и опора</option>
-    </select>
-    <div class="fh-resource-note" id="resourcePrompt">Ты замечаешь свой выбор и выбираешь следующий шаг.</div>
-    <label class="fh-label" for="nextStep">Какой следующий шаг из этой позиции поддержит твое желание?</label>
-    <textarea id="nextStep" rows="2" maxlength="400" placeholder="Небольшой шаг, который действительно зависит от тебя"></textarea>
-    <label class="fh-label" for="meaning">Представь, что желание уже стало частью твоей жизни. Что изменилось для тебя? Что в этом самое важное?</label>
-    <textarea id="meaning" rows="3" maxlength="600" placeholder="Не подбирай правильные слова. Напиши то, что первым приходит в голову."></textarea>
-    <label class="fh-label" for="sign">По какому первому признаку ты поймешь, что желание приближается?</label>
-    <input id="sign" maxlength="240" placeholder="Например: появляется возможность, первый результат, нужная встреча...">
-    <p class="fh-note">Можно ответить коротко. Здесь не нужно обещать себе невозможное.</p>
-    <button class="fh-primary" id="openMessage">Открыть послание <span>✦</span></button>
-  </section>
-  <section class="fh-scene" id="messageScene">
-    <div class="fh-orbit large"><span>✧</span><i></i><b></b></div>
-    <p class="eyebrow">ПОСЛАНИЕ, КОТОРОЕ ТЫ ПОЛУЧАЕШЬ НА СВОЕМ ПУТИ</p>
-    <h1>Послание Алхимику</h1>
-    <p class="intro">Прочитай его не как предсказание, а как знак для размышления — ответ пространства на то, что ты осмелился назвать вслух.</p>
-    <article class="letter" id="letter"></article>
-    <button class="fh-primary" id="toReactor">Перейти к воплощению <span>→</span></button>
-    <button class="fh-quiet" id="backReveal">Вернуться к желанию</button>
-  </section>
-  <footer class="fh-footer"><span>ТВОЯ ЗВЕЗДА · ТВОЙ ПУТЬ</span><span>ЛИЧНОЕ ИССЛЕДОВАНИЕ</span></footer>
+<main class="fulfillment fp-shell" id="fulfillment">
+  <header class="fh-head"><span>ПУТЬ СОВРЕМЕННОГО АЛХИМИКА</span><span>НАСТРОЙКА ПУТИ</span></header>
+  <div class="fh-progress"><i id="progress" style="width:100%"></i></div>
+  <div id="planApp" aria-live="polite"></div>
+  <footer class="fh-footer"><span>ТВОЯ ЗВЕЗДА · ТВОЙ ПУТЬ</span><span>28 ДНЕЙ · 4 НЕДЕЛИ</span></footer>
 </main>
-<script src="wish-fulfillment.js?v=3"></script>
+<script src="wish-fulfillment.js?v=path28-1"></script>
 <script src="nav.js?v=m26"></script>
 </body>
 </html>
