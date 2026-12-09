@@ -60,16 +60,22 @@ function valuesBenefitFinding(P){
  var needs=Array.isArray(B.result&&B.result.needs)?B.result.needs:(Array.isArray(br.primary)?br.primary:[]);
  return {id:'values-benefit',kind:'comparison',title:'Ценности и потребности выбранной цели',text:String(vSphere)===String(bSphere)?'Оба конструктора исследовали одну сферу. Рядом сохранены приоритеты ценностей и выбранные потребности: это разные уровни описания, их не следует складывать в единый рейтинг.':'Конструкторы исследовали разные сферы. Это не противоречие: в таблице сохранены оба направления, чтобы не приписывать ценности одной сферы другой цели.',sameSphere:String(vSphere)===String(bSphere),valueSphere:vSphere,benefitSphere:bSphere,goal:br.goal||vr.goal||'',values:vNames,needs:needs,evidence:[{step:'valuesMain',field:'raw.answers/result.inner'},{step:'benefitMain',field:'raw.primary/raw.answers'}],consumers:['threeMirrors','paEnd']};
 }
+function bridgeChoiceFinding(P){
+ var B=P.pocherk,D=P.dialog;if(!B||!B.doneAt||!D)return null;
+ var names={act:'Действие',obs:'Наблюдение',cre:'Созидание',sup:'Опора на других'};
+ return {id:'bridge-choice',kind:'comparison',title:'Стратегия на Мосту и диалог выбора',text:'Мост фиксирует предпочтительный способ действовать в ситуациях, а диалог сохраняет отдельные ответы о выборе Эго и Самости. Это разные инструменты и шкалы: мы не складываем их в общий балл. Сопоставление помогает увидеть, как выбранная стратегия соотносится с ответами в диалоге.',bridgeLead:B.mixed?'Смешанный результат':names[B.lead]||B.lead||'Не выделена',bridgeSecond:names[B.second]||B.second||'',bridgeMixed:!!B.mixed,dialogEgo:D.ego==null?null:D.ego,dialogSelf:D.self==null?null:D.self,dialogAnswers:Array.isArray(D.answers)?D.answers.length:0,evidence:[{step:'bridge',field:'pocherk.lead/second/mixed'},{step:'choiceDialog',field:'dialog.ego/self/answers'}],consumers:['threeMirrors','paEnd']};
+}
 function buildAnalysis(P){
  var L=ensure(P),rows=L.rows,findings=[];
  function has(id){return !!(rows[id]&&rows[id].status==='complete')}
  var f;
+ if(has('bridge')&&has('choiceDialog')){f=bridgeChoiceFinding(P);if(f)findings.push(f)}
  if(has('lifeWheel')&&has('realityWheel')){f=wheelFinding(P);if(f)findings.push(f)}
  if(has('background')&&has('selfBetrayal')){f=bgBetrayFinding(P);if(f)findings.push(f)}
  if(has('valuesMain')&&has('benefitMain')){f=valuesBenefitFinding(P);if(f)findings.push(f)}
  if(has('innerMirror')){
   var im=P.im||{},links=Array.isArray(im.links)?im.links:[],tensions=Array.isArray(im.tensions)?im.tensions:[];
-  if(links.length||tensions.length)findings.push({id:'inner-mirror-synthesis',kind:'existing-synthesis',title:'Связи, уже собранные в Зазеркалье',text:'Сохранен авторский синтез Зазеркалья. Он не пересчитывается и не переписывается этим реестром.',links:links.map(function(x){return {title:x.title||'',detail:x.detail||''}}),tensions:tensions.map(function(x){return {title:x.title||'',detail:x.detail||''}}),evidence:[{step:'innerMirror',field:'im.links/im.tensions'}],consumers:['valuesMain','benefitMain','threeMirrors','paEnd']});
+  if(links.length||tensions.length)findings.push({id:'inner-mirror-synthesis',kind:'existing-synthesis',title:'Связи, уже собранные в Зазеркалье',text:'Сохранен авторский синтез Зазеркалья. Он не пересчитывается и не переписывается этим реестром.',sources:(Array.isArray(im.sources)?im.sources:[]).map(function(x){return {id:x.id||'',name:x.name||'',detail:x.detail||''}}),links:links.map(function(x){return {title:x.title||'',detail:x.detail||''}}),tensions:tensions.map(function(x){return {title:x.title||'',detail:x.detail||''}}),evidence:[{step:'innerMirror',field:'im.links/im.tensions'}],consumers:['valuesMain','benefitMain','threeMirrors','paEnd']});
  }
  if(has('threeMirrors')){
   var tm=P.threeMirrors||{},states=tm.byState||{},written=[];

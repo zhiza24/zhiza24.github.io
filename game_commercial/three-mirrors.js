@@ -92,7 +92,7 @@ function diaryEntry(P,states,draft){
   answers.push('Ценности и потребности выбранного направления сохранены как два самостоятельных слоя.');
  }
  var cross=L.analysis&&L.analysis.findings||[];
- cross.filter(function(x){return x.id==='values-benefit'||x.id==='background-betray'}).forEach(function(x){parts.push('<h3>'+esc(x.title)+'</h3><p>'+esc(x.text||'')+'</p>')});
+ cross.filter(function(x){return x.id==='values-benefit'||x.id==='background-betray'||x.id==='bridge-choice'}).forEach(function(x){parts.push('<h3>'+esc(x.title)+'</h3><p>'+esc(x.text||'')+'</p>')});
  states.forEach(function(s,i){
   var a=draft.byState[s.id]||blankAnswers();
   parts.push('<h3>'+esc((i+1)+'. '+tx(s.title))+'</h3>');
