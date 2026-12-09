@@ -35,16 +35,15 @@ test('strategy choice completes ten scenes and keeps score details internal',asy
  await expect(page.locator('#cutGo')).toBeVisible({timeout:15000});
  await page.locator('#cutGo').click();
  await expect(page.locator('.grc')).toBeVisible();
- await expect(page.locator('.grc-lead')).toContainText('Действие и Наблюдение');
+ await expect(page.locator('.grc-h')).toContainText('Твоя стратегия выбора');
  await expect(page.locator('.grc')).not.toContainText('Распределение');
  await expect(page.locator('.grc')).not.toContainText('одинаковое число выборов');
- const details=page.locator('.grc-det').first();
- await details.locator('summary').click();
- await expect(details).toContainText('Это видно по твоим решениям');
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('alch_v5_profile')));
  expect(saved.pocherk.answers).toHaveLength(10);
  expect(saved.pocherk.mixed).toBe(true);
  expect(saved.handTop).toBeNull();
+ const scoreText=Object.values(saved.pocherk.score).join('/');
+ await expect(page.locator('.grc')).not.toContainText(scoreText);
 });
 
 test('every commercial route screen opens in sequence without runtime errors',async({page})=>{
