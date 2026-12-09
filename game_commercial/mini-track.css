@@ -157,3 +157,20 @@ body.mtb{background:linear-gradient(180deg,#fbf6ec 0%,#f6eedf 100%);color:#2d214
 .mt-future-note{color:#9a805d!important;font-size:12px!important;font-weight:500!important}
 .mt-sq{position:relative}
 .mt-joy-mark{position:absolute;right:5px;bottom:2px;color:#b86e12;font-size:10px;font-style:normal}
+
+.mt-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mt-att h2{font-size:21px}
+.mt-att-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.mt-att-grid label{display:flex;flex-direction:column;gap:6px;color:#ddd2e8;font-size:12px;line-height:1.35}
+.mt-att-grid input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.25);border:1px solid rgba(246,199,104,.3);border-radius:10px;color:#fff;padding:9px;font:700 16px Manrope,sans-serif}
+.mt-att-total{display:block;color:#f6c768;font-size:13px;margin-top:8px}
+.mt-plan-meta,.mt-plan-form{display:block;color:#bcae91!important;font-size:11px!important;line-height:1.5;margin:3px 0}
+.mt-week-plan{padding:10px 12px;margin:10px 0;border-left:2px solid rgba(246,199,104,.55);background:rgba(255,255,255,.035);border-radius:0 10px 10px 0}
+.mt-week-plan b{font-size:12px;color:#f6d58f}
+.mt-week-plan p{font-size:13px!important;margin:4px 0!important}
+.mt-week-plan small{font-size:11px;color:#b9abc8;line-height:1.5}
+.mt-week-review{display:block;margin:12px 0 18px;padding:12px;border:1px solid rgba(246,199,104,.2);border-radius:13px;background:rgba(0,0,0,.14)}
+.mt-week-review .mt-k{margin:0 0 8px}
+.mt-week-review textarea{font-size:13px;min-height:72px}
+.mt-week-review button{margin-top:8px;border:1px solid rgba(246,199,104,.4);border-radius:999px;background:rgba(246,199,104,.1);color:#f3ead8;padding:8px 13px;font:700 12px Manrope,sans-serif}
+@media(max-width:380px){.mt-tabs button{padding:8px 6px;font-size:12px}.mt-att-grid{grid-template-columns:1fr}}
