@@ -83,7 +83,7 @@ function wishCard(w,i){
  return '<article class="fp-wish-card" data-wish-card="'+esc(id)+'"><div class="fp-wish-top"><small>НАПРАВЛЕНИЕ '+(i+1)+'</small><span>✦</span></div>'+
  '<label class="fp-wish-label">Твое желание<input data-wish-text="'+esc(id)+'" maxlength="300" value="'+esc(w.text)+'"></label>'+
  '<label class="fp-wish-label">Какой результат будет реалистично приблизить за 28 дней?<textarea data-outcome="'+esc(id)+'" rows="2" maxlength="350">'+esc(outcome)+'</textarea></label>'+
- '<div class="fp-barriers"><b>Что сейчас больше всего отделяет тебя от этого?</b><p>Можно выбрать несколько вариантов.</p>'+barrierOptions(id)+'</div>'+
+ '<div class="fp-barriers"><b>Что сейчас больше всего отделяет тебя от этого?</b><p>Можно выбрать несколько вариантов.</p>'+barrierOptions(id)+'<p class="fp-example">Если отмечаешь внутреннее напряжение, сверяй его с тем, что для тебя важно, что ты хочешь сохранить и какое фоновое состояние чаще включается. Это повод проверить связь, а не готовый вывод.</p></div>'+
  '<label class="fp-wish-label">Как часто ты готов уделять этому время?<select data-frequency="'+esc(id)+'"><option value="daily"'+(freq==='daily'?' selected':'')+'>Каждый день</option><option value="three"'+(freq==='three'?' selected':'')+'>Три раза в неделю</option><option value="weekly"'+(freq==='weekly'?' selected':'')+'>Один раз в неделю</option></select></label>'+
  '<div class="fp-weeks-head"><b>План на четыре недели</b><small>По принципу «12 недель за год»: результат → недельные действия → проверка.</small></div>'+
  WEEK_DEFAULTS.map(function(x,j){return weekCard(id,w,j)}).join('')+'</article>';
@@ -119,7 +119,7 @@ function savePlan(){
  P=read();W=P.wishMod||{};P.tracker=P.tracker||{};P.mt=P.mt||{};
  var dirs=getDirections(),prepared={},goalPlans={},items=[];
  dirs.forEach(function(w){
-  var id=w.id,card=app.querySelector('[data-wish-card="'+CSS.escape(id)+'"]');
+  var id=w.id,card=[].slice.call(app.querySelectorAll('[data-wish-card]')).filter(function(el){return el.getAttribute('data-wish-card')===id})[0];
   if(!card)return;
   var title=(card.querySelector('[data-wish-text]')||{}).value||w.text;
   title=title.trim()||w.text;
