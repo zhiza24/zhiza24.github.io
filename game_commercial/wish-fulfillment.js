@@ -159,6 +159,19 @@ function savePlan(){
  if(!items.length){alert('Не удалось собрать направления. Вернись к Небу желаний и проверь выбор.');return}
  P.tracker.directions=dirs;
  P.tracker.preparation={version:1,confirmedAt:Date.now(),quantum:quantum(),wishes:prepared,method:'12-week-year-adapted-to-28-days',cycleDays:28,updatedAt:Date.now()};
+ if(window.GGoalPath){
+  var T=P.tracker,style=GGoalPath.styleFor(P);
+  GGoalPath.ensureState(T);GGoalPath.registerGoals(T,dirs);
+  dirs.forEach(function(d){
+   var q=prepared[d.id];if(!q)return;
+   var level=q.barriers.indexOf('unknown')>=0||!q.barriers.length?'foundation':q.barriers.indexOf('sequence')>=0?'time':q.barriers.some(function(x){return ['skills','resources','people','external','inner'].indexOf(x)>=0})?'gaps':'ready';
+   var assessment={level:level,missing:q.barriers,note:q.gap};
+   var answers={outcome:q.outcome,milestone:q.outcome,firstAction:q.weeks[0].what,minimumAction:q.weeks[0].form,obstacle:q.barriers.join(', ')+(q.gap?': '+q.gap:''),weekActions:q.weeks.map(function(x){return x.what}),weekMinimums:q.weeks.map(function(x){return x.form}),weekProofs:q.weeks.map(function(x){return x.proof})};
+   var plan=GGoalPath.scaffold({id:d.id,text:q.text,cid:q.cid},assessment,style,answers);
+   plan.weeks=plan.weeks.map(function(x,i){var w=q.weeks[i]||{};return Object.assign({},x,{action:w.what||x.action,minimum:w.form||x.minimum,proof:w.proof||x.proof,when:w.when||'',where:w.where||'',form:w.form||''})});
+   GGoalPath.attachPlan(T,d.id,plan);
+  });
+ }
  P.mt.goalPlan=goalPlans;
  if(!P.mt.start||!arr(P.mt.items).length)P.mt.items=items;
  P.wishMod=P.wishMod||{};P.wishMod.fulfillment=P.wishMod.fulfillment||{};P.wishMod.fulfillment.stage='prepared';P.wishMod.fulfillment.preparedAt=Date.now();
