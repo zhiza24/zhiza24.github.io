@@ -174,3 +174,8 @@ body.mtb{background:linear-gradient(180deg,#fbf6ec 0%,#f6eedf 100%);color:#2d214
 .mt-week-review textarea{font-size:13px;min-height:72px}
 .mt-week-review button{margin-top:8px;border:1px solid rgba(246,199,104,.4);border-radius:999px;background:rgba(246,199,104,.1);color:#f3ead8;padding:8px 13px;font:700 12px Manrope,sans-serif}
 @media(max-width:380px){.mt-tabs button{padding:8px 6px;font-size:12px}.mt-att-grid{grid-template-columns:1fr}}
+
+.mt-cycle-history{margin:12px 0;padding:12px 14px;border:1px solid rgba(246,199,104,.2);border-radius:13px;background:rgba(0,0,0,.14)}
+.mt-cycle-history summary{cursor:pointer;color:#f6d58f;font-size:12px;font-weight:700;list-style:none}
+.mt-cycle-history summary::-webkit-details-marker{display:none}
+.mt-cycle-history .mt-row{margin-top:9px}
