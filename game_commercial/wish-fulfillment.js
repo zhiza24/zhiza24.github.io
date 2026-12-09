@@ -1,75 +1,165 @@
 (function(){
 'use strict';
-var KEY='alch_v5_profile';
+var KEY='alch_v5_profile',app=document.getElementById('planApp');
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
-function save(P){try{if(window.GPro)GPro.save(P);else localStorage.setItem(KEY,JSON.stringify(P));return true}catch(e){return false}}
+function save(P){try{if(window.GPro&&GPro.save)GPro.save(P);else localStorage.setItem(KEY,JSON.stringify(P));return true}catch(e){return false}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function $(id){return document.getElementById(id)}
-var P=read(),W=P.wishMod||(P.wishMod={}),F=W.fulfillment||(W.fulfillment={});
-var wish=(W.big&&(W.big.text||W.big.raw))||(P.tracker&&P.tracker.declared&&(P.tracker.declared.text||P.tracker.declared.raw))||'Твое желание';
-function bgLead(){
- var B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},G=B.groups&&B.groups.protective||{},fam=Array.isArray(G.families)?G.families.slice():[];
- fam.sort(function(a,b){return (b.points||0)-(a.points||0)});
- var id=(G.leaders&&G.leaders[0])||(fam[0]&&fam[0].id);
- var x=fam.filter(function(v){return v.id===id})[0];
- return id?{id:id,title:x&&x.title||id}:null;
+function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
+function arr(x){return Array.isArray(x)?x:[]}
+var P=read(),W=P.wishMod||(P.wishMod={}),F=W.fulfillment||(W.fulfillment={}),PRE=P.tracker&&P.tracker.preparation||{};
+var BARRIERS=[
+ {id:'skills',title:'Знания или навыки',example:'Нужно освоить конкретное умение или получить опыт.'},
+ {id:'resources',title:'Деньги или другие ресурсы',example:'Нужно определить сумму, время, инструменты или пространство.'},
+ {id:'people',title:'Люди и поддержка',example:'Нужны контакт, договоренность, помощь или обратная связь.'},
+ {id:'sequence',title:'Понятная последовательность',example:'Пока неясно, с чего начать и какие шаги идут дальше.'},
+ {id:'external',title:'Внешние обстоятельства',example:'Есть условия, которые важно изменить или учесть.'},
+ {id:'inner',title:'Внутреннее напряжение',example:'Сомнения, привычная реакция или возможное противоречие.'},
+ {id:'unknown',title:'Пока не понимаю',example:'Сначала нужно исследовать ситуацию и собрать факты.'}
+];
+var WEEK_DEFAULTS=[
+ {title:'Прояснить',what:'Уточнить, какой первый проверяемый результат покажет движение к желанию.',form:'Короткое исследование и один конкретный шаг.'},
+ {title:'Подготовить опору',what:'Подготовить одну недостающую опору: навык, ресурс, контакт или условия.',form:'Один учебный блок, расчет, разговор или подготовка.'},
+ {title:'Проверить в реальности',what:'Сделать шаг в реальности и получить фактический отклик.',form:'Небольшая проба, действие или договоренность.'},
+ {title:'Подвести итог',what:'Оценить, что сработало, что изменить и какой следующий шаг выбрать.',form:'Короткий разбор и решение о продолжении.'}
+];
+var NATURE={initiator:'Через прямое действие',observer:'Через понимание и прояснение',creator:'Через пробу и создание',architect:'Через последовательность',researcher:'Через исследование'};
+var POCHERK={act:'Прямой шаг',obs:'Сначала разобраться',cre:'Свой способ',sup:'Опора на других'};
+function getDirections(){
+ var all=arr(W.wishes),ids=arr(W.confirmed&&W.confirmed.length?W.confirmed:W.pick);
+ var list=ids.map(function(id){return all.filter(function(x){return x&&x.id===id})[0]}).filter(Boolean);
+ if(!list.length)list=arr(P.tracker&&P.tracker.directions).map(function(d){if(typeof d==='string')return {id:d,text:d};return d});
+ return list.slice(0,3).map(function(w){return {id:String(w.id||w.text||w.name),text:String(w.text||w.raw||w.name||''),cid:w.cid||w.sphere||null,horizon:w.horizon||null}});
 }
-var RESOURCES={
- P1:{title:'Со мной все в порядке',prompt:'Ошибка или чужое мнение не перечеркивают твою ценность.'},
- P2:{title:'Доверие к жизни',prompt:'Можно пробовать, даже если пока не все понятно.'},
- P3:{title:'Автор своей жизни',prompt:'Ты замечаешь свой выбор и выбираешь следующий шаг.'},
- P4:{title:'Безопасность',prompt:'Можно сначала вернуть себе ощущение опоры, а затем действовать.'},
- P5:{title:'Я ценен просто так',prompt:'Тебе не нужно заслуживать право на желание, отдых или заботу.'},
- P6:{title:'Могу договариваться',prompt:'Можно говорить о своем и слышать другого без давления и отказа от себя.'},
- P7:{title:'Есть силы и опора',prompt:'Можно опереться на людей и занятия, которые помогают тебе двигаться.'}
-};
-var DEFAULT_RESOURCE={NT:'P1',RZ:'P2',ZH:'P3',SR:'P4',ZS:'P5',TI:'P6'};
-function resourceChoice(){
- var saved=(P.wishMod&&P.wishMod.fulfillment&&P.wishMod.fulfillment.resourceState)||(P.backgroundProfile&&P.backgroundProfile.stateReflection&&P.backgroundProfile.stateReflection.resourceState);
- var lead=bgLead();return RESOURCES[saved]?saved:(lead&&DEFAULT_RESOURCE[lead.id]||'P3');
+function quantum(){var b=W.big||(P.tracker&&P.tracker.declared)||{};return b.text||b.raw||''}
+function context(){
+ var rows=obj(P.researchLedger&&P.researchLedger.rows),vr=obj(rows.valuesMain),br=obj(rows.benefitMain);
+ var values=arr(obj(vr.result).inner).map(function(x){return x.name||x.value||''}).filter(Boolean).slice(0,3);
+ var needs=arr(obj(br.result).needs).filter(Boolean).slice(0,3);
+ var bg=obj(P.backgroundProfile&&P.backgroundProfile.backgroundState),fam=arr(bg.families),groups=obj(bg.groups);
+ function leaders(group){return arr(obj(groups[group]).leaders).slice(0,3).map(function(id){var f=fam.filter(function(x){return x.id===id})[0];return f&&f.title||id})}
+ var protective=leaders('protective'),resource=leaders('resource');
+ var pk=obj(P.pocherk),nature=obj(P.nature);
+ var behavior=POCHERK[pk.lead]||'Пока не определен';
+ var natureText=NATURE[nature.primary]||'';
+ var vGoal=obj(vr.raw).goal||obj(vr.result).goalName||'';
+ var bGoal=obj(br.raw).goal||'';
+ return {behavior:behavior,nature:natureText,background:protective,resource:resource,values:values,needs:needs,valuesGoal:vGoal,benefitGoal:bGoal,valuesStatus:vr.status||'no_data',benefitStatus:br.status||'no_data'};
 }
-function genderWord(m,f){return P.gender==='f'?f:m}
-function resourceTitle(id){var x=RESOURCES[id]||RESOURCES.P3;return id==='P5'?(P.gender==='f'?'Я ценна просто так':'Я ценен просто так'):x.title}
-function setResourcePrompt(){var id=$('resourceState').value,x=RESOURCES[id]||RESOURCES.P3;$('resourcePrompt').textContent=x.prompt}
-function behavior(){var d=P.desireLab||{},s=d.state||{};return s.behavior||''}
-function resource(){
- var d=P.innerMechanism&&P.innerMechanism.result||{},r=Array.isArray(d.resourceSignals)?d.resourceSignals[0]:null;
- if(r)return r.text||r.name||'';
- var l=P.lab||{};if(Array.isArray(l.res)&&l.res.length){var x=l.res[0];return typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.text||''):'')}
- return '';
+function contextCard(title,main,sub){
+ return '<div class="fp-context"><small>'+esc(title)+'</small><b>'+esc(main||'Пока нет подтвержденных данных')+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>';
 }
-function show(which){
- $('revealScene').classList.toggle('active',which==='reveal');$('messageScene').classList.toggle('active',which==='message');
- $('chapter').textContent=which==='reveal'?'РАСКРЫТИЕ · 1 / 2':'ПОСЛАНИЕ · 2 / 2';$('progress').style.width=which==='reveal'?'50%':'100%';window.scrollTo(0,0);
+function renderContext(){
+ var c=context();
+ var behavior=c.behavior+(c.nature?' · '+c.nature:'');
+ var html='<section class="fp-context-wrap"><div class="fp-section-head"><small>УЖЕ СОБРАНО В ИГРЕ</small><h2>Что важно учесть</h2><p>Это не новые тесты. Мы используем твои ответы и не делаем выводов там, где данных недостаточно.</p></div>';
+ html+='<div class="fp-context-grid">';
+ html+=contextCard('Твой способ включаться',behavior,'Подсказка о том, как тебе может быть удобнее начинать.');
+ html+=contextCard('Ведущий фон',c.background.join(' · '),c.resource.length?'Ресурсные позиции: '+c.resource.join(' · '):'');
+ html+=contextCard('Приоритетные ценности',c.values.join(' · '),'То, что важно не потерять по дороге.');
+ html+=contextCard('Выявленные потребности',c.needs.join(' · '),'Вторичные выгоды рассматриваем как то, что может быть важно сохранить, а не как саботаж.');
+ html+='</div>';
+ if(c.valuesGoal||c.benefitGoal){
+  html+='<p class="fp-context-note">Цель в исследовании ценностей: <b>'+esc(c.valuesGoal||'не указана')+'</b>. Цель в исследовании вторичных выгод: <b>'+esc(c.benefitGoal||'не указана')+'</b>. Если формулировки отличаются от выбранной звезды, учитывай эти результаты как общий контекст, а не как доказательство препятствия именно для нее.</p>';
+ }
+ html+='</section>';return html;
 }
-function renderLetter(){
- P=read();W=P.wishMod||{};F=W.fulfillment||{};
- var meaning=(F.meaning||'').trim(),sign=(F.sign||'').trim();
- var resourceId=F.resourceState||resourceChoice(),resourceName=resourceTitle(resourceId),next=(F.nextStep||'').trim();
- var html='<p class="salute">Алхимик, звезда уже зажглась.</p>'+
- '<p>Есть желания, которые годами остаются где-то на краю внимания. И есть миг, когда ты перестаешь обходить их стороной и называешь вслух. Сегодня ты '+genderWord('дал','дала')+' своему желанию место в собственной жизни: <b>«'+esc(wish)+'»</b>.</p>';
- if(meaning)html+='<p class="personal">Ты '+genderWord('сам','сама')+' '+genderWord('обозначил','обозначила')+', что стоит за этим желанием: <b>«'+esc(meaning)+'»</b>. Это важнее красивой формулировки. Здесь твой личный смысл — то, к чему можно возвращаться, когда вокруг становится шумно и легко потерять направление.</p>';
- if(sign)html+='<p>Ты уже '+genderWord('назвал','назвала')+' первый знак движения: <b>«'+esc(sign)+'»</b>. Замечай его в реальности. Не как обещание судьбы, а как ориентир, который поможет увидеть первые перемены и возможности.</p>';
- html+='<div class="personal"><p>Твоя точка опоры — <b>«'+esc(resourceName)+'»</b>.</p><p>'+esc((RESOURCES[resourceId]||RESOURCES.P3).prompt)+'</p><p>Пусть это будет не требование к себе, а позиция, из которой ты можешь смотреть на желание и выбирать дальнейшие действия.</p></div>';
- if(next)html+='<p class="personal">Твой ближайший шаг уже получил форму: <b>«'+esc(next)+'»</b>. Не измеряй его масштабом всей мечты. У настоящего движения часто очень скромное начало.</p>';
- html+='<p>Если впереди появятся сомнения, не нужно объявлять их поражением. Остановись на минуту и вернись к трем вопросам: <b>Что для меня здесь действительно важно? На что я могу повлиять сейчас? Какой следующий шаг будет честным по отношению к моему желанию?</b></p>'+
- '<p>Не обязательно видеть весь путь, чтобы начать. Иногда достаточно одного разговора, одного решения, одного письма, одной попытки или одного действия, которое ты '+genderWord('откладывал','откладывала')+'. Маленький шаг не уменьшает большую мечту — он дает ей точку входа в реальность.</p>'+
- '<p>Не отдавай свое желание случайности, но и не превращай его в экзамен на силу воли. Оставь место гибкости: можно менять маршрут, уточнять сроки, просить поддержки, учиться новому. Важно не предавать сам смысл того, что ты '+genderWord('выбрал','выбрала')+'.</p>'+
- '<p class="sign">Пусть звезда напоминает тебе не о том, что все уже решено, а о том, что направление теперь названо. Дальше — твой путь, твои решения и шаг за шагом созданная реальность.</p>';
- $('letter').innerHTML=html;
+function savedWish(id){return obj(obj(PRE.wishes)[id])}
+function barrierOptions(id){
+ var s=savedWish(id),picked=arr(s.barriers);
+ return BARRIERS.map(function(b){return '<label class="fp-check"><input type="checkbox" data-barrier="'+esc(id)+'" value="'+b.id+'"'+(picked.indexOf(b.id)>=0?' checked':'')+'><span><b>'+esc(b.title)+'</b><small>'+esc(b.example)+'</small></span></label>'}).join('');
 }
-$('wishText').textContent=wish;$('meaning').value=F.meaning||'';$('sign').value=F.sign||'';$('nextStep').value=F.nextStep||'';
- $('resourceState').value=resourceChoice();
- $('resourceState').querySelector('option[value="P5"]').textContent=P.gender==='f'?'Я ценна просто так':'Я ценен просто так'
- setResourcePrompt();$('resourceState').onchange=setResourcePrompt;
-function openMessage(){
- P=read();P.wishMod=P.wishMod||{};P.wishMod.fulfillment=P.wishMod.fulfillment||{};
- P.wishMod.fulfillment.meaning=$('meaning').value.trim();P.wishMod.fulfillment.sign=$('sign').value.trim();P.wishMod.fulfillment.resourceState=$('resourceState').value;P.wishMod.fulfillment.nextStep=$('nextStep').value.trim();
- P.wishMod.fulfillment.openedAt=Date.now();P.wishMod.fulfillment.stage='message';
- if(!save(P)){alert('Не удалось сохранить ответы. Попробуй еще раз.');return}
- renderLetter();show('message');
+function weekCard(id,w,i){
+ var s=savedWish(id),old=arr(s.weeks)[i]||{},d=WEEK_DEFAULTS[i];
+ var what=old.what||d.what,when=old.when||'',where=old.where||'',form=old.form||d.form,proof=old.proof||'';
+ return '<details class="fp-week" '+(i===0?'open':'')+'><summary><span>Неделя '+(i+1)+'</span><b>'+esc(d.title)+'</b><i>+</i></summary><div class="fp-week-body">'+
+ '<label>Что сделаешь<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="what" maxlength="300" value="'+esc(what)+'"></label>'+
+ '<div class="fp-fields"><label>Когда<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="when" maxlength="100" placeholder="День и время" value="'+esc(when)+'"></label><label>Где<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="where" maxlength="100" placeholder="Место или среда" value="'+esc(where)+'"></label></div>'+
+ '<label>В какой форме<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="form" maxlength="180" value="'+esc(form)+'"></label>'+
+ '<label>Как поймешь, что шаг сделан?<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="proof" maxlength="180" placeholder="Видимый результат или факт" value="'+esc(proof)+'"></label>'+
+ '<p class="fp-example">Это пример маршрута. Измени его под свою реальную ситуацию.</p></div></details>';
 }
-$('openMessage').onclick=openMessage;$('backReveal').onclick=function(){show('reveal')};
-$('toReactor').onclick=function(){P=read();if(window.GRoute&&GRoute.status('wish.html',P)==='current')GRoute.complete('wish.html',P);location.href='reactor.html'};
-if(F.stage==='message'){renderLetter();show('message')}else show('reveal');
+function wishCard(w,i){
+ var id=w.id,s=savedWish(id),outcome=s.outcome||'За 28 дней получить первый проверяемый результат по этому желанию.',freq=s.frequency||'three';
+ return '<article class="fp-wish-card" data-wish-card="'+esc(id)+'"><div class="fp-wish-top"><small>НАПРАВЛЕНИЕ '+(i+1)+'</small><span>✦</span></div>'+
+ '<label class="fp-wish-label">Твое желание<input data-wish-text="'+esc(id)+'" maxlength="300" value="'+esc(w.text)+'"></label>'+
+ '<label class="fp-wish-label">Какой результат будет реалистично приблизить за 28 дней?<textarea data-outcome="'+esc(id)+'" rows="2" maxlength="350">'+esc(outcome)+'</textarea></label>'+
+ '<div class="fp-barriers"><b>Что сейчас больше всего отделяет тебя от этого?</b><p>Можно выбрать несколько вариантов.</p>'+barrierOptions(id)+'</div>'+
+ '<label class="fp-wish-label">Как часто ты готов уделять этому время?<select data-frequency="'+esc(id)+'"><option value="daily"'+(freq==='daily'?' selected':'')+'>Каждый день</option><option value="three"'+(freq==='three'?' selected':'')+'>Три раза в неделю</option><option value="weekly"'+(freq==='weekly'?' selected':'')+'>Один раз в неделю</option></select></label>'+
+ '<div class="fp-weeks-head"><b>План на четыре недели</b><small>По принципу «12 недель за год»: результат → недельные действия → проверка.</small></div>'+
+ WEEK_DEFAULTS.map(function(x,j){return weekCard(id,w,j)}).join('')+'</article>';
+}
+function renderConfirm(){
+ P=read();W=P.wishMod||{};PRE=obj(P.tracker&&P.tracker.preparation);
+ var dirs=getDirections(),q=quantum();
+ if(!dirs.length){app.innerHTML='<div class="fh-scene active"><div class="fh-orbit"><span>✦</span><i></i><b></b></div><p class="eyebrow">ТВОЯ ЗВЕЗДА УЖЕ ЗАЖЖЕНА</p><h1>Настройка пути</h1><p class="intro">Сначала выбери хотя бы одно направление в Небе желаний.</p><a class="fh-primary" href="wish.html">Вернуться к желаниям →</a></div>';return}
+ var html='<section class="fh-scene active"><div class="fh-orbit"><span>✦</span><i></i><b></b></div><p class="eyebrow">ЖЕЛАНИЯ ПРИНЯТЫ</p><h1>Настройка пути</h1><p class="intro">Проверь, с какими желаниями ты готов работать. Их можно уточнить прямо здесь или вернуться в Небо и заменить.</p>';
+ if(q)html+='<div class="wish-card"><small>КВАНТОВОЕ ЖЕЛАНИЕ</small><p>'+esc(q)+'</p></div>';
+ html+='<div class="fp-confirm-list">'+dirs.map(function(w,i){return '<label class="fp-confirm-wish"><small>ЗВЕЗДА '+(i+1)+'</small><input data-wish-text="'+esc(w.id)+'" maxlength="300" value="'+esc(w.text)+'"></label>'}).join('')+'</div>';
+ html+='<div class="fp-actions"><button class="fh-primary" id="confirmWishes">Да, я выбираю эти желания <span>✦</span></button><a class="fh-quiet" href="wish.html">Вернуться в Небо желаний и изменить выбор</a></div></section>';
+ app.innerHTML=html;
+ document.getElementById('confirmWishes').onclick=function(){
+  var edits={};app.querySelectorAll('[data-wish-text]').forEach(function(x){edits[x.dataset.wishText]=x.value.trim()});
+  var all=arr(W.wishes);dirs.forEach(function(d){var t=edits[d.id];if(!t)return;var original=all.filter(function(x){return x.id===d.id})[0];if(original){original.text=t;original.raw=original.raw||t}d.text=t});
+  P.tracker=P.tracker||{};P.tracker.directions=dirs;W.confirmed=dirs.map(function(x){return x.id});W.confirmedAt=W.confirmedAt||Date.now();save(P);renderPlan();
+ };
+}
+function renderPlan(){
+ P=read();W=P.wishMod||{};PRE=obj(P.tracker&&P.tracker.preparation);
+ var dirs=getDirections(),html='<section class="fh-scene active"><p class="eyebrow">ВНУТРЕННЯЯ И ВНЕШНЯЯ СТОРОНА ПУТИ</p><h1>Что поможет приблизиться?</h1><p class="intro">Сначала увидим, что уже поддерживает тебя, чего не хватает в реальности и какие действия можно распределить на четыре недели.</p>';
+ html+=renderContext();
+ html+='<div class="fp-section-head"><small>ТВОИ НАПРАВЛЕНИЯ</small><h2>Собери маршрут</h2><p>Подсказки ниже — отправная точка, а не предписание. Ты можешь изменить каждый шаг.</p></div>';
+ html+=dirs.map(wishCard).join('');
+ html+='<div class="fp-attention-intro"><small>100 ЕДИНИЦ ВНИМАНИЯ</small><b>Замечай, куда уходит твое внимание.</b><p>В трекере можно будет отмечать условные 100 единиц: на действия, сомнения, внешние требования, привычный фон и восстановление. Это наблюдение, не норматив и не оценка.</p></div>';
+ html+='<div class="fp-actions"><button class="fh-primary" id="savePlan">Сохранить маршрут и перейти к 28 дням <span>→</span></button><button class="fh-quiet" id="backConfirm">Вернуться к выбору желаний</button></div></section>';
+ app.innerHTML=html;
+ document.getElementById('backConfirm').onclick=renderConfirm;
+ document.getElementById('savePlan').onclick=savePlan;
+}
+function savePlan(){
+ P=read();W=P.wishMod||{};P.tracker=P.tracker||{};P.mt=P.mt||{};
+ var dirs=getDirections(),prepared={},goalPlans={},items=[];
+ dirs.forEach(function(w){
+  var id=w.id,card=app.querySelector('[data-wish-card="'+CSS.escape(id)+'"]');
+  if(!card)return;
+  var title=(card.querySelector('[data-wish-text]')||{}).value||w.text;
+  title=title.trim()||w.text;
+  var original=arr(W.wishes).filter(function(x){return x.id===id})[0];
+  if(original){original.text=title;original.raw=original.raw||title}
+  w.text=title;
+  var barriers=[].slice.call(card.querySelectorAll('[data-barrier]:checked')).map(function(x){return x.value});
+  var outcome=(card.querySelector('[data-outcome]')||{}).value||'';
+  var frequency=(card.querySelector('[data-frequency]')||{}).value||'three';
+  var weeks=[];
+  for(var i=0;i<4;i++){
+   var row={week:i+1};
+   ['what','when','where','form','proof'].forEach(function(field){
+    var el=card.querySelector('[data-week="'+i+'"][data-field="'+field+'"]');row[field]=el?el.value.trim():'';
+   });
+   row.title=WEEK_DEFAULTS[i].title;weeks.push(row);
+  }
+  prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,background:context().background,values:context().values,needs:context().needs},updatedAt:Date.now()};
+  goalPlans[id]=prepared[id];
+  var days=frequency==='daily'?[0,1,2,3,4,5,6]:frequency==='weekly'?[2]:[0,2,4];
+  items.push({id:'w'+id,goalId:id,kind:'w',title:title,step:weeks[0].what,days:days,hour:-1});
+ });
+ if(!items.length){alert('Не удалось собрать направления. Вернись к Небу желаний и проверь выбор.');return}
+ P.tracker.directions=dirs;
+ P.tracker.preparation={version:1,confirmedAt:Date.now(),quantum:quantum(),wishes:prepared,method:'12-week-year-adapted-to-28-days',cycleDays:28,updatedAt:Date.now()};
+ P.mt.goalPlan=goalPlans;
+ if(!P.mt.start||!arr(P.mt.items).length)P.mt.items=items;
+ P.wishMod=P.wishMod||{};P.wishMod.fulfillment=P.wishMod.fulfillment||{};P.wishMod.fulfillment.stage='prepared';P.wishMod.fulfillment.preparedAt=Date.now();
+ if(!save(P)){alert('Не удалось сохранить маршрут. Попробуй еще раз.');return}
+ renderDone(prepared);
+}
+function renderDone(prepared){
+ var rows=Object.keys(prepared).map(function(id){var p=prepared[id];return '<div class="fp-done-row"><b>'+esc(p.text)+'</b><span>'+esc(p.outcome||'Результат цикла уточняется')+'</span></div>'}).join('');
+ app.innerHTML='<section class="fh-scene active"><div class="fh-orbit large"><span>✧</span><i></i><b></b></div><p class="eyebrow">МАРШРУТ СОХРАНЕН</p><h1>Путь обретает форму</h1><p class="intro">У тебя есть направления, реальные препятствия для исследования и четыре недельных этапа. В трекере ты сможешь отмечать действия и корректировать маршрут по факту.</p><div class="fp-done-list">'+rows+'</div><div class="fp-attention-intro"><b>Не требуется идеальное выполнение.</b><p>Ориентир около 85% помогает проверить реалистичность плана. Это не обязательная норма: важнее увидеть, что работает и что стоит изменить.</p></div><button class="fh-primary" id="toReactor">Перейти к 28 дням <span>→</span></button><a class="fh-quiet" href="wish.html">Вернуться к желаниям</a></section>';
+ document.getElementById('toReactor').onclick=function(){
+  P=read();
+  try{if(window.GRoute&&GRoute.status('wish.html',P)==='current')GRoute.complete('wish.html',P)}catch(e){}
+  location.href='reactor.html';
+ };
+}
+if(F.stage==='prepared'&&PRE.wishes)renderDone(PRE.wishes);
+else renderConfirm();
 })();
