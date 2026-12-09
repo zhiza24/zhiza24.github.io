@@ -92,7 +92,7 @@ test('wish preparation builds a four-week plan and the tracker preserves cycles'
   researchLedger:{rows:{valuesMain:{status:'complete',raw:{goal:'Свой бизнес'},result:{inner:[{name:'Свобода'}]}},benefitMain:{status:'complete',raw:{goal:'Свой бизнес'},result:{needs:['Безопасность']}}},analysis:{findings:[{id:'values-benefit',text:'Сферы сопоставлены'}]}},
   im:{fragments:[{domain:'Реакции',title:'Замирание и ожидание'}],links:[{title:'Повторяющаяся тема',detail:'Есть связь между исследованиями.'}],tensions:[{title:'Сохранение безопасности',detail:'Важно учесть потребность в опоре.'}]},
   mt:{start:Date.now()-29*86400000,items:[]},
-  flow:{version:2,current:'wish.html',completed:{},visited:{}}
+  flow:{version:2,current:'wish.html',completed:{'slot.html?id=pb_intro':Date.now()},visited:{}}
  };
  await page.addInitScript(p=>localStorage.setItem('alch_commercial_profile',JSON.stringify(p)),profile);
  await page.goto('/wish-fulfillment.html');
