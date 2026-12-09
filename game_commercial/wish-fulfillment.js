@@ -178,7 +178,7 @@ function savePlan(){
   GGoalPath.ensureState(T);GGoalPath.registerGoals(T,dirs);
   dirs.forEach(function(d){
    var q=prepared[d.id];if(!q)return;
-   var level=q.barriers.indexOf('unknown')>=0||!q.barriers.length?'foundation':q.barriers.indexOf('sequence')>=0?'time':q.barriers.some(function(x){return ['skills','resources','people','external','inner'].indexOf(x)>=0})?'gaps':'ready';
+   var level=q.barriers.indexOf('unknown')>=0||!q.barriers.length?'foundation':q.barriers.indexOf('sequence')>=0?'time':q.barriers.some(function(x){return ['skills','resources','time','people','external','method','inner'].indexOf(x)>=0})?'gaps':'ready';
    var assessment={level:level,missing:q.barriers,note:q.gap};
    var answers={outcome:q.outcome,milestone:q.outcome,firstAction:q.weeks[0].what,minimumAction:q.weeks[0].form,obstacle:q.barriers.join(', ')+(q.gap?': '+q.gap:''),weekActions:q.weeks.map(function(x){return x.what}),weekMinimums:q.weeks.map(function(x){return x.form}),weekProofs:q.weeks.map(function(x){return x.proof})};
    var plan=GGoalPath.scaffold({id:d.id,text:q.text,cid:q.cid},assessment,style,answers);
