@@ -61,9 +61,8 @@ function renderContext(){
  var behavior=c.behavior+(c.nature?' · '+c.nature:'');
  var html='<section class="fp-context-wrap"><div class="fp-section-head"><small>УЖЕ СОБРАНО В ИГРЕ</small><h2>Что важно учесть</h2><p>Это не новые тесты. Мы используем твои ответы и не делаем выводов там, где данных недостаточно.</p></div>';
  html+='<div class="fp-context-grid">';
- html+=contextCard('Твой способ включаться',behavior,'Подсказка о том, как тебе может быть удобнее начинать.');
+ html+=contextCard('Способ действия и реакция',behavior,c.reactions.length?'В Зазеркалье: '+c.reactions.join(' · '):'Подсказка о том, как тебе может быть удобнее начинать.');
  html+=contextCard('Кто чаще выбирает',c.dialog,'Результат диалога Защитника и Самости.');
- html+=contextCard('Привычные реакции',c.reactions.join(' · '),'Уже собранные наблюдения из Зазеркалья — если они были выявлены.');
  html+=contextCard('Ведущий фон',c.background.join(' · '),c.resource.length?'Ресурсные позиции: '+c.resource.join(' · '):'');
  html+=contextCard('Приоритетные ценности',c.values.join(' · '),'То, что важно не потерять по дороге.');
  html+=contextCard('Выявленные потребности',c.needs.join(' · '),'Вторичные выгоды рассматриваем как то, что может быть важно сохранить, а не как саботаж.');
