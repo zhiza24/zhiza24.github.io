@@ -142,3 +142,10 @@ body[data-ws="map"] #wstars{position:fixed;inset:0;z-index:81;pointer-events:non
 body[data-ws="map"] #wstars .star,
 body[data-ws="map"] #wstars .chit{pointer-events:auto}
 body[data-ws="map"] #wstars .clab{pointer-events:none}
+
+#mapBig .cap-center{display:none}
+body[data-ws=map] .wsc>:first-child{margin-top:auto!important}
+body[data-ws=map] .wsc>.composer:first-child{margin-top:auto!important}
+#mapBig{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-width:0!important;min-height:0!important;padding:0!important;width:48px!important;height:48px!important;color:#ffe9a8}
+#mapBig svg{width:100%;height:100%;fill:#ffe9a8;filter:drop-shadow(0 0 10px #f0c870)}
+@media (max-height:720px){body[data-ws=map] .sky-sc .composer>p.mute{display:none}body[data-ws=map] .sky-sc .composer .go{min-height:44px!important;padding:10px 14px!important;margin:6px 0!important}body[data-ws=map] .sky-sc{padding-bottom:calc(96px + env(safe-area-inset-bottom))}body[data-ws=map] .sky-sc .wish-echo{font-size:18px}}

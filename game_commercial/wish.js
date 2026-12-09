@@ -677,7 +677,7 @@ function centerView(){
   drawStars({pick:(P.wishMod.confirmed||[]), hideCaps:true});
   var mid=ringCenter();
   var starBtn=lit
-    ?('<div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="confirmBtn" type="button"><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>подтвердить</small></span></button></div><p class="mute hold-hint" style="margin-top:320px;text-align:center">Нажми на звезду, чтобы подтвердить желание.</p>')
+    ?('<div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="confirmBtn" type="button"><span class="bigstar">'+quantumStarSvg()+'</span><span class="lbl"><small>подтвердить</small></span></button></div><p class="mute hold-hint" style="margin-top:320px;text-align:center">Нажми на звезду, чтобы подтвердить желание.</p>')
     :'';
   shell('<div class="wbot">'+
     '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
@@ -722,6 +722,7 @@ function centerView(){
       if(confirm.disabled)return;
       confirm.disabled=true;
       confirm.classList.add('tracing');
+      var hh=document.querySelector('.hold-hint');if(hh)hh.style.visibility='hidden';
       var label=confirm.querySelector('.lbl small');
       if(label)label.textContent='желание принято';
       window.setTimeout(function(){
@@ -791,8 +792,8 @@ function mapView(){
     if(starsLayer)starsLayer.appendChild(b);
   }
   shell(
-    (big&&(big.text||big.raw)?'<p class="wish-echo">«'+esc(big.text||big.raw)+'»</p>':'')+
     '<div class="composer">'+
+    (big&&(big.text||big.raw)?'<p class="wish-echo" style="margin:0 0 6px">«'+esc(big.text||big.raw)+'»</p>':'')+
       (dirs.length?'<p class="mute">Звезды пути: '+dirs.map(function(d){return esc(d.text||d)}).join(' · ')+'</p>':'')+
       (window.__wSky?'<button class="go" id="toTr">Вернуться в трекер</button>':'')+
       '<button class="go" id="go3">Выбрать следующие три</button>'+
@@ -831,12 +832,22 @@ if(q.get('change')==='1'){
   var P0=ensure(),oldBig=P0.wishMod.big||{};P0.wishMod.bigDraft=oldBig.text||oldBig.raw||P0.wishMod.bigDraft||'';delete P0.wishMod.big;P0.wishMod.scene='center';save(P0);
   history.replaceState(null,'','wish.html'+(q.get('u')?'?u='+encodeURIComponent(q.get('u')):''));
 }
-if(q.get('sky')==='1'){window.__wSky=1;var Ps=ensure();Ps.wishMod.scene='sky';save(Ps)}
+if(q.get('sky')==='1'){window.__wSky=1;var Ps=ensure();Ps.wishMod.scene=(Ps.wishMod.big&&(Ps.wishMod.big.text||Ps.wishMod.big.raw))?'map':'sky';save(Ps)}
 if(q.get('pick')==='1'){
   var P1=ensure();P1.wishMod.scene='pick3';save(P1);
 }
 
 drawSky();
-window.addEventListener('resize',function(){drawSky();var P=ensure();if(['sky','map','center','compare','pick3','check','accepted'].indexOf(P.wishMod.scene)>=0)render()});
+var __wW=innerWidth,__wT=0;
+window.addEventListener('resize',function(){
+  clearTimeout(__wT);
+  __wT=setTimeout(function(){
+    if(Math.abs(innerWidth-__wW)<2)return;
+    var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
+    if(document.querySelector('.declare-btn.tracing'))return;
+    __wW=innerWidth;drawSky();var P=ensure();
+    if(['sky','map','center','compare','pick3','check','accepted'].indexOf(P.wishMod.scene)>=0)render();
+  },250);
+});
 render();
 })();
