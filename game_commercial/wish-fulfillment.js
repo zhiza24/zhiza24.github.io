@@ -41,7 +41,7 @@ function context(){
  function leaders(group){return arr(obj(groups[group]).leaders).slice(0,3).map(function(id){var f=fam.filter(function(x){return x.id===id})[0];return f&&f.title||id})}
  var protective=leaders('protective'),resource=leaders('resource');
  var pk=obj(P.pocherk),nature=obj(P.nature);
- var behavior=POCHERK[pk.lead]||'Пока не определен';
+ var behavior=pk.mixed&&Array.isArray(pk.leads)&&pk.leads.length?pk.leads.map(function(k){return POCHERK[k]||''}).filter(Boolean).join(' · '):POCHERK[pk.lead]||'Пока не определен';
  var natureText=NATURE[nature.primary]||'';
  var vGoal=obj(vr.raw).goal||obj(vr.result).goalName||'';
  var bGoal=obj(br.raw).goal||'';
