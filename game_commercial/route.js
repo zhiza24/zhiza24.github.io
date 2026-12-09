@@ -70,7 +70,7 @@ function complete(u,p){
  if(!u||index(u)<0)return false;
  p.flow=p.flow||{};const f=p.flow;f.completed=f.completed||{};
  // Revisiting an already completed step must not change its date or route.
- if(f.completed[u]&&!(u==='slot.html?id=mirrors'&&p.mirror_exercise))return false;
+ if(f.completed[u]&&!(u==='slot.html?id=mirrors'&&p.mirror_exercise)){if(window.GRetake){f.results=f.results||{};f.results[u]=snapshot(u,p);if(window.GResearchLedger)GResearchLedger.captureStep(u,p);save(p);}return false;}
  const at=index(u),checkpoint=state(p);f.completed[u]=Date.now();if(window.GResearchLedger){GResearchLedger.captureAll(p);GResearchLedger.captureStep(u,p)}
  // Keep a compact immutable result snapshot for safe review, not a mutable scene replay.
  f.results=f.results||{};if(!f.results[u])f.results[u]=snapshot(u,p);

@@ -12,7 +12,7 @@ window.GLabMode=!!labResource;
 if(['path.html','stage.html','wheel.html','crystal.html'].includes(file)||file==='slot.html'&&q.get('id')==='map_all')target='tasks.html';
 if(!u&&!labResource&&['scene.html','slot.html'].includes(file)&&!['info','theme'].includes(q.get('id')))target='tasks.html';
 const archPreview=q.get('preview')==='1'&&['ego.html','slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=km','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','slot.html?id=dialog','slot.html?id=im'].includes(u);
-let retake=(q.get('retake')==='1'||(u==='wish.html'&&q.get('change')==='1'))&&['slot.html?id=bg16','slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=km','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=im'].includes(u)&&GRoute.status(u)==='done';
+let retake=(q.get('retake')==='1'||(u==='wish.html'&&q.get('change')==='1'))&&['slot.html?id=bg16','slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=km','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=im','values-main.html','benefit-main.html'].includes(u)&&GRoute.status(u)==='done';
 let bgOld=false;if(u==='slot.html?id=bg16'&&!retake){try{const bp=(JSON.parse(localStorage.getItem('alch_v5_profile'))||{}).backgroundProfile||{};bgOld=!(bp.backgroundState&&bp.backgroundState.version>=4)}catch(e){}}
 // Новая версия теста bg16: старый результат не мешает пройти тест заново.
 if(bgOld)retake=true;
@@ -22,7 +22,7 @@ if(u&&!resource&&!archPreview&&!retake){
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
  if(!preview){
   if(status==='locked')target='tasks.html?locked=1';
-  else if(status==='done'&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1'))target=GRoute.reviewUrl(u);
+  else if(status==='done'&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=GRoute.reviewUrl(u);
  }
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.

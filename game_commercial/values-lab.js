@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const MAIN_ROUTE=/values-main\.html$/.test(location.pathname);
+const MAIN_ROUTE=/values-main\.html$/.test(location.pathname),VQ=new URLSearchParams(location.search),V_REVIEW=MAIN_ROUTE&&VQ.get('review')==='1',V_RETAKE=MAIN_ROUTE&&VQ.get('retake')==='1';
 const KEY=MAIN_ROUTE?'alch_commercial_values_main_route_v1':'alch_values_lab_v1';
 const app=document.getElementById('valuesApp');
 const domains=[
@@ -224,7 +224,7 @@ function renderResult(){
  ].forEach((q,i)=>p.append(renderInsight('Подсказка '+(i+1),q)));
  if(MAIN_ROUTE)p.append(node('p','vl-context','Другие сферы можно дополнительно исследовать в разделе «Задания».'));
  p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам, а не чтение мыслей и не диагноз. Повторяющийся выбор показывает значимый приоритет, но не доказывает его единственную причину. Реальные ограничения, обстоятельства и нехватка ресурсов тоже имеют значение.'));
- p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames};if(MAIN_ROUTE&&window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);location.href=GRoute.advance();return;}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
+ p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames};if(MAIN_ROUTE&&window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);location.href=V_RETAKE?'tasks.html?review='+encodeURIComponent('values-main.html'):GRoute.advance();return;}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
  p.append(btn('Пройти заново с другой целью',()=>{reset();renderSphere();},'vl-secondary'));
  app.append(p);
 }
@@ -234,5 +234,7 @@ function renderNext(){
 }
 function renderInsight(title,body,kind='vl-result'){const el=node('div',kind);el.append(node('strong','',title));el.append(node('p','',body));return el;}
 function renderHistory(){return (state.history||[]).slice().reverse();}
-if(state.step==='result')renderResult();else if(state.goal)renderIntro();else renderIntro();
+if(V_RETAKE){reset();renderSphere();}
+else if(V_REVIEW&&state.step==='result'){renderResult();const pn=app.querySelectorAll('button');pn.forEach(b=>b.remove());const bk=document.createElement('a');bk.href='tasks.html?review='+encodeURIComponent('values-main.html');bk.className='vl-review-back';bk.textContent='Вернуться';bk.style.cssText='display:flex;align-items:center;justify-content:center;min-height:52px;margin:22px 0;border-radius:999px;background:linear-gradient(180deg,#f6c768,#d98a2b);color:#241405;font:700 17px Manrope,system-ui,sans-serif;text-decoration:none';app.append(bk);}
+else if(state.step==='result')renderResult();else if(state.goal)renderIntro();else renderIntro();
 })();

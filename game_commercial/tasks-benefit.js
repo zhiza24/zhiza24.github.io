@@ -7,21 +7,52 @@ function para(parent,text,cls){parent.append(el('p',text,cls));}
 function link(parent,text,url,primary=false){const a=el('a',text,primary?'primary':'');a.href=url;parent.append(a);return a;}
 function date(t){return new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})+' (МСК)';}
 function title(step){return step.t.replace(/ё/g,'е');}
+
+const RETAKE=['slot.html?id=km','slot.html?id=bg16','betray.html','slot.html?id=im','values-main.html','benefit-main.html'];
+function escH(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function prettyReview(u,box){
+ if(u==='slot.html?id=three_mirrors'){
+  const d=p.threeMirrors;if(!d||!d.byState)return false;
+  const draw=function(){let titles={};try{if(window.GThreeMirrors)GThreeMirrors.getStates(p).forEach(s=>{titles[s.id]=String(s.title||'').replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>p.gender==='f'?f:m)})}catch(e){}
+   let h='',i=0;const F=[['Пример','example'],['Привычное правило','rule'],['Что говорит в его пользу','evidence'],['Что не вписывается','exception'],['Более точный взгляд','alternative']];
+   Object.keys(d.byState).forEach(id=>{const a=d.byState[id]||{};i++;h+='<div class="hm-it"><div class="hm-n">'+i+'. '+escH(titles[id]||'Зеркало '+i)+'</div>'+F.filter(x=>a[x[1]]).map(x=>'<p><b>'+x[0]+':</b> '+escH(a[x[1]])+'</p>').join('')+'</div>'});
+   const sy=d.synthesis||{};if(sy.commonThread||sy.nextChoice)h+='<div class="hm-it"><div class="hm-n">Нить между зеркалами</div>'+(sy.commonThread?'<p><b>Что объединяет:</b> '+escH(sy.commonThread)+'</p>':'')+(sy.nextChoice?'<p><b>Что хочется попробовать иначе:</b> '+escH(sy.nextChoice)+'</p>':'')+'</div>';
+   if(d.noData&&!h)h='<p>Для этого задания не хватило данных, поэтому зеркала не строились.</p>';
+   box.id='hmBox';box.innerHTML=h.replace(/ё/g,'е');if(window.GHM)GHM.css();};
+  if(window.GThreeMirrors)draw();else{const a=document.createElement('script');a.src='background-state-16-data.js?v=m28';a.onload=function(){const b=document.createElement('script');b.src='three-mirrors.js?v=tm2';b.onload=b.onerror=draw;document.body.append(b)};a.onerror=draw;document.body.append(a);}
+  return true;
+ }
+ if(u==='values-main.html'||u==='benefit-main.html'){
+  const r=(p.researchLedger&&p.researchLedger.rows||{})[u==='values-main.html'?'valuesMain':'benefitMain'];if(!r)return false;
+  const raw=r.raw||{},res=r.result||{};let h='';
+  if(u==='values-main.html'){if(res.goalName||raw.goal)h+='<p><b>Цель:</b> '+escH(res.goalName||raw.goal)+'</p>';const inn=(res.innerNames&&res.innerNames.length?res.innerNames:(res.inner||[]).map(x=>x.name));if(inn.length)h+='<p><b>Что проявилось в выборах:</b> '+escH(inn.join(', '))+'</p>';if(res.conflict)h+='<p><b>Противоречие:</b> '+escH(typeof res.conflict==='string'?res.conflict:(res.conflict.text||res.conflict.title||''))+'</p>';}
+  else{if(raw.sphereName)h+='<p><b>Сфера:</b> '+escH(raw.sphereName)+'</p>';if(raw.goal)h+='<p><b>Цель:</b> '+escH(raw.goal)+'</p>';if(res.needs&&res.needs.length)h+='<p><b>Значимые потребности:</b> '+escH([].concat(res.needs).join(', '))+'</p>';if(res.answersCount)h+='<p>Ответов в исследовании: '+res.answersCount+'</p>';}
+  if(!h)return false;box.id='hmBox';box.innerHTML='<div class="hm-it">'+h.replace(/ё/g,'е')+'</div>';if(window.GHM)GHM.ready(function(){GHM.css()});return true;
+ }
+ return false;
+}
 function review(u){
  const step=GFLOW.find(x=>x.u===u);if(!step||GRoute.status(u,p)!=='done'){para(host,'Этот шаг пока закрыт. Сначала заверши актуальное задание.','task-notice');return false;}
  if(GRoute.visualReview(u)){location.replace(GRoute.reviewUrl(u));return true;}
- host.append(el('h1',title(step)));para(host,'Просмотр пройденного этапа. Ответы, даты и продвижение не меняются.','task-notice');
- const at=(p.flow||{}).completed?.[u];if(at)para(host,'Завершено '+date(at),'muted');
+ if(u==='wish.html'){location.replace('wish.html?sky=1');return true;}
+ if(u==='reactor.html'){location.replace('reactor.html');return true;}
+ host.append(el('h1',title(step)));para(host,'Твои ответы сохранены. Здесь их можно спокойно перечитать, они не изменятся.','task-notice');
+ const at=(p.flow||{}).completed?.[u];if(at)para(host,'Пройдено '+date(at),'muted');
  const box=el('section',undefined,'task-review'),saved=p.flow?.results?.[u];
+ const pretty=prettyReview(u,box);
+ if(!pretty){
  const screenIds={'slot.html?id=source':'SOURCE','slot.html?id=pa_end':'POINT_A_RESULT','slot.html?id=pb_intro':'POINT_B_INTRO','slot.html?id=mirage':'DESERT_OF_MIRAGES','slot.html?id=pc_intro':'POINT_C_INTRO'};
  const screen=screenIds[u]&&GScr(screenIds[u]);if(screen)(screen.paragraphs||[]).forEach(t=>para(box,String(GT(t)).replace(/ё/g,'е')));
- const snap=saved||GRoute.snapshot(u,p);renderData(box,snap.data);
- if(saved&&saved.logs?.length){const logs=el('details');logs.append(el('summary','Записи на момент прохождения'));saved.logs.forEach(l=>para(logs,l.x||l.r||''));box.append(logs);}
- if(!box.childNodes.length)para(box,'Отдельные ответы для этой сцены не сохранялись. Отметка о прохождении сохранена; заново запускать сцену для просмотра не нужно.');
- if(!saved&&Object.keys(snap.data).length)para(box,'Показаны доступные сохраненные данные. В старой версии отдельный снимок этого этапа мог не сохраняться.','muted');
+ const snap=GRoute.snapshot(u,p);renderData(box,(snap&&Object.keys(snap.data).length?snap:saved||snap).data);
+ if(!box.childNodes.length)para(box,'Этот этап пройден. Отдельных ответов в нем не было.');
+ }
  host.append(box);
- if(window.GHM)GHM.ready(function(){const it=GHM.done(p).filter(x=>x.u===u);if(!it.length)return;GHM.css();box.id='hmBox';box.innerHTML=it.map(x=>'<div class="hm-it"><div class="hm-n">'+x.name+'</div>'+x.html+'</div>').join('');});
+ if(!pretty&&window.GHM)GHM.ready(function(){const it=GHM.done(p).filter(x=>x.u===u);if(!it.length)return;GHM.css();box.id='hmBox';box.innerHTML=it.map(x=>'<div class="hm-it"><div class="hm-n">'+x.name+'</div>'+x.html+'</div>').join('');});
  if(u==='slot.html?id=mirrors'&&p.mirrors?.history?.length){const r=p.mirrors.history[p.mirrors.history.length-1];link(host,'Посмотреть оба зеркала','slot.html?id=mirrors&review='+encodeURIComponent(r.id));}
+ const labKey={'values-main.html':['alch_commercial_values_main_route_v1','step','Открыть мою карту ценностей'],'benefit-main.html':['alch_commercial_benefit_main_route_v1','stage','Открыть мою карту выгод']}[u];
+ if(labKey){let ls=null;try{ls=JSON.parse(localStorage.getItem(labKey[0])||'null')}catch(e){}if(ls&&ls[labKey[1]]==='result')link(host,labKey[2],u+'?review=1',true);}
+ if(u.indexOf('breath.html')===0)link(host,'Подышать еще раз',u+'&preview=1',true);
+ if(RETAKE.indexOf(u)>=0){const a=link(host,'Пройти заново',u+(u.includes('?')?'&':'?')+'retake=1');a.className='task-retake';a.onclick=function(e){if(!confirm('Пройти заново? Новые ответы заменят прежние результаты этого задания.'))e.preventDefault();};}
  link(host,'К списку заданий','tasks.html');if(!state.finished)link(host,'Продолжить актуальный шаг',state.url,true);return true;
 }
 const labels={archResult:'Итог',archMap:'Моя карта',name:'Имя',birth:'Дата рождения',gender:'Обращение',arts:'Артефакты',mapStyle:'Выбранная дорога',hand:'Ответы на мосту',handTop:'Наблюдение',ego:'Фоновое состояние',dq:'Открытия',res:'Ресурсы',body:'Тело',wheel:'Первый взгляд на сферы',wheelTest:'Подробное исследование сфер',spheres:'Сферы',ratings:'Оценки',answers:'Ответы',improvements:'Желаемые изменения',average:'Средняя оценка',change:'Хочется изменить',strength:'Сила желания',urgency:'Когда',values:'Ценности',order:'Твой порядок',focuses:'Направления',mirror_exercise:'Два зеркала',self_image:'Представление о себе',actual_actions:'Действия',main_observation:'Наблюдение',personal_note:'Личная запись',selected_text:'Выбранный ответ',custom_answer:'Свой ответ',example:'Пример',clarification:'Возможные причины',cause_note:'Своя причина',dialog:'Диалог',fractal:'Наблюдения и связи',evidence:'Примеры',situation:'Ситуация',player_comment:'Уточнение',rule:'Правило',threat:'Опасение',benefit:'Что помогает',cost:'Цена',reaction:'Реакция',lever:'Точка влияния',action:'Действие',title:'Название',lab:'Сохраненный итог',guard:'Встреча со Стражем',reactor:'Практика в жизни',day:'Засчитано дней',days:'Задания по дням',notes:'Записи',done:'Практик выполнено',full:'Полных дней',retest:'Повторный замер',beh:'Ответы об изменениях',f:'Прогноз',a:'Действие',r:'Итог',v:'Вывод',s:'Ситуация',b:'Раньше',n:'Теперь',period_start:'Начало периода',period_end:'Конец периода',start:'Начало дела',obstacle:'Препятствия',desire:'Желания',boundary:'Границы',decision:'Решения',promise:'Обещания себе'};
