@@ -9,10 +9,12 @@ function arr(x){return Array.isArray(x)?x:[]}
 var P=read(),W=P.wishMod||(P.wishMod={}),F=W.fulfillment||(W.fulfillment={}),PRE=P.tracker&&P.tracker.preparation||{};
 var BARRIERS=[
  {id:'skills',title:'Знания или навыки',example:'Нужно освоить конкретное умение или получить опыт.'},
- {id:'resources',title:'Деньги или другие ресурсы',example:'Нужно определить сумму, время, инструменты или пространство.'},
+ {id:'resources',title:'Деньги или другие ресурсы',example:'Нужно определить сумму, инструменты или пространство.'},
+ {id:'time',title:'Время и силы',example:'Нужно найти подходящий ритм и реальное место в расписании.'},
  {id:'people',title:'Люди и поддержка',example:'Нужны контакт, договоренность, помощь или обратная связь.'},
  {id:'sequence',title:'Понятная последовательность',example:'Пока неясно, с чего начать и какие шаги идут дальше.'},
  {id:'external',title:'Внешние обстоятельства',example:'Есть условия, которые важно изменить или учесть.'},
+ {id:'method',title:'Делаю, но пока не получается',example:'Нужно проверить способ, последовательность или получить обратную связь.'},
  {id:'inner',title:'Внутреннее напряжение',example:'Сомнения, привычная реакция или возможное противоречие.'},
  {id:'unknown',title:'Пока не понимаю',example:'Сначала нужно исследовать ситуацию и собрать факты.'}
 ];
@@ -67,8 +69,13 @@ function renderContext(){
  html+='</section>';return html;
 }
 function savedWish(id){return obj(obj(PRE.wishes)[id])}
+function priorCheck(id){return arr(W.check).filter(function(x){return x&&x.id===id})[0]||{}}
+var WHY_LABELS={skill:'не хватает навыка или знаний',money:'не хватает денег',time:'не хватает времени и сил',env:'окружение не поддерживает',circ:'внешние обстоятельства',duty:'обязательства',fear:'страшно начать',fail:'действия пока не дают результата',start:'первый шаг еще не начат'};
+var STEPS_LABELS={'0':'пока только думаю и мечтаю','1':'собираю информацию','2':'уже пробовал небольшие шаги','3':'действую регулярно'};
+var GIVE_LABELS={time:'время и силы каждый день',money:'деньги',comfort:'привычный комфорт',all:'время, деньги и комфорт при необходимости',none:'пока не готов вкладываться'};
+function priorBarriers(id){var c=priorCheck(id),m={skill:'skills',money:'resources',time:'time',env:'people',circ:'external',duty:'external',fear:'inner',fail:'method',start:'sequence'};return m[c.why]?[m[c.why]]:[]}
 function barrierOptions(id){
- var s=savedWish(id),picked=arr(s.barriers);
+ var s=savedWish(id),picked=arr(s.barriers);if(!picked.length)picked=priorBarriers(id);
  return BARRIERS.map(function(b){return '<label class="fp-check"><input type="checkbox" data-barrier="'+esc(id)+'" value="'+b.id+'"'+(picked.indexOf(b.id)>=0?' checked':'')+'><span><b>'+esc(b.title)+'</b><small>'+esc(b.example)+'</small></span></label>'}).join('');
 }
 function weekCard(id,w,i){
@@ -81,22 +88,24 @@ function weekCard(id,w,i){
  '<label>Как поймешь, что шаг сделан?<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="proof" maxlength="180" placeholder="Видимый результат или факт" value="'+esc(proof)+'"></label>'+
  '<p class="fp-example">Это пример маршрута. Измени его под свою реальную ситуацию.</p></div></details>';
 }
-function wishHint(){
- var c=context(),parts=[];
+function wishHint(w){
+ var c=context(),parts=[],prior=priorCheck(w.id);
  if(c.behavior&&c.behavior!=='Пока не определен')parts.push('Способ включаться: '+c.behavior.toLowerCase()+'.');
  if(c.values.length)parts.push('Ценности, которые важно сохранить: '+c.values.join(', ')+'.');
  if(c.needs.length)parts.push('Потребности, которые стоит учесть: '+c.needs.join(', ')+'.');
  if(c.background.length)parts.push('Фоновое состояние, за которым полезно наблюдать: '+c.background.join(', ')+'.');
  if(c.tensions.length)parts.push('В Зазеркалье уже отмечено: '+c.tensions[0]+'.');
+ if(prior.steps!=null)parts.push('Текущая точка: '+(STEPS_LABELS[String(prior.steps)]||'первые шаги еще уточняются')+'.');
+ if(prior.give)parts.push('Готовность вкладываться: '+(GIVE_LABELS[prior.give]||prior.give)+'.');
  if(!parts.length)return '';
  return '<div class="fp-wish-hint"><small>ПОДСКАЗКА ИЗ ТВОИХ РЕЗУЛЬТАТОВ</small><p>'+parts.map(esc).join(' ')+'</p><span>Это ориентиры для проверки, а не готовый вывод о том, что мешает именно этому желанию.</span></div>';
 }
 function wishCard(w,i){
  var id=w.id,s=savedWish(id),outcome=s.outcome||'За 28 дней получить первый проверяемый результат по этому желанию.',freq=s.frequency||'three';
  return '<article class="fp-wish-card" data-wish-card="'+esc(id)+'"><div class="fp-wish-top"><small>НАПРАВЛЕНИЕ '+(i+1)+'</small><span>✦</span></div>'+
- '<label class="fp-wish-label">Твое желание<input data-wish-text="'+esc(id)+'" maxlength="300" value="'+esc(w.text)+'"></label>'+wishHint()+
+ '<label class="fp-wish-label">Твое желание<input data-wish-text="'+esc(id)+'" maxlength="300" value="'+esc(w.text)+'"></label>'+wishHint(w)+
  '<label class="fp-wish-label">Какой результат будет реалистично приблизить за 28 дней?<textarea data-outcome="'+esc(id)+'" rows="2" maxlength="350">'+esc(outcome)+'</textarea></label>'+
- '<div class="fp-barriers"><b>Что сейчас больше всего отделяет тебя от этого?</b><p>Можно выбрать несколько вариантов.</p>'+barrierOptions(id)+'<p class="fp-example">Если отмечаешь внутреннее напряжение, сверяй его с тем, что для тебя важно, что ты хочешь сохранить и какое фоновое состояние чаще включается. Это повод проверить связь, а не готовый вывод.</p></div>'+'<label class="fp-wish-label">Чего конкретно не хватает?<textarea data-gap="'+esc(id)+'" rows="2" maxlength="350" placeholder="Например: навык, сумма, время, нужный контакт или первый понятный шаг">'+esc(s.gap||'')+'</textarea></label>'+
+ '<div class="fp-barriers"><b>Что из этого по-прежнему актуально?</b><p>'+esc(priorCheck(id).why?'В Небе ты уже отметил: '+(WHY_LABELS[priorCheck(id).why]||priorCheck(id).why)+'. Проверь, актуально ли это сейчас.':'Выбери, что сейчас больше всего отделяет тебя от желания.')+'</p>'+barrierOptions(id)+'<p class="fp-example">Если отмечаешь внутреннее напряжение, сверяй его с тем, что для тебя важно, что ты хочешь сохранить и какое фоновое состояние чаще включается. Это повод проверить связь, а не готовый вывод.</p></div>'+'<label class="fp-wish-label">Чего конкретно не хватает?<textarea data-gap="'+esc(id)+'" rows="2" maxlength="350" placeholder="Например: навык, сумма, время, нужный контакт или первый понятный шаг">'+esc(s.gap||'')+'</textarea></label>'+
  '<label class="fp-wish-label">Как часто ты готов уделять этому время?<select data-frequency="'+esc(id)+'"><option value="daily"'+(freq==='daily'?' selected':'')+'>Каждый день</option><option value="three"'+(freq==='three'?' selected':'')+'>Три раза в неделю</option><option value="weekly"'+(freq==='weekly'?' selected':'')+'>Один раз в неделю</option></select></label>'+
  '<div class="fp-weeks-head"><b>План на четыре недели</b><small>По принципу «12 недель за год»: результат → недельные действия → проверка.</small></div>'+
  WEEK_DEFAULTS.map(function(x,j){return weekCard(id,w,j)}).join('')+'</article>';
@@ -151,7 +160,7 @@ function savePlan(){
    });
    row.title=WEEK_DEFAULTS[i].title;weeks.push(row);
   }
-  prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,background:context().background,values:context().values,needs:context().needs,tensions:context().tensions},updatedAt:Date.now()};
+  var prior=priorCheck(id);prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,prior:{steps:prior.steps,why:prior.why,give:prior.give,star:prior.star},gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,background:context().background,values:context().values,needs:context().needs,tensions:context().tensions},updatedAt:Date.now()};
   goalPlans[id]=prepared[id];
   var days=frequency==='daily'?[0,1,2,3,4,5,6]:frequency==='weekly'?[2]:[0,2,4];
   items.push({id:'w'+id,goalId:id,kind:'w',title:title,step:weeks[0].what,days:days,hour:-1});
