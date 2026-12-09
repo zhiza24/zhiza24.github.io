@@ -117,7 +117,10 @@ function captureStep(step,P){
  if(d.id==='selfBetrayal'&&P.betray)result.start=clone(P.betray.start||null);
  if(d.id==='threeMirrors'&&P.threeMirrors)result=clone(P.threeMirrors);
  if(d.id==='valuesMain'||d.id==='benefitMain')return P;
- put(P,d.id,raw,result,step,found?'complete':'no_data');
+ var rowStatus=found?'complete':'no_data';
+ if(d.id==='selfBetrayal'&&P.betray&&P.betray.skipped&&!P.betray.start)rowStatus='skipped';
+ if(d.id==='threeMirrors'&&P.threeMirrors&&P.threeMirrors.noData)rowStatus='no_data';
+ put(P,d.id,raw,result,step,rowStatus);
  ensure(P).analysis=buildAnalysis(P);return P;
 }
 function captureAll(P){
