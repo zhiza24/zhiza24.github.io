@@ -94,19 +94,15 @@ function weekCard(id,w,i){
  '<p class="fp-example">Это пример маршрута. Измени его под свою реальную ситуацию.</p></div></details>';
 }
 function wishHint(w){
- var c=context(),parts=[],prior=priorCheck(w.id);
- if(c.behavior&&c.behavior!=='Пока не определен')parts.push('Способ включаться: '+c.behavior.toLowerCase()+'.');
- if(c.dialog)parts.push('В момент выбора замечай, кто говорит: '+c.dialog+'.');
- if(c.reactions.length)parts.push('Привычная реакция, за которой стоит наблюдать: '+c.reactions[0]+'.');
- if(c.links.length)parts.push('Между исследованиями уже отмечена связь: '+c.links[0]+'.');
- if(c.values.length)parts.push('Ценности, которые важно сохранить: '+c.values.join(', ')+'.');
- if(c.needs.length)parts.push('Потребности, которые стоит учесть: '+c.needs.join(', ')+'.');
- if(c.background.length)parts.push('Фоновое состояние, за которым полезно наблюдать: '+c.background.join(', ')+'.');
- if(c.tensions.length)parts.push('В Зазеркалье уже отмечено: '+c.tensions[0]+'.');
- if(prior.steps!=null)parts.push('Текущая точка: '+(STEPS_LABELS[String(prior.steps)]||'первые шаги еще уточняются')+'.');
- if(prior.give)parts.push('Готовность вкладываться: '+(GIVE_LABELS[prior.give]||prior.give)+'.');
- if(!parts.length)return '';
- return '<div class="fp-wish-hint"><small>ПОДСКАЗКА ИЗ ТВОИХ РЕЗУЛЬТАТОВ</small><p>'+parts.map(esc).join(' ')+'</p><span>Это ориентиры для проверки, а не готовый вывод о том, что мешает именно этому желанию.</span></div>';
+ var c=context(),prior=priorCheck(w.id),parts=[];
+ if(c.tensions.length)parts.push(c.tensions[0]);
+ else if(c.links.length)parts.push(c.links[0]);
+ if(c.values.length&&c.needs.length)parts.push('Проверь, как приблизиться к желаемому, сохранив важную для тебя ценность «'+c.values[0]+'» и потребность «'+c.needs[0]+'».');
+ if(prior.why==='fear')parts.push('Если появится страх, уменьши шаг до безопасной пробы.');
+ if(prior.why==='fail')parts.push('Если прежние попытки не дали результата, проверь способ и запроси обратную связь.');
+ if(prior.why==='start')parts.push('Начни с одного действия, которое можно выполнить за 10–20 минут.');
+ if(!parts.length)parts.push('Сверь желание с тем, что для тебя важно, и с тем, что ты хочешь сохранить.');
+ return '<div class="fp-wish-hint"><small>КОРОТКАЯ ПОДСКАЗКА</small><p>'+parts.slice(0,2).map(esc).join(' ')+'</p><span>Это ориентир для проверки, а не готовый вывод.</span></div>';
 }
 function wishCard(w,i){
  var id=w.id,s=savedWish(id),outcome=s.outcome||'За 28 дней получить первый проверяемый результат по этому желанию.',freq=s.frequency||'three';
