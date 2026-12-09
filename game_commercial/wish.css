@@ -136,3 +136,9 @@ body[data-page="task"] .gtoast{z-index:180}
   .composer{max-width:100%}
   .slist{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* На карте звезды и созвездия остаются настоящими точками взаимодействия. */
+body[data-ws="map"] #wstars{position:fixed;inset:0;z-index:81;pointer-events:none}
+body[data-ws="map"] #wstars .star,
+body[data-ws="map"] #wstars .chit{pointer-events:auto}
+body[data-ws="map"] #wstars .clab{pointer-events:none}
