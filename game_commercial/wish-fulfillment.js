@@ -28,7 +28,7 @@ function getDirections(){
  var all=arr(W.wishes),ids=arr(W.confirmed&&W.confirmed.length?W.confirmed:W.pick);
  var list=ids.map(function(id){return all.filter(function(x){return x&&x.id===id})[0]}).filter(Boolean);
  if(!list.length)list=arr(P.tracker&&P.tracker.directions).map(function(d){if(typeof d==='string')return {id:d,text:d};return d});
- return list.slice(0,3).map(function(w){return {id:String(w.id||w.text||w.name),text:String(w.text||w.raw||w.name||''),cid:w.cid||w.sphere||null,horizon:w.horizon||null}});
+ return list.slice(0,3).map(function(w){var x=Object.assign({},w);x.id=String(w.id||w.text||w.name);x.text=String(w.text||w.raw||w.name||'');x.cid=w.cid||w.sphere||null;x.horizon=w.horizon||null;return x});
 }
 function quantum(){var b=W.big||(P.tracker&&P.tracker.declared)||{};return b.text||b.raw||''}
 function context(){
@@ -153,7 +153,8 @@ function savePlan(){
 }
 function renderDone(prepared){
  var rows=Object.keys(prepared).map(function(id){var p=prepared[id];return '<div class="fp-done-row"><b>'+esc(p.text)+'</b><span>'+esc(p.outcome||'Результат цикла уточняется')+'</span></div>'}).join('');
- app.innerHTML='<section class="fh-scene active"><div class="fh-orbit large"><span>✧</span><i></i><b></b></div><p class="eyebrow">МАРШРУТ СОХРАНЕН</p><h1>Путь обретает форму</h1><p class="intro">У тебя есть направления, реальные препятствия для исследования и четыре недельных этапа. В трекере ты сможешь отмечать действия и корректировать маршрут по факту.</p><div class="fp-done-list">'+rows+'</div><div class="fp-attention-intro"><b>Не требуется идеальное выполнение.</b><p>Ориентир около 85% помогает проверить реалистичность плана. Это не обязательная норма: важнее увидеть, что работает и что стоит изменить.</p></div><button class="fh-primary" id="toReactor">Перейти к 28 дням <span>→</span></button><a class="fh-quiet" href="wish.html">Вернуться к желаниям</a></section>';
+ app.innerHTML='<section class="fh-scene active"><div class="fh-orbit large"><span>✧</span><i></i><b></b></div><p class="eyebrow">МАРШРУТ СОХРАНЕН</p><h1>Путь обретает форму</h1><p class="intro">У тебя есть направления, реальные препятствия для исследования и четыре недельных этапа. В трекере ты сможешь отмечать действия и корректировать маршрут по факту.</p><div class="fp-done-list">'+rows+'</div><div class="fp-attention-intro"><b>Не требуется идеальное выполнение.</b><p>Ориентир около 85% помогает проверить реалистичность плана. Это не обязательная норма: важнее увидеть, что работает и что стоит изменить.</p></div><button class="fh-primary" id="toReactor">Перейти к 28 дням <span>→</span></button><button class="fh-quiet" id="editPlan">Изменить маршрут</button><a class="fh-quiet" href="wish.html">Вернуться к желаниям</a></section>';
+ document.getElementById('editPlan').onclick=renderPlan;
  document.getElementById('toReactor').onclick=function(){
   P=read();
   try{if(window.GRoute&&GRoute.status('wish.html',P)==='current')GRoute.complete('wish.html',P)}catch(e){}
