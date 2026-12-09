@@ -43,7 +43,9 @@ function context(){
  var natureText=NATURE[nature.primary]||'';
  var vGoal=obj(vr.raw).goal||obj(vr.result).goalName||'';
  var bGoal=obj(br.raw).goal||'';
- return {behavior:behavior,nature:natureText,background:protective,resource:resource,values:values,needs:needs,valuesGoal:vGoal,benefitGoal:bGoal,valuesStatus:vr.status||'no_data',benefitStatus:br.status||'no_data'};
+ var findings=arr(obj(P.researchLedger&&P.researchLedger.analysis).findings),vb=findings.filter(function(x){return x.id==='values-benefit'})[0];
+ var tensions=arr(P.im&&P.im.tensions).map(function(x){return [x.title,x.detail||x.text].filter(Boolean).join(': ')}).filter(Boolean).slice(0,3);
+ return {behavior:behavior,nature:natureText,background:protective,resource:resource,values:values,needs:needs,valuesGoal:vGoal,benefitGoal:bGoal,valuesBenefitText:vb&&vb.text||'',tensions:tensions,valuesStatus:vr.status||'no_data',benefitStatus:br.status||'no_data'};
 }
 function contextCard(title,main,sub){
  return '<div class="fp-context"><small>'+esc(title)+'</small><b>'+esc(main||'Пока нет подтвержденных данных')+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>';
@@ -58,9 +60,10 @@ function renderContext(){
  html+=contextCard('Приоритетные ценности',c.values.join(' · '),'То, что важно не потерять по дороге.');
  html+=contextCard('Выявленные потребности',c.needs.join(' · '),'Вторичные выгоды рассматриваем как то, что может быть важно сохранить, а не как саботаж.');
  html+='</div>';
- if(c.valuesGoal||c.benefitGoal){
-  html+='<p class="fp-context-note">Цель в исследовании ценностей: <b>'+esc(c.valuesGoal||'не указана')+'</b>. Цель в исследовании вторичных выгод: <b>'+esc(c.benefitGoal||'не указана')+'</b>. Если формулировки отличаются от выбранной звезды, учитывай эти результаты как общий контекст, а не как доказательство препятствия именно для нее.</p>';
+ if(c.valuesGoal||c.benefitGoal||c.valuesBenefitText){
+  html+='<p class="fp-context-note">Цель в исследовании ценностей: <b>'+esc(c.valuesGoal||'не указана')+'</b>. Цель в исследовании вторичных выгод: <b>'+esc(c.benefitGoal||'не указана')+'</b>. '+esc(c.valuesBenefitText||'Если формулировки отличаются от выбранной звезды, учитывай эти результаты как общий контекст, а не как доказательство препятствия именно для нее.')+'</p>';
  }
+ if(c.tensions.length)html+='<div class="fp-context-note"><b>Уже отмеченные напряжения</b><ul>'+c.tensions.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
  html+='</section>';return html;
 }
 function savedWish(id){return obj(obj(PRE.wishes)[id])}
@@ -84,6 +87,7 @@ function wishHint(){
  if(c.values.length)parts.push('Ценности, которые важно сохранить: '+c.values.join(', ')+'.');
  if(c.needs.length)parts.push('Потребности, которые стоит учесть: '+c.needs.join(', ')+'.');
  if(c.background.length)parts.push('Фоновое состояние, за которым полезно наблюдать: '+c.background.join(', ')+'.');
+ if(c.tensions.length)parts.push('В Зазеркалье уже отмечено: '+c.tensions[0]+'.');
  if(!parts.length)return '';
  return '<div class="fp-wish-hint"><small>ПОДСКАЗКА ИЗ ТВОИХ РЕЗУЛЬТАТОВ</small><p>'+parts.map(esc).join(' ')+'</p><span>Это ориентиры для проверки, а не готовый вывод о том, что мешает именно этому желанию.</span></div>';
 }
@@ -147,7 +151,7 @@ function savePlan(){
    });
    row.title=WEEK_DEFAULTS[i].title;weeks.push(row);
   }
-  prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,background:context().background,values:context().values,needs:context().needs},updatedAt:Date.now()};
+  prepared[id]={id:id,text:title,cid:w.cid||null,barriers:barriers,gap:gap,outcome:outcome,frequency:frequency,weeks:weeks,context:{behavior:context().behavior,background:context().background,values:context().values,needs:context().needs,tensions:context().tensions},updatedAt:Date.now()};
   goalPlans[id]=prepared[id];
   var days=frequency==='daily'?[0,1,2,3,4,5,6]:frequency==='weekly'?[2]:[0,2,4];
   items.push({id:'w'+id,goalId:id,kind:'w',title:title,step:weeks[0].what,days:days,hour:-1});
