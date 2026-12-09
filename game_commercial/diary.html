@@ -9,7 +9,7 @@ var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){
 P.diary=P.diary||{};P.diary.q=P.diary.q||[];P.diary.ins=P.diary.ins||[];P.diary.blocks=P.diary.blocks||[];
 function save(){if(window.GPro)GPro.save(P);else if(window.GProfile)GProfile.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}
 var T=[['tests','Итоги'],['ins','Инсайты'],['q','Вопросы'],['path','Путь'],['cycles','Циклы'],['book','Книга Алхимика']];if(window.GResearchLedger&&GResearchLedger.visible())T.splice(1,0,['research','Исследование']);
-if(window.GRoute&&GRoute.state(P).finished)T.splice(5,0,['nature','Расшифровка']);
+if(window.GRoute&&GRoute.state(P).finished)T.splice(T.length-1,0,['nature','Расшифровка']);
 var cur=new URLSearchParams(location.search).get('tab')||'tests';
 function esc(x){return String(x==null?'':x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 function dt(t){var d=new Date(t);return isNaN(d)?(t||''):d.toLocaleDateString('ru-RU')+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
