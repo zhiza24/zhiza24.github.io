@@ -103,7 +103,7 @@ test('wish preparation builds a four-week plan and the tracker preserves cycles'
  await page.locator('[data-gap="w1"]').fill('Не хватает навыка продвижения');
  await page.locator('[data-outcome="w1"]').fill('Проверить спрос и получить первые обращения');
  await page.locator('[data-week="0"][data-field="what"]').fill('Сформулировать предложение');
- await page.locator('[data-week="0"][data-field="when"]').fill('Вторник, 18:00');
+ await page.locator('[data-week="0"][data-field="when"]').fill('18:00');
  await page.locator('[data-week="0"][data-field="where"]').fill('Дома за компьютером');
  await page.locator('[data-week="0"][data-field="form"]').fill('Один текст до 1000 знаков');
  await page.locator('[data-week="0"][data-field="proof"]').fill('Текст готов');
