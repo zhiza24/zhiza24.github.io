@@ -1,6 +1,7 @@
 (function(){
 'use strict';
-var KEY='alch_benefit_lab_v1',app=document.getElementById('benefitApp');
+var MAIN_ROUTE=/benefit-main\.html$/.test(location.pathname);
+var KEY=MAIN_ROUTE?'alch_commercial_benefit_main_route_v1':'alch_benefit_lab_v1',app=document.getElementById('benefitApp');
 var SPHERES=[
  ['Жилье','Собственное жилье, безопасное место, свой дом',['Иметь собственную квартиру','Переехать в подходящее место','Создать надежные жилищные условия','Обеспечить жильем себя и близких']],
  ['Деньги','Доход, финансовая опора и материальные возможности',['Получать высокий доход','Иметь стабильный заработок','Создать финансовую подушку','Закрыть долги','Свободно распоряжаться деньгами']],
@@ -350,7 +351,7 @@ html+='<div class="bl-caution">Это карта гипотез, а не пси�
 if(!archived)html+='<div class="bl-actions"><button class="bl-primary" id="saveBenefit">Сохранить карту</button><button class="bl-secondary" id="restartBenefit">Новое исследование</button></div>';
 return html+'</section>';
 }
-function renderResult(){app.innerHTML=buildResultView(state,false);document.getElementById('saveBenefit').onclick=function(){state.history.push({date:new Date().toISOString(),sphere:SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()});reset();intro();window.scrollTo(0,0)};document.getElementById('restartBenefit').onclick=function(){reset();renderSphere();window.scrollTo(0,0)}}
+function renderResult(){app.innerHTML=buildResultView(state,false);document.getElementById('saveBenefit').textContent=MAIN_ROUTE?'Сохранить и продолжить':'Сохранить карту';document.getElementById('saveBenefit').onclick=function(){if(MAIN_ROUTE&&window.GResearchLedger){var raw={version:state.v,sphere:state.sphere,sphereName:SPHERES[state.sphere]&&SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()};var counts={};state.answers.forEach(function(a){var k=a&&a.signal||'unspecified';counts[k]=(counts[k]||0)+1});var result={answersCount:state.answers.length,needs:needNames(state.primary),signals:counts,summary:'Собраны ответы по выбранной цели, значимым потребностям, возможным стратегиям, альтернативному маршруту, цене перемен, фактическому действию и внешним условиям.'};GResearchLedger.recordLab('benefitMain',raw,result);location.href=GRoute.advance();return;}state.history.push({date:new Date().toISOString(),sphere:SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()});reset();intro();window.scrollTo(0,0)};document.getElementById('restartBenefit').onclick=function(){reset();renderSphere();window.scrollTo(0,0)}}
 load();
 if(state.v===6&&state.stage==='sphere')renderSphere();
 else if(state.v===6&&state.stage==='goal')renderGoal();

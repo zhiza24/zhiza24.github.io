@@ -1,6 +1,7 @@
 (function(){
 'use strict';
-const KEY='alch_values_lab_v1';
+const MAIN_ROUTE=/values-main\.html$/.test(location.pathname);
+const KEY=MAIN_ROUTE?'alch_commercial_values_main_route_v1':'alch_values_lab_v1';
 const app=document.getElementById('valuesApp');
 const domains=[
 {n:'Деньги и материальная устойчивость',q:'Какой формат работы и дохода тебе ближе?',a:'Активно увеличивать доход, брать на себя больше задач и ответственности. Я понимаю, что ради высокой финансовой отдачи другие сферы жизни могут отходить на второй план',b:'Самому выбирать проекты, график и нагрузку, сохранять свободу и личные границы. Я готов к колебаниям дохода ради самостоятельности',c:'Выбрать понятные условия работы, умеренный доход и предсказуемый график',va:'Высокая финансовая активность и достижения',vb:'Свобода и самостоятельность',vc:'Устойчивость и предсказуемый доход'},
@@ -222,7 +223,7 @@ function renderResult(){
  'Ценность не обязана исчезать, чтобы желание реализовалось. Часто нужно пересмотреть правило, которое сталкивает их между собой.'
  ].forEach((q,i)=>p.append(renderInsight('Подсказка '+(i+1),q)));
  p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам, а не чтение мыслей и не диагноз. Повторяющийся выбор показывает значимый приоритет, но не доказывает его единственную причину. Реальные ограничения, обстоятельства и нехватка ресурсов тоже имеют значение.'));
- p.append(btn('Сохранить исследование',()=>{state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
+ p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames};if(MAIN_ROUTE&&window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);location.href=GRoute.advance();return;}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
  p.append(btn('Пройти заново с другой целью',()=>{reset();renderSphere();},'vl-secondary'));
  app.append(p);
 }

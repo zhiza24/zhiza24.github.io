@@ -68,6 +68,8 @@ window.GFLOW=[
 {u:'betray.html',pt:'А',t:'Круг тени и опоры'},
 {u:'slot.html?id=im',pt:'А',t:'Зазеркалье'},
 {u:'slot.html?id=three_mirrors',pt:'А',t:'Три зеркала'},
+{u:'values-main.html',pt:'А',t:'Система ценностей'},
+{u:'benefit-main.html',pt:'А',t:'Вторичные выгоды'},
 {u:'slot.html?id=pa_end',pt:'А',t:'Карта исходного положения'},
 {u:'slot.html?id=pb_intro',pt:'Б',t:'Вход в Точку Б'},
 {u:'wish.html',pt:'Б',t:'Небо желаний'},

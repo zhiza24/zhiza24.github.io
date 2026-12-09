@@ -9,7 +9,7 @@ function relocate(p){p=p||{};const f=p.flow;if(!f)return p;let ch=false;if(f.cur
     Заставка «Я есмь» стала шагом маршрута после дыхания; уже просмотренная считается пройденной. */
  const B='breath.html?at=p0&v=breath1',C='cutscene.html';f.completed=f.completed||{};if(f.current==='lanterns.html'){f.current=B;ch=true}if(f.last==='lanterns.html'){f.last=B;ch=true}if(f.completed['lanterns.html']&&!f.completed[B]){f.completed[B]=f.completed['lanterns.html'];ch=true}
  let seen=null;try{seen=localStorage.getItem('alch_v5_cutscene_iam')}catch(e){}if(seen&&f.completed[B]&&!f.completed[C]&&f.current!==B&&f.current!==C){f.completed[C]=+seen||Date.now();ch=true}/* Новые шаги большого теста: если игрок уже прошел что-то дальше по маршруту, шаг не возвращает его назад. */
- const FL=window.GFLOW||[];['slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=bg16','slot.html?id=mechanism','slot.html?id=im','slot.html?id=three_mirrors'].forEach(u=>{const i=FL.findIndex(x=>x.u===u);if(i<0||f.completed[u])return;const currentIndex=FL.findIndex(x=>x.u===f.current),laterSeen=currentIndex>i||FL.slice(i+1).some(x=>f.completed[x.u]||f.visited&&f.visited[x.u]);if(laterSeen){f.completed[u]=Date.now();f.archSkipped=f.archSkipped||{};f.archSkipped[u]=1;ch=true}});
+ const FL=window.GFLOW||[];['slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=bg16','slot.html?id=mechanism','slot.html?id=im','slot.html?id=three_mirrors','values-main.html','benefit-main.html'].forEach(u=>{const i=FL.findIndex(x=>x.u===u);if(i<0||f.completed[u])return;const currentIndex=FL.findIndex(x=>x.u===f.current),laterSeen=currentIndex>i||FL.slice(i+1).some(x=>f.completed[x.u]||f.visited&&f.visited[x.u]);if(laterSeen){f.completed[u]=Date.now();f.archSkipped=f.archSkipped||{};f.archSkipped[u]=1;ch=true}});
  if(ch){try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}}return p}
 function load(){try{return relocate(JSON.parse(localStorage.getItem(K))||{})}catch(e){return {}}}
 function save(p){if(window.GPro)GPro.save(p);else if(window.GProfile)GProfile.save(p);else localStorage.setItem(K,JSON.stringify(p))}
@@ -71,7 +71,7 @@ function complete(u,p){
  p.flow=p.flow||{};const f=p.flow;f.completed=f.completed||{};
  // Revisiting an already completed step must not change its date or route.
  if(f.completed[u]&&!(u==='slot.html?id=mirrors'&&p.mirror_exercise))return false;
- const at=index(u),checkpoint=state(p);f.completed[u]=Date.now();
+ const at=index(u),checkpoint=state(p);f.completed[u]=Date.now();if(window.GResearchLedger){GResearchLedger.captureAll(p);GResearchLedger.captureStep(u,p)}
  // Keep a compact immutable result snapshot for safe review, not a mutable scene replay.
  f.results=f.results||{};if(!f.results[u])f.results[u]=snapshot(u,p);
  if(at>=checkpoint.index){const next=GFLOW[at+1];f.current=next?next.u:u;f.last=f.current;}
@@ -149,6 +149,8 @@ function trackDay(p){p=p||load();const T=p.tracker||{};let day=0,filled=0;
 window.GTrackDay=trackDay;
 window.GRoute={load,save, resume,complete,advance,markAdvance,justAdvanced,init,recordVisit,currentUrl,ready,reading,state,status,reviewUrl,snapshot,visualReview,isVisualReview};
 })();
+/* Единый реестр ответов основного маршрута. */
+(function(){if(typeof document==='undefined'||window.GResearchLedger||document.querySelector('script[src*="research-ledger.js"]'))return;var s=document.createElement('script');s.src='research-ledger.js?v=1';s.async=false;(document.head||document.documentElement).appendChild(s)})();
 /* Нить Самости и вау-моменты: подключаются на всех страницах маршрута. */
 (function(){if(typeof document==='undefined'||window.GSelf||document.querySelector('script[src*="self-thread.js"]'))return;var s=document.currentScript||document.querySelector('script[src*="route.js"]'),b=s&&s.src?s.src.replace(/[^/]+(?:\?.*)?$/,''):'';var x=document.createElement('script');x.src=b+'self-thread.js?v=m9';x.defer=true;(document.head||document.documentElement).appendChild(x)})();
 /* Открытия: подключаются только на пяти точках маршрута, пока урок не пройден и не отложен. */
