@@ -191,6 +191,7 @@ var linesEl=null;
 
 function setScene(name){var P=ensure();P.wishMod.scene=name;save(P);render()}
 function starSvg(){return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.2l3.4 8.6 9.2.8-7 6.2 2.2 9-7.8-4.6-7.8 4.6 2.2-9-7-6.2 9.2-.8z"/></svg>'}
+function quantumStarSvg(){return '<svg class="quantum-star-svg" viewBox="0 0 100 100" aria-hidden="true"><path class="quantum-star-path" pathLength="100" d="M50 4 C53 25 59 36 96 38 C72 48 64 56 78 94 C57 77 47 72 22 94 C34 65 31 56 4 38 C37 36 44 27 50 4 Z"/></svg>'}
 function clearStars(){
   if(starsLayer){starsLayer.remove();starsLayer=null}
   if(linesEl){linesEl.remove();linesEl=null}
@@ -280,7 +281,7 @@ function drawStars(opts){
   if(born)setTimeout(function(){P=ensure(); if(String(P.wishMod.lastBorn)===String(born)){P.wishMod.lastBorn=null;save(P)}},1200);
 }
 
-function drawConstHits(P, onTap){ return;
+function drawConstHits(P, onTap){
   CONS.forEach(function(c,i){
     var p=constPos(i);
     var n=liveWishes(P).filter(function(w){return w.cid===c.id&&!w.done}).length;
@@ -718,9 +719,26 @@ function centerView(){
   }else{
     var confirm=document.getElementById('confirmBtn');
     if(confirm)confirm.onclick=function(){
-      P=ensure();
-      try{writeDeclared(P);save(P);setScene('accepted')}
-      catch(err){if(window.console&&console.error)console.error('Не удалось подтвердить квантовое желание',err);if(window.alert)alert('Не удалось подтвердить желание. Текст сохранен, попробуй еще раз.')}
+      if(confirm.disabled)return;
+      confirm.disabled=true;
+      confirm.classList.add('tracing');
+      var label=confirm.querySelector('.lbl small');
+      if(label)label.textContent='желание принято';
+      window.setTimeout(function(){
+        try{
+          P=ensure();
+          writeDeclared(P);
+          P.wishMod.big.confirmedAt=now();
+          save(P);
+          setScene('accepted');
+        }catch(err){
+          confirm.disabled=false;
+          confirm.classList.remove('tracing');
+          if(label)label.textContent='подтвердить';
+          if(window.console&&console.error)console.error('Не удалось подтвердить квантовое желание',err);
+          if(window.alert)alert('Не удалось подтвердить желание. Текст сохранен, попробуй еще раз.');
+        }
+      },1750);
     };
     var eb=document.getElementById('editBig');
     if(eb)eb.onclick=function(){P=ensure();P.wishMod.bigDraft=P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw)||'';delete P.wishMod.big;save(P);centerView()};
