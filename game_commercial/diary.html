@@ -38,6 +38,7 @@ function render(){
   if(!findings.length)h+='<p>Пока недостаточно завершенных модулей для сопоставлений. По мере прохождения здесь будут появляться наблюдения с указанием источников и следующих этапов, где они учитываются.</p>';
   findings.forEach(function(f){h+='<article class="research-finding"><b>'+esc(f.title)+'</b><p>'+esc(f.text||'')+'</p>';
    if(f.items&&f.items.length)h+='<details><summary>Подробности сопоставления</summary><pre>'+esc(JSON.stringify(f.items,null,2))+'</pre></details>';
+   if(f.sources&&f.sources.length)h+='<details><summary>Источники Зазеркалья</summary><pre>'+esc(JSON.stringify(f.sources,null,2))+'</pre></details>';
    if(f.links&&f.links.length)h+='<details><summary>Связи из Зазеркалья</summary><pre>'+esc(JSON.stringify(f.links,null,2))+'</pre></details>';
    if(f.tensions&&f.tensions.length)h+='<details><summary>Расхождения из Зазеркалья</summary><pre>'+esc(JSON.stringify(f.tensions,null,2))+'</pre></details>';
    h+='<small>Источники: '+esc((f.evidence||[]).map(function(e){var d=defs.filter(function(x){return x.id===e.step})[0];return (d?d.title:e.step)+' · '+e.field}).join('; '))+'<br>Учитывается дальше: '+esc(moduleNames(f.consumers))+'</small></article>'});

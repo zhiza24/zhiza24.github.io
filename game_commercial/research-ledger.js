@@ -23,7 +23,7 @@ function clone(x){return x==null?x:JSON.parse(JSON.stringify(x))}
 function hasData(x){if(x===undefined||x===null)return false;if(typeof x==='string')return x.length>0;if(Array.isArray(x))return x.length>0;if(typeof x==='object')return Object.keys(x).length>0;return true}
 function getPath(o,path){return path.split('.').reduce(function(v,k){return v==null?undefined:v[k]},o)}
 function setPath(o,path,value){var a=path.split('.'),last=a.pop(),t=o;a.forEach(function(k){t[k]=t[k]&&typeof t[k]==='object'?t[k]:{};t=t[k]});t[last]=clone(value)}
-function ensure(P){P=P||{};P.researchLedger=P.researchLedger&&typeof P.researchLedger==='object'?P.researchLedger:{};var L=P.researchLedger;L.version=VERSION;L.rows=L.rows&&typeof L.rows==='object'?L.rows:{};return L}
+function ensure(P){P=P||{};P.researchLedger=P.researchLedger&&typeof P.researchLedger==='object'?P.researchLedger:{};var L=P.researchLedger;L.version=VERSION;L.rows=L.rows&&typeof L.rows==='object'?L.rows:{};Object.keys(L.rows).forEach(function(id){var r=L.rows[id];if(!r||typeof r!=='object')return;if(!r.status)r.status=hasData(r.raw)?'complete':'no_data';if(!r.schemaVersion)r.schemaVersion=1});return L}
 function save(P){if(root.GProfile&&typeof root.GProfile.save==='function')root.GProfile.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}
 function moduleSnapshot(P,id){var m=P.modules&&P.modules[id];return m?clone(m):null}
 function rowsCopy(P,exclude){var src=ensure(P).rows,out={};Object.keys(src).forEach(function(k){if(k!==exclude)out[k]=clone(src[k])});return out}
