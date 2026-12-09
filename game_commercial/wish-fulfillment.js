@@ -89,7 +89,7 @@ function weekCard(id,w,i){
  var what=old.what||d.what,when=old.when||'',where=old.where||'',form=old.form||d.form,proof=old.proof||'';
  return '<details class="fp-week" '+(i===0?'open':'')+'><summary><span>Неделя '+(i+1)+'</span><b>'+esc(d.title)+'</b><i>+</i></summary><div class="fp-week-body">'+
  '<label>Что сделаешь<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="what" maxlength="300" value="'+esc(what)+'"></label>'+
- '<div class="fp-fields"><label>Когда<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="when" maxlength="100" placeholder="День и время" value="'+esc(when)+'"></label><label>Где<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="where" maxlength="100" placeholder="Место или среда" value="'+esc(where)+'"></label></div>'+
+ '<div class="fp-fields"><label>В какое время<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="when" maxlength="100" placeholder="18:00 или после завтрака" value="'+esc(when)+'"></label><label>Где<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="where" maxlength="100" placeholder="Место или среда" value="'+esc(where)+'"></label></div>'+
  '<label>В какой форме<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="form" maxlength="180" value="'+esc(form)+'"></label>'+
  '<label>Как поймешь, что шаг сделан?<input data-week="'+i+'" data-id="'+esc(id)+'" data-field="proof" maxlength="180" placeholder="Видимый результат или факт" value="'+esc(proof)+'"></label>'+
  '<p class="fp-example">Это пример маршрута. Измени его под свою реальную ситуацию.</p></div></details>';
