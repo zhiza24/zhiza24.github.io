@@ -94,3 +94,8 @@ textarea::placeholder,.fulfillment input::placeholder{color:#9e8b6d}
 .fp-done-row b{color:#f0d59d;font-size:13px}
 .fp-done-row span{margin-top:5px;color:#bda987;font-size:11px;line-height:1.5}
 @media(max-width:520px){.fp-context-grid{grid-template-columns:1fr 1fr;gap:7px}.fp-context{padding:11px}.fp-context b{font-size:11px}.fp-wish-card{padding:14px}.fp-fields{grid-template-columns:1fr}.fp-section-head h2{font-size:27px}.fp-week summary{gap:7px;padding:11px}.fp-week summary b{font-size:11px}}
+
+.fp-wish-hint{margin:12px 0;padding:12px 14px;border-left:2px solid #c99a45;border-radius:0 12px 12px 0;background:rgba(240,200,112,.055)}
+.fp-wish-hint small{display:block;color:#c7a264;font-size:9px;font-weight:800;letter-spacing:.15em}
+.fp-wish-hint p{margin:6px 0;color:#e4d2b1;font-size:11px;line-height:1.6}
+.fp-wish-hint span{display:block;color:#a99573;font-size:10px;line-height:1.45}
