@@ -62,8 +62,37 @@ function css(){
  '.tm{color:#f4ecdf}.tm h1{font:700 32px/1.1 "Cormorant Garamond",Georgia,serif;color:#f0c870;text-align:center;margin:14px 0}.tm .tm-lead{font-size:16px;line-height:1.6;color:#e4d3b7;text-align:center}.tm .tm-note{border:1px solid rgba(201,162,74,.35);background:linear-gradient(145deg,#241a10,#120d08);border-radius:16px;padding:14px;margin:14px 0;color:#e8d9bf;font-size:14px;line-height:1.5}.tm .tm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0}.tm .tm-tab{min-width:0;border:1px solid #80602e;border-radius:12px;background:#20170e;color:#e9d8b8;padding:10px 5px;font:700 13px Manrope,sans-serif;cursor:pointer}.tm .tm-tab.active{background:linear-gradient(#f5d68a,#d5a64d);color:#2a1908;border-color:#f0c870}.tm .tm-tab small{display:block;font:500 11px Manrope,sans-serif;opacity:.8;margin-top:3px}.tm .tm-panel{border:1px solid #75572c;border-radius:18px;background:linear-gradient(160deg,#2b2016,#120e0a);padding:16px 14px;margin:12px 0}.tm .tm-k{font:800 11px Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#c9a24a;text-align:center}.tm .tm-state-title{font:700 28px/1.15 "Cormorant Garamond",Georgia,serif;color:#ffe1a0;text-align:center;margin:8px 0}.tm .tm-state-summary{font-size:15px;line-height:1.55;color:#e7d8bd}.tm .tm-meter{height:5px;border-radius:5px;background:#46331c;overflow:hidden;margin:12px 0 18px}.tm .tm-meter i{display:block;height:100%;background:linear-gradient(90deg,#9a6b2b,#f0c870)}.tm .tm-section{border-top:1px solid rgba(201,162,74,.2);padding-top:14px;margin-top:15px}.tm .tm-section h2{font:700 22px/1.2 "Cormorant Garamond",Georgia,serif;color:#f0c870;margin:0 0 7px}.tm .tm-section p{font-size:14px;line-height:1.5;color:#e2d2b8;margin:6px 0}.tm .tm-quote{padding:10px 12px;border-left:2px solid #c9a24a;background:rgba(201,162,74,.08);border-radius:0 10px 10px 0;color:#f5e6c8;font-size:14px;line-height:1.5;margin:8px 0}.tm .tm-label{display:block;font:700 13px Manrope,sans-serif;color:#f0d18a;margin:12px 0 6px}.tm textarea{width:100%;min-height:72px;resize:vertical;box-sizing:border-box;border:1px solid #775a30;border-radius:11px;background:#100c08;color:#fff4df;padding:11px;font:500 14px/1.5 Manrope,sans-serif;outline:none}.tm textarea:focus{border-color:#e4bd67;box-shadow:0 0 0 2px rgba(228,189,103,.12)}.tm .tm-options{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tm .tm-chip{border:1px solid rgba(201,162,74,.42);border-radius:999px;background:rgba(201,162,74,.08);color:#e8d8ba;padding:7px 10px;font:500 12px/1.35 Manrope,sans-serif;cursor:pointer;text-align:left}.tm .tm-open{border:0;background:none;color:#bfa77f;text-decoration:underline;font:500 12px Manrope,sans-serif;padding:5px 0;cursor:pointer}.tm .tm-save{font:500 11px Manrope,sans-serif;color:#a99470;text-align:right;min-height:16px}.tm .tm-actions{display:flex;gap:8px;margin-top:18px}.tm .tm-actions button{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid #9e783a;background:#20170e;color:#f4ecdf;font:700 14px Manrope,sans-serif;padding:9px}.tm .tm-actions .primary{background:linear-gradient(#f5d68a,#d5a64d);color:#2a1908;border:0}.tm .tm-final{border:1px solid #8a6a38;background:linear-gradient(145deg,#2b2016,#120e0a);border-radius:16px;padding:14px;margin:12px 0}.tm .tm-final h2{font:700 23px "Cormorant Garamond",Georgia,serif;color:#f0c870;margin:0 0 6px}.tm .tm-final p{font-size:14px;line-height:1.5;color:#e7d8bd;margin:5px 0}.tm .tm-final button{margin-top:8px;border:1px solid #80602e;border-radius:999px;background:#20170e;color:#f0d18a;padding:7px 12px;font:700 12px Manrope,sans-serif}.tm .tm-footer{font-size:12px;line-height:1.5;color:#bfa77f;text-align:center;margin:12px 0}@media(min-width:560px){.tm .tm-panel{padding:20px}.tm .tm-tabs{gap:10px}.tm .tm-tab{font-size:14px}}';
  document.head.appendChild(s);
 }
+function researchContext(P){
+ var L=P&&P.researchLedger||{},rows=L.rows||{},v=rows.valuesMain,b=rows.benefitMain;
+ if(!v||!b)return '';
+ var vr=v.raw||{},br=b.raw||{},vals=v.result&&v.result.inner||[],needs=b.result&&b.result.needs||[];
+ var valueNames=vals.map(function(x){return x.name||x.value}).filter(Boolean);
+ var goalV=vr.goal||'',goalB=br.goal||'',sphereV=vr.goalSphere==null?'':String(vr.goalSphere),sphereB=br.sphere==null?'':String(br.sphere);
+ var same=sphereV!==''&&sphereV===sphereB;
+ var A=L.analysis&&L.analysis.findings||[],cross=A.filter(function(x){return x.id==='values-benefit'||x.id==='background-betray'});
+ var html='<section class="tm-note"><b>Контекст выбранного направления</b>';
+ if(goalV)html+='<p><b>Цель в исследовании ценностей:</b> '+esc(goalV)+'</p>';
+ if(valueNames.length)html+='<p><b>Что важно сохранить:</b> '+esc(valueNames.join(' · '))+'</p>';
+ if(goalB)html+='<p><b>Цель в исследовании потребностей:</b> '+esc(goalB)+'</p>';
+ if(needs.length)html+='<p><b>Что должен поддержать результат:</b> '+esc(needs.join(' · '))+'</p>';
+ html+='<p>'+(same?'Оба конструктора исследовали одну сферу. Ценности и потребности описывают разные уровни, их не нужно складывать в единый балл.':'Это два самостоятельных среза. Если направления различаются, не нужно считать это противоречием или переносить выводы из одной сферы в другую.')+' Используй их как контекст, когда будешь разбирать конкретные ситуации ниже.</p>';
+ cross.forEach(function(x){html+='<p><b>'+esc(x.title)+':</b> '+esc(x.text||'')+'</p>'});
+ return html+'</section>';
+}
 function diaryEntry(P,states,draft){
  var parts=[],answers=[],threads=crossThreads(P),syn=draft.synthesis||{};
+ var L=P.researchLedger||{},rows=L.rows||{},v=rows.valuesMain,b=rows.benefitMain;
+ if(v&&b){
+  var vr=v.raw||{},br=b.raw||{},vn=(v.result&&v.result.inner||[]).map(function(x){return x.name||x.value}).filter(Boolean),bn=b.result&&b.result.needs||[];
+  parts.push('<h3>Ценности и потребности выбранного направления</h3>');
+  if(vr.goal)parts.push('<p><b>Цель в исследовании ценностей:</b> '+esc(vr.goal)+'</p>');
+  if(vn.length)parts.push('<p><b>Приоритеты:</b> '+esc(vn.join(' · '))+'</p>');
+  if(br.goal)parts.push('<p><b>Цель в исследовании потребностей:</b> '+esc(br.goal)+'</p>');
+  if(bn.length)parts.push('<p><b>Потребности:</b> '+esc(bn.join(' · '))+'</p>');
+  answers.push('Ценности и потребности выбранного направления сохранены как два самостоятельных слоя.');
+ }
+ var cross=L.analysis&&L.analysis.findings||[];
+ cross.filter(function(x){return x.id==='values-benefit'||x.id==='background-betray'}).forEach(function(x){parts.push('<h3>'+esc(x.title)+'</h3><p>'+esc(x.text||'')+'</p>')});
  states.forEach(function(s,i){
   var a=draft.byState[s.id]||blankAnswers();
   parts.push('<h3>'+esc((i+1)+'. '+tx(s.title))+'</h3>');
@@ -113,7 +142,7 @@ function mount(box){
   var evidenceCount=s.evidence.length;
   var sphereText=s.spheres.length?' Сигналы отмечены в сферах: '+s.spheres.join(', ')+'.':'';
   var html='<div class="tm"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Мы сопоставили три наиболее заметных повторяющихся хода реакции.':'В ответах проявилось '+count+' повторяющихся хода. Недостающие не будем додумывать.')+' Здесь важны не названия тестов, а то, как эти ходы могут проявляться в твоей жизни.</p>'+
-   '<div class="tm-note">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+
+   '<div class="tm-note">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+researchContext(P)+
    '<div class="tm-tabs">'+tabs+'</div><div class="tm-panel"><div class="tm-k">Зеркало '+(index+1)+' из '+count+'</div><h2 class="tm-state-title">'+esc(tx(s.title))+'</h2><p class="tm-state-summary">'+esc(tx(s.summary))+'</p><p class="tm-footer">'+(evidenceCount?'Этот ход отмечен в '+evidenceCount+' ситуациях.'+esc(sphereText):'По этому ходу пока мало конкретных ситуационных сигналов.')+'</p>'+
    '<div class="tm-meter"><i style="width:'+Math.round((index+1)/count*100)+'%"></i></div>'+
    '<section class="tm-section"><h2>1. Узнать знакомую реакцию</h2><p>В каких недавних ситуациях ты замечал(а) что-то похожее? Не обязательно искать большой эпизод — подойдет обычный разговор, решение или мысль.</p>'+
