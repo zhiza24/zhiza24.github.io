@@ -80,3 +80,50 @@ test('every commercial route screen opens in sequence without runtime errors',as
   expect(errors, 'runtime errors at '+u).toEqual([]);
  }
 });
+
+
+test('wish preparation builds a four-week plan and the tracker preserves cycles',async({page})=>{
+ const profile={
+  wishMod:{v:2,scene:'map',wishes:[{id:'w1',text:'Создать собственное дело',cid:'career',horizon:'year'}],confirmed:['w1'],pick:['w1'],big:{id:'big',text:'Жить свободно и обеспеченно'},check:[{id:'w1',text:'Создать собственное дело',steps:'1',why:'skill',give:'time',star:'flick',decision:'track'}]},
+  tracker:{directions:[{id:'w1',text:'Создать собственное дело',cid:'career'}],declared:{id:'big',text:'Жить свободно и обеспеченно'}},
+  pocherk:{lead:'act',leads:['act'],mixed:false},nature:{primary:'creator'},
+  dialog:{answers:[{state:'ego'},{state:'self'}],ego:1,self:1},
+  backgroundProfile:{backgroundState:{version:2,families:[{id:'ZH',title:'Автор своей жизни',group:'protective'},{id:'SR',title:'Безопасность',group:'resource'}],groups:{protective:{leaders:['ZH']},resource:{leaders:['SR']}}}},
+  researchLedger:{rows:{valuesMain:{status:'complete',raw:{goal:'Свой бизнес'},result:{inner:[{name:'Свобода'}]}},benefitMain:{status:'complete',raw:{goal:'Свой бизнес'},result:{needs:['Безопасность']}}},analysis:{findings:[{id:'values-benefit',text:'Сферы сопоставлены'}]}},
+  im:{fragments:[{domain:'Реакции',title:'Замирание и ожидание'}],links:[{title:'Повторяющаяся тема',detail:'Есть связь между исследованиями.'}],tensions:[{title:'Сохранение безопасности',detail:'Важно учесть потребность в опоре.'}]},
+  mt:{start:Date.now()-29*86400000,items:[]},
+  flow:{version:2,current:'wish.html',completed:{},visited:{}}
+ };
+ await page.addInitScript(p=>localStorage.setItem('alch_commercial_profile',JSON.stringify(p)),profile);
+ await page.goto('/wish-fulfillment.html');
+ await expect(page.locator('#confirmWishes')).toBeVisible();
+ await page.locator('#confirmWishes').click();
+ await expect(page.locator('#savePlan')).toBeVisible();
+ await expect(page.locator('[data-barrier="w1"][value="skills"]')).toBeChecked();
+ await expect(page.locator('.fp-wish-hint')).toContainText('Свобода');
+ await page.locator('[data-gap="w1"]').fill('Не хватает навыка продвижения');
+ await page.locator('[data-outcome="w1"]').fill('Проверить спрос и получить первые обращения');
+ await page.locator('[data-week="0"][data-field="what"]').fill('Сформулировать предложение');
+ await page.locator('[data-week="0"][data-field="when"]').fill('Вторник, 18:00');
+ await page.locator('[data-week="0"][data-field="where"]').fill('Дома за компьютером');
+ await page.locator('[data-week="0"][data-field="form"]').fill('Один текст до 1000 знаков');
+ await page.locator('[data-week="0"][data-field="proof"]').fill('Текст готов');
+ await page.locator('#savePlan').click();
+ await expect(page.locator('#toReactor')).toBeVisible();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('alch_commercial_profile')));
+ expect(saved.tracker.preparation.wishes.w1.barriers).toContain('skills');
+ expect(saved.tracker.goalPath.plans.w1.weeks).toHaveLength(4);
+ expect(saved.mt.items[0].days).toEqual([0,2,4]);
+ await page.locator('#toReactor').click();
+ await expect(page.locator('.mt-att')).toBeVisible();
+ await page.locator('[data-tab="28"]').click();
+ await expect(page.locator('[data-weekreview="1"]')).toBeVisible();
+ await page.locator('[data-tab="fin"]').click();
+ await expect(page.locator('#mtNext')).toBeVisible();
+ page.on('dialog',dialog=>dialog.accept());
+ await page.locator('#mtNext').click();
+ await expect(page.locator('[data-att="actions"]')).toBeVisible();
+ const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('alch_commercial_profile')));
+ expect(after.mt.cycles).toHaveLength(1);
+ expect(after.mt.totalPoints).toBe(0);
+});
