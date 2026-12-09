@@ -55,10 +55,26 @@ function bgBetrayFinding(P){
 }
 function valuesBenefitFinding(P){
  var V=ensure(P).rows.valuesMain,B=ensure(P).rows.benefitMain;if(!V||!B)return null;
- var vr=V.raw||{},br=B.raw||{},vSphere=vr.goalSphere,bSphere=br.sphere;
+ var vr=V.raw||{},br=B.raw||{};
+ /* Номера сфер в двух конструкторах не совпадают: сравниваем только смысловые ключи. */
+ var valueKeys=['money','work','love','family','friends','health','freedom','learning','creativity','rest','recognition','meaning'];
+ var valueNames=['Деньги и материальная устойчивость','Работа и профессиональная реализация','Любовь и партнерство','Семья и родительство','Дружба и окружение','Здоровье и тело','Свобода и личная жизнь','Обучение и развитие','Творчество и самовыражение','Отдых, удовольствие и впечатления','Признание, статус и влияние','Смысл, вклад и общество'];
+ var benefitKeys=['housing','money','work','work','love','family','creativity','freedom','recognition','health','learning'];
+ var benefitNames=['Жилье','Деньги','Работа и профессия','Свое дело','Отношения','Семья и родные','Творчество','Свобода и путешествия','Признание','Здоровье и тело','Обучение и перемены'];
+ var vi=Number(vr.goalSphere),bi=Number(br.sphere);
+ var vKey=Number.isInteger(vi)&&vi>=0&&vi<valueKeys.length?valueKeys[vi]:null;
+ var bKey=Number.isInteger(bi)&&bi>=0&&bi<benefitKeys.length?benefitKeys[bi]:null;
+ var vName=vKey?valueNames[vi]:'Сфера не определена';
+ var bName=br.sphereName||(bKey?benefitNames[bi]:'Сфера не определена');
+ var comparable=!!(vKey&&bKey&&vKey!=='friends'&&vKey!=='rest'&&vKey!=='meaning'&&bKey!=='housing');
+ var sameSphere=comparable&&vKey===bKey;
  var vNames=(V.result&&V.result.inner||[]).map(function(x){return x.name||x.value}).filter(Boolean);
  var needs=Array.isArray(B.result&&B.result.needs)?B.result.needs:(Array.isArray(br.primary)?br.primary:[]);
- return {id:'values-benefit',kind:'comparison',title:'Ценности и потребности выбранной цели',text:String(vSphere)===String(bSphere)?'Оба конструктора исследовали одну сферу. Рядом сохранены приоритеты ценностей и выбранные потребности: это разные уровни описания, их не следует складывать в единый рейтинг.':'Конструкторы исследовали разные сферы. Это не противоречие: в таблице сохранены оба направления, чтобы не приписывать ценности одной сферы другой цели.',sameSphere:String(vSphere)===String(bSphere),valueSphere:vSphere,benefitSphere:bSphere,goal:br.goal||vr.goal||'',values:vNames,needs:needs,evidence:[{step:'valuesMain',field:'raw.answers/result.inner'},{step:'benefitMain',field:'raw.primary/raw.answers'}],consumers:['threeMirrors','paEnd']};
+ var text;
+ if(!comparable)text='Сферы выбраны в разных классификациях, и для этой пары нет надежного прямого соответствия. Поэтому мы не объявляем их совпадающими или противоречащими друг другу. Рядом сохранены оба результата для содержательного анализа.';
+ else if(sameSphere)text='Оба конструктора исследовали близкое направление: «'+vName+'» и «'+bName+'». Рядом сохранены приоритеты ценностей и выбранные потребности. Это разные уровни описания, их не следует складывать в единый рейтинг.';
+ else text='Конструкторы исследовали разные направления: «'+vName+'» и «'+bName+'». Это не противоречие: в таблице сохранены оба направления, чтобы не приписывать ценности одной сферы другой цели.';
+ return {id:'values-benefit',kind:'comparison',title:'Ценности и потребности выбранной цели',text:text,sameSphere:sameSphere,comparableSpheres:comparable,valueSphere:vName,benefitSphere:bName,valueSphereKey:vKey,benefitSphereKey:bKey,goal:br.goal||vr.goal||'',values:vNames,needs:needs,evidence:[{step:'valuesMain',field:'raw.answers/result.inner'},{step:'benefitMain',field:'raw.primary/raw.answers'}],consumers:['threeMirrors','paEnd']};
 }
 function bridgeChoiceFinding(P){
  var B=P.pocherk,D=P.dialog;if(!B||!B.doneAt||!D)return null;
