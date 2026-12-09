@@ -67,15 +67,17 @@ function researchContext(P){
  if(!v||!b)return '';
  var vr=v.raw||{},br=b.raw||{},vals=v.result&&v.result.inner||[],needs=b.result&&b.result.needs||[];
  var valueNames=vals.map(function(x){return x.name||x.value}).filter(Boolean);
- var goalV=vr.goal||'',goalB=br.goal||'',sphereV=vr.goalSphere==null?'':String(vr.goalSphere),sphereB=br.sphere==null?'':String(br.sphere);
- var same=sphereV!==''&&sphereV===sphereB;
- var A=L.analysis&&L.analysis.findings||[],cross=A.filter(function(x){return x.id==='values-benefit'||x.id==='background-betray'});
+ var goalV=vr.goal||'',goalB=br.goal||'';
+ var A=L.analysis&&L.analysis.findings||[],sphereFinding=A.filter(function(x){return x.id==='values-benefit'})[0]||null;
+ var same=!!(sphereFinding&&sphereFinding.sameSphere),comparable=!!(sphereFinding&&sphereFinding.comparableSpheres);
+ var cross=A.filter(function(x){return x.id==='values-benefit'||x.id==='background-betray'});
  var html='<section class="tm-note"><b>Контекст выбранного направления</b>';
  if(goalV)html+='<p><b>Цель в исследовании ценностей:</b> '+esc(goalV)+'</p>';
  if(valueNames.length)html+='<p><b>Что важно сохранить:</b> '+esc(valueNames.join(' · '))+'</p>';
  if(goalB)html+='<p><b>Цель в исследовании потребностей:</b> '+esc(goalB)+'</p>';
  if(needs.length)html+='<p><b>Что должен поддержать результат:</b> '+esc(needs.join(' · '))+'</p>';
- html+='<p>'+(same?'Оба конструктора исследовали одну сферу. Ценности и потребности описывают разные уровни, их не нужно складывать в единый балл.':'Это два самостоятельных среза. Если направления различаются, не нужно считать это противоречием или переносить выводы из одной сферы в другую.')+' Используй их как контекст, когда будешь разбирать конкретные ситуации ниже.</p>';
+ var sphereNote=!sphereFinding?'Оба конструктора сохранены как самостоятельные исследования.':!comparable?'Для выбранных сфер нет надежного прямого соответствия между классификациями.':same?'Оба конструктора исследовали близкое направление.':'Конструкторы исследовали разные направления.';
+ html+='<p>'+sphereNote+' Ценности и потребности описывают разные уровни, их не нужно складывать в единый балл или переносить выводы из одной сферы в другую. Используй их как контекст, когда будешь разбирать конкретные ситуации ниже.</p>';
  cross.forEach(function(x){html+='<p><b>'+esc(x.title)+':</b> '+esc(x.text||'')+'</p>'});
  return html+'</section>';
 }
