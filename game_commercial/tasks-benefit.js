@@ -5,7 +5,7 @@ const p=GRoute.load(),state=GRoute.state(p),host=document.getElementById('tasks'
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function para(parent,text,cls){parent.append(el('p',text,cls));}
 function link(parent,text,url,primary=false){const a=el('a',text,primary?'primary':'');a.href=url;parent.append(a);return a;}
-function date(t){return new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})+' (МСК)';}
+function date(t){return new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});}
 function title(step){return step.t.replace(/ё/g,'е');}
 
 const RETAKE=['slot.html?id=km','slot.html?id=bg16','betray.html','slot.html?id=im','values-main.html','benefit-main.html'];
