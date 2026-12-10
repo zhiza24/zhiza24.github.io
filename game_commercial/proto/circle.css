@@ -483,3 +483,10 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .lrow .ltx{border:2px solid #f6c768!important;background:#21170c!important;color:#fff1d2!important;font-size:17px!important;box-shadow:0 0 0 3px rgba(246,199,104,.14),0 0 18px rgba(246,199,104,.28)}
 .lrow .ltx::placeholder{color:#e6cf9a;opacity:1}
 .lrow .ltx:focus{outline:none;box-shadow:0 0 0 3px rgba(246,199,104,.3),0 0 24px rgba(246,199,104,.45)}
+/* habits: compact squares, 14 per row */
+.hbk{margin:8px 0;padding:10px}
+.hbn{padding:8px 10px;margin-bottom:8px}
+.hbk .cubes{grid-template-columns:repeat(14,1fr);gap:3px}
+.hbk .cube{font-size:0;border-radius:4px}
+.hbk .cube.today{box-shadow:0 0 0 1.5px #ffe7a6}
+.hbc{margin-top:4px}
