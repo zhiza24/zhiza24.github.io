@@ -156,3 +156,17 @@ select{min-height:38px;margin-top:2px;padding:0 8px;border:1px solid #5d4a2d;bor
 .sheet-bg.top{align-items:flex-start}
 .sheet-bg.top .sheet.qsheet{min-height:0;padding:28px 18px 24px;border:1px solid #c9a65a;border-top:0;border-radius:0 0 28px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(246,199,104,.15);animation:down .3s ease-out}
 @keyframes down{from{transform:translateY(-60px);opacity:0}}
+.card.big{padding:14px 8px 16px}
+.card.big svg.ring{max-width:none;width:100%;margin-top:2px}
+.capsule.main{min-height:60px;font-size:19px;margin:14px 6px 0;width:calc(100% - 12px);box-shadow:0 8px 26px rgba(246,199,104,.25)}
+.hint{margin:10px 10px 0;text-align:center;color:#a8957a;font-size:12.5px;line-height:1.45}
+.rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.rb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 4px 14px;border:1px solid #6f5734;border-radius:24px;background:linear-gradient(145deg,#241a10,#17110b);color:#ead6b0;font:700 14px Manrope;cursor:pointer;line-height:1.2}
+.rb b{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;border:1.5px solid #8a6d3e;color:#f0d79a;background:#1b140c}
+.rb.on b{border-color:#f6c768;box-shadow:0 0 18px rgba(246,199,104,.3)}
+.rb.act{border-color:#f6c768}
+.rb small{color:#a8957a;font-size:12px;font-weight:600}
+.nowh{text-align:center;font-size:24px!important;margin-bottom:2px}
+.icons{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+.ic{font-size:13px!important;padding:14px 4px 12px!important;border-radius:18px!important}
+.ic b{height:34px!important}
