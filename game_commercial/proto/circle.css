@@ -426,3 +426,10 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .hsl{gap:4px;top:2px}.hsl button,.hsl button.on{width:31px;height:31px;border-radius:10px;padding:1px}.hsl button img{height:27px;max-width:28px}.manw{min-height:176px}
 
 .eqsh .eqr{display:flex;justify-content:center;gap:26px}.eqsh .eqr .vs{width:64px}
+.icons4{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.92fr)!important}
+.icons4 .ic{font-size:12.5px!important;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;min-width:0}
+.ptop .nowh{font-size:19px!important;padding:0 46px;white-space:nowrap}
+.ptop .nowh{white-space:normal;font-size:18px!important;padding:0 44px}
+.icons4 .ic{font-size:12px!important}
+.dnl em{white-space:nowrap;padding-left:6px}
+.dnw{gap:12px}.dnw .dn{flex:0 0 120px;width:120px}
