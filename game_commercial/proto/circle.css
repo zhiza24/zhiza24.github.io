@@ -454,3 +454,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .hbk .cubes{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .hbk .cube{aspect-ratio:1;font-size:12px}
 .hbc{display:block;text-align:right;color:#b9a47c;margin-top:6px;font-size:13px}
+
+/* full-screen state sheet: nothing peeks from below */
+.sheet-bg:has(.psheet){align-items:stretch;background:#120c07}
+.sheet.psheet{max-height:none;height:100%;height:100dvh;border-radius:0;border:0}
