@@ -8,7 +8,7 @@ var KEY='alch_commercial_sound',media=new Set(),ctxs=new Set(),ctx=null,unlocked
 function off(){try{return localStorage.getItem(KEY)==='off'}catch(e){return false}}
 function apply(el){if(!el)return;if(off()){if(!el.muted){el.muted=true;el._gsMuted=true}}else if(el._gsMuted){el.muted=false;el._gsMuted=false}}
 var MP=window.HTMLMediaElement&&HTMLMediaElement.prototype;
-if(MP){var play=MP.play;MP.play=function(){media.add(this);apply(this);return play.apply(this,arguments)};
+if(MP){var mPlay=MP.play;MP.play=function(){media.add(this);apply(this);return mPlay.apply(this,arguments)};
  var d=Object.getOwnPropertyDescriptor(MP,'muted');
  if(d&&d.set)Object.defineProperty(MP,'muted',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){if(!v&&off()&&media.has(this)){d.set.call(this,true);this._gsMuted=true;return}d.set.call(this,v)}})}
 ['AudioContext','webkitAudioContext'].forEach(function(n){var C=window[n];if(!C)return;
