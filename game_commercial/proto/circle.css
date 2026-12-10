@@ -442,3 +442,15 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .icons4{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .ptop h3.nowh{font-size:17px!important;padding:0 50px!important;box-sizing:border-box;width:100%;white-space:normal!important}
 .icons4 .ic{font-size:14px!important}
+
+.lrow{display:flex;gap:8px;align-items:stretch;margin:4px 0 2px}
+.lrow .ltx{flex:1;margin:0!important;min-height:56px}
+.lok{flex:0 0 58px;border:0;border-radius:16px;background:linear-gradient(180deg,#f6c768,#d98a2b);color:#2a1a08;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(217,138,43,.35);opacity:.8}
+.lok.on{opacity:1;box-shadow:0 0 0 2px #fff3c8,0 0 22px rgba(246,199,104,.75)}
+.lhint{text-align:center;font-size:13.5px;margin:6px 0 4px}
+.llib{text-align:center;margin:14px 0 8px!important;letter-spacing:.08em}
+.hbk{margin:12px 0;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(246,199,104,.18)}
+.hbn{width:100%;box-sizing:border-box;background:rgba(0,0,0,.25);border:1px solid rgba(246,199,104,.3);border-radius:12px;color:#f3e6c8;font:600 16px Manrope,sans-serif;padding:10px 12px;margin-bottom:10px}
+.hbk .cubes{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hbk .cube{aspect-ratio:1;font-size:12px}
+.hbc{display:block;text-align:right;color:#b9a47c;margin-top:6px;font-size:13px}
