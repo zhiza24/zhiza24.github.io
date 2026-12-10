@@ -81,7 +81,6 @@ function setupTabs(){
   if(d.records.length>1500)d.records=d.records.slice(-1500);
   d.updatedAt=Date.now();if(!write(p)){b.textContent='Повтори';return}
   render();
-  var toast=document.createElement('div');toast.className='sp-intro';toast.innerHTML='<div style="text-align:center"><div style="font-size:25px;color:#e8c77e">✧ ✦ ✧</div><h2 style="margin:5px 0">СДЕЛАНО</h2><p>Еще один шаг к авторству.</p></div>';pane.prepend(toast);
  });
 }
 injectStyle();setupTabs();
