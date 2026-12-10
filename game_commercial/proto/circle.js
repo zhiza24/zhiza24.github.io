@@ -5,7 +5,8 @@ var ICONS=[
  {id:'self_m',t:'Утро для себя',k:'self',sp:'health'},{id:'self_e',t:'Вечер для себя',k:'self',sp:'health'},{id:'work',t:'Работа',k:'need',sp:'work'},{id:'home',t:'Дела',k:'need'},
  {id:'road',t:'Дорога',k:'need'},{id:'money',t:'Финансы',k:'need',sp:'money'},{id:'talk',t:'Друзья',k:'want',sp:'friends'},{id:'love',t:'Романтика',k:'want',sp:'relationships'},
  {id:'family',t:'Семья и дети',k:'want',sp:'family'},{id:'rest',t:'Отдых',k:'want',sp:'rest'},{id:'hobby',t:'Хобби',k:'want',sp:'rest'},{id:'move',t:'Движение',k:'want',sp:'health'},
- {id:'learn',t:'Учеба',k:'want',sp:'growth'}];
+ {id:'learn',t:'Учеба',k:'want',sp:'growth'},
+ {id:'med',t:'Медитация',k:'self',sp:'growth'},{id:'breath',t:'Дыхание',k:'self',sp:'health'},{id:'aff',t:'Аффирмации',k:'self',sp:'growth'}];
 var IP={wake:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 10.5l1.8 1.4M18.5 10.5l-1.8 1.4M9 21h6"/>',
 care:'<path d="M12 3.5s5.5 6 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 9.5 12 3.5 12 3.5z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.4"/>',
 food:'<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8.5c0-1.8 1.6-1.8 1.6-3.8M13.4 8.5c0-1.8 1.6-1.8 1.6-3.8"/>',
