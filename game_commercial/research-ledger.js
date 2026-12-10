@@ -15,7 +15,11 @@ var DEFINITIONS=[
 {id:'valuesMain',step:'values-main.html',title:'Система ценностей',paths:[],modules:[],collect:'Выбранная цель и сфера, все ответы по вариантам, приоритеты и зафиксированные противоречия.',compare:['realityWheel','background','selfBetrayal','innerMirror','benefitMain'],use:'Проверка связи между выбранным направлением, ценностями и потребностями; материал для карты исходного положения.'},
 {id:'benefitMain',step:'benefit-main.html',title:'Вторичные выгоды',paths:[],modules:[],collect:'Цель, сфера, выбранные потребности, приоритеты, ответы по сценариям, альтернативы, цена перемен, действие и внешние ограничения.',compare:['valuesMain','background','selfBetrayal','realityWheel','innerMirror'],use:'Различение внутренних стратегий и внешних условий; материал для трех зеркал и карты исходного положения.'},
 {id:'threeMirrors',step:'slot.html?id=three_mirrors',title:'Три зеркала',paths:['threeMirrors'],modules:[],collect:'Состояния, выбранные для исследования, примеры, привычные правила, подтверждения, исключения и личная формулировка.',compare:['background','innerMirror','valuesMain','benefitMain'],use:'Уточнение и проверка автоматических гипотез личными примерами игрока.'},
-{id:'paEnd',step:'slot.html?id=pa_end',title:'Карта исходного положения',paths:[],modules:[],collect:'Сводка исходных ответов и перекрестных наблюдений по всем пройденным модулям Точки А.',compare:['bridge','childhood','lifeWheel','realityWheel','choiceDialog','background','selfBetrayal','innerMirror','valuesMain','benefitMain','threeMirrors'],use:'Единая исследовательская база Точки А для следующих этапов игры. Небо желаний и трекер здесь не изменяются.'}
+{id:'paEnd',step:'slot.html?id=pa_end',title:'Карта исходного положения',paths:[],modules:[],collect:'Сводка исходных ответов и перекрестных наблюдений по всем пройденным модулям Точки А.',compare:['bridge','childhood','lifeWheel','realityWheel','choiceDialog','background','selfBetrayal','innerMirror','valuesMain','benefitMain','threeMirrors'],use:'Единая исследовательская база Точки А для следующих этапов игры. Небо желаний и трекер здесь не изменяются.'},
+{id:'wishSky',step:'wish.html',live:true,title:'Небо желаний',paths:['wishMod.wishes','wishMod.big','wishMod.pick','wishMod.confirmed','wishMod.links','wishMod.check','wishMod.insights','wishMod.wantOther'],modules:[],collect:'Все загаданные желания, большое квантовое желание, выбранные три звезды, связи между ними и ответы проверки.',compare:['valuesMain','benefitMain','lifeWheel'],use:'Настройка пути, трекер 28 дней и итог «Было и стало».'},
+{id:'pathSetup',step:'wish-fulfillment.html',live:true,title:'Настройка пути',paths:['wishMod.fulfillment','tracker.preparation','mt.goalPlan','mt.items'],modules:[],collect:'План по каждому из трех желаний, выбранные действия и привычки для трекера.',compare:['wishSky','benefitMain'],use:'Ежедневные пункты трекера 28 дней.'},
+{id:'tracker',step:'reactor.html',live:true,title:'Трекер 28 дней',paths:['mt','gratitudeDiary'],modules:[],collect:'Отметки по дням, заметки, настроение, моменты радости, недельные итоги и дневник благодарности.',compare:['pathSetup','wishSky'],use:'Финальный замер и итог «Было и стало».'},
+{id:'retest',step:'slot.html?id=retest',title:'Финальный замер',paths:['retest'],modules:[],collect:'Повторная оценка восьми сфер после цикла и ответы финального зеркала.',compare:['lifeWheel','realityWheel','tracker'],use:'Итог «Было и стало».'},
 ];
 var MAP={NT:['perf','approval'],RZ:['numb','detach'],ZH:['please','over'],SR:['perf','ctrl'],ZS:['please','over'],TI:['ctrl']};
 var NAMES={health:'Здоровье и энергия',money:'Финансы',career:'Работа и реализация',love:'Отношения',family:'Семья',friends:'Друзья и окружение',growth:'Развитие',rest:'Отдых'};
@@ -26,10 +30,11 @@ function setPath(o,path,value){var a=path.split('.'),last=a.pop(),t=o;a.forEach(
 function ensure(P){P=P||{};P.researchLedger=P.researchLedger&&typeof P.researchLedger==='object'?P.researchLedger:{};var L=P.researchLedger;L.version=VERSION;L.rows=L.rows&&typeof L.rows==='object'?L.rows:{};Object.keys(L.rows).forEach(function(id){var r=L.rows[id];if(!r||typeof r!=='object')return;if(!r.status)r.status=hasData(r.raw)?'complete':'no_data';if(!r.schemaVersion)r.schemaVersion=1});return L}
 function save(P){if(root.GProfile&&typeof root.GProfile.save==='function')root.GProfile.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}
 function moduleSnapshot(P,id){var m=P.modules&&P.modules[id];return m?clone(m):null}
-function rowsCopy(P,exclude){var src=ensure(P).rows,out={};Object.keys(src).forEach(function(k){if(k!==exclude)out[k]=clone(src[k])});return out}
+var POINT_B=['wishSky','pathSetup','tracker','retest'];
+function rowsCopy(P,exclude){var src=ensure(P).rows,out={};Object.keys(src).forEach(function(k){if(k!==exclude&&POINT_B.indexOf(k)<0)out[k]=clone(src[k])});return out}
 function put(P,id,raw,result,source,status){
  var L=ensure(P),old=L.rows[id],next={id:id,source:source||'',status:status||'complete',raw:clone(raw||{}),result:clone(result||{}),updatedAt:Date.now(),schemaVersion:VERSION};
- if(old&&JSON.stringify(old.raw)!==JSON.stringify(next.raw)){var history=Array.isArray(old.history)?old.history.slice():[];history.push({raw:clone(old.raw),result:clone(old.result),status:old.status||'complete',updatedAt:old.updatedAt||null});next.history=history.slice(-5)}
+ if(old&&old.status!=='in_progress'&&JSON.stringify(old.raw)!==JSON.stringify(next.raw)){var history=Array.isArray(old.history)?old.history.slice():[];history.push({raw:clone(old.raw),result:clone(old.result),status:old.status||'complete',updatedAt:old.updatedAt||null});next.history=history.slice(-20)}
  else if(old&&old.history)next.history=old.history;
  L.rows[id]=next;return next;
 }
@@ -81,6 +86,15 @@ function bridgeChoiceFinding(P){
  var names={act:'Действие',obs:'Наблюдение',cre:'Созидание',sup:'Опора на других'};
  return {id:'bridge-choice',kind:'comparison',title:'Стратегия на Мосту и диалог выбора',text:'Мост фиксирует предпочтительный способ действовать в ситуациях, а диалог сохраняет отдельные ответы о выборе Эго и Самости. Это разные инструменты и шкалы: мы не складываем их в общий балл. Сопоставление помогает увидеть, как выбранная стратегия соотносится с ответами в диалоге.',bridgeLead:B.mixed?'Смешанный результат':names[B.lead]||B.lead||'Не выделена',bridgeSecond:names[B.second]||B.second||'',bridgeMixed:!!B.mixed,dialogEgo:D.ego==null?null:D.ego,dialogSelf:D.self==null?null:D.self,dialogAnswers:Array.isArray(D.answers)?D.answers.length:0,evidence:[{step:'bridge',field:'pocherk.lead/second/mixed'},{step:'choiceDialog',field:'dialog.ego/self/answers'}],consumers:['threeMirrors','paEnd']};
 }
+function wishValuesFinding(P){
+ var W=P.wishMod||{},big=W.big&&String(W.big.text||'').trim();if(!big)return null;
+ var V=ensure(P).rows.valuesMain,B=ensure(P).rows.benefitMain;
+ var vNames=V&&V.result?((V.result.innerNames)||(V.result.inner||[]).map(function(x){return x.name||x.value})).filter(Boolean):[];
+ var needs=B&&B.result&&Array.isArray(B.result.needs)?B.result.needs:[];
+ if(!vNames.length&&!needs.length)return null;
+ var picked=(Array.isArray(W.wishes)?W.wishes:[]).filter(function(w){return w&&(W.pick||[]).indexOf(w.id)>=0}).map(function(w){return w.text}).filter(Boolean);
+ return {id:'wish-values',kind:'comparison',title:'Желания рядом с ценностями',text:'Большое желание «'+big+'» сохранено рядом с ценностями, которые проявились в твоих выборах'+(vNames.length?': '+vNames.join(', '):'')+(needs.length?', и потребностями из вторичных выгод: '+needs.join(', '):'')+'. Это не оценка: можно спокойно посмотреть, на какие из них опирается желание.',items:[{big:big,chosen:picked,values:vNames,needs:needs}],evidence:[{step:'wishSky',field:'wishMod.big'},{step:'valuesMain',field:'result.inner'},{step:'benefitMain',field:'result.needs'}],consumers:['pathSetup','tracker']};
+}
 function buildAnalysis(P){
  var L=ensure(P),rows=L.rows,findings=[];
  function has(id){return !!(rows[id]&&rows[id].status==='complete')}
@@ -89,6 +103,7 @@ function buildAnalysis(P){
  if(has('lifeWheel')&&has('realityWheel')){f=wheelFinding(P);if(f)findings.push(f)}
  if(has('background')&&has('selfBetrayal')){f=bgBetrayFinding(P);if(f)findings.push(f)}
  if(has('valuesMain')&&has('benefitMain')){f=valuesBenefitFinding(P);if(f)findings.push(f)}
+ if(rows.wishSky&&(has('valuesMain')||has('benefitMain'))){f=wishValuesFinding(P);if(f)findings.push(f)}
  if(has('innerMirror')){
   var im=P.im||{},links=Array.isArray(im.links)?im.links:[],tensions=Array.isArray(im.tensions)?im.tensions:[];
   if(links.length||tensions.length)findings.push({id:'inner-mirror-synthesis',kind:'existing-synthesis',title:'Связи, уже собранные в Зазеркалье',text:'Сохранен авторский синтез Зазеркалья. Он не пересчитывается и не переписывается этим реестром.',sources:(Array.isArray(im.sources)?im.sources:[]).map(function(x){return {id:x.id||'',name:x.name||'',detail:x.detail||''}}),links:links.map(function(x){return {title:x.title||'',detail:x.detail||''}}),tensions:tensions.map(function(x){return {title:x.title||'',detail:x.detail||''}}),evidence:[{step:'innerMirror',field:'im.links/im.tensions'}],consumers:['valuesMain','benefitMain','threeMirrors','paEnd']});
@@ -98,9 +113,9 @@ function buildAnalysis(P){
   Object.keys(states).forEach(function(id){var a=states[id]||{},keys=['example','rule','evidence','exception','alternative'],filled=keys.filter(function(k){return typeof a[k]==='string'&&a[k].trim()});if(filled.length)written.push({state:id,fields:filled})});
   if(written.length)findings.push({id:'player-reflection',kind:'player-validation',title:'Личные примеры и уточнения игрока',text:'В трех зеркалах добавлены собственные примеры или уточнения. Они сохраняются как самостоятельная проверка и не превращаются автоматически в подтверждение гипотезы.',items:written,evidence:[{step:'threeMirrors',field:'threeMirrors.byState'}],consumers:['paEnd']});
  }
- return {version:VERSION,updatedAt:Date.now(),findings:findings,coverage:DEFINITIONS.filter(function(d){return d.id!=='paEnd'}).map(function(d){return {id:d.id,status:rows[d.id]&&rows[d.id].status||'pending'}})};
+ return {version:VERSION,updatedAt:Date.now(),findings:findings,coverage:DEFINITIONS.filter(function(d){return d.id!=='paEnd'&&POINT_B.indexOf(d.id)<0}).map(function(d){return {id:d.id,status:rows[d.id]&&rows[d.id].status||'pending'}})};
 }
-function captureStep(step,P){
+function captureStep(step,P,live){
  P=P||((root.GProfile&&root.GProfile.load&&root.GProfile.load())||{});var d=DEFINITIONS.filter(function(x){return x.step===step})[0];if(!d)return P;
  var raw={profile:{},modules:{}},found=false;
  d.paths.forEach(function(path){var v=getPath(P,path);if(hasData(v)){setPath(raw.profile,path,v);found=true}});
@@ -117,7 +132,7 @@ function captureStep(step,P){
  if(d.id==='selfBetrayal'&&P.betray)result.start=clone(P.betray.start||null);
  if(d.id==='threeMirrors'&&P.threeMirrors)result=clone(P.threeMirrors);
  if(d.id==='valuesMain'||d.id==='benefitMain')return P;
- var rowStatus=found?'complete':'no_data';
+ var rowStatus=live?'in_progress':found?'complete':'no_data';if(live&&!found)return P;
  if(d.id==='selfBetrayal'&&P.betray&&P.betray.skipped&&!P.betray.start)rowStatus='skipped';
  if(d.id==='threeMirrors'&&P.threeMirrors&&P.threeMirrors.noData)rowStatus='no_data';
  put(P,d.id,raw,result,step,rowStatus);
@@ -125,7 +140,7 @@ function captureStep(step,P){
 }
 function captureAll(P){
  P=P||((root.GProfile&&root.GProfile.load&&root.GProfile.load())||{});var done=P.flow&&P.flow.completed||{};
- DEFINITIONS.forEach(function(d){if(done[d.step])captureStep(d.step,P)});
+ DEFINITIONS.forEach(function(d){if(done[d.step])captureStep(d.step,P);else if(d.live)captureStep(d.step,P,true)});
  ensure(P).analysis=buildAnalysis(P);return P;
 }
 function recordLab(id,raw,result){
