@@ -373,3 +373,13 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .fdr{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
 .fdb{width:38px;height:38px;border-radius:50%;border:1px solid #6f5734;background:#241b10;color:#f6c768;font:800 20px Manrope;cursor:pointer}
 .pls{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:220px}.pt{color:#6f5c40;display:flex}.pt.on{color:#f6c768;filter:drop-shadow(0 0 5px rgba(246,199,104,.5))}
+
+.manw{display:flex;flex-direction:column;align-items:center;margin:-6px 0 8px}.manw small{font:800 13px Manrope;color:#f6c768;margin-top:2px}
+.man{width:110px;height:136px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--g) calc(var(--go)*100%),transparent));overflow:visible}
+.man .mb{transform-origin:60px 140px;transition:.3s}
+.man.dn .mb{animation:dnc .9s ease-in-out infinite alternate}@keyframes dnc{0%{transform:rotate(-6deg) translateY(0)}100%{transform:rotate(6deg) translateY(-6px)}}
+
+.mman{position:absolute;top:92px;left:8px;z-index:3;width:54px;height:66px;padding:0;border:0;background:none;cursor:pointer}.mman .man{width:54px;height:66px}
+
+.stb.mman{top:88px;right:6px;left:auto;width:auto;height:auto;flex-direction:column;gap:0;padding:2px 4px 4px;border:0;background:none;box-shadow:none}.stb.mman span{font:800 11px Manrope;color:#f6c768;margin-top:-2px}
+.stb.mman .man{width:62px;height:76px}
