@@ -1,5 +1,5 @@
 (function(){'use strict';
-var KEY='proto_circle_v2';
+var KEY='proto_circle_v3';
 var ICONS=[
  {id:'self_m',g:'☀',t:'Утро для себя',k:'self',sp:'health'},{id:'work',g:'▣',t:'Работа',k:'need',sp:'work'},{id:'home',g:'⌂',t:'Дела',k:'need'},{id:'food',g:'◒',t:'Еда',k:'need',sp:'health'},
  {id:'road',g:'➜',t:'Дорога',k:'need'},{id:'money',g:'₽',t:'Финансы',k:'need',sp:'money'},{id:'talk',g:'◎',t:'Друзья',k:'want',sp:'friends'},{id:'love',g:'❣',t:'Романтика',k:'want',sp:'relationships'},
@@ -10,28 +10,45 @@ var COL={want:'#6EAE82',need:'#D9AD63',self:'#F3DFA8'};
 var TRACKS=[{id:'habit',t:'Привычки',c:'#E6A26B'},{id:'goal',t:'Шаги к целям',c:'#8FC3D9'},{id:'grat',t:'Благодарность',c:'#E39AA8'},{id:'pract',t:'Практики',c:'#B7A2E0'}];
 var STATES=[['e','Энергия','нет сил','полно сил'],['m','Настроение','плохое','отличное'],['f','Эмоциональный фон','тревожно','спокойно'],['z','Самочувствие','плохо','отлично']];
 var SCOL={e:'#F6C768',m:'#E39AA8',f:'#8FC3D9',z:'#9FD3A9'};
+var SPC={health:'#9FD3A9',money:'#F6C768',work:'#D9AD63',relationships:'#E39AA8',family:'#F0B98A',friends:'#8FC3D9',growth:'#B7A2E0',rest:'#6EAE82'};
+var SLEEPQ=['Плохо','Так себе','Нормально','Хорошо','Отлично'];
 function dk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function shift(k,n){var a=k.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]+n,12);return dk(d)}
+function diff(a,b){var x=a.split('-').map(Number),y=b.split('-').map(Number);return Math.round((new Date(y[0],y[1]-1,y[2],12)-new Date(x[0],x[1]-1,x[2],12))/864e5)}
+function wkend(k){var a=k.split('-').map(Number),g=new Date(a[0],a[1]-1,a[2]).getDay();return g===0||g===6}
 function icon(id){return ICONS.find(function(x){return x.id===id})||ICONS[ICONS.length-1]}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var TODAY=dk(),YEST=shift(TODAY,-1);
 function demo(){var tpl={};[0,1,2,3,4,5,6,23].forEach(function(h){tpl[h]='sleep'});tpl[7]='self_m';tpl[8]='road';[9,10,11,12,14,15,16,17].forEach(function(h){tpl[h]='work'});tpl[13]='food';tpl[18]='road';tpl[22]='self_e';
- var y={h:{},own:{},auto:[],like:[19],st:{}};Object.keys(tpl).forEach(function(h){y.h[h]=tpl[h]});y.h[19]='move';y.h[20]='talk';y.h[21]='rest';y.h[15]='learn';
- y.auto=[{tr:'habit',h:7},{tr:'habit',h:21},{tr:'goal',h:15},{tr:'grat',h:22},{tr:'pract',h:20}];
- y.st={8:{e:6,m:7,f:6,z:7},13:{e:5,m:6,f:5,z:6},17:{e:3,m:5,f:4,z:5},19:{e:7,m:8,f:7,z:7},22:{e:5,m:8,f:8,z:7}};
- var D={};D[YEST]=y;return {tpl:tpl,useTpl:true,days:D,habits:[{t:'Стакан воды после пробуждения',on:{}},{t:'Зарядка 10 минут',on:{}}],start:shift(TODAY,-9)}}
-var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.days)S=demo();
-S.habits.forEach(function(hb,i){if(!Object.keys(hb.on).length){for(var j=-9;j<0;j++)if((j+i)%3)hb.on[shift(TODAY,j)]=1}});
+ var tw={};[0,1,2,3,4,5,6,7,8].forEach(function(h){tw[h]='sleep'});tw[9]='self_m';tw[10]='food';tw[11]='family';tw[12]='family';tw[14]='rest';tw[15]='hobby';tw[19]='food';tw[22]='self_e';tw[23]='sleep';
+ var D={};
+ for(var j=-6;j<0;j++){var k=shift(TODAY,j),t=wkend(k)?tw:tpl,y={h:{},own:{},auto:[],like:[],st:{}};Object.keys(t).forEach(function(h){y.h[h]=t[h]});
+  var r=(j+7);y.h[19]=['move','talk','rest','learn','love','hobby'][r%6];y.h[20]=['talk','family','rest','hobby','love','rest'][r%6];y.like=r%2?[19]:[20];
+  y.auto=[{tr:'habit',h:7},{tr:'goal',h:wkend(k)?15:16},{tr:'grat',h:22}];if(r%2)y.auto.push({tr:'pract',h:21});
+  y.st={8:{e:5+r%3,m:6,f:6,z:7},13:{e:5,m:6,f:5,z:6},17:{e:3+r%2,m:5,f:4,z:5},19:{e:7,m:8,f:7,z:7},22:{e:5,m:8,f:8,z:7}};D[k]=y}
+ var sq={};for(j=-6;j<0;j++)sq[shift(TODAY,j)]=2+(j+9)%3;
+ return {tpl:tpl,tplW:tw,useTpl:true,days:D,sleepQ:sq,tab:'day',start:shift(TODAY,-9),
+  habits:[{t:'Стакан воды после пробуждения',on:{}},{t:'Зарядка 10 минут',on:{}}],
+  quantum:'Жить в своем ритме, в любви и достатке',firstWords:'Хочу перестать жить на бегу и снова чувствовать радость от своего дня',
+  wishes:[{t:'Свой дом у моря',id:'Я человек, который спокойно копит на свою мечту',g:'Собрать первый взнос и выбрать город',done:{},steps:['Посчитать нужную сумму','Открыть отдельный счет','Отложить первые 10 000 ₽','Изучить 3 города','Сравнить цены на жилье','Отложить еще 10 000 ₽','Поговорить с семьей','Выбрать 2 района','Посмотреть варианты онлайн','Отложить еще 10 000 ₽','Съездить в выбранный город','Решить, где искать дом']},
+   {t:'Легкое и сильное тело',id:'Я человек, который каждый день двигается',g:'Двигаться 4 раза в неделю',done:{},steps:['Выбрать вид движения','3 прогулки по 30 минут','Первое занятие','2 занятия за неделю','3 занятия за неделю','Добавить растяжку','4 занятия за неделю','Новый маршрут прогулки','4 занятия за неделю','Попробовать новое','4 занятия за неделю','Отметить, что изменилось']},
+   {t:'Свое дело, которое радует',id:'Я человек, которому платят за любимое дело',g:'Первые 3 оплаты от клиентов',done:{},steps:['Описать, что предлагаю','Назвать цену','Рассказать трем знакомым','Сделать страницу','Первый пост','Найти первого клиента','Собрать отзыв','Второй клиент','Поднять цену','Третий клиент','Второй отзыв','Посчитать доход']}],
+  wheel0:{health:4,money:3,work:5,relationships:4,family:7,friends:5,growth:6,rest:3},wheel1:{health:6,money:4,work:5,relationships:5,family:7,friends:6,growth:7,rest:5}}}
+var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.days||!S.wishes)S=demo();
+function seed(){S.habits.forEach(function(hb,i){if(!Object.keys(hb.on).length){for(var j=-9;j<0;j++)if((j+i)%3)hb.on[shift(TODAY,j)]=1}});S.wishes[0].done[1]=1;S.wishes[1].done[1]=1;S.wishes[2].done[1]=1;S.wishes[0].done[2]=1}
+if(!S.seeded){seed();S.seeded=1}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function day(k){return S.days[k]||(S.days[k]={h:{},own:{},auto:[],like:[],st:{}})}
 var cur=TODAY;var $=function(s){return document.querySelector(s)};
 function nowH(){return new Date().getHours()}
-function cellIcon(D,h){if(Object.prototype.hasOwnProperty.call(D.h,h))return D.h[h]?{id:D.h[h],tpl:false}:null;if(S.useTpl&&S.tpl[h]&&(cur<TODAY||(cur===TODAY&&h<=nowH())))return {id:S.tpl[h],tpl:true};return null}
-function P(r,deg){var a=(deg-90)*Math.PI/180;return [170+r*Math.cos(a),170+r*Math.sin(a)]}
-function arc(r,h0,h1,gap){var a=h0*15+(gap||0),b=h1*15-(gap||0),s=P(r,a),e=P(r,b);return 'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)}
+function tplOf(k){return wkend(k)?(S.tplW||S.tpl):S.tpl}
+function cellIcon(D,h,k){k=k||cur;if(Object.prototype.hasOwnProperty.call(D.h,h))return D.h[h]?{id:D.h[h],tpl:false}:null;var t=tplOf(k);if(S.useTpl&&t[h]&&(k<TODAY||(k===TODAY&&h<=nowH())))return {id:t[h],tpl:true};return null}
+function weekNo(){return Math.max(1,Math.min(12,Math.floor(diff(S.start,TODAY)/7)+1))}
+function P(r,deg,c){c=c||170;var a=(deg-90)*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)]}
+function arc(r,h0,h1,gap,c){var a=h0*15+(gap||0),b=h1*15-(gap||0),s=P(r,a,c),e=P(r,b,c);return 'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)}
 function wedge(r0,r1,h){var a=h*15,b=a+15,p1=P(r1,a),p2=P(r1,b),p3=P(r0,b),p4=P(r0,a);return 'M'+p1+' A'+r1+' '+r1+' 0 0 1 '+p2+' L'+p3+' A'+r0+' '+r0+' 0 0 0 '+p4+'Z'}
 function ring(){var D=day(cur),o='<svg class="ring" viewBox="-14 -14 368 368">';
- o+='<defs><radialGradient id="gl"><stop offset="0" stop-color="#3a2a14"/><stop offset="1" stop-color="#17110b"/></radialGradient></defs>';
+ o+='<defs><radialGradient id="gl"><stop offset="0" stop-color="#3a2a14"/><stop offset="1" stop-color="#17110b"/></radialGradient><radialGradient id="gp"><stop offset="0" stop-color="#ffe7a6"/><stop offset="1" stop-color="#d98a2b"/></radialGradient></defs>';
  [[0,6,'#0c0906'],[6,12,'#2a2012'],[12,18,'#33270f'],[18,22,'#241a10'],[22,24,'#0c0906']].forEach(function(z){o+='<path d="'+arc(110,z[0],z[1])+'" fill="none" stroke="'+z[2]+'" stroke-width="82" opacity=".9"/>'});
  for(var h=0;h<24;h++){o+='<path d="'+arc(132,h,h+1,.8)+'" fill="none" stroke="#3a2d1c" stroke-width="26"/>'}
  TRACKS.forEach(function(t,i){o+='<circle cx="170" cy="170" r="'+(106-i*10)+'" fill="none" stroke="#2c2216" stroke-width="7"/>'});
@@ -42,44 +59,69 @@ function ring(){var D=day(cur),o='<svg class="ring" viewBox="-14 -14 368 368">';
  for(h=0;h<24;h+=3){var t=P(176,h*15);o+='<text x="'+t[0]+'" y="'+(t[1]+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#c9b48f">'+h+'</text>'}
  if(cur===TODAY){var n=new Date(),deg=(n.getHours()*60+n.getMinutes())/4,a1=P(66,deg),a2=P(150,deg);o+='<line x1="'+a1[0]+'" y1="'+a1[1]+'" x2="'+a2[0]+'" y2="'+a2[1]+'" stroke="#fff1cc" stroke-width="2" stroke-linecap="round"/>'}
  for(h=0;h<24;h++)o+='<path class="hour" data-h="'+h+'" d="'+wedge(68,150,h)+'" fill="transparent"/>';
- var cnt={want:0,need:0,self:0};for(h=0;h<24;h++){var cc=cellIcon(D,h);if(cc&&!cc.tpl)cnt[icon(cc.id).k]++}
- o+='<g class="hour" data-center="1"><circle cx="170" cy="170" r="62" fill="url(#gl)" stroke="#6f5734"/><text x="170" y="158" text-anchor="middle" font-size="11" fill="#bda985" letter-spacing="1">ХОЧУ '+cnt.want+' · НАДО '+cnt.need+'</text><text x="170" y="180" text-anchor="middle" font-size="17" fill="#edcf91" font-family="Georgia">Как я</text><text x="170" y="198" text-anchor="middle" font-size="17" fill="#edcf91" font-family="Georgia">сейчас?</text></g>';
+ o+='<g class="hour" data-center="1"><circle cx="170" cy="170" r="62" fill="url(#gl)" stroke="#6f5734"/><circle cx="170" cy="158" r="24" fill="url(#gp)" stroke="#fff1cc" stroke-width="1.5"/><text x="170" y="167" text-anchor="middle" font-size="28" font-weight="800" fill="#2a1a08">+</text><text x="170" y="203" text-anchor="middle" font-size="12.5" font-weight="700" fill="#edcf91">'+(cur===TODAY?'Отметить час':'Отметить')+'</text></g>';
  return o+'</svg>'}
+function mini(k){var D=S.days[k]||{h:{},like:[]},o='<svg viewBox="0 0 60 60" width="100%">';for(var h=0;h<24;h++){var c=cellIcon(D,h,k);o+='<path d="'+arc(24,h,h+1,1.5,30)+'" fill="none" stroke="'+(c?COL[icon(c.id).k]:'#33271a')+'" stroke-width="8" opacity="'+(c&&c.tpl?.35:1)+'"/>'}(D.like||[]).forEach(function(h){o+='<path d="'+arc(30,h,h+1,1,30)+'" fill="none" stroke="#FFD97A" stroke-width="3"/>'});return o+'</svg>'}
+function strip(){var o='<div class="strip">';for(var j=-6;j<=0;j++){var k=shift(TODAY,j),a=k.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]);o+='<button class="sd'+(k===cur?' on':'')+'" data-go="'+k+'"><small>'+d.toLocaleDateString('ru-RU',{weekday:'short'})+'</small>'+mini(k)+'<b>'+a[2]+'</b></button>'}return o+'</div>'}
+function favs(){var n={};Object.keys(S.days).forEach(function(k){var D=S.days[k];Object.keys(D.h).forEach(function(h){var id=D.h[h];if(id&&id!=='sleep'&&id!=='work')n[id]=(n[id]||0)+1})});var f=Object.keys(n).sort(function(a,b){return n[b]-n[a]}).slice(0,4);['rest','move','talk','family'].forEach(function(x){if(f.length<4&&f.indexOf(x)<0)f.push(x)});return f}
 function legend(){return '<div class="legend"><span><i style="background:'+COL.want+'"></i>ХОЧУ</span><span><i style="background:'+COL.need+'"></i>НАДО</span><span><i style="background:'+COL.self+'"></i>Для себя</span><span><i style="background:#F6C768;box-shadow:0 0 0 2px #FFD97A"></i>То, что нравится</span>'+TRACKS.map(function(t){return '<span><i style="background:'+t.c+'"></i>'+t.t+'</span>'}).join('')+'</div>'}
 function dayLabel(k){var a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
-function spheres(){var D=day(cur),n={},tot=0;for(var h=0;h<24;h++){var c=cellIcon(D,h);if(c&&!c.tpl){var sp=icon(c.id).sp;if(sp){n[sp]=(n[sp]||0)+1;tot++}}}var mx=Math.max.apply(null,SPH.map(function(x){return n[x[0]]||0}).concat([1]));
- return '<div class="card"><h2>Время по сферам колеса</h2><p class="mute">Каждая иконка относится к сфере колеса баланса. За 28 дней станет видно, куда уходит время, и это можно будет сравнить с оценками колеса.</p>'+SPH.map(function(x){var v=n[x[0]]||0;return '<div style="margin:7px 0"><div class="sl-top" style="font-size:12.5px">'+x[1]+'<em>'+v+' ч</em></div><div style="height:8px;border-radius:8px;background:#2c2216"><i style="display:block;height:8px;border-radius:8px;width:'+(v/mx*100)+'%;background:linear-gradient(90deg,#d98a2b,#f6c768)"></i></div></div>'}).join('')+'<p class="mute" style="margin-top:8px">Сон, еда и движение идут в здоровье. Дела по дому и дорога не относятся ни к одной сфере.</p></div>'}
+function quick(){var D=day(cur),like=D.like.length>0;if(cur!==TODAY)return '<p class="mute" style="text-align:center;margin-top:8px">Тапни на час, чтобы отметить, что было</p>';
+ return '<div class="quick">'+favs().map(function(id){var ic=icon(id);return '<button class="qb '+ic.k+'" data-ic="'+id+'"><b>'+ic.g+'</b>'+ic.t+'</button>'}).join('')+'</div><div class="row2" style="margin-top:8px"><button class="capsule" style="margin:0;font-size:15px" data-like="1">♥ '+(like?'Для себя есть':'То, что нравится')+'</button><button class="ghost" style="margin:0" data-now="1">Как я сейчас</button></div>'}
+function sleepCard(){if(cur!==TODAY)return '';var v=S.sleepQ[TODAY];return '<div class="card slim"><h2>'+(v?'Спалось: '+SLEEPQ[v-1].toLowerCase():'Как спалось?')+'</h2><div class="chips">'+SLEEPQ.map(function(t,i){return '<button class="chip'+(v===i+1?' on':'')+'" data-sq="'+(i+1)+'">'+t+'</button>'}).join('')+'</div>'+sleepBars()+'</div>'}
+function sleepBars(){var o='<div class="bars">';for(var j=-6;j<=0;j++){var k=shift(TODAY,j),v=S.sleepQ[k]||0;o+='<div><i style="height:'+(v*9+3)+'px;opacity:'+(v?1:.25)+'"></i><small>'+new Date(Date.parse(k+'T12:00')).toLocaleDateString('ru-RU',{weekday:'short'})+'</small></div>'}return o+'</div>'}
+function weekSteps(){var w=weekNo();return '<div class="card"><h2>Неделя '+w+' из 12</h2><p class="mute">Шаги взяты из разбора желаний. Отметка «сделано» сама ляжет на круг дорожкой цели.</p>'+S.wishes.map(function(x,i){var d=!!x.done[w];return '<div class="step'+(d?' ok':'')+'"><div><small>'+esc(x.t)+'</small><em class="who">'+esc(x.id||'')+'</em><b>'+esc(x.steps[w-1]||'')+'</b></div><button data-ws="'+i+'">'+(d?'✓':'Сделано')+'</button></div>'}).join('')+'<button class="ghost" data-tab="path">Смотреть весь путь</button></div>'}
+function donut(){var n={},tot=0;for(var j=-6;j<=0;j++){var k=shift(cur,j),D=S.days[k];if(!D)continue;for(var h=0;h<24;h++){var c=cellIcon(D,h,k);if(c&&!c.tpl){var sp=icon(c.id).sp;if(sp&&c.id!=='sleep'){n[sp]=(n[sp]||0)+1;tot++}}}}
+ var o='<div class="card"><h2>Время по сферам за неделю</h2><p class="mute">Так распределилось время за 7 дней, сон не считается. Потом это можно сравнить с колесом баланса.</p>';if(!tot)return o+'<p class="mute">Пока нет отметок.</p></div>';
+ var a=0,svg='<svg viewBox="0 0 120 120" class="dn">';SPH.forEach(function(x){var v=n[x[0]]||0;if(!v)return;var b=a+v/tot*360,s=P(46,a,60),e=P(46,b-.01,60);svg+='<path d="M'+s+' A46 46 0 '+(b-a>180?1:0)+' 1 '+e+'" fill="none" stroke="'+SPC[x[0]]+'" stroke-width="18"/>';a=b});svg+='<text x="60" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#f6c768">'+tot+' ч</text><text x="60" y="72" text-anchor="middle" font-size="8" fill="#bda985">за неделю</text></svg>';
+ return o+'<div class="dnw">'+svg+'<div class="dnl">'+SPH.map(function(x){return '<span><i style="background:'+SPC[x[0]]+'"></i>'+x[1]+'<em>'+(n[x[0]]||0)+' ч</em></span>'}).join('')+'</div></div></div>'}
+function streak(hb){var k=hb.on[TODAY]?TODAY:YEST,n=0;while(hb.on[k]){n++;k=shift(k,-1)}var any=Object.keys(hb.on).length;return n>=2?n+' дней подряд':n===1&&any>1?'снова в ритме':''}
 function habits(){var o='<div class="card"><h2>Привычки</h2><p class="mute">Один кубик на день: привычка сделана, кубик закрашен. Отметка сама ляжет на круг в этот час.</p>';
  S.habits.forEach(function(hb,i){var n=0,cubes='';for(var d=0;d<28;d++){var k=shift(S.start,d),on=!!hb.on[k];if(on)n++;cubes+='<button class="cube'+(on?' on':'')+(k===TODAY?' today':'')+(k>TODAY?' fut':'')+'" data-hb="'+i+'" data-k="'+k+'">'+(d+1)+'</button>'}
-  o+='<div class="habit"><div class="habit-top"><b>'+esc(hb.t)+'</b><span>'+n+' из 28</span></div><div class="cubes">'+cubes+'</div></div>'});return o+'</div>'}
+  var st=streak(hb);o+='<div class="habit"><div class="habit-top"><b>'+esc(hb.t)+'</b><span>'+(st?st+' · ':'')+n+' из 28</span></div><div class="cubes">'+cubes+'</div></div>'});return o+'</div>'}
 function graph(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a,b){return a-b}),W=340,H=150,sl=[],wk=0,fill=0;for(var x=0;x<24;x++){var c=cellIcon(D,x);if(c&&!c.tpl){fill++;if(c.id==='sleep')sl.push(x);if(c.id==='work')wk++}}
- var o='<div class="card"><h2>Состояние за день</h2><div class="row2" style="grid-template-columns:repeat(3,1fr);margin:6px 0 10px">'+[['Сон',sl.length],['Работа',wk],['Бодрствование',fill?fill-sl.length:0]].map(function(x){return '<div style="text-align:center;padding:9px 4px;border:1px solid #5d4a2d;border-radius:12px;background:#1b150d"><b style="display:block;color:#f6c768;font:700 20px Manrope">'+x[1]+' ч</b><small style="color:#bda985;font-size:11px">'+x[0]+'</small></div>'}).join('')+'</div>';
- if(!hs.length)return o+'<p class="mute">Тапни в центр круга и отметь, как ты сейчас. Здесь появится график.</p></div>';
+ var q=S.sleepQ[cur],o='<div class="card"><h2>Состояние за день</h2><div class="row2" style="grid-template-columns:repeat(3,1fr);margin:6px 0 10px">'+[['Сон'+(q?' · '+SLEEPQ[q-1].toLowerCase():''),sl.length],['Работа',wk],['Бодрствование',fill?fill-sl.length:0]].map(function(x){return '<div style="text-align:center;padding:9px 4px;border:1px solid #5d4a2d;border-radius:12px;background:#1b150d"><b style="display:block;color:#f6c768;font:700 20px Manrope">'+x[1]+' ч</b><small style="color:#bda985;font-size:11px">'+x[0]+'</small></div>'}).join('')+'</div>';
+ if(!hs.length)return o+'<p class="mute">Нажми «Как я сейчас» и сдвинь бегунки. Здесь появится график.</p></div>';
  o+='<svg viewBox="0 0 '+W+' '+(H+22)+'" style="width:100%;display:block">';sl.forEach(function(x){o+='<rect x="'+(x/24*W)+'" y="0" width="'+(W/24+.5)+'" height="'+H+'" fill="#3b3550" opacity=".45"/>'});for(var y=1;y<=10;y+=3){var yy=H-(y-1)/9*(H-12)-6;o+='<line x1="0" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="#3a2d1c"/>'}
  for(var h=0;h<=24;h+=6)o+='<text x="'+(h/24*W)+'" y="'+(H+16)+'" font-size="10" fill="#9f8c6b" text-anchor="'+(h===0?'start':h===24?'end':'middle')+'">'+h+':00</text>';
  STATES.forEach(function(s){var pts=hs.map(function(h){return [((h+.5)/24*W).toFixed(1),(H-(D.st[h][s[0]]-1)/9*(H-12)-6).toFixed(1)]});o+='<polyline points="'+pts.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="'+SCOL[s[0]]+'" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="'+SCOL[s[0]]+'"/>'}).join('')});
  return o+'</svg><div class="legend">'+STATES.map(function(s){return '<span><i style="background:'+SCOL[s[0]]+'"></i>'+s[1]+'</span>'}).join('')+'<span><i style="background:#3b3550"></i>Сон</span></div></div>'}
-function render(){var D=day(cur),likeToday=D.like.length>0;
- var o='<h1>Мой день</h1><p class="sub">Прототип круга. Данные примерные, можно смело нажимать</p><div class="card"><div class="daynav"><button data-nav="-1">‹</button><div>'+dayLabel(cur)+'<small>'+(cur===TODAY?'СЕГОДНЯ':cur===YEST?'ВЧЕРА · ПРИМЕР ЗАПОЛНЕННОГО ДНЯ':'')+'</small></div><button data-nav="1"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>›</button></div>'+ring()+legend()+'</div>';
- o+='<div class="card"><h2>Что я делаю сейчас</h2><p class="mute">Тап по иконке подсветит текущий час. Чтобы отметить другое время, тапни на час на круге.</p><div class="icons"><button class="ic like'+(likeToday?' done':'')+'" data-like="1"><b>♥</b>'+(likeToday?'Для себя сегодня сделано':'Делаю то, что нравится')+'</button>'+ICONS.map(function(ic){return '<button class="ic '+ic.k+'" data-ic="'+ic.id+'"><b>'+ic.g+'</b>'+ic.t+'</button>'}).join('')+'</div></div>';
- o+=spheres()+graph()+habits();
- o+='<div class="card"><h2>Само отметится на круге</h2><p class="mute">В игре это будет происходить без нажатий: человек просто пользуется трекером и заданиями. Здесь кнопки, чтобы посмотреть, как это выглядит.</p><div class="row2"><button class="ghost" data-auto="grat">Благодарность</button><button class="ghost" data-auto="pract">Практика</button><button class="ghost" data-auto="goal">Шаг к цели</button><button class="ghost" data-auto="habit">Привычка</button></div></div>';
- o+='<div class="card"><h2>Мой обычный день</h2><p class="mute">Привычный распорядок задается один раз. Каждый день круг бледно заполнен им, человеку остается только поправить то, что было иначе.</p><button class="capsule" data-tpl="today">Сегодня все как обычно</button><button class="ghost" data-tpl="make">Сделать этот день шаблоном</button><button class="ghost" data-tpl="toggle">'+(S.useTpl?'Не показывать шаблон':'Показывать шаблон')+'</button><button class="ghost danger" data-reset="1">Вернуть пример как было</button></div>';
- $('#app').innerHTML=o}
+function tabs(){return '<div class="tabs">'+[['day','День'],['path','Путь 12 недель'],['set','Настройка']].map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'}
+function dayTab(){var o='<div class="card">'+strip()+'<div class="daynav"><button data-nav="-1">‹</button><div>'+dayLabel(cur)+'<small>'+(cur===TODAY?'СЕГОДНЯ':'')+'</small></div><button data-nav="1"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>›</button></div>'+ring()+quick()+'<details class="lg"><summary>Что означают цвета</summary>'+legend()+'</details></div>';
+ o+=sleepCard()+weekSteps()+graph()+donut()+habits();
+ o+='<div class="card"><h2>Само отметится на круге</h2><p class="mute">В игре это будет происходить без нажатий: человек просто пользуется трекером и заданиями. Здесь кнопки, чтобы посмотреть, как это выглядит.</p><div class="row2"><button class="ghost" data-auto="grat">Благодарность</button><button class="ghost" data-auto="pract">Практика</button><button class="ghost" data-auto="goal">Шаг к цели</button><button class="ghost" data-auto="habit">Привычка</button></div></div>';return o}
+function mountain(){var w=weekNo(),W=340,H=330,pts=[];for(var i=0;i<12;i++){var t=i/11;pts.push([W/2+Math.sin(i*1.25)*(118-t*90),H-28-t*(H-96)])}
+ var o='<svg viewBox="0 0 '+W+' '+H+'" class="mt"><defs><linearGradient id="mg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1b140c"/><stop offset="1" stop-color="#4a3618"/></linearGradient><radialGradient id="sg"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#f6c768" stop-opacity=".5"/><stop offset="1" stop-color="#f6c768" stop-opacity="0"/></radialGradient></defs>';
+ o+='<path d="M0 '+H+' L60 150 L110 190 L170 40 L230 170 L280 130 L340 '+H+'Z" fill="url(#mg)" stroke="#6f5734"/><circle cx="170" cy="40" r="44" fill="url(#sg)"/><text x="170" y="47" text-anchor="middle" font-size="22" fill="#2a1a08">✦</text>';
+ o+='<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+' 170,62" fill="none" stroke="#8c6d3a" stroke-width="2" stroke-dasharray="4 5"/>';
+ pts.forEach(function(p,i){var n=i+1,all=S.wishes.every(function(x){return x.done[n]}),some=S.wishes.some(function(x){return x.done[n]}),c=n===w;o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(c?13:10)+'" fill="'+(all?'#f6c768':some?'#8a6a34':'#241a10')+'" stroke="'+(c?'#fff1cc':'#8c6d3a')+'" stroke-width="'+(c?3:1.5)+'"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="10.5" font-weight="800" fill="'+(all?'#2a1a08':'#e6c98f')+'">'+n+'</text>'});
+ return o+'</svg>'}
+function wheel(v,c){var o='<svg viewBox="0 0 120 120" class="wh">';SPH.forEach(function(x,i){var a=i*45,b=a+45;for(var l=0;l<10;l++){var r0=14+l*4.4,on=l<v[x[0]];var s1=P(r0+3.6,a+2,60),s2=P(r0+3.6,b-2,60),s3=P(r0,b-2,60),s4=P(r0,a+2,60);o+='<path d="M'+s1+' A'+(r0+3.6)+' '+(r0+3.6)+' 0 0 1 '+s2+' L'+s3+' A'+r0+' '+r0+' 0 0 0 '+s4+'Z" fill="'+(on?SPC[x[0]]:'#2c2216')+'" opacity="'+(on?c:1)+'"/>'}});return o+'</svg>'}
+function pathTab(){var w=weekNo(),o='<div class="card"><h2>Путь 12 недель</h2><p class="mute">12 недель — это три круга по 28 дней. Каждая точка — неделя. Золотая: шаги всех трех желаний сделаны.</p>'+mountain()+'<div class="qw"><small>КВАНТОВОЕ ЖЕЛАНИЕ НА ВЕРШИНЕ</small><b>'+esc(S.quantum)+'</b></div></div>';
+ o+=S.wishes.map(function(x,i){var c='';for(var n=1;n<=12;n++)c+='<i class="'+(x.done[n]?'on':'')+(n===w?' cur':'')+'">'+n+'</i>';return '<div class="card"><small class="kick">ЖЕЛАНИЕ '+(i+1)+'</small><h2>'+esc(x.t)+'</h2><em class="who">'+esc(x.id||'')+'</em><p class="mute">Цель на 12 недель: '+esc(x.g)+'</p><div class="weeks">'+c+'</div><p class="mute" style="margin-top:8px">Шаг этой недели: <b style="color:#f0dcb4">'+esc(x.steps[w-1])+'</b></p></div>'}).join('');
+ o+='<div class="card"><h2>Было и стало</h2><p class="mute">Колесо баланса в начале пути и сейчас. Каждое кольцо — один балл.</p><div class="row2"><div style="text-align:center">'+wheel(S.wheel0,.55)+'<small class="kick">В НАЧАЛЕ</small></div><div style="text-align:center">'+wheel(S.wheel1,1)+'<small class="kick">СЕЙЧАС</small></div></div><div class="dnl" style="margin-top:8px">'+SPH.map(function(x){var d=S.wheel1[x[0]]-S.wheel0[x[0]];return '<span><i style="background:'+SPC[x[0]]+'"></i>'+x[1]+'<em>'+S.wheel0[x[0]]+' → '+S.wheel1[x[0]]+'</em></span>'}).join('')+'</div><div class="quote"><small>ТВОИ СЛОВА В НАЧАЛЕ ПУТИ</small>«'+esc(S.firstWords)+'»</div></div>';
+ return o}
+function setTab(){var o='<div class="note" style="margin-top:4px">В игре эти настройки заполнятся сами из разбора желаний и первых заданий. Здесь их можно поправить.</div>';
+ o+='<div class="card"><h2>Желания и путь</h2><label class="fl">Квантовое желание<input data-f="quantum" value="'+esc(S.quantum)+'"></label>'+S.wishes.map(function(x,i){return '<div class="wbox"><small class="kick">ЖЕЛАНИЕ '+(i+1)+'</small><label class="fl">Желание<input data-w="'+i+'" data-f="t" value="'+esc(x.t)+'"></label><label class="fl">Кем я становлюсь<input data-w="'+i+'" data-f="id" value="'+esc(x.id||'')+'"></label><label class="fl">Цель на 12 недель<input data-w="'+i+'" data-f="g" value="'+esc(x.g)+'"></label><details><summary>Шаги по неделям</summary>'+x.steps.map(function(s,j){return '<label class="fl sm">Неделя '+(j+1)+'<input data-w="'+i+'" data-f="s" data-j="'+j+'" value="'+esc(s)+'"></label>'}).join('')+'</details></div>'}).join('')+'</div>';
+ o+='<div class="card"><h2>Привычки</h2>'+S.habits.map(function(h,i){return '<div class="hrow"><input data-hbt="'+i+'" value="'+esc(h.t)+'"><button data-hbdel="'+i+'">✕</button></div>'}).join('')+(S.habits.length<3?'<button class="ghost" data-hbadd="1">＋ Добавить привычку</button>':'')+'<p class="mute" style="margin-top:6px">До трех привычек на круг.</p></div>';
+ o+='<div class="card"><h2>Мой обычный день</h2><p class="mute">Распорядок задается один раз, отдельно для будней и выходных. Каждый день круг бледно заполнен им, остается поправить то, что было иначе.</p><div class="row2"><div style="text-align:center">'+tplMini(S.tpl)+'<small class="kick">БУДНИ</small></div><div style="text-align:center">'+tplMini(S.tplW||S.tpl)+'<small class="kick">ВЫХОДНЫЕ</small></div></div><button class="capsule" data-tpl="today">Сегодня все как обычно</button><button class="ghost" data-tpl="make">Сделать выбранный день '+(wkend(cur)?'выходным':'будним')+' шаблоном</button><button class="ghost" data-tpl="toggle">'+(S.useTpl?'Не показывать шаблон':'Показывать шаблон')+'</button><button class="ghost danger" data-reset="1">Вернуть пример как было</button></div>';return o}
+function tplMini(t){var o='<svg viewBox="0 0 60 60" width="110">';for(var h=0;h<24;h++)o+='<path d="'+arc(22,h,h+1,1.5,30)+'" fill="none" stroke="'+(t[h]?COL[icon(t[h]).k]:'#33271a')+'" stroke-width="10"/>';return o+'</svg>'}
+function render(){var o='<h1>Мой день</h1><p class="sub">Прототип круга. Данные примерные, можно смело нажимать</p>'+tabs();o+=S.tab==='path'?pathTab():S.tab==='set'?setTab():dayTab();$('#app').innerHTML=o}
 function toast(t){var n=$('#toast');n.textContent=t;n.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){n.classList.remove('show')},2300)}
 function sheet(html){var bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML='<div class="sheet">'+html+'</div>';bg.addEventListener('click',function(e){if(e.target===bg)bg.remove()});document.body.appendChild(bg);return bg}
 function hh(h){return String(h).padStart(2,'0')+':00'}
 function hourSheet(h){var D=day(cur),c=cellIcon(D,h),ic=c&&icon(c.id),auto=D.auto.filter(function(a){return a.h===h}),liked=D.like.indexOf(h)>=0;
  var o='<h3>'+hh(h)+' – '+hh(h+1)+'</h3><p class="mute">'+(c?(c.tpl?'По обычному распорядку здесь «'+ic.t+'». Было так?':'Отмечено: '+ic.g+' '+esc(D.own[h]||ic.t)):'Пока пусто. Что было в этот час?')+(auto.length?'<br>Само отметилось: '+auto.map(function(a){return TRACKS.find(function(t){return t.id===a.tr}).t}).join(', '):'')+'</p>';
  if(c&&c.tpl)o+='<button class="capsule" data-yes="1">Да, было так</button>';
+ o+='<button class="capsule" style="margin-top:10px" data-likeh="1">♥ '+(liked?'Убрать «то, что нравится»':'Это было то, что мне нравится')+'</button>';
  o+='<div class="icons" style="margin-top:12px">'+ICONS.map(function(x){return '<button class="ic '+x.k+'" data-set="'+x.id+'"'+(c&&!c.tpl&&c.id===x.id?' style="box-shadow:0 0 0 2px #f6c768"':'')+'><b>'+x.g+'</b>'+x.t+'</button>'}).join('')+'</div>';
- o+='<button class="ghost" data-likeh="1">'+(liked?'♥ Убрать «то, что нравится»':'♥ Это было то, что мне нравится')+'</button><button class="ghost" data-st="1">Мое состояние в этот час</button>'+(c&&!c.tpl?'<button class="ghost danger" data-clear="1">Очистить час</button>':'');
+ o+='<button class="ghost" data-st="1">Мое состояние в этот час</button>'+(c&&!c.tpl?'<button class="ghost danger" data-clear="1">Очистить час</button>':'');
  var bg=sheet(o);
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.yes){D.h[h]=c.id}
   else if(b.dataset.set){if(b.dataset.set==='own'){var w=prompt('Свое слово (необязательно)','');D.own[h]=w||'Свое'}else delete D.own[h];D.h[h]=b.dataset.set}
   else if(b.dataset.likeh){var i=D.like.indexOf(h);if(i>=0)D.like.splice(i,1);else D.like.push(h)}
-  else if(b.dataset.clear){delete D.h[h];delete D.own[h];if(S.tpl[h])D.h[h]=null}
+  else if(b.dataset.clear){delete D.h[h];delete D.own[h];if(tplOf(cur)[h])D.h[h]=null}
   else if(b.dataset.st){bg.remove();stateSheet(h);return}
   else return;
   save();bg.remove();render()})}
@@ -87,19 +129,28 @@ function stateSheet(h){var D=day(cur),s=D.st[h]||{e:5,m:5,f:5,z:5};
  var o='<h3>Как я в '+hh(h)+'</h3><p class="mute">Сдвинь бегунки. Можно отмечать когда захочется, хоть раз в день.</p>'+STATES.map(function(x){return '<div class="sl"><div class="sl-top">'+x[1]+'<em id="v'+x[0]+'">'+s[x[0]]+'</em></div><input type="range" min="1" max="10" value="'+s[x[0]]+'" data-k="'+x[0]+'"><div class="sl-words"><span>'+x[2]+'</span><span>'+x[3]+'</span></div></div>'}).join('')+'<button class="capsule" data-ok="1">Сохранить</button>';
  var bg=sheet(o);bg.addEventListener('input',function(e){var k=e.target.dataset.k;if(k){s[k]=+e.target.value;bg.querySelector('#v'+k).textContent=s[k]}});
  bg.addEventListener('click',function(e){if(e.target.dataset.ok){D.st[h]=s;save();bg.remove();render();toast('Отмечено на круге и в графике')}})}
-document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))return;var t=e.target.closest('[data-h],[data-center],[data-nav],[data-ic],[data-like],[data-hb],[data-auto],[data-tpl],[data-reset]');if(!t)return;var D=day(cur);
- if(t.dataset.center){stateSheet(cur===TODAY?nowH():12);return}
- if(t.dataset.h!=null){hourSheet(+t.dataset.h);return}
- if(t.dataset.nav){var n=shift(cur,+t.dataset.nav);if(n<=TODAY){cur=n;render()}return}
- if(t.dataset.ic||t.dataset.like||t.dataset.auto){if(cur!==TODAY){cur=TODAY;D=day(cur)}var h=nowH();
-  if(t.dataset.ic){if(t.dataset.ic==='own'){D.own[h]=prompt('Свое слово (необязательно)','')||'Свое'}D.h[h]=t.dataset.ic;toast(hh(h)+' — '+icon(t.dataset.ic).t)}
-  else if(t.dataset.like){if(D.like.indexOf(h)<0)D.like.push(h);toast('Час для себя закрашен золотом')}
-  else{D.auto.push({tr:t.dataset.auto,h:h});toast('Отметилось в '+hh(h))}
+document.addEventListener('change',function(e){var t=e.target;if(t.closest('.sheet-bg'))return;var v=t.value.trim();
+ if(t.dataset.f==='quantum')S.quantum=v;else if(t.dataset.w!=null){var x=S.wishes[+t.dataset.w];if(t.dataset.f==='s')x.steps[+t.dataset.j]=v;else x[t.dataset.f]=v}else if(t.dataset.hbt!=null)S.habits[+t.dataset.hbt].t=v||'Привычка';else return;save();toast('Сохранено')});
+document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))return;var t=e.target.closest('button,[data-h],[data-center]');if(!t)return;var D=day(cur),ds=t.dataset;
+ if(ds.tab){S.tab=ds.tab;save();render();scrollTo(0,0);return}
+ if(ds.go){cur=ds.go;render();return}
+ if(ds.center){hourSheet(cur===TODAY?nowH():12);return}
+ if(ds.h!=null){hourSheet(+ds.h);return}
+ if(ds.nav){var n=shift(cur,+ds.nav);if(n<=TODAY){cur=n;render()}return}
+ if(ds.now){stateSheet(nowH());return}
+ if(ds.sq){S.sleepQ[TODAY]=+ds.sq;save();render();return}
+ if(ds.ws!=null){var w=weekNo(),x=S.wishes[+ds.ws];if(x.done[w])delete x.done[w];else{x.done[w]=1;day(TODAY).auto.push({tr:'goal',h:nowH()});toast('Это голос за того, кем ты становишься. Шаг отмечен на круге')}save();render();return}
+ if(ds.ic||ds.like||ds.auto){if(cur!==TODAY){cur=TODAY;D=day(cur)}var h=nowH();
+  if(ds.ic){D.h[h]=ds.ic;toast(hh(h)+' — '+icon(ds.ic).t)}
+  else if(ds.like){if(D.like.indexOf(h)<0)D.like.push(h);toast('Час для себя закрашен золотом')}
+  else{D.auto.push({tr:ds.auto,h:h});toast('Отметилось в '+hh(h))}
   save();render();return}
- if(t.dataset.hb){var hb=S.habits[+t.dataset.hb],k=t.dataset.k;if(k>TODAY)return;if(hb.on[k])delete hb.on[k];else{hb.on[k]=1;if(k===TODAY)day(TODAY).auto.push({tr:'habit',h:nowH()})}save();render();return}
- if(t.dataset.tpl){if(t.dataset.tpl==='today'){var T=day(TODAY);for(var i=0;i<=nowH();i++)if(S.tpl[i]&&T.h[i]===undefined)T.h[i]=S.tpl[i];cur=TODAY;toast('Сегодняшние часы заполнены по обычному дню')}
-  else if(t.dataset.tpl==='make'){var nt={};for(var x=0;x<24;x++){var cx=cellIcon(D,x);if(cx)nt[x]=cx.id}S.tpl=nt;nt=null;if(0)Object.keys(D.h).forEach(function(k){if(D.h[k])nt[k]=D.h[k]});S.tpl=nt;toast('Теперь это твой обычный день')}
+ if(ds.hb){var hb=S.habits[+ds.hb],k=ds.k;if(k>TODAY)return;if(hb.on[k])delete hb.on[k];else{hb.on[k]=1;if(k===TODAY){day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Еще один кубик в твою копилку')}}save();render();return}
+ if(ds.hbdel!=null){S.habits.splice(+ds.hbdel,1);save();render();return}
+ if(ds.hbadd){S.habits.push({t:'Новая привычка',on:{}});save();render();return}
+ if(ds.tpl){var we=wkend(cur),T0=tplOf(cur);if(ds.tpl==='today'){var T=day(TODAY),tt=tplOf(TODAY);for(var i=0;i<=nowH();i++)if(tt[i]&&T.h[i]===undefined)T.h[i]=tt[i];cur=TODAY;toast('Сегодняшние часы заполнены по обычному дню')}
+  else if(ds.tpl==='make'){var nt={};for(var q=0;q<24;q++){var cx=cellIcon(D,q);if(cx)nt[q]=cx.id}if(we)S.tplW=nt;else S.tpl=nt;toast(we?'Это теперь твой обычный выходной':'Это теперь твой обычный будний день')}
   else{S.useTpl=!S.useTpl}save();render();return}
- if(t.dataset.reset){S=demo();S.habits.forEach(function(hb,i){for(var j=-9;j<0;j++)if((j+i)%3)hb.on[shift(TODAY,j)]=1});save();cur=TODAY;render()}});
-render();setInterval(function(){if(!document.querySelector('.sheet-bg'))render()},60000);
+ if(ds.reset){S=demo();seed();S.seeded=1;S.tab='set';save();cur=TODAY;render()}});
+render();setInterval(function(){if(!document.querySelector('.sheet-bg')&&!document.activeElement.matches('input'))render()},60000);
 })();
