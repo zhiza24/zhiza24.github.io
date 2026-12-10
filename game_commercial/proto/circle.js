@@ -68,7 +68,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function day(k){return S.days[k]||(S.days[k]={h:{},own:{},auto:[],like:[],st:{}})}
 var cur=TODAY;var $=function(s){return document.querySelector(s)};
 function wdOf(k){var a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).getDay()}
-function planOf(k){var D=S.days[k]||{},m={};(S.reps||[]).forEach(function(r,i){if(k>=r.from&&(!r.until||k<=r.until)&&r.days.indexOf(wdOf(k))>=0)m[r.h]={id:r.id,rep:i}});Object.keys(D.plan||{}).forEach(function(h){m[h]=D.plan[h]});return m}
+function planOf(k){var D=S.days[k]||{},m={};(S.reps||[]).forEach(function(r,i){if(k>=r.from&&(!r.until||k<=r.until)&&r.days.indexOf(wdOf(k))>=0&&!(D.skip&&D.skip[r.h]))m[r.h]={id:r.id,rep:i}});Object.keys(D.plan||{}).forEach(function(h){m[h]=D.plan[h]});return m}
 function nowH(){return new Date().getHours()}
 function tplOf(k){var t=Object.assign({},wkend(k)?(S.tplW||S.tpl):S.tpl),B=S.base;if(!B)return t;var b=wkend(k)?B.we:B.wd;for(var h=b.sleep;h!==b.wake;h=(h+1)%24)t[h]='sleep';B.care.forEach(function(h){t[h]='care'});B.food.forEach(function(h){t[h]='food'});t[b.wake]='wake';return t}
 function cellIcon(D,h,k){k=k||cur;if(Object.prototype.hasOwnProperty.call(D.h,h))return D.h[h]?{id:D.h[h],tpl:false}:null;var PL=planOf(k);if(PL[h])return {id:PL[h].id,tpl:true,plan:true};var t=tplOf(k);if(S.useTpl&&t[h]&&(k<TODAY||(k===TODAY&&h<=nowH())))return {id:t[h],tpl:true};return null}
@@ -214,14 +214,16 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},
   if(d.plike){var i=D.like.indexOf(N);if(i>=0)D.like.splice(i,1);else D.like.push(N);save();render();draw();return}
   if(d.pst){bg.remove();stateSheet(N);return}})}
 function hourSheet(h,now){var D=day(cur),c=cellIcon(D,h),ic=c&&icon(c.id),auto=D.auto.filter(function(a){return a.h===h}),liked=D.like.indexOf(h)>=0;
- var o='<h3>'+hh(h)+' – '+hh(h+1)+'</h3><p class="mute">'+(c?(c.tpl?(c.plan?'По плану здесь «':'По обычному распорядку здесь «')+ic.t+'». Было так?':'Отмечено: '+esc(D.own[h]||ic.t)):'Пока пусто. Что было в этот час?')+(auto.length?'<br>Само отметилось: '+auto.map(function(a){return TRACKS.find(function(t){return t.id===a.tr}).t}).join(', '):'')+'</p>';
+ var o='<h3>'+hh(h)+' – '+hh(h+1)+'</h3><p class="mute">'+(c?(c.tpl?(cur===TODAY&&h>nowH()?'Запланировано: «'+ic.t+'»':(c.plan?'По плану здесь «':'По обычному распорядку здесь «')+ic.t+'». Было так?'):'Отмечено: '+esc(D.own[h]||ic.t)):'Пока пусто. Что было в этот час?')+(auto.length?'<br>Само отметилось: '+auto.map(function(a){return TRACKS.find(function(t){return t.id===a.tr}).t}).join(', '):'')+'</p>';
  if(now)o='<h3 class="nowh">Что я сейчас делаю?</h3><p class="mute" style="text-align:center">'+hh(h)+' – '+hh(h+1)+'</p>';
- else if(c&&c.tpl)o+='<button class="capsule" data-yes="1">Да, было так</button>';
+ else if(c&&c.tpl&&!(cur===TODAY&&h>nowH()))o+='<button class="capsule" data-yes="1">Да, было так</button>';
+ if(c&&c.plan){var PP=planOf(cur)[h];o+=PP&&PP.rep!=null?'<div class="row2"><button class="ghost danger" data-unp="day">Убрать сегодня</button><button class="ghost danger" data-unp="rep">Снять повтор</button></div>':'<button class="ghost danger" data-unp="day">Убрать с круга</button>'}
  o+='<div class="icons" style="margin-top:12px">'+ICONS.map(function(x){return '<button class="ic '+x.k+'" data-set="'+x.id+'"'+(c&&!c.tpl&&c.id===x.id?' style="box-shadow:0 0 0 2px #f6c768"':'')+'><b>'+ico(x.id,30)+'</b>'+x.t+'</button>'}).join('')+'</div>'+cgrid().replace(/data-pi=/g,'data-set=');
  o+='<button class="capsule" style="margin-top:10px" data-likeh="1">'+ico('heart',18,'#2a1a08',2)+' '+(liked?'Убрать «то, что нравится»':'Это было то, что мне нравится')+'</button>';
  o+='<button class="ghost" data-st="1">Мое состояние в этот час</button>'+(c&&!c.tpl?'<button class="ghost danger" data-clear="1">Очистить час</button>':'');
  var bg=sheet(o);
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.unp){var PP=planOf(cur)[h];if(PP.rep!=null){if(b.dataset.unp==='rep')S.reps.splice(PP.rep,1);else{D.skip=D.skip||{};D.skip[h]=1}}else delete D.plan[h];save();bg.remove();render();toast('Убрано с круга');return}
   if(b.dataset.yes){D.h[h]=c.id}
   else if(b.dataset.set){if(/^c\d$/.test(b.dataset.set)&&!S.custom[+b.dataset.set[1]]){var nm=prompt('Что значит этот цвет?','');if(!nm)return;S.custom[+b.dataset.set[1]]=nm.trim()}if(b.dataset.set==='own'){var w=prompt('Свое слово (необязательно)','');D.own[h]=w||'Свое'}else delete D.own[h];D.h[h]=b.dataset.set}
   else if(b.dataset.likeh){var i=D.like.indexOf(h);if(i>=0)D.like.splice(i,1);else D.like.push(h)}
