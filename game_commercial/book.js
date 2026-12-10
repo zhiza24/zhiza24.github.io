@@ -6,7 +6,7 @@ var V='fx5';
 /* шаг GFLOW (u) -> [глава 0..11, раздел или -1] */
 var MAP={
 'index.html':[0,-1],'form.html':[0,-1],'elder.html':[0,-1],
-'hero.html':[1,-1],'choose.html':[1,-1],
+'hero.html':[1,-1],'choose.html':[2,-1],
 'scene.html?k=road':[2,-1],
 'bridge.html':[3,-1],
 'breath.html?at=p0':[9,-1],'cutscene.html':[9,-1],
@@ -17,11 +17,11 @@ var MAP={
 'res.html':[8,-1],
 'breath.html':[9,-1],
 'fin.html':[11,-1],
-'scene.html?k=pa':[11,-1],'wheel8.html':[11,-1],'scene.html?k=pa_test':[11,-1],'wheel-test.html':[11,-1],
+'scene.html?k=pa':[2,-1],'wheel8.html':[2,-1],'scene.html?k=pa_test':[2,-1],'wheel-test.html':[2,-1],
 'slot.html?id=mirrors':[6,-1],
 'slot.html?id=source':[10,-1],
 'values.html':[6,2],
-'slot.html?id=pa_end':[11,-1],
+'slot.html?id=pa_end':[8,-1],
 'slot.html?id=pb_intro':[5,-1],
 'slot.html?id=evidence':[7,-1],
 'slot.html?id=sort':[3,1],
@@ -33,8 +33,16 @@ var MAP={
 'slot.html?id=leverage':[5,2],
 'slot.html?id=guard':[6,-1],
 'slot.html?id=pc_intro':[10,-1],
-'reactor.html':[10,-1],
-'slot.html?id=retest':[11,-1],'slot.html?id=compare':[11,-1],'slot.html?id=end':[11,-1]};
+'reactor.html':[10,1],
+'slot.html?id=retest':[11,-1],'slot.html?id=compare':[11,-1],'slot.html?id=end':[11,-1],
+'breath.html?at=p0&v=breath1':[4,-1],
+'slot.html?id=bg16':[7,-1],
+'betray.html':[3,5],
+'slot.html?id=im':[7,1],
+'values-main.html':[6,2],
+'benefit-main.html':[3,4],
+'slot.html?id=three_mirrors':[6,-1],
+'wish.html':[10,-1]};
 /* названия глав (как в BOOK), чтобы подпись в панели была без загрузки текста */
 var TT=['Приветствие','Возвращение к себе','Карта исследования','Уровень I. Создание внутреннего узора','Уровень II. Фокус внимания','Уровень III. Новая позиция','Уровень IV. Пересборка внутреннего узора','Инструмент самодиагностики','Новая точка сборки','Практика «Я есмь»','Новая настройка системы','Карта пройденного пути'];
 /* разделы уровней — как SUBS в приложении */
