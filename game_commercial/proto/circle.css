@@ -259,3 +259,20 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .wbox .wl{margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c9a65a}
 .wbox input{width:100%}
 .wnow{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.wnow b{font:700 24px Manrope;color:#f6c768}.wnow small{color:#bfa77c}
+.icons4{display:grid;grid-template-columns:repeat(3,1fr) .92fr;gap:7px}
+.icons4 .ic{font-size:11.5px!important;padding:11px 2px 9px!important;border-radius:15px!important;text-align:center;line-height:1.15}
+.icons4 .ic b{height:30px!important}
+.icons4 .ic svg{width:26px;height:26px}
+.icons4 .cu4{border-color:color-mix(in srgb,var(--cc) 55%,#3a2c1a)}
+.icons4 .cu4 b i{width:22px;height:22px;border-radius:7px;background:var(--cc);box-shadow:0 0 10px color-mix(in srgb,var(--cc) 50%,transparent)}
+.icons4 .cu4 em{font-style:normal;color:#9c8a6b}
+.icons4 .cu4.sel{background:color-mix(in srgb,var(--cc) 28%,#1b150d)!important;border:2px solid var(--cc)!important;color:#fff}
+.icons4 .lk{border-color:#c9a65a}
+.icons4 .tms{font-size:10px}
+.lkbar{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 14px;border:1px solid #c9a65a;border-radius:18px;background:linear-gradient(110deg,#2c1f10,#1b150d);color:#f0d79a;text-align:left;cursor:pointer}
+.lkbar b{display:flex;color:#f6c768}
+.lkbar span{flex:1;display:flex;flex-direction:column;gap:2px}
+.lkbar strong{font:700 16px Manrope;color:#f6dca0}
+.lkbar small{font:500 12.5px Manrope;color:#bfa77c}
+.lkbar i{font-style:normal;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;font:800 18px Manrope}
+.lkbar.on{background:linear-gradient(110deg,#4a3315,#2a1e11);border-color:#f6c768}
