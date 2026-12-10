@@ -458,3 +458,17 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 /* full-screen state sheet: nothing peeks from below */
 .sheet-bg:has(.psheet){align-items:stretch;background:#120c07}
 .sheet.psheet{max-height:none;height:100%;height:100dvh;border-radius:0;border:0}
+/* bright gold "like" button */
+.capsule.q2{background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;border:0;box-shadow:0 8px 26px rgba(246,199,104,.3)}
+/* goals and steps: larger, brighter text */
+#gs .mute{font-size:17.5px;color:#e6d4b0}
+.gtop b{font-size:20px;color:#fff1d2}
+.gtop small{font-size:16px;color:#d2bf9c}
+.gcard .wb small{font-size:16px}
+.gg{font-size:18px;color:#f0e2c4}
+.gnow{font-size:19px;color:#fff1d2}
+.gnow small{font-size:14px;color:#f0c97a}
+.gnow b{font-size:17px}
+.gall summary{font-size:18px;color:#f6dca0}
+.gst{font-size:18px;color:#efe0c2;padding:9px 4px}
+.gst i{flex-basis:28px;height:28px;font-size:15px}
