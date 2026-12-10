@@ -56,7 +56,7 @@ function stBtn(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a
 function eqSheet(){eq.f=1;var D=day(cur),v=D.w||lastW(cur)||65,kg=Math.floor(v+1e-6),g=Math.round((v-kg)*10),KG=[],us=0;for(var x=30;x<=200;x++)KG.push(x);
  function col(arr,fmt,k){return '<div class="whc" data-lb="'+(k==='k'?'КГ':'ГРАММЫ')+'"><div class="whl" data-wl="'+k+'">'+arr.map(function(n){return '<div class="whi">'+fmt(n)+'</div>'}).join('')+'</div></div>'}
  var bg=sheet('<div id="eqs">'+eq()+'</div><div class="wbox"><div class="wttl">Мой вес <small id="wd"></small></div><div class="whw sm"><div class="whf"></div>'+col(KG,function(n){return n},'k')+'<b class="whsep">,</b>'+col([0,1,2,3,4,5,6,7,8,9],function(n){return n?n+'00 г':'0 г'},'g')+'</div></div><div id="wfx">'+wfBox()+'</div>');eq.f=0;bg.classList.add('top');bg.querySelector('.sheet').classList.add('eqsh');
- bg.addEventListener('click',function(e){var b=e.target.closest('[data-wa],[data-fd]');if(!b)return;var d=day(cur);if(b.dataset.wa!=null){var n=+b.dataset.wa;d.wa=(d.wa||0)===n?n-1:n}else{var c=foodC(d);if(b.dataset.fd==='+')d.fx=(d.fx||0)+1;else if((d.fx||0)>0)d.fx--;else{toast('Этот прием пищи отмечен на круге');return}}save();render();bg.querySelector('#wfx').innerHTML=wfBox()});
+ bg.addEventListener('click',function(e){var b=e.target.closest('[data-wa],[data-fd]');if(!b)return;var d=day(cur);if(b.dataset.wa!=null){var n=+b.dataset.wa;d.wa=(d.wa||0)===n?n-1:n}else{var c=foodC(d),f=c+(d.fx||0),n=+b.dataset.fd,t=f===n?n-1:n;if(t<c){toast('Этот прием пищи отмечен на круге');return}d.fx=t-c}save();render();bg.querySelector('#wfx').innerHTML=wfBox()});
  function rf(){eq.f=1;bg.querySelector('#eqs').innerHTML=eq();eq.f=0}
  var lk=bg.querySelector('[data-wl="k"]'),lg=bg.querySelector('[data-wl="g"]'),IH=40;
  function cv(){return Math.round((kg+g/10)*10)/10}function up(){var d=day(cur);bg.querySelector('#wd').textContent=d.w?(wdiff(cur,d.w)||'отмечено'):'покрути, сохранится само';[lk,lg].forEach(function(l,ix){var n=ix?g:kg-30;[].forEach.call(l.children,function(c,ci){c.classList.toggle('on',ci===n)})})}
@@ -66,10 +66,10 @@ function eqSheet(){eq.f=1;var D=day(cur),v=D.w||lastW(cur)||65,kg=Math.floor(v+1
 var GLS='<svg viewBox="0 0 24 30" width="22" height="28"><path d="M3 3h18l-2.2 23.5a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="wq" d="M5.2 12h13.6l-1.4 14.2a1.4 1.4 0 0 1-1.4 1.3H8a1.4 1.4 0 0 1-1.4-1.3z"/></svg>',PLT='<svg viewBox="0 0 30 30" width="26" height="26"><circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="15" r="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/></svg>';
 function foodC(d){return Object.keys(d.h).filter(function(h){return d.h[h]==='food'}).length}
 function wfBox(){var d=day(cur),w=d.wa||0,c=foodC(d),f=c+(d.fx||0),o='<div class="wfb"><div class="wttl">Вода <small>'+w+' '+pl(w,'стакан','стакана','стаканов')+'</small></div><div class="gls">';
- for(var i=1;i<=Math.max(8,w+1)&&i<=12;i++)o+='<button class="gl'+(i<=w?' on':'')+'" data-wa="'+i+'">'+GLS+'</button>';
- o+='</div><div class="wttl" style="margin-top:14px">Еда <small>'+f+' '+pl(f,'раз','раза','раз')+' за день'+(c?' · '+c+' с круга':'')+'</small></div><div class="fdr"><button class="fdb" data-fd="-">−</button><div class="pls">';
- for(var j=0;j<Math.max(f,3);j++)o+='<i class="pt'+(j<f?' on':'')+'">'+PLT+'</i>';
- return o+'</div><button class="fdb" data-fd="+">+</button></div></div>'}
+ for(var i=1;i<=Math.max(8,w+1);i++)o+='<button class="gl'+(i<=w?' on':'')+'" data-wa="'+i+'">'+GLS+'</button>';
+ o+='</div><div class="wttl" style="margin-top:14px">Еда <small>'+f+' '+pl(f,'раз','раза','раз')+' за день'+(c?' · '+c+' с круга':'')+'</small></div><div class="gls">';
+ for(var j=1;j<=Math.max(4,f+1);j++)o+='<button class="gl pt'+(j<=f?' on':'')+'" data-fd="'+j+'">'+PLT+'</button>';
+ return o+'</div></div>'}
 function pl(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function eq(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a,b){return a-b}),h=cur===TODAY?nowH():(hs.length?hs[hs.length-1]:12),s=D.st[h]||(hs.length?D.st[hs[hs.length-1]]:null)||{e:5,m:5,f:5,z:5},has=!!D.st[h];
  var op=!!S.eqo||!!eq.f,o='<div class="eq'+(op?' op':'')+'" data-eqh="'+h+'"><button class="eqh" data-eqt="1"><span>Мое состояние</span><small>'+(has?'отмечено в '+hh(h):op?'подвинь столбики':STATES.map(function(x){return x[0]==='f'?EMO[s.f]:s[x[0]]}).join(' · '))+'</small><i>'+(op?'▴':'▾')+'</i></button>';if(!op)return o+'</div>';o+='<div class="eqr">';
