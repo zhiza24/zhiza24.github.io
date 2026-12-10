@@ -150,3 +150,9 @@ select{min-height:38px;margin-top:2px;padding:0 8px;border:1px solid #5d4a2d;bor
 .qh{font:600 24px/1.25 Georgia,serif!important;color:#ffe7a6!important;margin:10px 0 6px!important}
 .qi{color:#d8c6a5;font-size:14.5px;margin:0 0 14px}
 .qdots{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.qdots i{width:26px;height:4px;border-radius:4px;background:#4a3a25}.qdots i.on{background:#f6c768}
+.quick{grid-template-columns:repeat(5,1fr)!important;gap:6px!important}
+.qb{font-size:10.5px!important;padding:9px 1px 7px!important}
+.qb.more{border-color:#c9a65a;background:linear-gradient(140deg,#3a2a12,#1b140c)}.qb.more b{color:#f6c768}
+.sheet-bg.top{align-items:flex-start}
+.sheet-bg.top .sheet.qsheet{min-height:0;padding:28px 18px 24px;border:1px solid #c9a65a;border-top:0;border-radius:0 0 28px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(246,199,104,.15);animation:down .3s ease-out}
+@keyframes down{from{transform:translateY(-60px);opacity:0}}
