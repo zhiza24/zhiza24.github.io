@@ -478,3 +478,8 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 /* value label above sliders: room for two lines, never over the knob */
 .vs em{height:auto!important;min-height:38px;align-items:flex-end!important;justify-content:center;text-align:center;line-height:1.15;margin-bottom:10px}
 .vs em small{display:block;max-width:130px}
+/* like sheet: bright check and accented input */
+.lok{opacity:1!important;background:linear-gradient(160deg,#ffe08a,#f6c768 45%,#e0952f);box-shadow:0 0 0 1px #ffe7a6,0 6px 22px rgba(246,199,104,.55)}
+.lrow .ltx{border:2px solid #f6c768!important;background:#21170c!important;color:#fff1d2!important;font-size:17px!important;box-shadow:0 0 0 3px rgba(246,199,104,.14),0 0 18px rgba(246,199,104,.28)}
+.lrow .ltx::placeholder{color:#e6cf9a;opacity:1}
+.lrow .ltx:focus{outline:none;box-shadow:0 0 0 3px rgba(246,199,104,.3),0 0 24px rgba(246,199,104,.45)}
