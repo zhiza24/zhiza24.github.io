@@ -170,3 +170,15 @@ select{min-height:38px;margin-top:2px;padding:0 8px;border:1px solid #5d4a2d;bor
 .icons{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
 .ic{font-size:13px!important;padding:14px 4px 12px!important;border-radius:18px!important}
 .ic b{height:34px!important}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hscroll::-webkit-scrollbar{display:none}
+.hch{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:46px;padding:0 16px;border:1px solid #705a39;border-radius:999px;background:#1a140d;color:#e6c98f;font:700 15px Manrope;cursor:pointer}
+.hch.has{border-color:#c9a65a}
+.hch i{display:flex;color:#f6c768}
+.hch.on{background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;border-color:#f6c768}.hch.on i{color:#2a1a08}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #3a2d1c;color:#ead6b0;font-size:14px}
+.prow span{font-weight:800;color:#f6c768;min-width:46px}
+.prow b{flex:1;display:flex;align-items:center;gap:7px;font-weight:700}
+.prow .bell{min-height:34px;padding:0 12px;border:1px solid #705a39;border-radius:999px;background:#1a140d;color:#e6c98f;font:700 12px Manrope}
+.prow .bell.on{border-color:#9FD3A9;color:#9FD3A9}
+.prow .x{width:34px;height:34px;border:0;background:none;color:#a8957a;font-size:16px}
