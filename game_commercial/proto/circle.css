@@ -346,3 +346,14 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .ve .vt b{box-shadow:0 0 10px var(--c)}
 .vs em{color:#f6c768;font:800 16px Manrope;font-style:normal}.ve em small{color:var(--c);font:800 11.5px Manrope;filter:brightness(1.25)}
 .vt.wt{height:120px;background:linear-gradient(0deg,#2a1f10,#3a2a14)}
+
+.vt.ld{display:flex;flex-direction:column;gap:2px;padding:3px;background:#120d08;cursor:pointer}.vt.ld s{flex:1;border-radius:3px;opacity:.85}
+.vemo em small{color:var(--c);font:800 11.5px Manrope;filter:brightness(1.3)}
+.ladder{display:grid;gap:6px;margin-top:10px}.lst{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border:1px solid color-mix(in srgb,var(--c) 50%,#3a2c1a);border-radius:14px;background:color-mix(in srgb,var(--c) 14%,#17110b);color:#f6e3b8;font:700 16px Manrope;cursor:pointer;text-align:left}.lst i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}.lst.on{background:color-mix(in srgb,var(--c) 38%,#17110b);border:2px solid var(--c);color:#fff}
+.whw{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;margin:14px 0 10px}
+.whc{width:110px;height:176px;overflow:hidden;border-radius:16px;background:#120d08;border:1px solid #5d4a2d}
+.whl{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;padding:66px 0;box-sizing:border-box;scrollbar-width:none}.whl::-webkit-scrollbar{display:none}
+.whi{height:44px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font:700 20px Manrope;color:#6f5c40}.whi.on{color:#f6c768;font-size:28px;font-weight:800}
+.whf{position:absolute;left:50%;top:50%;width:250px;height:46px;margin:-23px 0 0 -125px;border-top:1px solid #f6c768;border-bottom:1px solid #f6c768;border-radius:10px;pointer-events:none;box-shadow:0 0 14px rgba(246,199,104,.25)}
+.whsep{font:800 28px Manrope;color:#f6c768}.whu{font:700 16px Manrope;color:#c9a65a}
+.whw{margin-top:30px}.whc{position:relative;overflow:visible}.whc::before{content:attr(data-lb);position:absolute;top:-20px;left:0;right:0;text-align:center;font:800 10.5px Manrope;letter-spacing:.08em;color:#c9a65a}.whl{border-radius:16px}.whf{width:240px;margin-left:-120px}
