@@ -64,6 +64,7 @@ fw.onclick=function(){var n=nxt();if(!n)return;if(!ok()){if(window.gToast){var t
 /* Крестик закрытия на справочных страницах (дневник, герой, информация): вернуться туда, откуда открыли */
 (function(){var pg=document.body&&document.body.dataset.page;if(['diary','hero','info'].indexOf(pg)<0)return;
 function run(){var h=document.querySelector('main h1, h1');if(!h||document.getElementById('gClose'))return;
+if(pg==='hero'){try{if(window.GRoute&&GRoute.status&&GRoute.status('hero.html')!=='done')return}catch(e){}}
 var b=document.createElement('button');b.id='gClose';b.type='button';b.setAttribute('aria-label','Закрыть');b.textContent='✕';
 b.style.cssText='position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1.5px solid #d98a2b;background:linear-gradient(#f6c768,#d98a2b);color:#2a1a08;font:800 20px/1 Manrope,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5';
 h.style.position='relative';h.style.paddingRight='56px';h.appendChild(b);
