@@ -3,7 +3,7 @@ var KEY='proto_circle_v2';
 var ICONS=[
  {id:'self_m',g:'☀',t:'Утро для себя',k:'self'},{id:'work',g:'▣',t:'Работа',k:'need'},{id:'home',g:'⌂',t:'Дела',k:'need'},{id:'food',g:'◒',t:'Еда',k:'need'},
  {id:'road',g:'➜',t:'Дорога',k:'need'},{id:'talk',g:'◎',t:'Общение',k:'want'},{id:'rest',g:'☕',t:'Отдых',k:'want'},{id:'move',g:'✺',t:'Движение',k:'want'},
- {id:'learn',g:'✎',t:'Учеба',k:'want'},{id:'sleep',g:'☾',t:'Сон',k:'need'},{id:'self_e',g:'☽',t:'Вечер для себя',k:'self'},{id:'love',g:'❣',t:'Романтика',k:'want'},{id:'own',g:'＋',t:'Свое',k:'want'}];
+ {id:'learn',g:'✎',t:'Учеба',k:'want'},{id:'sleep',g:'☾',t:'Сон',k:'need'},{id:'self_e',g:'☽',t:'Вечер для себя',k:'self'},{id:'love',g:'❣',t:'Романтика',k:'want'},{id:'family',g:'✿',t:'Семья и дети',k:'want'},{id:'own',g:'＋',t:'Свое',k:'want'}];
 var COL={want:'#6EAE82',need:'#D9AD63',self:'#F3DFA8'};
 var TRACKS=[{id:'habit',t:'Привычки',c:'#E6A26B'},{id:'goal',t:'Шаги к целям',c:'#8FC3D9'},{id:'grat',t:'Благодарность',c:'#E39AA8'},{id:'pract',t:'Практики',c:'#B7A2E0'}];
 var STATES=[['e','Энергия','нет сил','полно сил'],['m','Настроение','плохое','отличное'],['f','Эмоциональный фон','тревожно','спокойно'],['z','Самочувствие','плохо','отлично']];
