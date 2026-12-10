@@ -182,3 +182,10 @@ select{min-height:38px;margin-top:2px;padding:0 8px;border:1px solid #5d4a2d;bor
 .prow .bell{min-height:34px;padding:0 12px;border:1px solid #705a39;border-radius:999px;background:#1a140d;color:#e6c98f;font:700 12px Manrope}
 .prow .bell.on{border-color:#9FD3A9;color:#9FD3A9}
 .prow .x{width:34px;height:34px;border:0;background:none;color:#a8957a;font-size:16px}
+.pk{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
+.pk b{display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:1.5px solid #f6c768;color:#f6c768;box-shadow:0 0 24px rgba(246,199,104,.25)}
+.pk.want b{color:#9FD3A9;border-color:#9FD3A9}
+.tval{text-align:center;margin-top:4px}.tval b{display:block;font-size:34px;color:#f6c768;font-weight:800}.tval small{color:#a8957a;font-size:13px}
+.trng{width:100%;margin:12px 0 2px;height:36px;accent-color:#f6c768}
+.tends{display:flex;justify-content:space-between;color:#8f7d5f;font-size:11.5px}
+.ghost.gold{border-color:#f6c768;color:#f6c768;min-height:52px;font-size:16px}
