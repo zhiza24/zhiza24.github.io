@@ -66,9 +66,9 @@ function eqSheet(){eq.f=1;var D=day(cur),v=D.w||lastW(cur)||65,kg=Math.floor(v+1
 var GLS='<svg viewBox="0 0 24 30" width="22" height="28"><path d="M3 3h18l-2.2 23.5a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="wq" d="M5.2 12h13.6l-1.4 14.2a1.4 1.4 0 0 1-1.4 1.3H8a1.4 1.4 0 0 1-1.4-1.3z"/></svg>',PLT='<svg viewBox="0 0 30 30" width="26" height="26"><circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="15" r="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/></svg>';
 function foodC(d){return Object.keys(d.h).filter(function(h){return d.h[h]==='food'}).length}
 function wfBox(){var d=day(cur),w=d.wa||0,c=foodC(d),f=c+(d.fx||0),o='<div class="wfb"><div class="wttl">Вода <small>'+w+' '+pl(w,'стакан','стакана','стаканов')+'</small></div><div class="gls">';
- for(var i=1;i<=Math.min(24,Math.max(8,w+1));i++)o+='<button class="gl'+(i<=w?' on':'')+'" data-wa="'+i+'">'+GLS+'</button>';
+ for(var i=1;i<=Math.min(24,w+1);i++)o+='<button class="gl'+(i<=w?' on':'')+'" data-wa="'+i+'">'+GLS+'</button>';
  o+='</div><div class="wttl" style="margin-top:14px">Еда <small>'+f+' '+pl(f,'раз','раза','раз')+' за день'+(c?' · '+c+' с круга':'')+'</small></div><div class="gls">';
- for(var j=1;j<=Math.min(24,Math.max(4,f+1));j++)o+='<button class="gl pt'+(j<=f?' on':'')+'" data-fd="'+j+'">'+PLT+'</button>';
+ for(var j=1;j<=Math.min(24,f+1);j++)o+='<button class="gl pt'+(j<=f?' on':'')+'" data-fd="'+j+'">'+PLT+'</button>';
  return o+'</div></div>'}
 function pl(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function eq(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a,b){return a-b}),h=cur===TODAY?nowH():(hs.length?hs[hs.length-1]:12),s=D.st[h]||(hs.length?D.st[hs[hs.length-1]]:null)||{e:5,m:5,f:5,z:5},has=!!D.st[h];
