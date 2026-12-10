@@ -325,3 +325,12 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .card.big{position:relative}.hlp{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:1px solid #705a39;background:#1a140d;color:#f6c768;font:800 15px Manrope;cursor:pointer;z-index:3}
 .hlpi{border:1px solid #4a3b25;border-radius:14px;background:#1b150d;margin-top:8px;padding:0 14px}.hlpi summary{padding:13px 0;font:700 15px Manrope;color:#f0d79a;cursor:pointer;list-style:none}.hlpi summary::after{content:'▾';float:right;color:#f6c768}.hlpi[open] summary::after{content:'▴'}.hlpi p{margin:0 0 13px;color:#d9c7a3;font-size:14px;line-height:1.45}
 .hlp{top:104px;right:14px}
+
+.capsule.q3{margin-top:10px}
+.gcard{margin-top:12px;padding:14px;border:1px solid color-mix(in srgb,var(--wc) 40%,#3a2c1a);border-radius:18px;background:#1b150d}
+.gtop{display:flex;gap:10px;align-items:center;color:var(--wc)}.gtop svg{flex:0 0 24px;filter:drop-shadow(0 0 6px var(--wc))}.gtop b{display:block;color:#f6e3b8;font:700 16px Manrope}.gtop small{color:#a8957a;font-size:12px}
+.gcard .wb{margin:10px 0 6px;padding:0;border:0;background:none}.gcard .wb small{font:800 12px Manrope;color:var(--wc)}
+.gg{margin:4px 0 10px;color:#d9c7a3;font-size:13.5px}
+.gnow{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:1px solid #5d4a2d;border-radius:14px;background:#120d08;color:#f6e3b8;font:700 15px Manrope;text-align:left;cursor:pointer}.gnow span{flex:1}.gnow small{display:block;font:800 10.5px Manrope;letter-spacing:.08em;color:#c9a65a;margin-bottom:3px}.gnow b{padding:8px 12px;border-radius:999px;background:linear-gradient(135deg,#f6c768,#d98a2b);color:#241707;font:700 13px Manrope}.gnow.on b{background:var(--wc)}
+.gall{margin-top:8px}.gall summary{padding:8px 2px;color:#f0d79a;font:700 13.5px Manrope;cursor:pointer}
+.gst{display:flex;gap:10px;align-items:center;width:100%;padding:7px 4px;border:0;border-top:1px solid #2e2416;background:none;color:#d9c7a3;font:600 14px Manrope;text-align:left;cursor:pointer}.gst i{flex:0 0 24px;height:24px;border-radius:50%;border:1px solid #5d4a2d;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}.gst.on i{background:var(--wc);color:#1b150d;border-color:var(--wc)}.gst.cur{color:#fff}
