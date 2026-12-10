@@ -307,3 +307,11 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .wst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.wst button{min-height:56px;border:1px solid #80663d;border-radius:16px;background:#1b150d;color:#f6e3b8;font:800 18px Manrope;cursor:pointer}.wst button:active{background:#3a2c1a}
 .sheet>.sx{position:sticky!important;top:0;float:right;margin:-6px -4px -34px 0;z-index:6}
 .icons4 .cu4.sel,.icons4 .cu4.nm{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+.wbars{display:grid;gap:8px;margin:2px 0 12px}
+.wb{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:1px solid color-mix(in srgb,var(--wc) 40%,#3a2c1a);border-radius:14px;background:rgba(20,15,9,.55);color:var(--wc);cursor:pointer;text-align:left}
+.wb svg{flex:0 0 20px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--wc) 55%,transparent))}
+.wb span{flex:1;min-width:0}.wb b{display:block;font:700 13.5px Manrope;color:#f6e3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+.wb i{display:block;height:8px;border-radius:6px;background:#2a2014;overflow:hidden}.wb em{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--wc) 70%,#000),var(--wc));box-shadow:0 0 10px var(--wc);transition:width .4s}
+.wb small{font:800 12px Manrope;color:var(--wc)}
+.wbars{gap:6px}.wb{padding:6px 12px}.wb b{margin-bottom:4px;font-size:13px}.wb i{height:7px}
