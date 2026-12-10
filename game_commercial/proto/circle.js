@@ -286,10 +286,17 @@ function dayTab(){var D=day(cur),w=weekNo(),hs=Object.keys(day(TODAY).st).map(Nu
  o+='<button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button>'+(cur===TODAY?'<button class="capsule q2" data-qs="1">'+ico('heart',18,'currentColor',2.2)+' ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</button><button class="capsule q2 q3" data-gls="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg> МОИ ЦЕЛИ</button>':'')+'<p class="hint">Обычные дела, то, что наполняет, и шаги к желаниям</p></div>';
  if(cur===TODAY&&false){o+='<div class="rounds"><button class="rb'+(pr?' on':'')+'" data-praise="1"><b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b><span>Похвала себе</span><small>'+(pr?pr+' сегодня':'выбрать')+'</small></button><button class="rb'+(S.open==='steps'?' act':'')+(sd?' on':'')+'" data-open="steps"><b>'+ico('move',30)+'</b><span>Шаги недели</span><small>'+sd+' из '+S.wishes.length+'</small></button></div>';
   if(S.open==='steps')o+='<div class="card"><h2>Неделя '+w+' из 12</h2>'+S.wishes.map(function(x,i){var d=!!x.done[w];return '<button class="tick'+(d?' on':'')+'" data-ws="'+i+'"><i></i><span><em class="who">'+esc(x.id||x.t)+'</em>'+esc(x.steps[w-1]||'')+'</span></button>'}).join('')+'<div class="lbl">Привычки</div>'+S.habits.map(function(h,i){var d=!!h.on[TODAY],st=streak(h);return '<button class="tick'+(d?' on':'')+'" data-hb="'+i+'" data-k="'+TODAY+'"><i></i><span>'+esc(h.t)+(st?'<small>'+st+'</small>':'')+'</span></button>'}).join('')+'</div>'}
- o+='<button class="ghost more" data-more="1">'+(S.more?'Свернуть':'Мой прогресс и графики')+'</button>';
+ if(cur===TODAY)o+=actStrip();o+='<button class="ghost more" data-more="1">'+(S.more?'Свернуть':'Мой прогресс и графики')+'</button>';
  if(S.more){o+=progCard()+'<div class="card">'+strip()+'<details class="lg" open><summary>Что означают цвета</summary>'+legend()+'</details></div>'+graph()+wgraph()+donut()+habits();
   if(!GAME)o+='<div class="card"><h2>Само отметится на круге</h2><p class="mute">В игре это будет происходить без нажатий. Здесь кнопки, чтобы посмотреть, как это выглядит.</p><div class="row2"><button class="ghost" data-auto="grat">Благодарность</button><button class="ghost" data-auto="pract">Практика</button><button class="ghost" data-auto="goal">Шаг к цели</button><button class="ghost" data-auto="habit">Привычка</button></div></div>'}
  return o}
+function actOn(id){var a=S.act&&S.act[id];if(!a)return null;var k=diff(a.from,TODAY);return k>=0&&k<a.days?{day:k+1,days:a.days}:null}
+function actDone(id){return !!(S.actd&&S.actd[TODAY]&&S.actd[TODAY][id])}
+function actMark(id){S.actd=S.actd||{};var t=S.actd[TODAY]=S.actd[TODAY]||{};t[id]=1;save()}
+function actStrip(){var L=[];Object.keys(S.act||{}).forEach(function(id){var a=actOn(id);if(a)L.push({id:id,t:icon(id).t,d:a,done:actDone(id)})});
+ S.habits.forEach(function(h,i){L.push({hb:i,t:h.t,d:{day:Math.min(diff(S.start,TODAY)+1,LEN()),days:LEN()},done:!!h.on[TODAY]})});
+ if(!L.length)return '';var left=L.filter(function(x){return !x.done}).length;
+ return '<div class="acts"><div class="lbl">Сегодня включено'+(left?' · осталось '+left:' · все сделано ✓')+'</div><div class="actr">'+L.map(function(x){var at=x.hb!=null?'data-hb="'+x.hb+'" data-k="'+TODAY+'"':'data-actgo="'+x.id+'"';return '<button class="actc'+(x.done?' ok':'')+'" '+at+'><b>'+(x.done?'✓':ico(x.hb!=null?'move':x.id,22,'currentColor',2))+'</b><span>'+esc(x.t)+'</span><small>'+(x.d.days===1?'на сегодня':'день '+x.d.day+' из '+x.d.days)+'</small></button>'}).join('')+'</div></div>'}
 function progCard(){var dn=Math.max(1,diff(S.start,TODAY)+1),L=LEN(),wk=Math.ceil(L/7),o='<div class="card prog"><h2>Мой прогресс</h2><p class="mute">Собирается сам, пока ты ведешь трекер. Заходи сюда в любой момент.</p>';
  o+='<div class="pgday"><b>'+Math.min(dn,L)+'</b> из '+L+' дней пути<i><em style="width:'+Math.min(100,dn/L*100)+'%"></em></i></div>';
  o+='<div class="lbl">Желания и цели</div>'+S.wishes.map(function(x,i){var n=Object.keys(x.done||{}).length,a=x.ach;return '<div class="pgw'+(a?' on':'')+'"><div><b>'+esc(x.t||x.id)+'</b><small>'+(a?'Исполнено '+a.split('-').reverse().join('.'):'Шагов сделано: '+n+' из '+wk)+'</small></div><button class="capsule q2" data-ach="'+i+'">'+(a?'✓ Достигнуто':'Отметить: достигнуто')+'</button></div>'}).join('');
@@ -389,14 +396,14 @@ function likeSheet(){var D=day(TODAY),N=nowH(),pk=null,own=[];D.qa=D.qa||{};S.qr
   if(!own.length)o+='<button class="hch'+(pk&&has(N)?' on':'')+'" data-tg="'+N+'">Сейчас</button>';
   for(var h=own.length?0:N+1;h<24;h++){var on=pk&&(own.length?rf(h)>=0:has(h));o+='<button class="hch'+(on?' on':'')+'" data-tg="'+h+'">'+hh(h)+(on&&own.length?'<i class="rp">↻</i>':'')+'</button>'}o+='</div>';}
   if(pk){var reps=S.qreps.map(function(r,i){return Object.assign({_i:i},r)}).filter(function(r){return r.id===pk});if(reps.length)o+='<div class="tset">'+reps.map(function(r){return '<span>↻ '+hh(r.h)+' · '+(r.days.length===7?'каждый день':r.days.join()==='1,2,3,4,5'?'по будням':r.days.map(function(d){return DN[d]}).join(' '))+'<button class="x" data-rdel="'+r._i+'">✕</button></span>'}).join('')+'</div>';
-   if(hsOf(pk).filter(function(h){return h>N}).length)o+='<button class="bellall" data-rem="1">Напомнить сигналом в календаре</button>';var qx=QIC.filter(function(x){return x.id===pk})[0];if(qx&&qx.u)o+='<button class="capsule qopen" data-qu="'+qx.u+'">Открыть практику</button>'}
+   if(hsOf(pk).filter(function(h){return h>N}).length)o+='<button class="bellall" data-rem="1">Напомнить сигналом в календаре</button>';var qx=QIC.filter(function(x){return x.id===pk})[0];if(qx&&qx.u)o+='<button class="capsule qopen" data-qu="'+qx.u+'">Открыть практику</button>';var ao=actOn(pk);o+=ao?'<div class="actset"><p>Включено: '+(ao.days===1?'на сегодня':'день '+ao.day+' из '+ao.days)+'. Практика светится на главном экране, пока ты ее не сделаешь.</p><button class="ghost" data-actoff="'+pk+'">Выключить</button></div>':'<div class="actset"><p>Включи, и практика будет светиться на главном экране, пока ты ее не сделаешь.</p><div class="row2"><button class="capsule q2" data-acton="'+pk+'" data-actn="1">На сегодня</button><button class="capsule q2" data-acton="'+pk+'" data-actn="28">На 28 дней</button></div></div>'}
   o+='</div><div class="icons4">'+QIC.map(function(x){var tm=hsOf(x.id);return '<button class="ic qi'+(pk===x.id?' sel':'')+(tm.length?' used':'')+'" data-pi="'+x.id+'"><b>'+ico(x.id,28)+'</b>'+x.t+(tm.length?'<small class="tms">'+tm.map(function(h){return h===N?'сейчас':hh(h)}).join(' · ')+'</small>':'')+'</button>'}).join('')+'<button class="ic qi'+((D.pr||[]).length?' used':'')+'" data-qpr="1"><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b>Похвала себе'+((D.pr||[]).length?'<small class="tms">'+D.pr.length+' сегодня</small>':'')+'</button><button class="ic qi'+(S.habits.some(function(h){return h.on[TODAY]})?' used':'')+'" data-qhb="1"><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 17l2 2 4-4"/></svg></b>Привычки и аскеза</button></div>';
   bg.querySelector('#qs').innerHTML=o}
  draw();
  bg.addEventListener('input',function(e){if(e.target.dataset.lt){D.lt=D.lt||{};var v=e.target.value.trim();if(v)D.lt[N]=v;else delete D.lt[N];save()}});
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.pxx){bg.remove();return}
-  if(d.qu){bg.remove();openOver(d.qu);return}
+  if(d.qu){bg.remove();openOver(d.qu);return}if(d.acton){S.act=S.act||{};S.act[d.acton]={from:TODAY,days:+d.actn};save();toast(+d.actn===1?'Включено на сегодня':'Включено на 28 дней');bg.remove();render();return}if(d.actoff){delete S.act[d.actoff];save();toast('Выключено');bg.remove();render();return}
   if(d.qpr){bg.remove();praiseSheet();return}
   if(d.qhb){bg.remove();habitSheet();return}
   if(d.lok){var li=D.like.indexOf(N);if(li>=0){D.like.splice(li,1);toast('Отметка снята')}else{D.like.push(N);toast('Час для души отмечен')}save();render();draw();return}
@@ -489,7 +496,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))r
  if(ds.now){stateSheet(nowH());return}if(ds.wbi!=null){wishSheet(+ds.wbi);return}if(ds.gls){goalsSheet();return}if(ds.hlp){helpSheet();return}if(ds.eqt){S.eqo=!S.eqo;save();render();return}if(ds.wsh){weightSheet();return}
  if(ds.qw){if(S.qh!==TODAY+':'+nowH()){S.qh=TODAY+':'+nowH();save();render()}qSheet();return}
  if(ds.praise){praiseSheet();return}
- if(ds.more){S.more=!S.more;save();render();return}if(ds.ach!=null){var xw=S.wishes[+ds.ach];if(xw){if(xw.ach)delete xw.ach;else{xw.ach=TODAY;toast('Поздравляю! Желание исполнено')}save();render()}return}
+ if(ds.more){S.more=!S.more;save();render();return}if(ds.actgo){var aq=QIC.filter(function(x){return x.id===ds.actgo})[0];if(aq&&aq.u){window.__actPend=ds.actgo;openOver(aq.u)}else{if(actDone(ds.actgo))delete S.actd[TODAY][ds.actgo];else{actMark(ds.actgo);toast('Сделано на сегодня')}render()}return}if(ds.ach!=null){var xw=S.wishes[+ds.ach];if(xw){if(xw.ach)delete xw.ach;else{xw.ach=TODAY;toast('Поздравляю! Желание исполнено')}save();render()}return}
  if(ds.open){S.open=S.open===ds.open?'':ds.open;save();render();return}
  if(ds.sq){S.sleepQ[TODAY]=+ds.sq;save();render();return}
  if(ds.ws!=null){var w=weekNo(),x=S.wishes[+ds.ws];if(x.done[w])delete x.done[w];else{x.done[w]=1;day(TODAY).auto.push({tr:'goal',h:nowH()});toast('Это голос за того, кем ты становишься. Шаг отмечен на круге')}save();render();return}
@@ -507,7 +514,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))r
   else{S.useTpl=!S.useTpl}save();render();return}
  if(ds.reset){S=demo();seed();S.seeded=1;S.tab='set';save();cur=TODAY;render()}});
 render();setInterval(function(){if(!document.querySelector('.sheet-bg')&&!document.activeElement.matches('input'))render()},60000);
-window.__crender=function(){try{render()}catch(_){}};
+window.__actMark=actMark;window.__ctoast=toast;window.__crender=function(){try{render()}catch(_){}};
 })();
 /* sliders: catch the finger on the whole bar, page does not scroll */
 (function(){
@@ -521,4 +528,4 @@ window.__crender=function(){try{render()}catch(_){}};
 /* tasks open over the tracker, with a close button */
 function openOver(u){var o=document.createElement('div');o.className='ovf';o.innerHTML='<iframe src="'+u+'"></iframe><button class="ovx" aria-label="Закрыть">✕</button>';document.body.appendChild(o);document.body.style.overflow='hidden';
  var f=o.querySelector('iframe');f.addEventListener('load',function(){try{var dd=f.contentDocument,st=dd.createElement('style');st.textContent='.gnav,.gdraw,.gtop,#gg{display:none!important}body{padding-bottom:20px!important}';dd.head.appendChild(st)}catch(_){}});
- o.querySelector('.ovx').onclick=function(){o.remove();document.body.style.overflow='';if(window.__crender)window.__crender()}}
+ o.querySelector('.ovx').onclick=function(){o.remove();document.body.style.overflow='';if(window.__actPend&&window.__actMark){window.__actMark(window.__actPend);window.__actPend=null;if(window.__ctoast)window.__ctoast('Отмечено на сегодня')}if(window.__crender)window.__crender()}}
