@@ -96,7 +96,7 @@ function poseOf(s){var e=s.e||5;return [0,0,0,1,3,4,5,6,7,8,9][e]||3}
 function capOf(s){return ['Нет сил, отдыхаю','Устало','Спокойно','Тихо','Собранно','Бодро','Много сил','Танцую','Полно сил'][[0,0,0,1,2,3,4,5,6,7,8][s.e||5]]}
 function hero(){return HEROES.indexOf(S.hero)>=0?S.hero:'l'}
 var HRT='<path d="M12 21C5 16 2 12.5 2 8.6 2 5.5 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.6 3 22 5.5 22 8.6 22 12.5 19 16 12 21z"/>';
-function manHtml(s,live){var k=hero(),i=poseOf(s),h=HM[k][i],z=s.e||5,f=s.f,o='<div class="hero'+(live?' live':'')+' p'+i+'" style="--go:'+(0.25+z*0.07).toFixed(2)+'"><img src="proto/hero/'+k+i+'.webp?v=67" alt="" draggable="false">';
+function manHtml(s,live){var k=hero(),i=poseOf(s);if(k==='m'&&i===9)i=7;var h=HM[k][i],z=s.e||5,f=s.f,o='<div class="hero'+(live?' live':'')+' p'+i+'" style="--go:'+(0.25+z*0.07).toFixed(2)+'"><img src="proto/hero/'+k+i+'.webp?v=67" alt="" draggable="false">';
  if(f)o+='<svg class="hht" viewBox="0 0 24 24" style="left:'+(h[0]*100)+'%;top:'+(h[1]*100)+'%;width:'+Math.max(h[2]*100*1.15,9)+'%;--ec:'+ECOL[f]+'" fill="'+ECOL[f]+'" stroke="#fff6dc" stroke-width="1.3">'+HRT+'</svg>';
  o+='</div>';if(live)o+='<small>'+capOf(s)+(f?' · <b style="color:'+ECOL[f]+'">'+EMO[f]+'</b>':'')+'</small>';return o}
 function heroPre(){var k=hero();for(var i=0;i<10;i++){var im=new Image();im.src='proto/hero/'+k+i+'.webp?v=67'}}
