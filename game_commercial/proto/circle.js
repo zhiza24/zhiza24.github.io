@@ -72,11 +72,24 @@ var SHR={h:[60,32],n:[60,46],p:[60,90],le:[44,66],lh:[28,58],re:[76,66],rh:[92,5
  {h:[60,28],n:[60,42],p:[60,88],le:[44,34],lh:[36,14],re:[76,52],rh:[90,40],lk:[50,110],lf:[44,138],rk:[70,116],rf:[66,140],c:'Танцую'}];
 function mouth(x,y,m){var k='stroke="#3a2410" stroke-width="1.7" fill="none" stroke-linecap="round"';if(m<=3)return '<path d="M'+(x-4.5)+' '+(y+6.5)+'Q'+x+' '+(y+2)+' '+(x+4.5)+' '+(y+6.5)+'" '+k+'/>';if(m<=6)return '<path d="M'+(x-4)+' '+(y+4.5)+'H'+(x+4)+'" '+k+'/>';if(m<=8)return '<path d="M'+(x-4.5)+' '+(y+3.5)+'Q'+x+' '+(y+8)+' '+(x+4.5)+' '+(y+3.5)+'" '+k+'/>';return '<path d="M'+(x-6)+' '+(y+2.5)+'Q'+x+' '+(y+11)+' '+(x+6)+' '+(y+2.5)+'Z" fill="#3a2410"/>'}
 function stNow(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a,b){return a-b}),h=cur===TODAY?nowH():(hs.length?hs[hs.length-1]:12);return D.st[h]||(hs.length?D.st[hs[hs.length-1]]:null)||{e:5,m:5,f:0,z:5}}
-function manSvg(s){var e=s.e,m=s.m,z=s.z,sc=(e*2+m)/3,i=sc<=3.5?0:sc<=5.5?1:sc<=7.5?2:sc<=9.2?3:4,P=(m<=3&&i>0&&i<3)?SHR:POS[i],gc=s.f?ECOL[s.f]:'#f6c768',L=function(a,b){return 'M'+a+'L'+b};
- var hx=P.h[0],hy=P.h[1],mo=(m-5)*.9;
- var d=L(P.n,P.p)+L(P.n,P.le)+L(P.le,P.lh)+L(P.n,P.re)+L(P.re,P.rh)+L(P.p,P.lk)+L(P.lk,P.lf)+L(P.p,P.rk)+L(P.rk,P.rf);
- return '<svg class="man'+(i===4?' dn':'')+'" viewBox="0 0 120 150" style="--g:'+gc+';--go:'+(0.25+z*0.07).toFixed(2)+'"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#f6c768"/><stop offset="1" stop-color="#d98a2b"/></linearGradient></defs><ellipse cx="60" cy="142" rx="'+(18+z*1.6)+'" ry="4" fill="var(--g)" opacity=".25"/><g class="mb"><path d="'+d+'" stroke="url(#mg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="'+hx+'" cy="'+hy+'" r="11" fill="url(#mg)"/><circle cx="'+(hx-3.6)+'" cy="'+(hy-1.5)+'" r="1.4" fill="#3a2410"/><circle cx="'+(hx+3.6)+'" cy="'+(hy-1.5)+'" r="1.4" fill="#3a2410"/>'+mouth(hx,hy,m)+'</g></svg><small>'+P.c+'</small>'}
+function manSvg(s){var e=s.e||5,m=s.m||5,z=s.z||5,t=(e-1)/9,gc=s.f?ECOL[s.f]:'#f6c768',R=function(v){return Math.round(v*10)/10};
 window._man=function(s){return manSvg(s)};function manUpd(){var m=document.getElementById('man');if(!m)return;var s=Object.assign({},stNow());document.querySelectorAll('#eqs .vt[data-vk]').forEach(function(t){if(+t.dataset.cv)s[t.dataset.vk]=+t.dataset.cv});m.innerHTML=manSvg(s)}
+ var nx=60+(1-t)*7,ny=42+(1-t)*13,px=60+(1-t)*1,py=88+(1-t)*7,hx=nx+(1-t)*5,hy=ny-14+(1-t)*4,w=7+t*11,ky=(py+140)/2,kb=(1-t)*6;
+ var lf=[60-w,140],rf=[60+w,140],lk=[60-w*.6+kb,ky],rk=[60+w*.6+kb,ky];
+ var A,dn=m>=9&&e>=8,cap;
+ if(m<=2)A=[[-5,23],[-7,47],[7,23],[9,47]];
+ else if(m<=4)A=e>=4?[[-17,20],[-33,12],[17,20],[33,12]]:[[-8,22],[-12,45],[8,22],[12,45]];
+ else if(m<=6)A=[[-11,24],[-14,48],[11,24],[14,48]];
+ else if(m===7)A=[[-20,22],[-10,42],[20,22],[10,42]];
+ else if(m===8)A=[[-20,22],[-10,42],[16,-8],[26,-28]];
+ else A=dn?[[-16,-12],[-24,-32],[20,8],[34,-4]]:[[-14,-14],[-22,-34],[14,-14],[22,-34]];
+ if(dn){lk=[48,108];lf=[40,136];rk=[72,116];rf=[68,140]}
+ var jp=e>=10&&m>=10,sq=e<=2&&!dn;if(jp){dn=false;A=[[-14,-14],[-22,-34],[14,-14],[22,-34]];lk=[50,106];lf=[44,124];rk=[70,106];rf=[76,124]}
+ if(sq){nx=58;ny=88;px=56;py=124;hx=66;hy=76;lk=[44,100];lf=[42,140];rk=[70,100];rf=[73,140];A=[[-10,8],[-12,13],[10,6],[10,13]]}
+ cap=sq?'Без сил, отдыхаю':jp?'Прыгаю от счастья':e<=3?(m<=4?'Берегу силы':'Тихо и хорошо'):m<=4?'Что не так?':m<=6?(e>=7?'Собранно':'Спокойно'):m===7?'Уверенно':m===8?'Привет, день!':dn?'Танцую':'Ура!';
+ var P=function(a){return R(a[0])+' '+R(a[1])},n=[nx,ny],le=[nx+A[0][0],ny+A[0][1]],lh=[nx+A[1][0],ny+A[1][1]],re=[nx+A[2][0],ny+A[2][1]],rh=[nx+A[3][0],ny+A[3][1]],pp=[px,py];
+ var L=function(a,b){return 'M'+P(a)+'L'+P(b)},d=L(n,pp)+L(n,le)+L(le,lh)+L(n,re)+L(re,rh)+L(pp,lk)+L(lk,lf)+L(pp,rk)+L(rk,rf);hx=R(hx);hy=R(hy);
+ return '<svg class="man'+(dn?' dn':'')+(jp?' jp':'')+'" viewBox="0 0 120 150" style="--g:'+gc+';--go:'+(0.25+z*0.07).toFixed(2)+'"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#f6c768"/><stop offset="1" stop-color="#d98a2b"/></linearGradient></defs><ellipse cx="60" cy="142" rx="'+(18+z*1.6)+'" ry="4" fill="var(--g)" opacity=".25"/><g class="mb"><path d="'+d+'" stroke="url(#mg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="'+hx+'" cy="'+hy+'" r="11" fill="url(#mg)"/><circle cx="'+(hx-3.6)+'" cy="'+(hy-1.5)+'" r="1.4" fill="#3a2410"/><circle cx="'+(hx+3.6)+'" cy="'+(hy-1.5)+'" r="1.4" fill="#3a2410"/>'+mouth(hx,hy,m)+'</g></svg><small>'+cap+'</small>'}
 function foodC(d){return Object.keys(d.h).filter(function(h){return d.h[h]==='food'}).length}
 function wfBox(){var d=day(cur),w=d.wa||0,c=foodC(d),f=c+(d.fx||0),o='<div class="wfb"><div class="wttl">Вода <small>'+w+' '+pl(w,'стакан','стакана','стаканов')+'</small></div><div class="gls">';
  for(var i=1;i<=Math.min(24,w+1);i++)o+='<button class="gl'+(i<=w?' on':'')+'" data-wa="'+i+'">'+GLS+'</button>';
