@@ -424,3 +424,5 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .hsl button img{height:32px;width:auto;max-width:34px;object-fit:contain;filter:brightness(1.15)}
 .hsl button.on{border:2px solid #ffd27a;background:radial-gradient(circle at 50% 40%,#6b4a1c,#2a1c0c);box-shadow:0 0 12px rgba(246,199,104,.8)}
 .hsl{gap:4px;top:2px}.hsl button,.hsl button.on{width:31px;height:31px;border-radius:10px;padding:1px}.hsl button img{height:27px;max-width:28px}.manw{min-height:176px}
+
+.eqsh .eqr{display:flex;justify-content:center;gap:26px}.eqsh .eqr .vs{width:64px}
