@@ -3,14 +3,14 @@ var KEY='proto_circle_v2';
 var ICONS=[
  {id:'self_m',g:'☀',t:'Утро для себя',k:'self'},{id:'work',g:'▣',t:'Работа',k:'need'},{id:'home',g:'⌂',t:'Дела',k:'need'},{id:'food',g:'◒',t:'Еда',k:'need'},
  {id:'road',g:'➜',t:'Дорога',k:'need'},{id:'talk',g:'◎',t:'Общение',k:'want'},{id:'rest',g:'☕',t:'Отдых',k:'want'},{id:'move',g:'✺',t:'Движение',k:'want'},
- {id:'learn',g:'✎',t:'Учеба',k:'want'},{id:'sleep',g:'☾',t:'Сон',k:'need'},{id:'self_e',g:'☽',t:'Вечер для себя',k:'self'},{id:'own',g:'＋',t:'Свое',k:'want'}];
+ {id:'learn',g:'✎',t:'Учеба',k:'want'},{id:'sleep',g:'☾',t:'Сон',k:'need'},{id:'self_e',g:'☽',t:'Вечер для себя',k:'self'},{id:'love',g:'❣',t:'Романтика',k:'want'},{id:'own',g:'＋',t:'Свое',k:'want'}];
 var COL={want:'#6EAE82',need:'#D9AD63',self:'#F3DFA8'};
 var TRACKS=[{id:'habit',t:'Привычки',c:'#E6A26B'},{id:'goal',t:'Шаги к целям',c:'#8FC3D9'},{id:'grat',t:'Благодарность',c:'#E39AA8'},{id:'pract',t:'Практики',c:'#B7A2E0'}];
 var STATES=[['e','Энергия','нет сил','полно сил'],['m','Настроение','плохое','отличное'],['f','Эмоциональный фон','тревожно','спокойно'],['z','Самочувствие','плохо','отлично']];
 var SCOL={e:'#F6C768',m:'#E39AA8',f:'#8FC3D9',z:'#9FD3A9'};
 function dk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function shift(k,n){var a=k.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]+n,12);return dk(d)}
-function icon(id){return ICONS.find(function(x){return x.id===id})||ICONS[11]}
+function icon(id){return ICONS.find(function(x){return x.id===id})||ICONS[ICONS.length-1]}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var TODAY=dk(),YEST=shift(TODAY,-1);
 function demo(){var tpl={};[0,1,2,3,4,5,6,23].forEach(function(h){tpl[h]='sleep'});tpl[7]='self_m';tpl[8]='road';[9,10,11,12,14,15,16,17].forEach(function(h){tpl[h]='work'});tpl[13]='food';tpl[18]='road';tpl[22]='self_e';
