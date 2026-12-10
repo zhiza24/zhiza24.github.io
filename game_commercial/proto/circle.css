@@ -383,3 +383,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 .stb.mman{top:88px;right:6px;left:auto;width:auto;height:auto;flex-direction:column;gap:0;padding:2px 4px 4px;border:0;background:none;box-shadow:none}.stb.mman span{font:800 11px Manrope;color:#f6c768;margin-top:-2px}
 .stb.mman .man{width:62px;height:76px}
+
+.stw{position:absolute;top:84px;right:10px;z-index:3;display:flex;flex-direction:column;align-items:center}
+.stw .stb{position:static;margin-top:-4px}.stw .mman{position:static;width:62px;height:76px;padding:0;border:0;background:none;cursor:pointer}.stw .mman .man{width:62px;height:76px}
+.stw{flex-direction:row-reverse;align-items:flex-end;gap:2px;top:80px;right:4px}.stw .stb{margin:0 0 4px}.stw .mman,.stw .mman .man{width:56px;height:70px}
