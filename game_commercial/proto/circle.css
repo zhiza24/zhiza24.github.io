@@ -241,3 +241,4 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .ptop .cname{margin-top:8px}
 .bellall{display:block;width:100%;margin-top:8px;min-height:36px;border:0;background:none;color:#e6c98f;font:700 13px Manrope;text-decoration:underline}
 .hch .rp{font-style:normal;font-size:13px}
+.capsule.main{letter-spacing:.04em;font-size:18px}.nowh{letter-spacing:.03em}
