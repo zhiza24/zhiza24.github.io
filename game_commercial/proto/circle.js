@@ -5,7 +5,7 @@ var ICONS=[
  {id:'self_m',t:'Утро для себя',k:'self',sp:'health'},{id:'self_e',t:'Вечер для себя',k:'self',sp:'health'},{id:'work',t:'Работа',k:'need',sp:'work'},{id:'home',t:'Дела',k:'need'},
  {id:'road',t:'Дорога',k:'need'},{id:'money',t:'Финансы',k:'need',sp:'money'},{id:'talk',t:'Друзья',k:'want',sp:'friends'},{id:'love',t:'Романтика',k:'want',sp:'relationships'},
  {id:'family',t:'Семья и дети',k:'want',sp:'family'},{id:'rest',t:'Отдых',k:'want',sp:'rest'},{id:'hobby',t:'Хобби',k:'want',sp:'rest'},{id:'move',t:'Движение',k:'want',sp:'health'},
- {id:'learn',t:'Учеба',k:'want',sp:'growth'},{id:'own',t:'Свое',k:'want'}];
+ {id:'learn',t:'Учеба',k:'want',sp:'growth'}];
 var IP={wake:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 10.5l1.8 1.4M18.5 10.5l-1.8 1.4M9 21h6"/>',
 care:'<path d="M12 3.5s5.5 6 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 9.5 12 3.5 12 3.5z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.4"/>',
 food:'<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8.5c0-1.8 1.6-1.8 1.6-3.8M13.4 8.5c0-1.8 1.6-1.8 1.6-3.8"/>',
@@ -25,9 +25,9 @@ move:'<circle cx="14" cy="4.8" r="2"/><path d="M8.5 21l3-6.2 3 2.4V21M6 12.5l3.2
 learn:'<path d="M3.5 5.5h5.5a3 3 0 0 1 3 3V20a2.2 2.2 0 0 0-2.2-2H3.5zM20.5 5.5H15a3 3 0 0 0-3 3V20a2.2 2.2 0 0 1 2.2-2h6.3z"/>',
 own:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
 heart:'<path d="M12 19.5s-7.5-4.6-7.5-10.1A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7.5 2.4c0 5.5-7.5 10.1-7.5 10.1z"/>'};
-function ico(id,sz,col,sw){return '<svg class="ico" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="'+(col||'currentColor')+'" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round">'+(IP[id]||IP.own)+'</svg>'}
+function ico(id,sz,col,sw){if(/^c\d$/.test(id))return '<svg class="ico" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'"><circle cx="12" cy="12" r="7" fill="'+(col&&col!=='currentColor'?col:CUC[+id[1]])+'" stroke="rgba(0,0,0,.25)"/></svg>';return '<svg class="ico" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="'+(col||'currentColor')+'" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round">'+(IP[id]||IP.own)+'</svg>'}
 var SPH=[['health','Здоровье и энергия'],['money','Финансы'],['work','Карьера и работа'],['relationships','Отношения и любовь'],['family','Семья'],['friends','Друзья и общение'],['growth','Развитие'],['rest','Отдых и хобби']];
-var COL={want:'#6EAE82',need:'#D9AD63',self:'#F3DFA8'};
+var COL={want:'#6EAE82',need:'#D9AD63',self:'#F3DFA8'};var CUC=['#E07A8A','#8FC3D9','#B7A2E0','#F0A35E','#5FC2B0','#E8D06A'];CUC.forEach(function(c,i){COL['cu'+i]=c});
 var TRACKS=[{id:'habit',t:'Привычки',c:'#E6A26B'},{id:'goal',t:'Шаги к целям',c:'#8FC3D9'},{id:'grat',t:'Благодарность',c:'#E39AA8'},{id:'pract',t:'Практики',c:'#B7A2E0'}];
 var STATES=[['e','Энергия','нет сил','полно сил'],['m','Настроение','плохое','отличное'],['f','Эмоциональный фон','тревожно','спокойно'],['z','Самочувствие','плохо','отлично']];
 var SCOL={e:'#F6C768',m:'#E39AA8',f:'#8FC3D9',z:'#9FD3A9'};
@@ -42,7 +42,8 @@ function dk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1)
 function shift(k,n){var a=k.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]+n,12);return dk(d)}
 function diff(a,b){var x=a.split('-').map(Number),y=b.split('-').map(Number);return Math.round((new Date(y[0],y[1]-1,y[2],12)-new Date(x[0],x[1]-1,x[2],12))/864e5)}
 function wkend(k){var a=k.split('-').map(Number),g=new Date(a[0],a[1]-1,a[2]).getDay();return g===0||g===6}
-function icon(id){return ICONS.find(function(x){return x.id===id})||ICONS[ICONS.length-1]}
+function icon(id){if(/^c\d$/.test(id)){var n=+id[1];return {id:id,t:(S.custom&&S.custom[n])||'Свое',k:'cu'+n}}return ICONS.find(function(x){return x.id===id})||{id:'own',t:'Свое',k:'want'}}
+function cgrid(){S.custom=S.custom||['','','','','',''];return '<div class="lbl">Свое · подпиши, что значит цвет</div><div class="cgrid">'+S.custom.map(function(t,i){return '<button class="cu" data-pi="c'+i+'"><i style="background:'+CUC[i]+'"></i>'+(t?esc(t):'<em>подписать</em>')+'</button>'}).join('')+'</div>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var TODAY=dk(),YEST=shift(TODAY,-1);
 function demo(){var tpl={};[0,1,2,3,4,5,6,23].forEach(function(h){tpl[h]='sleep'});tpl[7]='self_m';tpl[8]='road';[9,10,11,12,14,15,16,17].forEach(function(h){tpl[h]='work'});tpl[13]='food';tpl[18]='road';tpl[22]='self_e';
@@ -183,20 +184,21 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23);D.plan
  function lab(h){var d=h-N;return (d===1?'через час':d<5?'через '+d+' часа':'через '+d+' часов')}
  function draw(){var o;
   if(!pk){o='<h3 class="nowh">Что я делаю?</h3><p class="mute" style="text-align:center;margin:2px 0 10px">Выбери значок. Потом — сейчас или позже сегодня</p>';
-   o+='<div class="icons">'+ICONS.map(function(x){return '<button class="ic '+x.k+'" data-pi="'+x.id+'"><b>'+ico(x.id,30)+'</b>'+x.t+'</button>'}).join('')+'</div>';
+   o+='<div class="icons">'+ICONS.map(function(x){return '<button class="ic '+x.k+'" data-pi="'+x.id+'"><b>'+ico(x.id,30)+'</b>'+x.t+'</button>'}).join('')+'</div>'+cgrid();
    var ks=Object.keys(D.plan).map(Number).filter(function(h){return h>N}).sort(function(a,b){return a-b});
    if(ks.length)o+='<div class="lbl">Поставлено на сегодня</div>'+ks.map(function(h){var p=D.plan[h];return '<div class="prow"><span>'+hh(h)+'</span><b>'+ico(p.id,20)+icon(p.id).t+'</b><button class="bell'+(p.rem?' on':'')+'" data-pr="'+h+'">'+(p.rem?'Напомнит':'Напомнить')+'</button><button class="x" data-px="'+h+'">✕</button></div>'}).join('');
    o+='<button class="capsule" style="margin-top:14px" data-plike="1">'+ico('heart',18,'#2a1a08',2)+' '+(D.like.indexOf(N)>=0?'Убрать «то, что нравится»':'Сейчас то, что мне нравится')+'</button><button class="ghost" data-pst="1">Мое состояние сейчас</button>'}
-  else{var ic=icon(pk);o='<div class="pk '+ic.k+'"><b>'+ico(pk,44)+'</b><h3 class="nowh">'+ic.t+'</h3></div>';
+  else{var ic=icon(pk),cu=/^c\d$/.test(pk);o='<div class="pk '+ic.k+'"'+(cu?' style="--c:'+CUC[+pk[1]]+'"':'')+'><b>'+ico(pk,cu?52:44)+'</b>'+(cu?'<input class="cname" data-cn="1" maxlength="22" placeholder="Что значит этот цвет?" value="'+esc(S.custom[+pk[1]])+'">':'<h3 class="nowh">'+ic.t+'</h3>')+'</div>';
    o+='<button class="capsule main" style="margin:16px 0 0;width:100%" data-pnow="1">Сейчас</button>';
    if(N<23){o+='<div class="lbl" style="text-align:center">или позже сегодня</div><div class="tval"><b>'+hh(t)+'</b><small>'+lab(t)+'</small></div><input type="range" class="trng" min="'+(N+1)+'" max="23" value="'+t+'" data-tr="1"><div class="tends"><span>'+hh(N+1)+'</span><span>23:00</span></div><button class="ghost gold" data-pset="1">Поставить на '+hh(t)+'</button>'}
    o+='<button class="ghost" style="border:0" data-pback="1">‹ Другой значок</button>'}
   bg.querySelector('#ps').innerHTML=o}
  draw();
- bg.addEventListener('input',function(e){if(e.target.dataset.tr){t=+e.target.value;bg.querySelector('.tval b').textContent=hh(t);bg.querySelector('.tval small').textContent=lab(t);bg.querySelector('[data-pset]').textContent='Поставить на '+hh(t)}});
+ bg.addEventListener('input',function(e){if(e.target.dataset.cn){S.custom[+pk[1]]=e.target.value.trim();save();return}if(e.target.dataset.tr){t=+e.target.value;bg.querySelector('.tval b').textContent=hh(t);bg.querySelector('.tval small').textContent=lab(t);bg.querySelector('[data-pset]').textContent='Поставить на '+hh(t)}});
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.pi){pk=d.pi;draw();return}
   if(d.pback){pk=null;draw();return}
+  if((d.pnow||d.pset)&&/^c\d$/.test(pk)&&!S.custom[+pk[1]]){var inp=bg.querySelector('.cname');inp.focus();inp.classList.add('need');toast('Сначала подпиши, что значит цвет');return}
   if(d.pnow){D.h[N]=pk;save();bg.remove();render();toast(hh(N)+' · '+icon(pk).t);return}
   if(d.pset){D.plan[t]={id:pk};save();render();toast(hh(t)+' · '+icon(pk).t+' на круге');pk=null;draw();return}
   if(d.px!=null){delete D.plan[+d.px];save();render();draw();return}
@@ -207,13 +209,13 @@ function hourSheet(h,now){var D=day(cur),c=cellIcon(D,h),ic=c&&icon(c.id),auto=D
  var o='<h3>'+hh(h)+' – '+hh(h+1)+'</h3><p class="mute">'+(c?(c.tpl?(c.plan?'По плану здесь «':'По обычному распорядку здесь «')+ic.t+'». Было так?':'Отмечено: '+esc(D.own[h]||ic.t)):'Пока пусто. Что было в этот час?')+(auto.length?'<br>Само отметилось: '+auto.map(function(a){return TRACKS.find(function(t){return t.id===a.tr}).t}).join(', '):'')+'</p>';
  if(now)o='<h3 class="nowh">Что я сейчас делаю?</h3><p class="mute" style="text-align:center">'+hh(h)+' – '+hh(h+1)+'</p>';
  else if(c&&c.tpl)o+='<button class="capsule" data-yes="1">Да, было так</button>';
- o+='<div class="icons" style="margin-top:12px">'+ICONS.map(function(x){return '<button class="ic '+x.k+'" data-set="'+x.id+'"'+(c&&!c.tpl&&c.id===x.id?' style="box-shadow:0 0 0 2px #f6c768"':'')+'><b>'+ico(x.id,30)+'</b>'+x.t+'</button>'}).join('')+'</div>';
+ o+='<div class="icons" style="margin-top:12px">'+ICONS.map(function(x){return '<button class="ic '+x.k+'" data-set="'+x.id+'"'+(c&&!c.tpl&&c.id===x.id?' style="box-shadow:0 0 0 2px #f6c768"':'')+'><b>'+ico(x.id,30)+'</b>'+x.t+'</button>'}).join('')+'</div>'+cgrid().replace(/data-pi=/g,'data-set=');
  o+='<button class="capsule" style="margin-top:10px" data-likeh="1">'+ico('heart',18,'#2a1a08',2)+' '+(liked?'Убрать «то, что нравится»':'Это было то, что мне нравится')+'</button>';
  o+='<button class="ghost" data-st="1">Мое состояние в этот час</button>'+(c&&!c.tpl?'<button class="ghost danger" data-clear="1">Очистить час</button>':'');
  var bg=sheet(o);
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.yes){D.h[h]=c.id}
-  else if(b.dataset.set){if(b.dataset.set==='own'){var w=prompt('Свое слово (необязательно)','');D.own[h]=w||'Свое'}else delete D.own[h];D.h[h]=b.dataset.set}
+  else if(b.dataset.set){if(/^c\d$/.test(b.dataset.set)&&!S.custom[+b.dataset.set[1]]){var nm=prompt('Что значит этот цвет?','');if(!nm)return;S.custom[+b.dataset.set[1]]=nm.trim()}if(b.dataset.set==='own'){var w=prompt('Свое слово (необязательно)','');D.own[h]=w||'Свое'}else delete D.own[h];D.h[h]=b.dataset.set}
   else if(b.dataset.likeh){var i=D.like.indexOf(h);if(i>=0)D.like.splice(i,1);else D.like.push(h)}
   else if(b.dataset.clear){delete D.h[h];delete D.own[h];if(tplOf(cur)[h])D.h[h]=null}
   else if(b.dataset.st){bg.remove();stateSheet(h);return}
