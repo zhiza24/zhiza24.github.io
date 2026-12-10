@@ -63,12 +63,12 @@ b.onclick=function(){if(b.dataset.cardWait==='1')return;if(window.GRoute&&GRoute
 fw.onclick=function(){var n=nxt();if(!n)return;if(!ok()){if(window.gToast){var tt=document.querySelector('.gtoast');if(tt){tt.textContent='Сначала заверши этот шаг';gToast();setTimeout(function(){tt.textContent='Скоро откроется'},1700)}}return}if(window.GRoute&&!(window.GOpening&&GRoute.status(GFLOW[i].u)==='done')&&!GRoute.complete())return;if(window.GRoute&&GRoute.markAdvance)GRoute.markAdvance();location.href=n}})();
 /* Крестик закрытия на справочных страницах (дневник, герой, информация): вернуться туда, откуда открыли */
 (function(){var pg=document.body&&document.body.dataset.page;var heroStep=false;if(pg==='hero'){try{heroStep=!!(window.GRoute&&GRoute.status&&GRoute.status('hero.html')!=='done')}catch(e){}}
-if(['diary','hero','info'].indexOf(pg)<0||heroStep){try{sessionStorage.setItem('gRet',location.href)}catch(e){}return}
-function run(){var h=document.querySelector('main h1, h1');if(!h||document.getElementById('gClose'))return;
+if(['diary','hero','info','map','tasks'].indexOf(pg)<0||heroStep){try{sessionStorage.setItem('gRet',location.href)}catch(e){}return}
+function run(){if(document.getElementById('gClose'))return;var fx=pg==='tasks'||pg==='map';var h=fx?null:document.querySelector('main h1, h1');if(!h&&!fx)return;
 
 var b=document.createElement('button');b.id='gClose';b.type='button';b.setAttribute('aria-label','Закрыть');b.textContent='✕';
 b.style.cssText='position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1.5px solid #d98a2b;background:linear-gradient(#f6c768,#d98a2b);color:#2a1a08;font:800 20px/1 Manrope,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5';
-h.style.position='relative';h.style.paddingRight='56px';h.appendChild(b);
+if(h){h.style.position='relative';h.style.paddingRight='56px';h.appendChild(b)}else{b.style.position='fixed';b.style.top='calc(66px + env(safe-area-inset-top))';b.style.right='12px';b.style.transform='none';b.style.zIndex='59';document.body.appendChild(b)}
 b.onclick=function(){try{var rt=sessionStorage.getItem('gRet');if(rt){location.href=rt;return}}catch(e){}
 var u='tasks.html';try{if(window.GRoute&&GRoute.resume){var x=GRoute.resume();if(typeof x==='string'&&x)u=x;else if(x&&x.u)u=x.u}}catch(e){}location.href=u}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,600)})();
