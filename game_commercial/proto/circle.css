@@ -503,3 +503,10 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 /* goals sheet covers the whole screen too */
 .sheet-bg:has(#gs){align-items:stretch;background:#120c07}
 .sheet:has(#gs){max-height:none;height:100%;height:100dvh;border-radius:0;border:0}
+/* sliders easier to grab */
+.eqsh .vs{touch-action:none}
+.eqsh .vt{width:44px}
+.eqsh .eqr .vs{width:72px}
+.eqsh .eqr{gap:30px;flex-wrap:nowrap}
+@media(max-width:420px){.eqsh .eqr{gap:18px}.eqsh .eqr .vs{width:66px}}
+.sl{margin:22px 0 8px}
