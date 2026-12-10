@@ -418,3 +418,9 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .hsl::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;background:linear-gradient(#6f5734,#3d3020);border-radius:2px}
 .hsl button{position:relative;width:12px;height:12px;border-radius:50%;border:1.5px solid #8a6a35;background:#1b150d;padding:0;cursor:pointer;transition:all .2s}
 .hsl button.on{width:20px;height:20px;background:linear-gradient(#f6c768,#d98a2b);border-color:#ffe2a0;box-shadow:0 0 10px rgba(246,199,104,.7)}
+
+.hsl{left:4px;top:4px;height:auto;width:auto;gap:6px;padding:0;justify-content:flex-start}.hsl::before{display:none}
+.hsl button,.hsl button.on{width:38px;height:38px;border-radius:12px;border:1.5px solid #a07a3c;background:radial-gradient(circle at 50% 40%,#3a2a14,#1b130a);box-shadow:0 0 6px rgba(246,199,104,.25);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px}
+.hsl button img{height:32px;width:auto;max-width:34px;object-fit:contain;filter:brightness(1.15)}
+.hsl button.on{border:2px solid #ffd27a;background:radial-gradient(circle at 50% 40%,#6b4a1c,#2a1c0c);box-shadow:0 0 12px rgba(246,199,104,.8)}
+.hsl{gap:4px;top:2px}.hsl button,.hsl button.on{width:31px;height:31px;border-radius:10px;padding:1px}.hsl button img{height:27px;max-width:28px}.manw{min-height:176px}
