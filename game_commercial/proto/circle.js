@@ -454,3 +454,11 @@ document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))r
  if(ds.reset){S=demo();seed();S.seeded=1;S.tab='set';save();cur=TODAY;render()}});
 render();setInterval(function(){if(!document.querySelector('.sheet-bg')&&!document.activeElement.matches('input'))render()},60000);
 })();
+/* sliders: catch the finger on the whole bar, page does not scroll */
+(function(){
+ function setFrom(r,x){var b=r.getBoundingClientRect(),mn=+r.min||0,mx=+r.max||100,st=+r.step||1,p=Math.min(1,Math.max(0,(x-b.left-13)/(b.width-26))),v=Math.round((mn+p*(mx-mn))/st)*st;if(String(v)!==r.value){r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))}}
+ var cur=null;
+ document.addEventListener('touchstart',function(e){var r=e.target.closest&&e.target.closest('input[type=range]');if(!r)return;cur=r;e.preventDefault();setFrom(r,e.touches[0].clientX)},{passive:false});
+ document.addEventListener('touchmove',function(e){if(!cur)return;e.preventDefault();setFrom(cur,e.touches[0].clientX)},{passive:false});
+ document.addEventListener('touchend',function(){if(cur){cur.dispatchEvent(new Event('change',{bubbles:true}));cur=null}});
+})();
