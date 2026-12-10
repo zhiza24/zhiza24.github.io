@@ -178,32 +178,33 @@ function render(){var o='<h1>Мой день</h1><p class="sub">Прототип
 function toast(t){var n=$('#toast');n.textContent=t;n.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){n.classList.remove('show')},2300)}
 function sheet(html){var bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML='<div class="sheet">'+html+'</div>';bg.addEventListener('click',function(e){if(e.target===bg)bg.remove()});document.body.appendChild(bg);return bg}
 function hh(h){return String(h).padStart(2,'0')+':00'}
-function icsRem(h,id){var a=TODAY.split('-'),d=a.join('')+'T'+String(h).padStart(2,'0')+'0000',e=a.join('')+'T'+String(h+1).padStart(2,'0')+'0000';if(h===23)e=a.join('')+'T235900';var t=icon(id).t,txt='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alchemist//RU\r\nBEGIN:VEVENT\r\nUID:'+Date.now()+'@alch\r\nDTSTAMP:'+d+'\r\nDTSTART:'+d+'\r\nDTEND:'+e+'\r\nSUMMARY:'+t+'\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+t+'\r\nTRIGGER:-PT5M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';var u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download=t+'.ics';document.body.appendChild(l);l.click();l.remove()}
-function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23);D.plan=D.plan||{};
- var bg=sheet('<div id="ps"></div>');
- function lab(h){var d=h-N;return (d===1?'через час':d<5?'через '+d+' часа':'через '+d+' часов')}
- function draw(){var o;
-  if(!pk){o='<h3 class="nowh">Что я делаю?</h3><p class="mute" style="text-align:center;margin:2px 0 10px">Выбери значок. Потом — сейчас или позже сегодня</p>';
-   o+='<div class="icons">'+ICONS.map(function(x){return '<button class="ic '+x.k+'" data-pi="'+x.id+'"><b>'+ico(x.id,30)+'</b>'+x.t+'</button>'}).join('')+'</div>'+cgrid();
-   var ks=Object.keys(D.plan).map(Number).filter(function(h){return h>N}).sort(function(a,b){return a-b});
-   if(ks.length)o+='<div class="lbl">Поставлено на сегодня</div>'+ks.map(function(h){var p=D.plan[h];return '<div class="prow"><span>'+hh(h)+'</span><b>'+ico(p.id,20)+icon(p.id).t+'</b><button class="bell'+(p.rem?' on':'')+'" data-pr="'+h+'">'+(p.rem?'Напомнит':'Напомнить')+'</button><button class="x" data-px="'+h+'">✕</button></div>'}).join('');
-   o+='<button class="capsule" style="margin-top:14px" data-plike="1">'+ico('heart',18,'#2a1a08',2)+' '+(D.like.indexOf(N)>=0?'Убрать «то, что нравится»':'Сейчас то, что мне нравится')+'</button><button class="ghost" data-pst="1">Мое состояние сейчас</button>'}
-  else{var ic=icon(pk),cu=/^c\d$/.test(pk);o='<div class="pk '+ic.k+'"'+(cu?' style="--c:'+CUC[+pk[1]]+'"':'')+'><b>'+ico(pk,cu?52:44)+'</b>'+(cu?'<input class="cname" data-cn="1" maxlength="22" placeholder="Что значит этот цвет?" value="'+esc(S.custom[+pk[1]])+'">':'<h3 class="nowh">'+ic.t+'</h3>')+'</div>';
-   o+='<button class="capsule main" style="margin:16px 0 0;width:100%" data-pnow="1">Сейчас</button>';
-   if(N<23){o+='<div class="lbl" style="text-align:center">или позже сегодня</div><div class="tval"><b>'+hh(t)+'</b><small>'+lab(t)+'</small></div><input type="range" class="trng" min="'+(N+1)+'" max="23" value="'+t+'" data-tr="1"><div class="tends"><span>'+hh(N+1)+'</span><span>23:00</span></div><button class="ghost gold" data-pset="1">Поставить на '+hh(t)+'</button>'}
-   o+='<button class="ghost" style="border:0" data-pback="1">‹ Другой значок</button>'}
+function icsRem(hs,id){if(!Array.isArray(hs))hs=[hs];var a=TODAY.split('-').join(''),t=icon(id).t,txt='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alchemist//RU\r\n';hs.forEach(function(h){var d=a+'T'+String(h).padStart(2,'0')+'0000',e=h===23?a+'T235900':a+'T'+String(h+1).padStart(2,'0')+'0000';txt+='BEGIN:VEVENT\r\nUID:'+Date.now()+'-'+h+'@alch\r\nDTSTAMP:'+d+'\r\nDTSTART:'+d+'\r\nDTEND:'+e+'\r\nSUMMARY:'+t+'\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+t+'\r\nTRIGGER:-PT5M\r\nEND:VALARM\r\nEND:VEVENT\r\n'});txt+='END:VCALENDAR\r\n';var u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download=t+'.ics';document.body.appendChild(l);l.click();l.remove()}
+function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23);D.plan=D.plan||{};S.custom=S.custom||['','','','','',''];
+ var bg=sheet('<div id="ps"></div>');bg.querySelector('.sheet').classList.add('psheet');
+ function lab(h){var d=h-N;return d===1?'через час':d<5?'через '+d+' часа':'через '+d+' часов'}
+ function times(id){var r=[];if(D.h[N]===id)r.push(N);Object.keys(D.plan).map(Number).filter(function(h){return h>N&&D.plan[h].id===id}).sort(function(a,b){return a-b}).forEach(function(h){r.push(h)});return r}
+ function btn(x){var tm=times(x.id),cls='ic '+x.k+(pk===x.id?' sel':'')+(tm.length?' used':'');return '<button class="'+cls+'" data-pi="'+x.id+'"><b>'+ico(x.id,30)+'</b>'+x.t+(tm.length?'<small class="tms">'+tm.map(function(h){return h===N?'сейчас':hh(h)}).join(' · ')+'</small>':'')+'</button>'}
+ function draw(){var o='<h3 class="nowh">Что я делаю?</h3><p class="mute" style="text-align:center;margin:2px 0 10px">Нажми значок, потом отметь часы. Можно несколько</p><div class="icons">'+ICONS.map(btn).join('')+'</div>';
+  o+='<div class="lbl">Свое · подпиши, что значит цвет</div><div class="cgrid">'+S.custom.map(function(tx,i){var id='c'+i,tm=times(id);return '<button class="cu'+(pk===id?' sel':'')+(tm.length?' used':'')+'" data-pi="'+id+'"><i style="background:'+CUC[i]+'"></i><span>'+(tx?esc(tx):'<em>подписать</em>')+(tm.length?'<small class="tms">'+tm.map(function(h){return h===N?'сейчас':hh(h)}).join(' · ')+'</small>':'')+'</span></button>'}).join('')+'</div>';
+  o+='<button class="ghost" style="margin-top:14px" data-plike="1">'+(D.like.indexOf(N)>=0?'Убрать «то, что нравится»':'Сейчас то, что мне нравится')+'</button><button class="ghost" data-pst="1">Мое состояние сейчас</button>';
+  if(pk){var ic=icon(pk),cu=/^c\d$/.test(pk),tm=times(pk);o+='<div class="tpanel"><div class="tph"><b>'+ico(pk,26)+'</b>'+(cu?'<input class="cname" data-cn="1" maxlength="22" placeholder="Что значит этот цвет?" value="'+esc(S.custom[+pk[1]])+'">':'<span>'+ic.t+'</span>')+'<button class="x" data-pclose="1">✕</button></div>';
+   o+='<div class="hgrid"><button class="hc2'+(D.h[N]===pk?' on':'')+'" data-tg="'+N+'">Сейчас</button>';for(var h=N+1;h<24;h++){var pl=D.plan[h],on=pl&&pl.id===pk,busy=pl&&!on;o+='<button class="hc2'+(on?' on':'')+(busy?' busy':'')+'" data-tg="'+h+'">'+hh(h)+(busy?'<i>'+ico(pl.id,12)+'</i>':'')+'</button>'}o+='</div>';
+   var fut=tm.filter(function(h){return h>N});if(fut.length)o+='<button class="ghost bellall" data-rem="1">Напомнить сигналом в календаре · '+fut.map(hh).join(', ')+'</button>';
+   o+='</div>'}
   bg.querySelector('#ps').innerHTML=o}
  draw();
- bg.addEventListener('input',function(e){if(e.target.dataset.cn){S.custom[+pk[1]]=e.target.value.trim();save();return}if(e.target.dataset.tr){t=+e.target.value;bg.querySelector('.tval b').textContent=hh(t);bg.querySelector('.tval small').textContent=lab(t);bg.querySelector('[data-pset]').textContent='Поставить на '+hh(t)}});
+ bg.addEventListener('input',function(e){if(e.target.dataset.cn){S.custom[+pk[1]]=e.target.value.trim();save();return}if(e.target.dataset.tr){t=+e.target.value;bg.querySelector('[data-pset]').textContent='На '+hh(t);bg.querySelector('.tl').textContent=lab(t)}});
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.pi){pk=d.pi;draw();return}
-  if(d.pback){pk=null;draw();return}
+  if(d.pi){pk=pk===d.pi?null:d.pi;draw();if(pk&&/^c\d$/.test(pk)&&!S.custom[+pk[1]])bg.querySelector('.cname').focus();return}
+  if(d.pclose){pk=null;draw();return}
   if((d.pnow||d.pset)&&/^c\d$/.test(pk)&&!S.custom[+pk[1]]){var inp=bg.querySelector('.cname');inp.focus();inp.classList.add('need');toast('Сначала подпиши, что значит цвет');return}
-  if(d.pnow){D.h[N]=pk;save();bg.remove();render();toast(hh(N)+' · '+icon(pk).t);return}
-  if(d.pset){D.plan[t]={id:pk};save();render();toast(hh(t)+' · '+icon(pk).t+' на круге');pk=null;draw();return}
-  if(d.px!=null){delete D.plan[+d.px];save();render();draw();return}
+  if(d.tg!=null){var h=+d.tg;if(/^c\d$/.test(pk)&&!S.custom[+pk[1]]){var inp=bg.querySelector('.cname');inp.focus();inp.classList.add('need');toast('Сначала подпиши, что значит цвет');return}if(h===N){if(D.h[N]===pk)delete D.h[N];else D.h[N]=pk}else{if(D.plan[h]&&D.plan[h].id===pk)delete D.plan[h];else D.plan[h]={id:pk}}save();render();var sc=bg.querySelector('.tpanel .hgrid').scrollTop;draw();bg.querySelector('.tpanel .hgrid').scrollTop=sc;return}
+  if(d.rem){var hs=times(pk).filter(function(h){return h>N});icsRem(hs,pk);hs.forEach(function(h){D.plan[h].rem=1});save();toast('Открываю календарь телефона');return}
+  if(d.pnow){D.h[N]=pk;save();render();toast('Сейчас · '+icon(pk).t);draw();return}
+  if(d.pset){D.plan[t]={id:pk};save();render();toast(hh(t)+' · '+icon(pk).t+' на круге');draw();return}
+  if(d.px!=null){var h=+d.px;if(h===N)delete D.h[N];else delete D.plan[h];save();render();draw();return}
   if(d.pr!=null){var p=D.plan[+d.pr];if(!p.rem){icsRem(+d.pr,p.id);p.rem=1}else p.rem=0;save();draw();return}
-  if(d.plike){var i=D.like.indexOf(N);if(i>=0)D.like.splice(i,1);else D.like.push(N);save();bg.remove();render();return}
+  if(d.plike){var i=D.like.indexOf(N);if(i>=0)D.like.splice(i,1);else D.like.push(N);save();render();draw();return}
   if(d.pst){bg.remove();stateSheet(N);return}})}
 function hourSheet(h,now){var D=day(cur),c=cellIcon(D,h),ic=c&&icon(c.id),auto=D.auto.filter(function(a){return a.h===h}),liked=D.like.indexOf(h)>=0;
  var o='<h3>'+hh(h)+' – '+hh(h+1)+'</h3><p class="mute">'+(c?(c.tpl?(c.plan?'По плану здесь «':'По обычному распорядку здесь «')+ic.t+'». Было так?':'Отмечено: '+esc(D.own[h]||ic.t)):'Пока пусто. Что было в этот час?')+(auto.length?'<br>Само отметилось: '+auto.map(function(a){return TRACKS.find(function(t){return t.id===a.tr}).t}).join(', '):'')+'</p>';
