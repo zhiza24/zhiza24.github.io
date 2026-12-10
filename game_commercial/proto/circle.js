@@ -231,7 +231,7 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},
   if(d.pr!=null){var p=D.plan[+d.pr];if(!p.rem){icsRem(+d.pr,p.id);p.rem=1}else p.rem=0;save();draw();return}
   if(d.plike){var i=D.like.indexOf(N);if(i>=0)D.like.splice(i,1);else D.like.push(N);save();render();draw();return}
   if(d.pst){bg.remove();stateSheet(N);return}})}
-function qSheet(){var D=day(TODAY),N=nowH(),pk=null,own=[];D.qa=D.qa||{};S.qreps=S.qreps||[];
+function likeSheet(){var D=day(TODAY),N=nowH(),pk=null,own=[];D.qa=D.qa||{};S.qreps=S.qreps||[];
  var bg=sheet('<div id="qs"></div>');bg.querySelector('.sheet').classList.add('psheet');
  var DN=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
  function hsOf(id){var m=qOf(TODAY),r=[];Object.keys(m).map(Number).sort(function(a,b){return a-b}).forEach(function(h){if((h>=N)&&m[h].some(function(x){return x.id===id}))r.push(h)});return r}
@@ -303,7 +303,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t.closest('.she
 document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))return;var t=e.target.closest('button,[data-h],[data-center],[data-qw]');if(!t)return;var D=day(cur),ds=t.dataset;
  if(ds.tab){S.tab=ds.tab;save();render();scrollTo(0,0);return}
  if(ds.go){cur=ds.go;render();return}
- if(ds.qs){qSheet();return}
+ if(ds.qs){likeSheet();return}
  if(ds.center){if(cur===TODAY)planSheet();else hourSheet(12);return}
  if(ds.h!=null){hourSheet(+ds.h);return}
  if(ds.nav){var n=shift(cur,+ds.nav);if(n<=TODAY){cur=n;render()}return}
