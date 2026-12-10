@@ -11,7 +11,7 @@
 <style>
 :root{--g:#c9a46a;--g2:#f0d9a8;--line:#7a5a3a;--ink:#f4ecdf;--d:"Cormorant Garamond",serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#100e0c;color:var(--ink);font-family:Manrope,sans-serif}
-.scr{position:fixed;left:0;right:0;top:0;bottom:calc(78px + env(safe-area-inset-bottom));padding:calc(10px + env(safe-area-inset-top)) 10px 10px;display:flex}
+.scr{position:fixed;left:0;right:0;top:0;bottom:calc(78px + env(safe-area-inset-bottom));padding:calc(64px + env(safe-area-inset-top)) 10px 10px;display:flex}
 .board{flex:1;display:flex;flex-direction:column;border-radius:22px;padding:12px 14px 12px;background:radial-gradient(ellipse at 50% 40%,#2c2119,#15100c 75%);border:2px solid #8a6438;box-shadow:inset 0 0 0 5px #1a130d,inset 0 0 0 6px #6b4c2c,0 0 0 1px #3a2a1a,inset 0 0 40px rgba(0,0,0,.7);min-height:0}
 h1{margin:0;text-align:center;font:700 clamp(22px,3.6vh,30px)/1 var(--d);letter-spacing:.06em;color:var(--g2);text-shadow:0 0 12px rgba(230,180,100,.35)}
 .orn{height:10px;margin:4px auto 0;width:70%;background:linear-gradient(90deg,transparent,#8a6438,transparent) center/100% 1px no-repeat;position:relative}
@@ -75,14 +75,14 @@ h1{margin:0;text-align:center;font:700 clamp(22px,3.6vh,30px)/1 var(--d);letter-
 
 /* Keyboard mode: board becomes a scrollable panel sized to the visual viewport. */
 body.kb .gnav,body.kb .gtop,body.kb .gpt,body.kb .garr{display:none!important}
-body.kb .scr{bottom:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:8px}
+body.kb .scr{bottom:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:calc(64px + env(safe-area-inset-top))}
 body.kb .board{flex:none;min-height:0;justify-content:flex-start!important;gap:clamp(8px,1.6vh,14px);padding-bottom:16px}
 body.kb .go{margin-bottom:0}
 body.kb .scr:after{content:"";display:block;flex:none;height:var(--kbpad,24px)}
 body.kb .scr{flex-direction:column}
 </style></head><body data-page="form">
 <div class="scr"><div class="board">
-<h1 style="margin-top:clamp(10px,2.4vh,26px)">ИНИЦИАЦИЯ АЛХИМИКА</h1><div class="orn"></div>
+<h1 style="margin-top:clamp(6px,1.4vh,16px)">ИНИЦИАЦИЯ АЛХИМИКА</h1><div class="orn"></div>
 <div class="grp"><label class="lab" for="nm">Введи свое имя<small>или как к тебе обращаться</small></label>
 <div class="bar"><input id="nm" autocomplete="name" placeholder="Имя"></div></div>
 <div class="grp"><label class="lab" for="bd">Дата рождения</label>
