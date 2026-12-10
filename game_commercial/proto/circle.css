@@ -232,3 +232,12 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .psheet{padding-bottom:62vh!important}
 .rchips.wd .rc.on{background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;border-color:#f6c768}
 .hgrid .hc2:first-child{grid-column:auto}.hgrid .hc2.nw{grid-column:span 2}
+.psheet{padding-bottom:26px!important;padding-top:0!important}
+.ptop{position:sticky;top:0;z-index:5;margin:0 -16px 12px;padding:16px 16px 12px;background:linear-gradient(180deg,#2a1e11 85%,rgba(42,30,17,.0));}
+.ptop .rchips.wd .rc{min-height:42px;font-size:14px}
+.rc.td{border-color:#c9a65a}
+.ptop .hscroll{margin-top:8px}
+.hscroll.dim .hch{opacity:.55}
+.ptop .cname{margin-top:8px}
+.bellall{display:block;width:100%;margin-top:8px;min-height:36px;border:0;background:none;color:#e6c98f;font:700 13px Manrope;text-decoration:underline}
+.hch .rp{font-style:normal;font-size:13px}
