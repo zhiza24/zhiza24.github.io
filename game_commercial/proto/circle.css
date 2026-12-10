@@ -142,3 +142,11 @@ select{min-height:38px;margin-top:2px;padding:0 8px;border:1px solid #5d4a2d;bor
 .pchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .pc{min-height:42px;padding:0 14px;border:1px solid #705a39;border-radius:999px;background:#1a140d;color:#f0dcb4;font:700 13.5px Manrope;cursor:pointer}
 .pc.on{background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;border-color:#f6c768}
+.qbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 16px;border:1px solid #f6c768;border-radius:999px;background:radial-gradient(ellipse at 20% 50%,#4a3614,#1b140c 70%);box-shadow:0 0 22px rgba(246,199,104,.25);color:#ffe7a6;text-align:left;cursor:pointer}
+.qbtn span{font-size:26px;color:#fff3c9;text-shadow:0 0 12px #f6c768}
+.qbtn b{display:block;font:600 17px Georgia,serif}.qbtn small{display:block;color:#c9b48f;font:700 11.5px Manrope}
+.sheet.qsheet{min-height:72vh;background:radial-gradient(ellipse at 50% 0,#4a3614 0%,#17110b 60%);text-align:center;display:flex;flex-direction:column;justify-content:center}
+.qstar{font-size:54px;color:#fff3c9;text-shadow:0 0 30px #f6c768,0 0 60px #d98a2b;margin:6px 0}
+.qh{font:600 24px/1.25 Georgia,serif!important;color:#ffe7a6!important;margin:10px 0 6px!important}
+.qi{color:#d8c6a5;font-size:14.5px;margin:0 0 14px}
+.qdots{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.qdots i{width:26px;height:4px;border-radius:4px;background:#4a3a25}.qdots i.on{background:#f6c768}
