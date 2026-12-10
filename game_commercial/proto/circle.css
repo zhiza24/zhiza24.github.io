@@ -539,3 +539,8 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .gpbt span{font:700 11.5px Manrope;padding:3px 9px;border-radius:10px;background:#f6c768;color:#2a1a08;white-space:nowrap}
 .gpb p{margin:6px 0 0;font-size:15.5px;line-height:1.45;color:#fbecc9}
 .gpb p b{color:#f6c768}
+.prog .pgday{font:700 15px Manrope;color:#f0dcb0;margin:8px 0 6px}.prog .pgday b{font-size:26px;color:#f6c768;margin-right:4px}
+.prog .pgday i{display:block;height:12px;border-radius:8px;background:#3a2a17;overflow:hidden;margin-top:8px}.prog .pgday em{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#d98a2b,#f6c768)}
+.pgw{display:flex;flex-direction:column;gap:8px;padding:12px;margin:8px 0;border:1px solid #5d4a2d;border-radius:14px;background:#1b150d}
+.pgw b{display:block;font:700 16.5px Manrope;color:#fbecc9}.pgw small{color:#c7b18b;font-size:14px}.pgw.on{border-color:#f6c768;background:rgba(246,199,104,.1)}
+.pgs{text-align:center;padding:10px 6px;border:1px solid #5d4a2d;border-radius:12px;background:#1b150d}.pgs b{display:block;color:#f6c768;font:700 18px Manrope}.pgs small{color:#bda985;font-size:12.5px}
