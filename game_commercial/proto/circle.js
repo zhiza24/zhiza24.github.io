@@ -24,9 +24,15 @@ hobby:'<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx
 move:'<circle cx="14" cy="4.8" r="2"/><path d="M8.5 21l3-6.2 3 2.4V21M6 12.5l3.2-3.3h4.3l3 3.3M11.4 9.3l-1 5.5"/>',
 learn:'<path d="M3.5 5.5h5.5a3 3 0 0 1 3 3V20a2.2 2.2 0 0 0-2.2-2H3.5zM20.5 5.5H15a3 3 0 0 0-3 3V20a2.2 2.2 0 0 1 2.2-2h6.3z"/>',
 own:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+grat:'<path d="M6 3.5h10.5a2 2 0 0 1 2 2v15H8a2 2 0 0 1-2-2z"/><path d="M6 18.5a2 2 0 0 1 2-2h10.5M12.5 7.5s-2.6 1.6-2.6 3.3a1.3 1.3 0 0 0 2.6.2 1.3 1.3 0 0 0 2.6-.2c0-1.7-2.6-3.3-2.6-3.3z"/>',
+med:'<circle cx="12" cy="5.5" r="2"/><path d="M12 9v4M7 11.5l5 1.5 5-1.5M5 19.5c2-2.2 4.4-3 7-3s5 .8 7 3M8.5 16.8L7 19.5M15.5 16.8l1.5 2.7"/>',
+vis:'<path d="M2.5 12s3.6-6.5 9.5-6.5S21.5 12 21.5 12s-3.6 6.5-9.5 6.5S2.5 12 2.5 12z"/><path d="M12 9.2l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z"/>',
+aff:'<path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5H4.5z"/><path d="M12 8.2l.8 1.6 1.7.2-1.3 1.2.3 1.7-1.5-.8-1.5.8.3-1.7-1.3-1.2 1.7-.2z"/>',
+breath:'<path d="M3 9h11a3 3 0 1 0-3-3M3 13.5h15a3 3 0 1 1-3 3M3 18h6"/>',
 heart:'<path d="M12 19.5s-7.5-4.6-7.5-10.1A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7.5 2.4c0 5.5-7.5 10.1-7.5 10.1z"/>'};
 function ico(id,sz,col,sw){if(/^c\d$/.test(id))return '<svg class="ico" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'"><circle cx="12" cy="12" r="7" fill="'+(col&&col!=='currentColor'?col:CUC[+id[1]])+'" stroke="rgba(0,0,0,.25)"/></svg>';return '<svg class="ico" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="'+(col||'currentColor')+'" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round">'+(IP[id]||IP.own)+'</svg>'}
 var SPH=[['health','Здоровье и энергия'],['money','Финансы'],['work','Карьера и работа'],['relationships','Отношения и любовь'],['family','Семья'],['friends','Друзья и общение'],['growth','Развитие'],['rest','Отдых и хобби']];
+var QIC=[{id:'like',t:'Мне нравится',k:'self'},{id:'grat',t:'Благодарность',k:'self'},{id:'med',t:'Медитация',k:'self'},{id:'vis',t:'Визуализация желания',k:'self'},{id:'aff',t:'Аффирмации',k:'self'},{id:'breath',t:'Дыхание',k:'self'}];IP.like=IP.heart;
 var COL={want:'#6EAE82',need:'#D9AD63',self:'#F3DFA8'};var CUC=['#E07A8A','#8FC3D9','#B7A2E0','#F0A35E','#5FC2B0','#E8D06A'];CUC.forEach(function(c,i){COL['cu'+i]=c});
 var TRACKS=[{id:'habit',t:'Привычки',c:'#E6A26B'},{id:'goal',t:'Шаги к целям',c:'#8FC3D9'},{id:'grat',t:'Благодарность',c:'#E39AA8'},{id:'pract',t:'Практики',c:'#B7A2E0'}];
 var STATES=[['e','Энергия','нет сил','полно сил'],['m','Настроение','плохое','отличное'],['f','Эмоциональный фон','тревожно','спокойно'],['z','Самочувствие','плохо','отлично']];
@@ -42,7 +48,7 @@ function dk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1)
 function shift(k,n){var a=k.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]+n,12);return dk(d)}
 function diff(a,b){var x=a.split('-').map(Number),y=b.split('-').map(Number);return Math.round((new Date(y[0],y[1]-1,y[2],12)-new Date(x[0],x[1]-1,x[2],12))/864e5)}
 function wkend(k){var a=k.split('-').map(Number),g=new Date(a[0],a[1]-1,a[2]).getDay();return g===0||g===6}
-function icon(id){if(/^c\d$/.test(id)){var n=+id[1];return {id:id,t:(S.custom&&S.custom[n])||'Свое',k:'cu'+n}}return ICONS.find(function(x){return x.id===id})||{id:'own',t:'Свое',k:'want'}}
+function icon(id){if(/^c\d$/.test(id)){var n=+id[1];return {id:id,t:(S.custom&&S.custom[n])||'Свое',k:'cu'+n}}return ICONS.find(function(x){return x.id===id})||QIC.find(function(x){return x.id===id})||{id:'own',t:'Свое',k:'want'}}
 function cgrid(){S.custom=S.custom||['','','','','',''];return '<div class="lbl">Свое · подпиши, что значит цвет</div><div class="cgrid">'+S.custom.map(function(t,i){return '<button class="cu" data-pi="c'+i+'"><i style="background:'+CUC[i]+'"></i>'+(t?esc(t):'<em>подписать</em>')+'</button>'}).join('')+'</div>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var TODAY=dk(),YEST=shift(TODAY,-1);
@@ -68,6 +74,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function day(k){return S.days[k]||(S.days[k]={h:{},own:{},auto:[],like:[],st:{}})}
 var cur=TODAY;var $=function(s){return document.querySelector(s)};
 function wdOf(k){var a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).getDay()}
+function qOf(k,nl){var D=S.days[k]||{},m={};function a(h,id,pl){(m[h]=m[h]||[]);if(!m[h].some(function(x){return x.id===id}))m[h].push({id:id,pl:pl})}if(!nl)(D.like||[]).forEach(function(h){a(h,'like',0)});Object.keys(D.qa||{}).forEach(function(h){D.qa[h].forEach(function(id){a(+h,id,0)})});(S.qreps||[]).forEach(function(r,i){if(k>=r.from&&(!r.until||k<=r.until)&&r.days.indexOf(wdOf(k))>=0)a(r.h,r.id,1)});return m}
 function planOf(k){var D=S.days[k]||{},m={};(S.reps||[]).forEach(function(r,i){if(k>=r.from&&(!r.until||k<=r.until)&&r.days.indexOf(wdOf(k))>=0&&!(D.skip&&D.skip[r.h]))m[r.h]={id:r.id,rep:i}});Object.keys(D.plan||{}).forEach(function(h){m[h]=D.plan[h]});return m}
 function nowH(){return new Date().getHours()}
 function tplOf(k){var t=Object.assign({},wkend(k)?(S.tplW||S.tpl):S.tpl),B=S.base;if(!B)return t;var b=wkend(k)?B.we:B.wd;for(var h=b.sleep;h!==b.wake;h=(h+1)%24)t[h]='sleep';B.care.forEach(function(h){t[h]='care'});B.food.forEach(function(h){t[h]='food'});t[b.wake]='wake';return t}
@@ -85,6 +92,7 @@ function ring(){var D=day(cur),o='<svg class="ring" viewBox="-16 -16 372 372">';
  Object.keys(planOf(cur)).forEach(function(h){h=+h;if(Object.prototype.hasOwnProperty.call(D.h,h))return;o+='<path d="'+arc(146,h,h+1,1.2)+'" fill="none" stroke="#f6c768" stroke-width="2.2" stroke-linecap="round"/><path d="'+arc(118,h,h+1,1.2)+'" fill="none" stroke="#f6c768" stroke-width="1.4" stroke-dasharray="3 3"/>'});
  D.auto.forEach(function(a){var i=TRACKS.findIndex(function(t){return t.id===a.tr});if(i<0)return;o+='<path d="'+arc(106-i*10,a.h,a.h+1,1.2)+'" fill="none" stroke="'+TRACKS[i].c+'" stroke-width="7" stroke-linecap="round"/>'});
  D.like.forEach(function(h){o+='<path d="'+wedge(70,147,h)+'" fill="#F6C768" opacity=".30"/><path d="'+arc(151,h,h+1,.4)+'" fill="none" stroke="#FFD97A" stroke-width="4"/><path d="'+arc(70,h,h+1,.4)+'" fill="none" stroke="#FFD97A" stroke-width="2"/>'});
+ var QM=qOf(cur,1),NH=cur===TODAY?nowH():(cur<TODAY?24:-1);Object.keys(QM).forEach(function(h){h=+h;var L=QM[h],fut=h>NH,q=P(88,h*15+7.5);o+='<g opacity="'+(fut?.6:1)+'"><circle cx="'+q[0]+'" cy="'+q[1]+'" r="10" fill="'+(fut?'#1b150d':'url(#gp)')+'" stroke="#f6c768" stroke-width="1.4"'+(fut?' stroke-dasharray="2.5 2"':'')+'/><g transform="translate('+(q[0]-6.5)+' '+(q[1]-6.5)+')">'+ico(L[0].id,13,fut?'#f6c768':'#2a1a08',2.2)+'</g>'+(L.length>1?'<text x="'+(q[0]+9)+'" y="'+(q[1]-6)+'" font-size="9" font-weight="800" fill="#FFE7A6">'+L.length+'</text>':'')+'</g>'});
  Object.keys(D.st).forEach(function(h){var s=D.st[h],v=(s.e+s.m+s.f+s.z)/4,q=P(159,h*15+7.5);o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(2.5+v/2.2)+'" fill="'+(v>=7?'#9FD3A9':v>=4.5?'#F6C768':'#E39AA8')+'" stroke="#120d08" stroke-width="1.5"/>'});
  (D.q||[]).filter(function(h,i,a){return a.indexOf(h)===i}).forEach(function(h){o+='<path d="'+arc(152,h,h+1,.3)+'" fill="none" stroke="#FFF3C9" stroke-width="6" stroke-linecap="round" opacity=".95" filter="url(#qg)"/>'});
  (D.prh||[]).forEach(function(h){var q=P(166,h*15+7.5);o+='<text x="'+q[0]+'" y="'+(q[1]+5)+'" text-anchor="middle" font-size="13" fill="#FFE7A6">✦</text>'});
@@ -139,8 +147,8 @@ function todayCard(){if(cur!==TODAY)return '';var v=S.sleepQ[TODAY],w=weekNo(),o
  return o+'</div>'}
 function dayTab(){var D=day(cur),w=weekNo(),hs=Object.keys(day(TODAY).st).map(Number).sort(function(a,b){return a-b}),ls=hs.length?day(TODAY).st[hs[hs.length-1]]:null,pr=(day(TODAY).pr||[]).length,sd=S.wishes.filter(function(x){return x.done[w]}).length;
  var o='<div class="card big"><div class="daynav"><button data-nav="-1">‹</button><div>'+dayLabel(cur)+'<small>'+(cur===TODAY?'СЕГОДНЯ':'')+'</small></div><button data-nav="1"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>›</button></div>'+ring();
- o+='<button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button><p class="hint">Звезда в центре — твое квантовое желание. В кнопке можно сразу расставить дела на сегодня по часам</p></div>';
- if(cur===TODAY){var lkn=D.like.length,lkh=D.like.indexOf(nowH())>=0;o+='<button class="lkbar'+(lkh?' on':'')+'" data-like="1"><b>'+ico('heart',26)+'</b><span><strong>То, что мне нравится</strong><small>'+(lkh?'Сейчас ты делаешь то, что любишь. Нажми, чтобы снять':lkn?'Сегодня уже '+lkn+' ч для души. Сейчас тоже?':'Каждый день хоть час для души. Нажми, когда делаешь')+'</small></span><i>'+(lkh?'✓':'+')+'</i></button><div class="rounds"><button class="rb'+(ls?' on':'')+'" data-now="1"><b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></b><span>Мое состояние</span><small>'+(ls?Math.round((ls.e+ls.m+ls.f+ls.z)/4)+' из 10':'отметить')+'</small></button><button class="rb'+(pr?' on':'')+'" data-praise="1"><b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b><span>Похвала себе</span><small>'+(pr?pr+' сегодня':'выбрать')+'</small></button><button class="rb'+(S.open==='steps'?' act':'')+(sd?' on':'')+'" data-open="steps"><b>'+ico('move',30)+'</b><span>Шаги недели</span><small>'+sd+' из '+S.wishes.length+'</small></button></div>';
+ o+='<button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button>'+(cur===TODAY?'<button class="capsule q2" data-qs="1">'+ico('heart',18,'currentColor',2.2)+' ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</button>':'')+'<p class="hint">Первая кнопка — обычные дела дня. Вторая — то, что наполняет: радость, благодарность, практики</p></div>';
+ if(cur===TODAY){o+='<div class="rounds"><button class="rb'+(ls?' on':'')+'" data-now="1"><b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></b><span>Мое состояние</span><small>'+(ls?Math.round((ls.e+ls.m+ls.f+ls.z)/4)+' из 10':'отметить')+'</small></button><button class="rb'+(pr?' on':'')+'" data-praise="1"><b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b><span>Похвала себе</span><small>'+(pr?pr+' сегодня':'выбрать')+'</small></button><button class="rb'+(S.open==='steps'?' act':'')+(sd?' on':'')+'" data-open="steps"><b>'+ico('move',30)+'</b><span>Шаги недели</span><small>'+sd+' из '+S.wishes.length+'</small></button></div>';
   if(S.open==='steps')o+='<div class="card"><h2>Неделя '+w+' из 12</h2>'+S.wishes.map(function(x,i){var d=!!x.done[w];return '<button class="tick'+(d?' on':'')+'" data-ws="'+i+'"><i></i><span><em class="who">'+esc(x.id||x.t)+'</em>'+esc(x.steps[w-1]||'')+'</span></button>'}).join('')+'<div class="lbl">Привычки</div>'+S.habits.map(function(h,i){var d=!!h.on[TODAY],st=streak(h);return '<button class="tick'+(d?' on':'')+'" data-hb="'+i+'" data-k="'+TODAY+'"><i></i><span>'+esc(h.t)+(st?'<small>'+st+'</small>':'')+'</span></button>'}).join('')+'</div>'}
  o+='<button class="ghost more" data-more="1">'+(S.more?'Свернуть':'Подробнее о дне и неделе')+'</button>';
  if(S.more){o+='<div class="card">'+strip()+'<details class="lg" open><summary>Что означают цвета</summary>'+legend()+'</details></div>'+graph()+wgraph()+donut()+habits();
@@ -180,7 +188,7 @@ function render(){var o='<h1>Мой день</h1><p class="sub">Прототип
 function toast(t){var n=$('#toast');n.textContent=t;n.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){n.classList.remove('show')},2300)}
 function sheet(html){var bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML='<div class="sheet">'+html+'</div>';bg.addEventListener('click',function(e){if(e.target===bg)bg.remove()});document.body.appendChild(bg);return bg}
 function hh(h){return String(h).padStart(2,'0')+':00'}
-function icsRem(hs,id){if(!Array.isArray(hs))hs=[hs];var a=TODAY.split('-').join(''),t=icon(id).t,txt='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alchemist//RU\r\n';hs.forEach(function(h){var d=a+'T'+String(h).padStart(2,'0')+'0000',e=h===23?a+'T235900':a+'T'+String(h+1).padStart(2,'0')+'0000';txt+='BEGIN:VEVENT\r\nUID:'+Date.now()+'-'+h+'@alch\r\nDTSTAMP:'+d+'\r\nDTSTART:'+d+'\r\nDTEND:'+e+'\r\nSUMMARY:'+t+'\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+t+'\r\nTRIGGER:-PT5M\r\nEND:VALARM\r\nEND:VEVENT\r\n'});txt+='END:VCALENDAR\r\n';var u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download=t+'.ics';document.body.appendChild(l);l.click();l.remove()}
+function icsRem(hs,id){if(!Array.isArray(hs))hs=[hs];var a=TODAY.split('-').join(''),t=id==='q'?'Время для души':icon(id).t,txt='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alchemist//RU\r\n';hs.forEach(function(h){var d=a+'T'+String(h).padStart(2,'0')+'0000',e=h===23?a+'T235900':a+'T'+String(h+1).padStart(2,'0')+'0000';txt+='BEGIN:VEVENT\r\nUID:'+Date.now()+'-'+h+'@alch\r\nDTSTAMP:'+d+'\r\nDTSTART:'+d+'\r\nDTEND:'+e+'\r\nSUMMARY:'+t+'\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+t+'\r\nTRIGGER:-PT5M\r\nEND:VALARM\r\nEND:VEVENT\r\n'});txt+='END:VCALENDAR\r\n';var u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download=t+'.ics';document.body.appendChild(l);l.click();l.remove()}
 function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},dur=28,own=[];D.plan=D.plan||{};S.custom=S.custom||['','','','','',''];
  var bg=sheet('<div id="ps"></div>');bg.querySelector('.sheet').classList.add('psheet');
  function lab(h){var d=h-N;return d===1?'через час':d<5?'через '+d+' часа':'через '+d+' часов'}
@@ -217,6 +225,35 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},
   if(d.pr!=null){var p=D.plan[+d.pr];if(!p.rem){icsRem(+d.pr,p.id);p.rem=1}else p.rem=0;save();draw();return}
   if(d.plike){var i=D.like.indexOf(N);if(i>=0)D.like.splice(i,1);else D.like.push(N);save();render();draw();return}
   if(d.pst){bg.remove();stateSheet(N);return}})}
+function qSheet(){var D=day(TODAY),N=nowH(),pk=null,own=[];D.qa=D.qa||{};S.qreps=S.qreps||[];
+ var bg=sheet('<div id="qs"></div>');bg.querySelector('.sheet').classList.add('psheet');
+ var DN=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+ function hsOf(id){var m=qOf(TODAY),r=[];Object.keys(m).map(Number).sort(function(a,b){return a-b}).forEach(function(h){if((h>=N)&&m[h].some(function(x){return x.id===id}))r.push(h)});return r}
+ function rf(h){var k=own.slice().sort().join();return S.qreps.findIndex(function(r){return r.id===pk&&r.h===h&&r.days.join()===k})}
+ function has(h){var m=qOf(TODAY)[h];return !!(m&&m.some(function(x){return x.id===pk}))}
+ function draw(){var o='<div class="ptop"><button class="pxx" data-pxx="1" aria-label="Закрыть">✕</button><h3 class="nowh">ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</h3><p class="mute" style="text-align:center;margin:0 0 8px;font-size:13px">'+(pk?'<b style="color:#f6c768">'+icon(pk).t+'</b> · «Сейчас» или часы. Дни — если нужен повтор':'Выбери, что наполняет, потом отметь время')+'</p>';
+  o+='<div class="rchips wd">'+[1,2,3,4,5,6,0].map(function(d){return '<button class="rc'+(own.indexOf(d)>=0?' on':'')+(d===wdOf(TODAY)?' td':'')+'" data-wd="'+d+'">'+DN[d]+'</button>'}).join('')+'</div>';
+  o+='<div class="hscroll'+(pk?'':' dim')+'">';
+  if(!own.length)o+='<button class="hch'+(pk&&has(N)?' on':'')+'" data-tg="'+N+'">Сейчас</button>';
+  for(var h=own.length?0:N+1;h<24;h++){var on=pk&&(own.length?rf(h)>=0:has(h));o+='<button class="hch'+(on?' on':'')+'" data-tg="'+h+'">'+hh(h)+(on&&own.length?'<i class="rp">↻</i>':'')+'</button>'}o+='</div>';
+  if(pk){var reps=S.qreps.map(function(r,i){return Object.assign({_i:i},r)}).filter(function(r){return r.id===pk});if(reps.length)o+='<div class="tset">'+reps.map(function(r){return '<span>↻ '+hh(r.h)+' · '+(r.days.length===7?'каждый день':r.days.join()==='1,2,3,4,5'?'по будням':r.days.map(function(d){return DN[d]}).join(' '))+'<button class="x" data-rdel="'+r._i+'">✕</button></span>'}).join('')+'</div>';
+   if(hsOf(pk).filter(function(h){return h>N}).length)o+='<button class="bellall" data-rem="1">Напомнить сигналом в календаре</button>'}
+  o+='</div><div class="icons4">'+QIC.map(function(x){var tm=hsOf(x.id);return '<button class="ic qi'+(pk===x.id?' sel':'')+(tm.length?' used':'')+'" data-pi="'+x.id+'"><b>'+ico(x.id,28)+'</b>'+x.t+(tm.length?'<small class="tms">'+tm.map(function(h){return h===N?'сейчас':hh(h)}).join(' · ')+'</small>':'')+'</button>'}).join('')+'<button class="ic qi'+((D.pr||[]).length?' used':'')+'" data-qpr="1"><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b>Похвала себе'+((D.pr||[]).length?'<small class="tms">'+D.pr.length+' сегодня</small>':'')+'</button><button class="ic qi" data-qwo="1"><b><span style="font-size:26px;color:#FFF3C9">✦</span></b>Квантовое желание</button></div>';
+  bg.querySelector('#qs').innerHTML=o}
+ draw();
+ bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.pxx){bg.remove();return}
+  if(d.qpr){bg.remove();praiseSheet();return}
+  if(d.qwo){bg.remove();var c=document.querySelector('[data-qw]');if(c)c.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
+  if(d.pi){pk=pk===d.pi?null:d.pi;draw();return}
+  if(d.wd!=null){var w=+d.wd,ii=own.indexOf(w);if(ii>=0)own.splice(ii,1);else own.push(w);draw();if(own.length)bg.querySelector('.hscroll').scrollLeft=Math.max(0,N*62-120);return}
+  if(d.tg!=null){var h=+d.tg;if(!pk){toast('Сначала выбери, что будешь делать');return}
+   if(own.length){var ri=rf(h);if(ri>=0){S.qreps.splice(ri,1);toast('Повтор снят')}else{S.qreps.push({id:pk,h:h,days:own.slice().sort(),from:TODAY,until:shift(TODAY,27)});toast(hh(h)+' · повторяется')}}
+   else if(pk==='like'&&h===N){var li=D.like.indexOf(N);if(li>=0)D.like.splice(li,1);else{D.like.push(N);toast('Час для души отмечен')}}
+   else{var L=D.qa[h]||[],qi=L.indexOf(pk);if(qi>=0){L.splice(qi,1);if(!L.length)delete D.qa[h]}else if(has(h)){var wd=wdOf(TODAY),k=S.qreps.findIndex(function(r){return r.id===pk&&r.h===h&&r.days.indexOf(wd)>=0});if(k>=0){S.qreps.splice(k,1);toast('Повтор снят')}}else{L.push(pk);D.qa[h]=L;toast((h===N?'Сейчас':hh(h))+' · '+icon(pk).t)}}
+   save();render();var sc=bg.querySelector('.hscroll').scrollLeft;draw();bg.querySelector('.hscroll').scrollLeft=sc;return}
+  if(d.rdel!=null){S.qreps.splice(+d.rdel,1);save();render();draw();return}
+  if(d.rem){icsRem(hsOf(pk).filter(function(h){return h>N}),'q');toast('Открываю календарь телефона');return}})}
 function hourSheet(h,now){var D=day(cur),c=cellIcon(D,h),ic=c&&icon(c.id),auto=D.auto.filter(function(a){return a.h===h}),liked=D.like.indexOf(h)>=0;
  var o='<h3>'+hh(h)+' – '+hh(h+1)+'</h3><p class="mute">'+(c?(c.tpl?(cur===TODAY&&h>nowH()?'Запланировано: «'+ic.t+'»':(c.plan?'По плану здесь «':'По обычному распорядку здесь «')+ic.t+'». Было так?'):'Отмечено: '+esc(D.own[h]||ic.t)):'Пока пусто. Что было в этот час?')+(auto.length?'<br>Само отметилось: '+auto.map(function(a){return TRACKS.find(function(t){return t.id===a.tr}).t}).join(', '):'')+'</p>';
  if(now)o='<h3 class="nowh">Что я сейчас делаю?</h3><p class="mute" style="text-align:center">'+hh(h)+' – '+hh(h+1)+'</p>';
@@ -256,6 +293,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t.closest('.she
 document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))return;var t=e.target.closest('button,[data-h],[data-center],[data-qw]');if(!t)return;var D=day(cur),ds=t.dataset;
  if(ds.tab){S.tab=ds.tab;save();render();scrollTo(0,0);return}
  if(ds.go){cur=ds.go;render();return}
+ if(ds.qs){qSheet();return}
  if(ds.center){if(cur===TODAY)planSheet();else hourSheet(12);return}
  if(ds.h!=null){hourSheet(+ds.h);return}
  if(ds.nav){var n=shift(cur,+ds.nav);if(n<=TODAY){cur=n;render()}return}

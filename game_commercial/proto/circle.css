@@ -276,3 +276,5 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .lkbar small{font:500 12.5px Manrope;color:#bfa77c}
 .lkbar i{font-style:normal;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;font:800 18px Manrope}
 .lkbar.on{background:linear-gradient(110deg,#4a3315,#2a1e11);border-color:#f6c768}
+.capsule.q2{margin-top:10px;background:linear-gradient(110deg,#3a2812,#22180d);color:#f6dca0;border:1.5px solid #f6c768;box-shadow:0 0 18px rgba(246,199,104,.18);letter-spacing:.04em;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.icons4 .qi{min-height:96px}
