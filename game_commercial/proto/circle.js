@@ -344,7 +344,7 @@ function likeSheet(){var D=day(TODAY),N=nowH(),pk=null,own=[];D.qa=D.qa||{};S.qr
  bg.addEventListener('input',function(e){if(e.target.dataset.lt){D.lt=D.lt||{};var v=e.target.value.trim();if(v)D.lt[N]=v;else delete D.lt[N];save()}});
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.pxx){bg.remove();return}
-  if(d.qu){location.href=d.qu;return}
+  if(d.qu){bg.remove();openOver(d.qu);return}
   if(d.qpr){bg.remove();praiseSheet();return}
   if(d.qhb){bg.remove();habitSheet();return}
   if(d.lok){var li=D.like.indexOf(N);if(li>=0){D.like.splice(li,1);toast('Отметка снята')}else{D.like.push(N);toast('Час для души отмечен')}save();render();draw();return}
@@ -455,6 +455,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))r
   else{S.useTpl=!S.useTpl}save();render();return}
  if(ds.reset){S=demo();seed();S.seeded=1;S.tab='set';save();cur=TODAY;render()}});
 render();setInterval(function(){if(!document.querySelector('.sheet-bg')&&!document.activeElement.matches('input'))render()},60000);
+window.__crender=function(){try{render()}catch(_){}};
 })();
 /* sliders: catch the finger on the whole bar, page does not scroll */
 (function(){
@@ -464,3 +465,8 @@ render();setInterval(function(){if(!document.querySelector('.sheet-bg')&&!docume
  document.addEventListener('touchmove',function(e){if(!cur)return;e.preventDefault();setFrom(cur,e.touches[0].clientX)},{passive:false});
  document.addEventListener('touchend',function(){if(cur){cur.dispatchEvent(new Event('change',{bubbles:true}));cur=null}});
 })();
+
+/* tasks open over the tracker, with a close button */
+function openOver(u){var o=document.createElement('div');o.className='ovf';o.innerHTML='<iframe src="'+u+'"></iframe><button class="ovx" aria-label="Закрыть">✕</button>';document.body.appendChild(o);document.body.style.overflow='hidden';
+ var f=o.querySelector('iframe');f.addEventListener('load',function(){try{var dd=f.contentDocument,st=dd.createElement('style');st.textContent='.gnav,.gdraw,.gtop,#gg{display:none!important}body{padding-bottom:20px!important}';dd.head.appendChild(st)}catch(_){}});
+ o.querySelector('.ovx').onclick=function(){o.remove();document.body.style.overflow='';if(window.__crender)window.__crender()}}
