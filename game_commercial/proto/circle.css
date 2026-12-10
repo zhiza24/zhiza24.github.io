@@ -472,3 +472,6 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .gall summary{font-size:18px;color:#f6dca0}
 .gst{font-size:18px;color:#efe0c2;padding:9px 4px}
 .gst i{flex-basis:28px;height:28px;font-size:15px}
+/* praise chips fill each row evenly */
+.pchips{gap:8px}
+.pc{flex:1 1 auto;text-align:center;font-size:16px;padding:0 12px}
