@@ -358,7 +358,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .whsep{font:800 28px Manrope;color:#f6c768}.whu{font:700 16px Manrope;color:#c9a65a}
 .whw{margin-top:30px}.whc{position:relative;overflow:visible}.whc::before{content:attr(data-lb);position:absolute;top:-20px;left:0;right:0;text-align:center;font:800 10.5px Manrope;letter-spacing:.08em;color:#c9a65a}.whl{border-radius:16px}.whf{width:240px;margin-left:-120px}
 
-.vt.vte{background:linear-gradient(0deg,#5B3F8C 0 10%,#3E5FA8 10% 20%,#C2463C 20% 30%,#D9733A 30% 40%,#8C8577 40% 50%,#5FA8A0 50% 60%,#8FC98A 60% 70%,#F6C768 70% 80%,#F39A4B 80% 90%,#E87BA6 90%);border-color:#4a3b25}
+.vt.vte{background:linear-gradient(0deg,#5B3F8C 0.00% 8.33%,#6E7FA0 8.33% 16.67%,#3E5FA8 16.67% 25.00%,#C2463C 25.00% 33.33%,#D9733A 33.33% 41.67%,#8C8577 41.67% 50.00%,#5FA8A0 50.00% 58.33%,#8FC98A 58.33% 66.67%,#F6C768 66.67% 75.00%,#F39A4B 75.00% 83.33%,#F2A98A 83.33% 91.67%,#E87BA6 91.67% 100.00%);border-color:#4a3b25}
 .vt.vte::after{content:'';position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(0deg,transparent 0 10px,#120d08 10px 12px);pointer-events:none}
 .vt.vte i{opacity:0}.vt.vte b{z-index:2;background:#fff6dc;box-shadow:0 0 12px var(--c),0 0 3px #000}
 .ve span{color:#bfa77c}
@@ -412,3 +412,9 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .emr span{font-size:11.5px}
 .wfg .whw.sm{position:relative}.wfg .whw.sm .whf{left:0;right:0;width:auto;margin-left:0;border-radius:10px}
 .wfg .whw.sm .whf{display:none}.wfg .whw.sm .whc{border-color:#8a6a35}
+
+.manw{position:relative}.hsw{display:none}
+.hsl{position:absolute;left:6px;top:14px;height:140px;width:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 0}
+.hsl::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;background:linear-gradient(#6f5734,#3d3020);border-radius:2px}
+.hsl button{position:relative;width:12px;height:12px;border-radius:50%;border:1.5px solid #8a6a35;background:#1b150d;padding:0;cursor:pointer;transition:all .2s}
+.hsl button.on{width:20px;height:20px;background:linear-gradient(#f6c768,#d98a2b);border-color:#ffe2a0;box-shadow:0 0 10px rgba(246,199,104,.7)}
