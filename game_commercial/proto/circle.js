@@ -166,7 +166,7 @@ function ring(){var D=day(cur),o='<svg class="ring" viewBox="-16 -16 372 372"><d
  for(h=0;h<24;h+=3){var t=P(176,h*15);o+='<text x="'+t[0]+'" y="'+(t[1]+4)+'" text-anchor="middle" font-size="14" font-weight="800" fill="#d8c39c">'+h+'</text>'}
  if(cur===TODAY){var n=new Date(),deg=(n.getHours()*60+n.getMinutes())/4,a1=P(66,deg),a2=P(150,deg);o+='<line x1="'+a1[0]+'" y1="'+a1[1]+'" x2="'+a2[0]+'" y2="'+a2[1]+'" stroke="#fff1cc" stroke-width="2" stroke-linecap="round"/>'}
  for(h=0;h<24;h++)o+='<path class="hour" data-h="'+h+'" d="'+wedge(68,150,h)+'" fill="transparent"/>';
- var qn=(day(TODAY).q||[]).length;o+='<g class="hour" data-qw="1"><circle cx="170" cy="170" r="62" fill="url(#gq)" stroke="#c9a65a" stroke-width="1.5"/><circle cx="170" cy="170" r="54" fill="none" stroke="#f6c768" stroke-opacity=".35"/><text x="170" y="172" text-anchor="middle" font-size="40" fill="#FFF3C9" filter="url(#qg)">✦</text><text x="170" y="198" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1" fill="#e6c98f">КВАНТОВОЕ</text><text x="170" y="210" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1" fill="#e6c98f">ЖЕЛАНИЕ</text>'+(qn?'<text x="170" y="141" text-anchor="middle" font-size="10" font-weight="800" fill="#f6c768">'+qn+' ✦</text>':'')+'</g>';
+ var qn=(day(TODAY).q||[]).length;o+='<g class="hour'+(cur===TODAY&&S.qh!==TODAY+':'+nowH()?' qpl':'')+'" data-qw="1"><circle cx="170" cy="170" r="62" fill="url(#gq)" stroke="#c9a65a" stroke-width="1.5"/><circle cx="170" cy="170" r="54" fill="none" stroke="#f6c768" stroke-opacity=".35"/><text x="170" y="172" text-anchor="middle" font-size="40" fill="#FFF3C9" filter="url(#qg)">✦</text><text x="170" y="198" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1" fill="#e6c98f">КВАНТОВОЕ</text><text x="170" y="210" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1" fill="#e6c98f">ЖЕЛАНИЕ</text>'+(qn?'<text x="170" y="141" text-anchor="middle" font-size="10" font-weight="800" fill="#f6c768">'+qn+' ✦</text>':'')+'</g>';
  return o+'</svg>'}
 function mini(k){var D=S.days[k]||{h:{},like:[]},o='<svg viewBox="0 0 60 60" width="100%">';for(var h=0;h<24;h++){var c=cellIcon(D,h,k);o+='<path d="'+arc(24,h,h+1,1.5,30)+'" fill="none" stroke="'+(c?COL[icon(c.id).k]:'#33271a')+'" stroke-width="8" opacity="'+(c&&c.tpl?.35:1)+'"/>'}(D.like||[]).forEach(function(h){o+='<path d="'+arc(30,h,h+1,1,30)+'" fill="none" stroke="#FFD97A" stroke-width="3"/>'});return o+'</svg>'}
 function strip(){var o='<div class="strip">';for(var j=-6;j<=0;j++){var k=shift(TODAY,j),a=k.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]);o+='<button class="sd'+(k===cur?' on':'')+'" data-go="'+k+'"><small>'+d.toLocaleDateString('ru-RU',{weekday:'short'})+'</small>'+mini(k)+'<b>'+a[2]+'</b></button>'}return o+'</div>'}
@@ -386,7 +386,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))r
  if(ds.h!=null){hourSheet(+ds.h);return}
  if(ds.nav){var n=shift(cur,+ds.nav);if(n<=TODAY){cur=n;render()}return}
  if(ds.now){stateSheet(nowH());return}if(ds.wbi!=null){wishSheet(+ds.wbi);return}if(ds.gls){goalsSheet();return}if(ds.hlp){helpSheet();return}if(ds.eqt){S.eqo=!S.eqo;save();render();return}if(ds.wsh){weightSheet();return}
- if(ds.qw){qSheet();return}
+ if(ds.qw){if(S.qh!==TODAY+':'+nowH()){S.qh=TODAY+':'+nowH();save();render()}qSheet();return}
  if(ds.praise){praiseSheet();return}
  if(ds.more){S.more=!S.more;save();render();return}
  if(ds.open){S.open=S.open===ds.open?'':ds.open;save();render();return}

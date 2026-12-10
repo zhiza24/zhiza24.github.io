@@ -389,3 +389,6 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .stw{flex-direction:row-reverse;align-items:flex-end;gap:2px;top:80px;right:4px}.stw .stb{margin:0 0 4px}.stw .mman,.stw .mman .man{width:56px;height:70px}
 
 .man.jp .mb{animation:jmp .7s cubic-bezier(.3,0,.4,1) infinite}@keyframes jmp{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
+
+.qpl{animation:qpl 1.6s ease-in-out infinite;transform-origin:170px 170px;transform-box:view-box}
+@keyframes qpl{0%,100%{filter:drop-shadow(0 0 2px rgba(246,199,104,.3));transform:scale(1)}50%{filter:drop-shadow(0 0 18px rgba(255,214,120,.95)) brightness(1.25);transform:scale(1.06)}}
