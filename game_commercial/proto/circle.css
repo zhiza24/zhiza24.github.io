@@ -510,3 +510,4 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .eqsh .eqr{gap:30px;flex-wrap:nowrap}
 @media(max-width:420px){.eqsh .eqr{gap:18px}.eqsh .eqr .vs{width:66px}}
 .sl{margin:22px 0 8px}
+.addw{margin-top:14px;width:100%}
