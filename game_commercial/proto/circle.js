@@ -1,9 +1,11 @@
 (function(){'use strict';
 var KEY='proto_circle_v2';
 var ICONS=[
- {id:'self_m',g:'☀',t:'Утро для себя',k:'self'},{id:'work',g:'▣',t:'Работа',k:'need'},{id:'home',g:'⌂',t:'Дела',k:'need'},{id:'food',g:'◒',t:'Еда',k:'need'},
- {id:'road',g:'➜',t:'Дорога',k:'need'},{id:'talk',g:'◎',t:'Общение',k:'want'},{id:'rest',g:'☕',t:'Отдых',k:'want'},{id:'move',g:'✺',t:'Движение',k:'want'},
- {id:'learn',g:'✎',t:'Учеба',k:'want'},{id:'sleep',g:'☾',t:'Сон',k:'need'},{id:'self_e',g:'☽',t:'Вечер для себя',k:'self'},{id:'love',g:'❣',t:'Романтика',k:'want'},{id:'family',g:'✿',t:'Семья и дети',k:'want'},{id:'own',g:'＋',t:'Свое',k:'want'}];
+ {id:'self_m',g:'☀',t:'Утро для себя',k:'self',sp:'health'},{id:'work',g:'▣',t:'Работа',k:'need',sp:'work'},{id:'home',g:'⌂',t:'Дела',k:'need'},{id:'food',g:'◒',t:'Еда',k:'need',sp:'health'},
+ {id:'road',g:'➜',t:'Дорога',k:'need'},{id:'money',g:'₽',t:'Финансы',k:'need',sp:'money'},{id:'talk',g:'◎',t:'Друзья',k:'want',sp:'friends'},{id:'love',g:'❣',t:'Романтика',k:'want',sp:'relationships'},
+ {id:'family',g:'✿',t:'Семья и дети',k:'want',sp:'family'},{id:'rest',g:'☕',t:'Отдых',k:'want',sp:'rest'},{id:'hobby',g:'♫',t:'Хобби',k:'want',sp:'rest'},{id:'move',g:'✺',t:'Движение',k:'want',sp:'health'},
+ {id:'learn',g:'✎',t:'Учеба',k:'want',sp:'growth'},{id:'sleep',g:'☾',t:'Сон',k:'need',sp:'health'},{id:'self_e',g:'☽',t:'Вечер для себя',k:'self',sp:'health'},{id:'own',g:'＋',t:'Свое',k:'want'}];
+var SPH=[['health','Здоровье и энергия'],['money','Финансы'],['work','Карьера и работа'],['relationships','Отношения и любовь'],['family','Семья'],['friends','Друзья и общение'],['growth','Развитие'],['rest','Отдых и хобби']];
 var COL={want:'#6EAE82',need:'#D9AD63',self:'#F3DFA8'};
 var TRACKS=[{id:'habit',t:'Привычки',c:'#E6A26B'},{id:'goal',t:'Шаги к целям',c:'#8FC3D9'},{id:'grat',t:'Благодарность',c:'#E39AA8'},{id:'pract',t:'Практики',c:'#B7A2E0'}];
 var STATES=[['e','Энергия','нет сил','полно сил'],['m','Настроение','плохое','отличное'],['f','Эмоциональный фон','тревожно','спокойно'],['z','Самочувствие','плохо','отлично']];
@@ -45,6 +47,8 @@ function ring(){var D=day(cur),o='<svg class="ring" viewBox="-14 -14 368 368">';
  return o+'</svg>'}
 function legend(){return '<div class="legend"><span><i style="background:'+COL.want+'"></i>ХОЧУ</span><span><i style="background:'+COL.need+'"></i>НАДО</span><span><i style="background:'+COL.self+'"></i>Для себя</span><span><i style="background:#F6C768;box-shadow:0 0 0 2px #FFD97A"></i>То, что нравится</span>'+TRACKS.map(function(t){return '<span><i style="background:'+t.c+'"></i>'+t.t+'</span>'}).join('')+'</div>'}
 function dayLabel(k){var a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
+function spheres(){var D=day(cur),n={},tot=0;for(var h=0;h<24;h++){var c=cellIcon(D,h);if(c&&!c.tpl){var sp=icon(c.id).sp;if(sp){n[sp]=(n[sp]||0)+1;tot++}}}var mx=Math.max.apply(null,SPH.map(function(x){return n[x[0]]||0}).concat([1]));
+ return '<div class="card"><h2>Время по сферам колеса</h2><p class="mute">Каждая иконка относится к сфере колеса баланса. За 28 дней станет видно, куда уходит время, и это можно будет сравнить с оценками колеса.</p>'+SPH.map(function(x){var v=n[x[0]]||0;return '<div style="margin:7px 0"><div class="sl-top" style="font-size:12.5px">'+x[1]+'<em>'+v+' ч</em></div><div style="height:8px;border-radius:8px;background:#2c2216"><i style="display:block;height:8px;border-radius:8px;width:'+(v/mx*100)+'%;background:linear-gradient(90deg,#d98a2b,#f6c768)"></i></div></div>'}).join('')+'<p class="mute" style="margin-top:8px">Сон, еда и движение идут в здоровье. Дела по дому и дорога не относятся ни к одной сфере.</p></div>'}
 function habits(){var o='<div class="card"><h2>Привычки</h2><p class="mute">Один кубик на день: сделал и закрасил. Отметка сама ляжет на круг в этот час.</p>';
  S.habits.forEach(function(hb,i){var n=0,cubes='';for(var d=0;d<28;d++){var k=shift(S.start,d),on=!!hb.on[k];if(on)n++;cubes+='<button class="cube'+(on?' on':'')+(k===TODAY?' today':'')+(k>TODAY?' fut':'')+'" data-hb="'+i+'" data-k="'+k+'">'+(d+1)+'</button>'}
   o+='<div class="habit"><div class="habit-top"><b>'+esc(hb.t)+'</b><span>'+n+' из 28</span></div><div class="cubes">'+cubes+'</div></div>'});return o+'</div>'}
@@ -57,7 +61,7 @@ function graph(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a
 function render(){var D=day(cur),likeToday=D.like.length>0;
  var o='<h1>Мой день</h1><p class="sub">Прототип круга. Данные примерные, можно смело нажимать</p><div class="card"><div class="daynav"><button data-nav="-1">‹</button><div>'+dayLabel(cur)+'<small>'+(cur===TODAY?'СЕГОДНЯ':cur===YEST?'ВЧЕРА · ПРИМЕР ЗАПОЛНЕННОГО ДНЯ':'')+'</small></div><button data-nav="1"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>›</button></div>'+ring()+legend()+'</div>';
  o+='<div class="card"><h2>Что я делаю сейчас</h2><p class="mute">Тап по иконке подсветит текущий час. Чтобы отметить другое время, тапни на час на круге.</p><div class="icons"><button class="ic like'+(likeToday?' done':'')+'" data-like="1"><b>♥</b>'+(likeToday?'Для себя сегодня сделано':'Делаю то, что нравится')+'</button>'+ICONS.map(function(ic){return '<button class="ic '+ic.k+'" data-ic="'+ic.id+'"><b>'+ic.g+'</b>'+ic.t+'</button>'}).join('')+'</div></div>';
- o+=graph()+habits();
+ o+=spheres()+graph()+habits();
  o+='<div class="card"><h2>Само отметится на круге</h2><p class="mute">В игре это будет происходить без нажатий: человек просто пользуется трекером и заданиями. Здесь кнопки, чтобы посмотреть, как это выглядит.</p><div class="row2"><button class="ghost" data-auto="grat">Благодарность</button><button class="ghost" data-auto="pract">Практика</button><button class="ghost" data-auto="goal">Шаг к цели</button><button class="ghost" data-auto="habit">Привычка</button></div></div>';
  o+='<div class="card"><h2>Мой обычный день</h2><p class="mute">Привычный распорядок задается один раз. Каждый день круг бледно заполнен им, человеку остается только поправить то, что было иначе.</p><button class="capsule" data-tpl="today">Сегодня все как обычно</button><button class="ghost" data-tpl="make">Сделать этот день шаблоном</button><button class="ghost" data-tpl="toggle">'+(S.useTpl?'Не показывать шаблон':'Показывать шаблон')+'</button><button class="ghost danger" data-reset="1">Вернуть пример как было</button></div>';
  $('#app').innerHTML=o}
