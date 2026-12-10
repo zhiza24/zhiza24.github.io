@@ -3,68 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e9e0d2">
-<title>Самость: знакомство с собой — Путь современного Алхимика</title>
+<meta name="theme-color" content="#17140f">
+<title>Самоценность — Путь современного Алхимика</title>
 <link rel="stylesheet" href="nav.css?v=samost1">
-<link rel="stylesheet" href="samost.css?v=1">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/hero_icon.webp"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<link rel="stylesheet" href="samost.css?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/hero_icon.webp">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
 <body data-page="samost">
 <main class="samost-shell" id="samostApp">
+  <a class="samost-back" href="tasks.html">← К заданиям</a>
   <header class="samost-head">
-    <a class="samost-back" href="map.html">← К карте пути</a>
-    <div class="samost-mark">ЛИЧНАЯ ЛАБОРАТОРИЯ</div>
-    <h1>Самость: знакомство с собой</h1>
-    <p class="samost-lead">Не нужно становиться кем-то другим. Здесь можно внимательнее узнать себя: что тебе интересно, чего хочется, где ты привык себя останавливать и как можешь быть себе союзником.</p>
-    <div class="samost-orb" aria-hidden="true"><span></span></div>
-    <div class="samost-meta"><span id="samostProgress">0 из 9 тем отмечено</span><span>В своем темпе</span></div>
-    <div class="samost-progress"><i id="samostProgressBar"></i></div>
+    <div class="samost-mark">ЛИЧНАЯ ПРАКТИКА</div>
+    <div class="samost-emblem" aria-hidden="true"><span>✦</span></div>
+    <h1>Самоценность</h1>
+    <p class="samost-lead">Верни внимание к себе — к тому, что тебе нравится, что в тебе есть хорошего, о чем ты мечтаешь и в чем ты молодец.</p>
   </header>
-  <section id="samostHome" class="samost-home">
-    <h2>Твое пространство исследования</h2>
-    <p>Можно идти по порядку, выбирать только то, что откликается, возвращаться и менять ответы. Здесь нет тестового результата, оценки или обязательного плана исправлений.</p>
-    <div id="samostTopics" class="samost-topics"></div>
-    <button class="samost-primary" id="samostStart">Продолжить исследование</button>
-    <button class="samost-secondary" id="samostQuick">Практика внутреннего союзника</button>
-    <div id="samostHistory"></div><div class="samost-tools">
-      <button id="samostExport">Сохранить копию записей</button>
-      <button id="samostNewCycle">Начать новое исследование</button><button id="samostClear">Удалить записи этой лаборатории</button>
-    </div>
-    <p class="samost-privacy">Записи хранятся отдельно в памяти этого браузера под ключом alch_samost. Они не отправляются в профиль игры или на сервер. При очистке данных браузера они могут быть потеряны — при желании сохрани копию.</p>
+  <section class="samost-intro-card">
+    <div class="samost-kicker">ОСНОВА</div>
+    <h2>Я ЕСМЬ</h2>
+    <p>Самоценность — это твое базовое внутреннее ощущение себя. Тихое, устойчивое знание: <strong>со мной все так. Со мной все хорошо. Я ЕСМЬ.</strong></p>
+    <p>Тебе не нужно заслуживать право быть собой, соответствовать чужим ожиданиям или доказывать свою ценность.</p>
+    <p>Но со временем на естественное ощущение себя могут наслаиваться чужие мнения, оценки, требования и представления о том, каким тебе нужно быть. Психика усваивает их, и постепенно ты можешь начать воспринимать эти приобретенные установки как правду о себе.</p>
+    <p>Но это лишь наслоения. Под ними остаешься ты — со своими желаниями, интересами, качествами, мечтами и собственной природой.</p>
+    <p class="samost-instruction">Обрати внимание на себя. Запиши то, что действительно откликается тебе. Здесь не нужны правильные ответы.</p>
   </section>
-  <section id="samostWork" class="samost-work" hidden>
-    <button class="samost-backline" id="samostHomeBtn">← К темам</button>
-    <div class="samost-kicker" id="samostKicker"></div>
-    <h2 id="samostTitle"></h2>
-    <p id="samostIntro" class="samost-intro"></p>
-    <div id="samostPrompts"></div>
-    <div class="samost-actions">
-      <button class="samost-secondary" id="samostSkip">Оставить на потом</button>
-      <button class="samost-primary" id="samostSave">Сохранить и продолжить</button>
-    </div>
-    <div class="samost-nav"><button id="samostPrev">← Предыдущая тема</button><button id="samostNext">Следующая тема →</button></div>
+  <section class="samost-entries" aria-label="Записи о себе">
+    <article class="samost-card"><div class="samost-number">01</div><div class="samost-card-copy"><h2>Что тебе нравится?</h2><p>Что тебе нравится делать? Чем ты любишь заниматься? Что приносит тебе радость и удовольствие? Какие темы, занятия и увлечения тебя по-настоящему интересуют? К чему тебя тянет само по себе?</p></div><textarea id="likes" rows="5" placeholder="Мне нравится… Я люблю… Мне интересно…"></textarea><div class="samost-save-state" data-state="likes">Записи сохраняются автоматически</div></article>
+    <article class="samost-card"><div class="samost-number">02</div><div class="samost-card-copy"><h2>Что в тебе есть хорошего?</h2><p>Какие хорошие человеческие качества ты в себе замечаешь? Что тебе нравится в своем характере? Что хорошего ты можешь сказать о себе?</p></div><textarea id="good" rows="5" placeholder="Я добрый, внимательный, смелый… Во мне есть…"></textarea><div class="samost-save-state" data-state="good">Записи сохраняются автоматически</div></article>
+    <article class="samost-card"><div class="samost-number">03</div><div class="samost-card-copy"><h2>О чем ты мечтаешь?</h2><p>Чего тебе действительно хочется? Что ты хотел бы попробовать, создать или испытать? Какой жизнью тебе хотелось бы жить?</p></div><textarea id="dreams" rows="5" placeholder="Я мечтаю… Мне хочется…"></textarea><div class="samost-save-state" data-state="dreams">Записи сохраняются автоматически</div></article>
+    <article class="samost-card"><div class="samost-number">04</div><div class="samost-card-copy"><h2>В чем ты молодец?</h2><p>Какие свои достижения ты можешь вспомнить? Что у тебя получилось? Какие трудности ты преодолел? За что ты можешь себя похвалить?</p></div><textarea id="achievements" rows="5" placeholder="Я молодец, потому что… Я смог… Я горжусь тем, что…"></textarea><div class="samost-save-state" data-state="achievements">Записи сохраняются автоматически</div></article>
   </section>
-  <section id="samostQuickWork" class="samost-work" hidden>
-    <button class="samost-backline" id="samostQuickHome">← К темам</button>
-    <div class="samost-kicker">КОРОТКАЯ ПРАКТИКА</div>
-    <h2>Практика внутреннего союзника</h2>
-    <p class="samost-intro">Не нужно убеждать себя в обратном или заставлять себя мыслить позитивно. Попробуй услышать, что именно ты хочешь защитить или получить за фразой обесценивания.</p>
-    <div class="samost-field"><label for="allyPhrase">1. Какая фраза внутри тебя обесценивает желание или останавливает тебя?</label><textarea id="allyPhrase" rows="3" placeholder="Например: «Куда мне…», «Это глупость», «Сначала нужно заслужить»"></textarea><small>Можно записать дословно. Не нужно искать правильную формулировку.</small></div>
-    <div class="samost-field"><label for="allyWant">2. Чего тебе на самом деле хочется за этой фразой?</label><textarea id="allyWant" rows="3" placeholder="Что тебе интересно, приятно, важно или чего ты хотел бы попробовать?"></textarea><small>Желание не обязывает тебя немедленно действовать.</small></div>
-    <div class="samost-field"><label for="allyNeed">3. Какую потребность или ценность это желание может выражать?</label><textarea id="allyNeed" rows="2" placeholder="Можно оставить пустым, если пока неясно."></textarea></div>
-    <div class="samost-field"><label for="allyVoice">4. Как мог бы ответить тебе внутренний союзник — спокойно, честно и без обещаний?</label><textarea id="allyVoice" rows="4" placeholder="Например: «Тебе этого хочется — и это нормально. Давай посмотрим, что сейчас возможно»."></textarea><small>Это не аффирмация. Подберите слова, которым ты действительно можешь поверить.</small></div>
-    <div class="samost-choices">
-      <p>Как ты хочешь обойтись с этим желанием сейчас?</p>
-      <label><input type="radio" name="allyChoice" value="explore"> Пока просто признать его и не обесценивать</label>
-      <label><input type="radio" name="allyChoice" value="small"> Найти небольшой доступный способ дать ему место</label>
-      <label><input type="radio" name="allyChoice" value="later"> Вернуться к нему позже</label>
-      <label><input type="radio" name="allyChoice" value="no"> Осознанно не исполнять его сейчас</label>
-    </div>
-    <div class="samost-actions"><button class="samost-primary" id="allySave">Сохранить практику</button></div>
-  </section>
-  <footer class="samost-foot">Твое желание не обязано становиться задачей. Иногда первый новый опыт — перестать смеяться над тем, что тебе важно.</footer>
+  <footer class="samost-finale">
+    <div class="samost-kicker">ТВОЯ ТОЧКА ОПОРЫ</div><h2>Самоценность — твоя точка опоры</h2>
+    <p>Когда ты живешь из понимания собственной самоценности, тебе больше не нужно сравнивать себя с другими, постоянно кому-то что-то доказывать или соответствовать чужим представлениям.</p>
+    <p class="samost-last">С тобой все так. С тобой все хорошо.</p>
+  </footer>
+  <div class="samost-bottom"><span class="samost-saved-dot"></span><span id="samostSaveStatus">Твои записи хранятся на этом устройстве</span></div>
 </main>
-<script src="flow.js?v=m10"></script>
-<script src="nav.js?v=m25"></script>
-<script src="samost.js?v=8"></script>
-<script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script></body>
-</html>
+<script src="nav.js?v=m25"></script><script src="samost.js?v=9"></script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script>
+</body></html>
