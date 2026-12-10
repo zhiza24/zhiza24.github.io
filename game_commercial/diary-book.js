@@ -17,15 +17,15 @@ var openG=-1;
 function esc(s){return window.GBook?GBook.esc(s):String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function title(n){var B=window.TBOOK;return (B&&B[n]&&B[n].t)||(window.GBook&&GBook.TT[n])||('Глава '+(n+1))}
 function sections(n){if(!window.GBook||!window.TBOOK)return [];try{return GBook.SEC(n,TBOOK)||[]}catch(e){return []}}
-function groupOpen(g){return g.ch.some(function(n){return GBook.unlocked(n)})}
+function groupOpen(g){return true}
 function item(n,s,lab,idx){
- var on=GBook.unlocked(n);
+ var on=true;
  var t=lab||title(n);
  if(!on)return '<button type="button" class="dbk-item lock" disabled data-n="'+n+'" aria-disabled="true"><span class="dbk-num">'+(idx+1)+'</span><span class="dbk-it">'+esc(t)+'<span class="dbk-lock">Откроется дальше по пути</span></span></button>';
  return '<button type="button" class="dbk-item" data-n="'+n+'" data-s="'+(s==null?-1:s)+'"><span class="dbk-num">'+(idx+1)+'</span><span class="dbk-it">'+esc(t)+'</span><span class="dbk-go">›</span></button>';
 }
 function html(){
- var note=GBook.isPreview()?'<p class="dbk-note">Все главы открыты для просмотра.</p>':'';
+ var note='';
  var menu=GROUPS.map(function(g,gi){
   var any=groupOpen(g);
   var rows=[];
@@ -38,7 +38,7 @@ function html(){
   var head='<button type="button" class="dbk-mi '+g.cls+(any?'':' lock')+'" data-g="'+gi+'" aria-expanded="'+(openG===gi)+'"><span class="dbk-mt"><small>'+esc(g.l)+'</small><b>'+esc(g.t)+'</b></span><span class="dbk-ma">⌄</span></button>';
   return '<div class="dbk-grp'+(openG===gi?' open':'')+'" data-grp="'+gi+'">'+head+'<div class="dbk-sub">'+rows.join('')+'</div></div>';
  }).join('');
- return '<div class="dbk"><section class="dbk-cover"><div class="dbk-cover-img" style="background-image:url(img/tochka/cover.webp)"></div><div class="dbk-cover-in"><div class="dbk-k">Майя Явь · Архитектура личности</div><h2>Книга Алхимика</h2><p>Двенадцать глав практикума. Они открываются по мере пути и собираются здесь, чтобы их можно было перечитать.</p></div></section>'+note+'<div class="dbk-menu" role="list">'+menu+'</div></div>';
+ return '<div class="dbk"><section class="dbk-cover"><div class="dbk-cover-img" style="background-image:url(img/tochka/cover.webp)"></div><div class="dbk-cover-in"><div class="dbk-k">Майя Явь · Архитектура личности</div><h2>Книга Алхимика</h2><p>Все двенадцать глав практикума целиком, чтобы читать подряд, как книгу. В пути отдельные главы будут открываться в тех местах, о которых они.</p></div></section>'+note+'<div class="dbk-menu" role="list">'+menu+'</div></div>';
 }
 function bind(el){
  el.querySelectorAll('[data-g]').forEach(function(b){

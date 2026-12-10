@@ -2,7 +2,7 @@
    Тексты в tochka-book.js, загружаются по нажатию. Кнопка в верхней панели .gtop. */
 (function(){
 if(window.GBook)return;
-var V='fx5';
+var V='fx8';
 /* шаг GFLOW (u) -> [глава 0..11, раздел или -1] */
 var MAP={
 'index.html':[0,-1],'form.html':[0,-1],'elder.html':[0,-1],
@@ -46,16 +46,16 @@ var MAP={
 /* названия глав (как в BOOK), чтобы подпись в панели была без загрузки текста */
 var TT=['Приветствие','Возвращение к себе','Карта исследования','Уровень I. Создание внутреннего узора','Уровень II. Фокус внимания','Уровень III. Новая позиция','Уровень IV. Пересборка внутреннего узора','Инструмент самодиагностики','Новая точка сборки','Практика «Я есмь»','Новая настройка системы','Карта пройденного пути'];
 /* разделы уровней — как SUBS в приложении */
-var SUBS={3:[[5,'Принцип 1. Формирование узора'],[8,'Самость и адаптация'],[17,'Принцип 2. Первая модель — эталон'],[30,'Принцип 3. Адаптация — автоматизм'],[36,'Смещение центра внимания']],
-4:[[6,'Принцип 1. Внимание формирует реальность'],[19,'Принцип 2. Состояние задает направление'],[53,'Мозг не противник'],[76,'Настоящий момент — точка выбора']],
-5:[[6,'Принцип 1. Позиция и реальность'],[16,'Принцип 2. Момент — точка выбора'],[25,'Центр — Я'],[61,'Карта путешествия']],
-6:[[4,'Перестаньте «чинить» себя'],[22,'Принцип 1. Самоценность прежде оценки']]};
+var SUBS={3:[[5,'Принцип 4. Формирование узора'],[8,'Самость и адаптация'],[17,'Принцип 5. Первая модель — эталон'],[30,'Принцип 6. Адаптация — автоматизм'],[36,'Смещение центра внимания']],
+4:[[6,'Принцип 7. Внимание формирует реальность'],[19,'Принцип 8. Состояние задает направление'],[53,'Мозг не противник'],[76,'Настоящий момент — точка выбора']],
+5:[[6,'Принцип 9. Позиция и реальность'],[16,'Принцип 10. Момент — точка выбора'],[25,'Центр — Я'],[61,'Карта путешествия']],
+6:[[4,'Перестаньте «чинить» себя'],[22,'Принцип 11. Самоценность прежде оценки']]};
 var LVN={0:['ПРАКТИКУМ','ВМЕСТО ПРЕДИСЛОВИЯ'],1:['ПРАКТИКУМ','ВВЕДЕНИЕ'],2:['ПРАКТИКУМ','ВВЕДЕНИЕ'],3:['УРОВЕНЬ 1','СОЗДАНИЕ УЗОРА'],4:['УРОВЕНЬ 2','ФОКУС ВНИМАНИЯ'],5:['УРОВЕНЬ 3','НОВАЯ ПОЗИЦИЯ'],6:['УРОВЕНЬ 4','ПЕРЕСБОРКА УЗОРА'],7:['ИССЛЕДОВАНИЕ','ВЕДУЩИЙ УЗОР'],8:['ПОСЛЕ ТЕСТА','НОВАЯ ТОЧКА СБОРКИ'],9:['ЕЖЕДНЕВНО','ПРАКТИКИ'],10:['ПОСЛЕ ТЕСТА','НОВАЯ ТОЧКА СБОРКИ'],11:['ЗАВЕРШЕНИЕ','КАРТА ПРОЙДЕННОГО ПУТИ']};
 var CHIMG=['cover','stage1','stage2','stage1','stage3','stage5','stage4','stage2','stage4','stage5','stage6','stage6'];
 var SK='alch_v5_book_seen';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function SL(t){if(/^Вступление/.test(t))return'Вступление';var m=/^Принцип \d+\.\s*(.+)$/.exec(t);if(m){var w=m[1].replace(/[«»✦]/g,'').trim();if(w.length<=24)return w;return w.split(' ').slice(0,3).join(' ')}var w=t.replace(/[«»✦]/g,'').split(' ').filter(function(x){return/[А-Яа-я]/.test(x)});if(!w.length)return t;if(w[0].length<5||(w[1]&&(w[0]+' '+w[1]).length<=13))return w.slice(0,2).join(' ');return w[0]}
-function tabLabs(L,lv){var n=0;return L.map(function(x){if(/^Вступление/.test(x.t))return'Вступление';if(lv&&/^Принцип \d+/.test(x.t)){n++;return'Принцип '+n}return SL(x.t)})}
+function SL(t){if(/^Вступление/.test(t))return'Вступление';var m=/^Принцип \d+\.\s*(.+)$/.exec(t);if(m){var w=m[1].replace(/[«»✦]/g,'').trim();if(w.length<=24)return w;return w.split(' ').slice(0,3).join(' ')}var w=t.replace(/[«»✦]/g,'').split(' ').filter(function(x){return/[А-Яа-я]/.test(x)});if(!w.length)return t;var all=w.join(' ');if(all.length<=20)return all;var o=[w[0]];for(var i=1;i<w.length&&(o.join(' ')+' '+w[i]).length<=18;i++)o.push(w[i]);while(o.length>1&&o[o.length-1].length<3)o.pop();return o.join(' ')}
+function tabLabs(L,lv){var n=0;return L.map(function(x){if(/^Вступление/.test(x.t))return'Вступление';var m=/^Принцип (\d+)/.exec(x.t);if(lv&&m)return'Принцип '+m[1];return SL(x.t)})}
 function localHead(t,lab){var m=/^Принцип \d+\.\s*(.+)$/.exec(t);if(m&&/^Принцип \d+$/.test(lab))return lab+'. '+m[1];return t}
 function chTitles(ch){var t=ch.t||'',short=t.replace(/^Уровень\s+[IVXCLC]+[\.\s]*/,'');return [t,short,ch.s,'Уровень I.','Уровень II.','Уровень III.','Уровень IV.','Уровень 1','Уровень 2','Уровень 3','Уровень 4'].filter(function(x){return x})}
 function bareTitle(p,titles){var s=String(p||'');if(!s||s.charAt(0)==='#')return s;for(var i=0;i<titles.length;i++){var k=titles[i];if(!k)continue;if(s===k||s===k+'.')return '';if(s.indexOf(k)===0){var rest=s.slice(k.length).replace(/^[.\s]+/,'');if(rest&&/[А-ЯA-Z«]/.test(rest.charAt(0)))return rest}}return s}
@@ -81,7 +81,7 @@ var btn,ov,loaded=false,openSrc='path';
 function ensureFont(){if(document.getElementById('gbk-font'))return;var l=document.createElement('link');l.id='gbk-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap';document.head.appendChild(l)}
 function load(cb){if(window.TBOOK)return cb();var s=document.createElement('script');s.src='tochka-book.js?v='+V;s.onload=function(){cb&&cb()};s.onerror=function(){cb&&cb(new Error('book'))};document.head.appendChild(s)}
 function open(){var c=cur();if(!c)return;openAt(c,'path')}
-function openChapter(n,s,src){if(!unlocked(n))return false;openAt({n:n,s:s==null?-1:s},src||'path');return true}
+function openChapter(n,s,src){if(src!=='diary'&&!unlocked(n))return false;openAt({n:n,s:s==null?-1:s},src||'path');return true}
 function openAt(c,src){openSrc=src||'path';try{localStorage.setItem(SK,String(c.n))}catch(e){}if(btn)btn.classList.remove('gbk-glow');ensureFont();load(function(){render(c)})}
 function close(){if(ov){ov.classList.remove('on');document.documentElement.classList.remove('gbk-lock')}}
 function render(c){var B=window.TBOOK,n=c.n,ch=B[n],L=SEC(n,B),labs=tabLabs(L,!!SUBS[n]),titles=chTitles(ch);
@@ -93,7 +93,7 @@ function render(c){var B=window.TBOOK,n=c.n,ch=B[n],L=SEC(n,B),labs=tabLabs(L,!!
  if(!ov){ov=document.createElement('div');ov.className='gbk';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');document.body.appendChild(ov)}
  ov.innerHTML='<div class="gbk-hdr"><div class="gbk-mid">'+esc(LVN[n][0].charAt(0)+LVN[n][0].slice(1).toLowerCase())+'</div><button class="gbk-x" aria-label="Закрыть">✕</button></div>'+
   '<div class="gbk-sc" id="gbk-sc"><section class="gbk-card gbk-hero"><div class="gbk-img" style="background-image:url(img/tochka/'+CHIMG[n]+'.webp)"></div><div class="gbk-in"><div class="gbk-k">Глава '+(n+1)+' · '+esc(LVN[n][0])+' · '+esc(LVN[n][1])+'</div><h2>'+esc(ch.t)+'</h2><div class="gbk-sub">'+esc(ch.s)+'</div></div></section>'+tabs+secs+
-  '<button class="gbk-back">'+(openSrc==='diary'?'Вернуться в дневник':'Вернуться в путь')+'</button><p class="gbk-small">Книга Алхимика · по методу «Архитектура личности»</p></div>';
+  (openSrc==='diary'&&n+1<B.length?'<button class="gbk-back gbk-next">Дальше: глава '+(n+2)+' · '+esc(B[n+1].t)+' ›</button>':'')+'<button class="gbk-back">'+(openSrc==='diary'?'Вернуться в дневник':'Вернуться в путь')+'</button><p class="gbk-small">Книга Алхимика · по методу «Архитектура личности»</p></div>';
  document.documentElement.classList.add('gbk-lock');ov.classList.add('on');
  var sc=ov.querySelector('.gbk-sc'),nb=ov.querySelector('.gbk-bar'),S=[].slice.call(ov.querySelectorAll('.gbk-sect'));
  function off(){return nb?nb.offsetHeight+8:0}
@@ -102,7 +102,7 @@ function render(c){var B=window.TBOOK,n=c.n,ch=B[n],L=SEC(n,B),labs=tabLabs(L,!!
   [].forEach.call(nb.querySelectorAll('.gbk-sp'),function(b,j){var was=b.classList.contains('on');b.classList.toggle('on',j===a);if(j===a&&!was)nb.scrollTo({left:b.offsetLeft-nb.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})})}
  function go(j,sm){var e=S[j];if(!e)return;if(nb){[].forEach.call(nb.querySelectorAll('.gbk-sp'),function(b,i){b.classList.toggle('on',i===j)})}sc.scrollTo({top:Y(e),behavior:sm?'smooth':'auto'})}
  [].forEach.call(ov.querySelectorAll('.gbk-sp'),function(b){b.onclick=function(){go(+b.dataset.s,1)}});
- ov.querySelector('.gbk-x').onclick=close;ov.querySelector('.gbk-back').onclick=close;
+ ov.querySelector('.gbk-x').onclick=close;[].forEach.call(ov.querySelectorAll('.gbk-back'),function(b){b.onclick=b.classList.contains('gbk-next')?function(){openAt({n:n+1,s:-1},'diary')}:close});
  sc.addEventListener('scroll',spy,{passive:true});sc.scrollTop=0;if(c.s>0)go(c.s,0);spy()}
 function init(){var bar=document.querySelector('.gtop'),c=cur();if(!bar||!c||btn)return;
  ensureFont();
