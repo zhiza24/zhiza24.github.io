@@ -222,3 +222,13 @@ select{min-height:38px;margin-top:2px;padding:0 8px;border:1px solid #5d4a2d;bor
 .bellall{margin-top:10px!important;font-size:13px!important}
 .psheet{padding-bottom:340px!important}
 body:has(.tpanel) .toast{bottom:auto;top:18px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rc{flex:1 1 auto;min-height:38px;padding:0 10px;border:1px solid #705a39;border-radius:999px;background:#1a140d;color:#e6c98f;font:700 12.5px Manrope;cursor:pointer}
+.rc.on{background:#3a2a12;border:1.5px solid #f6c768;color:#f6c768}
+.rchips.wd .rc{flex:1 1 0;padding:0}
+.hc2 .rp{font-style:normal;font-size:12px}
+.tpanel{max-height:72vh;overflow-y:auto}
+.hgrid{max-height:none!important}
+.psheet{padding-bottom:62vh!important}
+.rchips.wd .rc.on{background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;border-color:#f6c768}
+.hgrid .hc2:first-child{grid-column:auto}.hgrid .hc2.nw{grid-column:span 2}
