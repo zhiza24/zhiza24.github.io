@@ -436,3 +436,9 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .manw #man .hero.p0{height:105px;margin-top:45px}
 .stw .mman .hero.p0{height:55px;margin-top:23px}
 .eqsh .eqr{gap:44px}
+.ltx{display:block;width:100%;box-sizing:border-box;margin:10px 0 2px;padding:10px 12px;border:1px solid #6b5533;border-radius:14px;background:#1b150d;color:#f4ead8;font:600 16px Manrope;resize:none}
+.ltx::placeholder{color:#8f7d5f}
+.capsule.qopen{margin-top:10px}
+.icons4{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ptop h3.nowh{font-size:17px!important;padding:0 50px!important;box-sizing:border-box;width:100%;white-space:normal!important}
+.icons4 .ic{font-size:14px!important}

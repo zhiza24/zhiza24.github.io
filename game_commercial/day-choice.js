@@ -52,4 +52,5 @@ section.querySelector('.dp-prev').onclick=function(){selectedDay=addDays(selecte
 section.querySelector('.dp-next').onclick=function(){if(selectedDay<dayKey()){selectedDay=addDays(selectedDay,1);selectedId=null;renderDay()}};
 history.addEventListener('click',function(e){var b=e.target.closest('button[data-day]');if(!b)return;selectedDay=b.dataset.day;selectedId=null;renderDay();section.querySelector('.dp-history').open=false});
 renderDay();if(window.setInterval)setInterval(function(){if(activeItem()&&selectedDay===dayKey())renderDay()},30000);
+if(/[?&]open=dp\b/.test(location.search))setTimeout(function(){if(cardBody.hidden&&!cardToggle.hidden)cardToggle.click();section.scrollIntoView({behavior:'smooth',block:'start'})},350);
 })();

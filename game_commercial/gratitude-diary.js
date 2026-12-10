@@ -38,4 +38,5 @@ function showIntro(){view.classList.remove('gd-hidden');view.innerHTML='<div cla
 view.querySelector('.gd-start').onclick=function(){data.introSeen=true;persist();selected=dateKey();showDiary()};
 }
 section.querySelector('.gd-open').onclick=function(){if(data.introSeen)showDiary();else showIntro();section.scrollIntoView({behavior:'smooth',block:'start'})};
+if(/[?&]open=gd\b/.test(location.search))setTimeout(function(){section.querySelector('.gd-open').click()},350);
 })();
