@@ -532,3 +532,10 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .gpmore summary::after{content:' ▾'}
 .gptip{margin:8px 2px 4px;font-size:15.5px;line-height:1.45;color:#f3dfb4}
 .gptip b{color:#f6c768}
+.gpblk{margin-top:12px;padding-top:10px;border-top:1px solid rgba(246,199,104,.25)}
+.gpb{margin:10px 0;padding:12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(246,199,104,.18)}
+.gpb.on{border-color:#f6c768;background:rgba(246,199,104,.1)}
+.gpbt{font:800 16.5px Manrope;color:#f6c768;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.gpbt span{font:700 11.5px Manrope;padding:3px 9px;border-radius:10px;background:#f6c768;color:#2a1a08;white-space:nowrap}
+.gpb p{margin:6px 0 0;font-size:15.5px;line-height:1.45;color:#fbecc9}
+.gpb p b{color:#f6c768}

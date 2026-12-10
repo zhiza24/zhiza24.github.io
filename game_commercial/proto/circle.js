@@ -57,7 +57,7 @@ function pData(){var P=GAME?gP():{backgroundProfile:{backgroundState:{groups:{pr
  var vals=(V.innerNames&&V.innerNames.length?V.innerNames:(V.inner||[]).map(function(x){return x.name||x.value})).filter(Boolean).slice(0,3);
  var cf=V.conflict?(typeof V.conflict==='string'?V.conflict:(V.conflict.text||V.conflict.title||'')):'';
  var lead=PERS[L[0]]?L[0]:null,pl=P.pocherk&&P.pocherk.lead,mode=pl==='obs'?'f':pl==='act'?'r':lead?PERS[lead].m:null;
- return {lead:lead,lead2:PERS[L[1]]?L[1]:null,res:R[0]||null,mode:mode,bridge:pl,vals:vals,conflict:cf,needs:[].concat(B.result&&B.result.needs||[]).slice(0,3),bsph:B.raw&&B.raw.sphereName||'',sty:bs.style||null}}
+ var fam=(g.protective&&g.protective.families||[]).filter(function(f){return f.id===L[0]})[0];return {share:fam&&fam.share||0,lead:lead,lead2:PERS[L[1]]?L[1]:null,res:R[0]||null,mode:mode,bridge:pl,vals:vals,conflict:cf,needs:[].concat(B.result&&B.result.needs||[]).slice(0,3),bsph:B.raw&&B.raw.sphereName||'',sty:bs.style||null}}
 function persShift(d){var n=Object.keys(S.ori||{}).length;return Math.max(15,70-n*3)}
 function persBlock(){var d=pData(),o='',has=d.lead||d.mode||d.vals.length||d.needs.length;if(!has)return '';
  o+='<div class="gpers"><div class="gph">Подсказки для тебя</div><p class="gpsub">Собраны из твоих ответов в игре. Выбор и действия — твои.</p>';
@@ -70,7 +70,15 @@ function persBlock(){var d=pData(),o='',has=d.lead||d.mode||d.vals.length||d.nee
  if(d.vals.length)o+='<div class="gpi"><small>Твои ценности · исследование ценностей</small><p>На первом месте у тебя: '+esc(d.vals.join(', '))+'. Перед шагом спроси себя: «Как это приближает меня к тому, что для меня главное?» Если шаг ни с одной ценностью не связан, его трудно делать.</p>'+(d.conflict?'<p class="gpw">Внутренний спор: '+esc(d.conflict)+' Не выбирай одно против другого: найди шаг, который учитывает оба.</p>':'')+'</div>';
  if(d.needs.length)o+='<div class="gpi"><small>Вторичная выгода · исследование выгод'+(d.bsph?' · '+esc(d.bsph):'')+'</small><p>Нынешнее положение незаметно дает тебе: '+esc(d.needs.join(', '))+'. Поэтому часть тебя может тормозить перемены. Это нормально. Добавь в неделю одно действие, которое дает тебе это по-новому, и желание перестанет гаситься.</p></div>';
  if(d.sty){var t=[d.sty.social&&STY[d.sty.social],d.sty.channel&&STY[d.sty.channel]].filter(Boolean).join(' ');if(t)o+='<div class="gpi"><small>Откуда брать силы · тест фоновых состояний</small><p>'+t+'</p></div>'}
- return o+'</details></div>'}
+ return o+'</details>'+persBlocks(d)+'</div>'}
+function persBlocks(d){var lay=[
+ {t:'Ценности',s:'Хочется, но цель не про то, что для тебя главное, или две ценности тянут в разные стороны. Тогда шаги делаются через силу и бросаются.',x:'Свяжи цель с главной ценностью одной фразой: «Это мне нужно, потому что...». Если не получается, уточни цель так, чтобы она служила тому, что для тебя важно.',on:!!d.conflict},
+ {t:'Вторичная выгода',s:'Ценности за цель, но нынешнее положение что-то незаметно дает: покой, заботу, право не рисковать. Эта выгода сильнее, и желание гаснет.',x:'Назови, что дает тебе нынешнее положение, и найди, как получать это по-новому, уже вместе с исполнением желания.',on:d.needs.length>0},
+ {t:'Фоновое состояние',s:'Ценности и выгоды в порядке, а действовать не получается: мешает привычное чувство, например «от меня ничего не зависит» или «страшно».',x:'Каждый день делай ориентир из подсказки выше. Состояние меняется не мыслью, а повторением нового опыта.',on:!!d.lead&&(d.share>=0.3||!d.share)}];
+ var top=lay.filter(function(l){return l.on}),o='<details class="gpmore gpblk"><summary>Что может блокировать желание</summary><p class="gpsub">Желание держится на трех слоях. Если хоть один против, человек вроде хочет, но стоит на месте и не понимает почему.</p>';
+ lay.forEach(function(l){o+='<div class="gpb'+(l.on?' on':'')+'"><div class="gpbt">'+l.t+(l.on?'<span>по твоим ответам</span>':'')+'</div><p>'+l.s+'</p><p><b>Что делать:</b> '+l.x+'</p></div>'});
+ o+='<p class="gpsub">'+(top.length>1?'По твоим ответам включено несколько слоев сразу. Начни с фонового состояния: когда появляются силы действовать, с ценностями и выгодами работать легче.':top.length?'Начни с отмеченного слоя: судя по ответам, он тормозит сильнее остальных.':'По твоим ответам явного блока не видно. Если желание все равно стоит, пройдись по этим слоям и проверь каждый по описанию.')+'</p>';
+ return o+'</details>'}
 function persStep(){var d=pData();return d.lead?'<p class="gptip"><b>Как сделать по-твоему:</b> '+PERS[d.lead].step+'</p>':''}
 function goalsSheet(){var w=weekNo(),L=(S.wishes||[]).map(function(x,i){return [x,i]}).filter(function(a){return a[0].t&&a[0].t.trim()});
  function draw(){var o='<h3>Мои цели</h3><p class="mute">Неделя '+w+'. Отметь шаг, и полоска желания над кругом станет длиннее.</p>';o+=persBlock();
