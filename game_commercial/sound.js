@@ -47,17 +47,19 @@ function rustle(){
  var c=ensureCtx();if(!c)return;
  if(c.state==='suspended'){try{c.resume()}catch(e){}}
  if(c.state==='suspended')return;
- var dur=0.42,sr=c.sampleRate,n=Math.floor(sr*dur),buf=c.createBuffer(1,n,sr),d=buf.getChannelData(0);
+ /* 11.12: мягкий бумажный шорох разворачиваемого холста: тише, ниже, без шипения */
+ var dur=0.7,sr=c.sampleRate,n=Math.floor(sr*dur),buf=c.createBuffer(1,n,sr),d=buf.getChannelData(0),lp=0;
  for(var i=0;i<n;i++){
-  var t=i/sr;
-  var e1=Math.exp(-t*7)*(t<0.05?t/0.05:1);
-  var t2=t-0.09,e2=t2>0?Math.exp(-t2*9)*(t2<0.04?t2/0.04:1):0;
-  d[i]=(Math.random()*2-1)*(e1*0.8+e2*0.45);
+  var t=i/sr,env=Math.sin(Math.PI*Math.min(1,t/dur))*Math.exp(-t*2.2);
+  var gr=0.6+0.4*Math.sin(t*38+Math.sin(t*11)*2);
+  lp=lp*0.82+(Math.random()*2-1)*0.18;
+  d[i]=lp*env*gr*2.2;
  }
  var src=c.createBufferSource();src.buffer=buf;
- var filt=c.createBiquadFilter();filt.type='bandpass';filt.frequency.value=1700;filt.Q.value=0.65;
- var g=c.createGain();g.gain.value=0.22;
- src.connect(filt);filt.connect(g);g.connect(c.destination);
+ var hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=260;
+ var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;f.Q.value=0.4;
+ var g=c.createGain();g.gain.value=0.16;
+ src.connect(hp);hp.connect(f);f.connect(g);g.connect(c.destination);
  try{src.start()}catch(e){}
 }
 /* Короткий теплый звук нажатия: мягкий музыкальный аккорд без резкого звона и вибрации. */
@@ -78,14 +80,12 @@ function clickSnd(){
  var nw=Date.now();if(nw-lastHum<180)return;lastHum=nw;
  unlock();
  var c=ensureCtx();if(!c||c.state==='suspended')return;
- /* 03.12: мягкий деревянный «тук» — короткий, низкий, тихий */
- var now=c.currentTime,dur=0.12;
- var o=c.createOscillator();o.type='sine';
- o.frequency.setValueAtTime(520,now);o.frequency.exponentialRampToValueAtTime(300,now+dur);
- var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;
- var g=c.createGain();g.gain.setValueAtTime(0.0001,now);
- g.gain.linearRampToValueAtTime(0.07,now+0.006);g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
- o.connect(f);f.connect(g);g.connect(c.destination);o.start(now);o.stop(now+dur+0.02);
+ /* 11.12: теплая мягкая нота, как тихая маримба: без щелчка и звона */
+ var now=c.currentTime+0.005;
+ var m=c.createGain();m.gain.value=1;var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1600;m.connect(f);f.connect(c.destination);
+ [[523.25,0.055,0.32],[1046.5,0.008,0.12],[784,0.012,0.22]].forEach(function(v){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=v[0];
+  g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(v[1],now+0.012);g.gain.exponentialRampToValueAtTime(0.0001,now+v[2]);
+  o.connect(g);g.connect(m);o.start(now);o.stop(now+v[2]+0.03)});
 }
 /* Только главные кнопки: «Дальше»/«Далее», СТАРТ, солнечные кнопки, выбор ответа. */
 var MAIN_SEL='.sun-btn,.next,.go,.nxs,.pc-next,.bottom-next,.btn-primary,.samost-primary,.primary,.opt,.opts button,.samost-choices button,.a,.choice,.answer,.option,[class*="choice"],[class*="answer"],[class*="option"],[data-snd]';
