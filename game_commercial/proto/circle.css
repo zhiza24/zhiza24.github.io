@@ -475,3 +475,6 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 /* praise chips fill each row evenly */
 .pchips{gap:8px}
 .pc{flex:1 1 auto;text-align:center;font-size:16px;padding:0 12px}
+/* value label above sliders: room for two lines, never over the knob */
+.vs em{height:auto!important;min-height:38px;align-items:flex-end!important;justify-content:center;text-align:center;line-height:1.15;margin-bottom:10px}
+.vs em small{display:block;max-width:130px}
