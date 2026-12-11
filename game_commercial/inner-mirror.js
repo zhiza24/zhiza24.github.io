@@ -226,14 +226,7 @@ function hallData(P){
   var pr=all.filter(function(s){return s.attitude==='improve'&&s.term==='month'}).map(nm);m2.prio=pr[0]||m2.low;
   m2.support='Крепче всего держится «'+nm(hi)+'»: это твой ресурс, на него можно опираться.'+(pr.length?' Ближайший месяц ты хочешь уделить сфере «'+pr.slice(0,2).join('» и «')+'».':'')}
  M.push(m2);
- /* 3. Диалог */
- var d=mod('dialog'),m3={id:'choice',icon:'⚖',title:'Кто сейчас выбирает',src:'Диалог Эго и Самости'};
- if(d&&(+d.ego||+d.self)){var e=+d.ego||0,s=+d.self||0,t=e+s;m3.lit=true;m3.ego=e>s;
-  m3.key=s>e?'Чаще выбирает Самость':e>s?'Чаще выбирает привычка':'Поровну';
-  m3.strong=s>e?g('В большинстве ситуаций ты {выбирал|выбирала} из своего настоящего желания, а не по привычке.'):e>s?'Пока чаще выбирает привычка: так, как принято, безопасно или удобно другим.':'Привычка и собственное желание пока звучат в тебе почти поровну.';
-  m3.also='Эго здесь не враг: оно защищает и помогает не рисковать. Самость знает, чего ты хочешь на самом деле.';
-  m3.support=s?g('В '+s+' из '+t+' ситуаций ты уже {выбрал|выбрала} по-своему: это и есть голос Самости, и его можно делать громче.'):'Голос Самости пока тихий, и путь поможет его услышать.'}
- M.push(m3);
+ /* Диалог Эго и Самости отключен: результаты не собираются, карточку не показываем. */
  /* 4. Фоновое состояние */
  var bp=mod('backgroundProfile'),bs=bp&&bp.backgroundState,PR=(window.GBGS16&&GBGS16.PROFILES)||{},m4={id:'state',icon:'✦',title:'Твое внутреннее состояние',src:'Ведущее фоновое состояние'};
  if(bs&&bs.groups){var pg=bs.groups.protective||{},fam=mhArr(pg.families).filter(function(f){return f.points>0&&PR[f.id]}).sort(function(a,b){return b.points-a.points}),ld=mhArr(pg.leaders).filter(function(x){return PR[x]});if(!ld.length&&fam[0])ld=[fam[0].id];
@@ -258,15 +251,14 @@ function hallData(P){
   if(com)T.push({a:0,b:3,title:'Детство и сегодня',text:'Чувство «'+MH_KMLAB[com].toLowerCase()+'» из детских историй и сегодня звучит внутри, в состоянии «'+g(PR[com].title)+'». Это одна нить: старая настройка когда-то помогала тебе защищаться и до сих пор включается сама.'})}
  if(m4.lit&&m5.lit&&m5.bad.length){var hit=m5.bad.filter(function(b){return mhArr(MH_LINK[m4.lead]).indexOf(b.id)>=0})[0];
   if(hit)T.push({a:3,b:4,title:'Состояние и поступки',text:'Состояние «'+m4.title2+'» видно и в поступках: '+mhLow(g(hit.t[0]))})}
- if(m3.lit&&m5.lit){if(m3.ego&&m5.step)T.push({a:2,b:4,title:'Где решает привычка',text:'Там, где выбирает привычка, ты чаще отодвигаешь себя. Каждый выбор «по-своему» укрепляет опору, например: '+g(m5.step)+'.'});
-  else if(!m3.ego&&m5.good.length)T.push({a:2,b:4,title:'Голос Самости',text:'Твоя Самость уже часто выбирает сама, и в Круге это видно как опора: '+mhLow(g(m5.good[0].t[1]))})}
+ /* Связи Эго/Самости не строим без результатов отключенного диалога. */
  if(m2.lit&&m4.lit)T.push({a:1,b:3,title:'Куда уходят силы',text:'Сфера «'+m2.low+'» сейчас просит больше всего сил. Посмотри, не там ли чаще всего включается «'+m4.title2+'»: так внутреннее состояние может забирать энергию.'});
  /* Точка прозрения */
  var R=null,dirs=mhArr(P.tracker&&P.tracker.directions),wish=dirs[0]&&dirs[0].text||'',ldr=m4.lit?m4.lead:(m1.lit&&mhArr(m1.lead)[0]);
  if(ldr&&MH_INS[ldr]){var I=MH_INS[ldr];R={h:g(I[0]),w:g(I[1]),n:g(I[2])};
   if(m1.lit&&m4.lit&&mhArr(m1.lead).indexOf(m4.lead)>=0)R.w+=' Эта настройка с тобой давно: она звучала уже в историях из детства.'}
  else if(m5.lit&&m5.bad.length)R={h:g(m5.bad[0].t[0]),w:'Так привычка защищает тебя от неудобства, но каждый раз отодвигает твое собственное желание.',n:m5.step?g(m5.step)+'.':'Заметь один такой момент сегодня и выбери себя.'};
- else if(m3.lit)R={h:m3.strong,w:m3.also,n:'В следующий раз, когда будешь выбирать, спроси себя: чего хочу я сам{|а}?'};
+ 
  if(R){R.n=g(R.n);if(wish)R.n+=' Начни с желания «'+wish+'».';if(m2.lit)R.n+=' Первые перемены ты увидишь в сфере «'+m2.prio+'».'}
  /* Итог */
  var sum=[];if(m4.lit)sum.push('Сейчас в тебе сильнее всего звучит «'+m4.title2+'».');
