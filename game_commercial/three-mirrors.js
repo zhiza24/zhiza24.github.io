@@ -225,7 +225,11 @@ function mount(box){
    if(noData){entry.lead='В сохраненных ответах пока недостаточно данных, чтобы выделить ведущие фоновые состояния. Выводы не подменялись предположениями.';entry.insightMore='<p>Игрок продолжил маршрут без персонального разбора, поскольку в результатах не было достаточно данных.</p>'}
    w.GResultCard.saveToDiary(entry);
   }
-  var next=w.GRoute&&w.GRoute.advance?w.GRoute.advance():'map.html';
+  /* Завершаем именно экран «Три зеркала», а не страницу,
+     которую случайно считает текущей общий указатель маршрута. */
+  var routeStep='slot.html?id=three_mirrors';
+  if(w.GRoute&&w.GRoute.complete)w.GRoute.complete(routeStep,P);
+  var next=w.GRoute&&w.GRoute.resume?w.GRoute.resume():'map.html';
   location.href=next||'map.html';
  }
  render();
