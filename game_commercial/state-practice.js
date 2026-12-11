@@ -30,7 +30,8 @@ function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 function injectStyle(){
  if(document.getElementById('state-practice-css'))return;
  var s=document.createElement('style');s.id='state-practice-css';
- s.textContent=".task-switch{display:flex;gap:8px;margin:12px 0 22px;position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(#0c0804 85%,transparent)}"+
+ s.textContent=".sp-back{display:block;margin:0 0 14px;background:none;border:0;padding:6px 0;color:#f0c870;font:700 17px Manrope,sans-serif;cursor:pointer}"+
+".task-switch{display:flex;gap:8px;margin:12px 0 22px;position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(#0c0804 85%,transparent)}"+
  ".task-switch button{flex:1;min-height:46px;border:1px solid #80653e;border-radius:12px;background:#21180f;color:#ead7b2;font:700 14px Manrope,system-ui,sans-serif;padding:8px}"+
  ".task-switch button[aria-selected=true]{background:linear-gradient(110deg,#f4d48e,#d8ad61);color:#291a08;border-color:#f4d48e}"+
  ".sp-intro,.sp-card{border:1px solid #66502f;background:#21180f;border-radius:16px;padding:16px;margin:12px 0}.sp-intro{background:linear-gradient(110deg,#403019,#21180f);border-color:#a98248}"+
@@ -73,7 +74,11 @@ function setupTabs(){
  while(title.nextSibling){original.append(title.nextSibling)}
  var switcher=document.createElement('div');switcher.className='task-switch';switcher.innerHTML='<button type="button" data-sp-tab="main" aria-selected="true">Задания</button><button type="button" data-sp-tab="states" aria-selected="false">Фоновые состояния</button>';
  var pane=document.createElement('div');pane.id='sp-state-pane';pane.hidden=true;
- title.after(switcher,original,pane);
+ title.after(switcher,original,pane);;
+ switcher.style.display='none';
+ function showStates(on){original.hidden=on;pane.hidden=!on;if(on){render();var bk=document.createElement('button');bk.type='button';bk.className='sp-back';bk.textContent='‹ Библиотека алхимика';bk.onclick=function(){showStates(false);var r=document.getElementById('sp-lib-card');if(r)r.scrollIntoView({block:'center'})};pane.insertBefore(bk,pane.firstChild)}window.scrollTo(0,0)}
+ function addCard(){var rf=document.getElementById('reflection');if(!rf||document.getElementById('sp-lib-card'))return;var c=document.createElement('article');c.className='task-card current';c.id='sp-lib-card';c.innerHTML='<span class="task-status">◇ Работа с бегунками</span><h3>Фоновое состояние</h3><p class="muted">Твоя карта фоновых состояний: замечаешь привычный сценарий и бегунками переводишь себя в ресурсное состояние.</p><a class="primary" href="#">Открыть практику</a>';c.querySelector('a').onclick=function(e){e.preventDefault();showStates(true)};rf.append(c)}
+ addCard();setTimeout(addCard,300)
  switcher.addEventListener('click',function(e){var b=e.target.closest('[data-sp-tab]');if(!b)return;var states=b.dataset.spTab==='states';original.hidden=states;pane.hidden=!states;switcher.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',String(x===b))});if(states)render()});
  pane.addEventListener('click',function(e){var b=e.target.closest('[data-sp-done]');if(!b)return;
   var id=b.dataset.spDone,index=Number(b.dataset.spAction),st=STATES[id];if(!st||!st.actions[index])return;
