@@ -769,7 +769,7 @@ function acceptedView(){
     P=ensure();P.wishMod.scene='map';save(P);
     if(window.__wSky){location.href='reactor.html';return}
     /* GReview check removed - always advance */
-    if(window.GRoute){location.href='wish-fulfillment.html';return}
+    if(window.GRoute){try{if(GRoute.status('wish.html',P)==='current')GRoute.complete('wish.html',P);location.href=GRoute.resume()||'wish-fulfillment.html'}catch(e){location.href='wish-fulfillment.html'}return}
     location.href='reactor.html';
   };
   var tm=document.getElementById('toMap');if(tm)tm.onclick=function(){location.href='map.html'};
