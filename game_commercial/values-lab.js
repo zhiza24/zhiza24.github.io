@@ -114,7 +114,7 @@ function renderGoal(){
  app.append(node('h1','','Какого результата ты хочешь?'));
  app.append(node('p','vl-intro','Выбери конкретное направление. Мы подготовили варианты для каждой сферы, чтобы дальше исследование могло проверять именно эту цель, а не произвольную формулировку.'));
  const p=panel();goals.forEach((g,i)=>p.append(btn(g,()=>{state.goal=g;state.goalBranch=i;state.step='domains';state.domainIndex=0;state.answers=[];save();renderDomain();},'vl-option')));
- p.append(btn('Назад к выбору сферы',()=>renderSphere(),'vl-secondary'));
+ if(!GAME_ROUTE)p.append(btn('Назад к выбору сферы',()=>renderSphere(),'vl-secondary'));
 }
 function renderQuestion(title,question,sub,choices,onPick,progress){
  document.body.classList.add('vl-question-mode');app.innerHTML='';
@@ -280,8 +280,6 @@ function renderResult(){
   p.append(node('h1','vl-game-title','Твои ценностные ориентиры'));
   app.append(p);
  }else{p=panel();app.append(p);}
- p.append(node('div','game-result-mark','ФРАГМЕНТ КАРТЫ СОБРАН'));
- p.append(node('h1','','Твои ценностные ориентиры'));
  p.append(renderInsight('ТВОЯ ЦЕЛЬ',state.goal+' · '+SPHERES[state.goalSphere].name,'vl-result vl-result-conscious'));
  p.append(renderInsight('ЧТО ВАЖНО В ВЫБРАННОЙ СФЕРЕ',own?own.value:'Ответ не зафиксирован','vl-result vl-result-conscious'));
  if(leading.length)p.append(renderInsight('ЧТО ПОВТОРЯЛОСЬ В ДРУГИХ СФЕРАХ',leading.join(' · '),'vl-result vl-result-inner'));
