@@ -44,6 +44,12 @@ if(window.GViewOnly){
    });
   }
   lock();
+  function freeze(e){
+   if(e.target&&e.target.closest&&e.target.closest('#gBrowseView'))return;
+   if(e.type==='click')e.preventDefault();
+   e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  }
+  ['click','pointerdown','touchstart','keydown'].forEach(function(type){main.addEventListener(type,freeze,true)});
   var mo=new MutationObserver(lock);mo.observe(main,{childList:true,subtree:true});
   var panel=document.createElement('div');panel.id='gBrowseView';
   panel.innerHTML='<div class="gbv-note">Ты просматриваешь пройденный шаг. Твои ответы и прогресс сохранены.</div><button type="button" id="gBrowseContinue">Продолжить путь</button>';
