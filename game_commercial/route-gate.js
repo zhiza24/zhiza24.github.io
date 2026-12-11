@@ -19,32 +19,10 @@ if(bgOld)retake=true;
 window.GRetake=retake;
 let replay=q.get('replay')==='1';try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gReplay');else if(replay)sessionStorage.setItem('gReplay','1');else replay=sessionStorage.getItem('gReplay')==='1'}catch(e){}
 window.GReplay=replay
-let browse=q.get('browse')==='1';
-try{if(['map.html','tasks.html','index.html'].includes(file)){sessionStorage.removeItem('gBrowse');browse=q.get('browse')==='1'}
-else browse=browse||sessionStorage.getItem('gBrowse')==='1'}catch(e){}
+let browse=false
+try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gBrowse')
+else browse=sessionStorage.getItem('gBrowse')==='1'}catch(e){}
 window.GBrowse=browse;
-GRoute.reviewUrl=function(v){return v+(v.indexOf('?')>=0?'&':'?')+'browse=1'};
-try{var f=location.pathname.split('/').pop()||'';if(['index.html','form.html','elder.html','hero.html','choose.html','bridge.html','map.html'].indexOf(f)>=0){sessionStorage.removeItem('gBrowse');sessionStorage.removeItem('gReplay')}}catch(e){}
-window.GViewOnly=!!(browse&&u&&GRoute.status(u)==='done');
-window.GReview=window.GReview||window.GViewOnly;
-if(window.GViewOnly){
- function blockSave(obj){
-  if(!obj||typeof obj.save!=='function'||obj.__gBrowseReadOnly)return;
-  obj.save=function(){return false};obj.__gBrowseReadOnly=true;
- }
- blockSave(window.GPro);blockSave(window.GProfile);
- GRoute.save=function(){return false};
- const original={complete:GRoute.complete,advance:GRoute.advance,init:GRoute.init,recordVisit:GRoute.recordVisit};
- GRoute.complete=function(){return false};
- GRoute.advance=function(){return false};
- GRoute.init=function(){};
- GRoute.recordVisit=function(){return GRoute.load()};
- function installView(){
-  // Lock disabled: it was blocking all buttons including navigation.
-  // Browse mode still prevents saves, but buttons must work.
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installView);else installView();
-}
 if(u&&!resource&&!archPreview&&!retake&&!browse){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
