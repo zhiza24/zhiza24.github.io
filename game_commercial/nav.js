@@ -77,5 +77,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 try{if(/tasks\.html/.test(document.referrer))sessionStorage.setItem('gFromTasks',f);if(sessionStorage.getItem('gFromTasks')!==f)return}catch(e){return}
 function run(){if(document.getElementById('gTaskExit'))return;var m=document.querySelector('main');if(!m)return;var b=document.createElement('button');b.id='gTaskExit';b.type='button';b.textContent='✕ Закрыть практику';
 b.style.cssText='position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:40;display:block;margin:0 0 12px;padding:8px 14px;border:1px solid rgba(240,200,112,.5);border-radius:999px;background:rgba(20,14,8,.92);color:#f0c870;font:700 17px Manrope,sans-serif;cursor:pointer';
-b.onclick=function(){try{sessionStorage.removeItem('gFromTasks')}catch(e){}location.href='tasks.html'};m.insertBefore(b,m.firstChild)}
+b.onclick=function(){try{sessionStorage.removeItem('gFromTasks');sessionStorage.setItem('gTasksTop','1')}catch(e){}location.href='tasks.html'};m.insertBefore(b,m.firstChild)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,700)})();
+/* 11.12: закрытие практики в Заданиях всегда возвращает к началу страницы */
+(function(){var f=(location.pathname.split('/').pop()||'');if(f!=='tasks.html')return;
+function top(){window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0)},120);setTimeout(function(){window.scrollTo(0,0)},400)}
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.sp-back,.dp-back,.gd-close'))setTimeout(top,30)});
+try{if(sessionStorage.getItem('gTasksTop')){sessionStorage.removeItem('gTasksTop');if('scrollRestoration' in history)history.scrollRestoration='manual';top();window.addEventListener('load',top)}}catch(e){}})();

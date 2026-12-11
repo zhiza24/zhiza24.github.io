@@ -232,7 +232,7 @@
 .node .here i{font-style:normal;font-size:20px;line-height:1}
 @keyframes herePoint{0%,100%{margin-left:0}50%{margin-left:7px}}
 </style>
-<link rel="stylesheet" href="nav.css?v=map1"></head>
+<link rel="stylesheet" href="nav.css?v=map1"><style id="nodes-same">/* 11.12: все точки карты цветные и одинаковые, место показывает только указатель */.node.done,.node.available,.node.locked{filter:none!important;opacity:1!important;box-shadow:0 0 0 2px rgba(122,74,22,.85),0 0 14px rgba(216,189,128,.8)!important;border-color:#e8c783!important}.node.locked:after{display:none!important}.node.locked .lab,.node.available .lab{background:rgba(10,6,3,.82);color:#f6e4b8!important;border-color:rgba(240,209,140,.5)!important}.node.locked .bdg{border-color:#e8c783!important;color:#f6e4b8!important}</style></head>
 <body data-page="map">
 <h1 class="vh">Карта путешествия</h1>
 <button class="scl" id="scl" type="button" aria-label="Послание"><picture><source srcset="img/scroll_closed.webp?v=h8" type="image/webp"><img src="img/scroll_closed.png?v=h8" alt=""></picture></button>
@@ -297,7 +297,7 @@
     <div class="detail-actions"><button class="secondary" id="pathClose2">Закрыть</button></div>
   </section>
 </div>
-<script src="nav.js?v=m32"></script>
+<script src="nav.js?v=m33"></script>
 <script>
 (() => {
   const AX=50,CASTLE_Y=11,N8_Y=17.5;
