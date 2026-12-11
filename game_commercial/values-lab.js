@@ -230,7 +230,8 @@ function renderResult(){
 }
 function renderNext(){
  const map={sphere:renderSphere,goal:renderGoal,domains:renderDomain,result:renderResult};
- (map[state.step]||renderSphere)();
+ if(state.step==='domains'&&(state.domainIndex||0)>=domains.length)state.step='result';
+ try{(map[state.step]||renderSphere)();}catch(e){console.error(e);if(state.step==='domains'){state.domainIndex=Math.min(state.domainIndex||0,domains.length-1);try{renderDomain();return}catch(e2){}}state.step='sphere';save();renderSphere();}
 }
 function renderInsight(title,body,kind='vl-result'){const el=node('div',kind);el.append(node('strong','',title));el.append(node('p','',body));return el;}
 function renderHistory(){return (state.history||[]).slice().reverse();}
