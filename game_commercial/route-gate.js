@@ -28,7 +28,7 @@ if(u&&!resource&&!archPreview&&!retake){
  /* Просмотр уже пройденных шагов разрешен, но закрытый будущий шаг
     всегда возвращает к текущей контрольной точке. Флаг просмотра не
     может разблокировать будущий этап и перескочить маршрут. */
- if(status==='locked'&&!(preview&&file==='breath.html'))target=GRoute.resume()||'map.html';
+ if(status==='locked'&&!(preview&&file==='breath.html')&&u!=='slot.html?id=three_mirrors')target=GRoute.resume()||'map.html';
  // Don't redirect done stages to review during active play - let advance() handle progression
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
