@@ -79,7 +79,7 @@ function begin(){
  t0=lastMove=Date.now();lastT=-1;fallback=false;setTimeout(wd,400);
  paintSnd(true);
  try{au.play().catch(function(){paintSnd(false)})}catch(e){paintSnd(false)}
- setTimeout(function(){nx.classList.add('on')},8000);
+ setTimeout(function(){nx.classList.add('on')},3000);
  return true;
 }
 document.getElementById('nxb').onclick=function(){try{au.pause();v.pause()}catch(e){}try{var S=JSON.parse(localStorage.getItem('alch_v5_profile'))||{};S.heroSeen=Date.now();localStorage.setItem('alch_v5_profile',JSON.stringify(S))}catch(e){}location.href=GRoute.advance()};
@@ -90,6 +90,7 @@ document.addEventListener('touchstart',onFirst,{capture:true,passive:true});
 document.addEventListener('click',onFirst,true);
 document.addEventListener('keydown',onFirst,true);
 if(hint)hint.addEventListener('click',onFirst);
+document.body.addEventListener('click',onFirst,true);
 hintT=setTimeout(function(){if(soundOn()&&au.paused)showHint()},400);
 snd.addEventListener('click',function(e){
  e.preventDefault();e.stopPropagation();
