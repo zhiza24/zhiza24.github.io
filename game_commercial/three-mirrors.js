@@ -171,7 +171,7 @@ function mount(box){
    '<button type="button" id="tm-prev" '+(index===0?'disabled':'')+'>Назад</button>'+
    '<button type="button" class="primary" id="tm-next">'+(index===count-1?(count===3?'Посмотреть все три зеркала':'Посмотреть итог'):'Следующее зеркало')+'</button></div></div>'+
    '<p class="tm-footer">Можно вернуться к любому зеркалу и изменить ответы. Пропущенный вопрос не нужно заполнять ради завершения.</p></div>';
-  box.innerHTML='<style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p,.tm .tm-tab{color:#fff!important;text-shadow:none!important}.tm .tm-section p,.tm .tm-label,.tm textarea{color:#2a1908!important;text-shadow:none!important}.tm .tm-tab.active{color:#2a1908!important}</style>'+html;bind();
+  box.innerHTML='<style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p,.tm .tm-tab{color:#fff!important;text-shadow:none!important}.tm .tm-section p{color:#f4ead7!important;text-shadow:none!important}.tm .tm-label{color:#f2d18e!important;text-shadow:none!important}.tm textarea{color:#fff4df!important;text-shadow:none!important}.tm .tm-tab.active{color:#2a1908!important}</style>'+html;bind();
  }
  function bind(){
   box.querySelectorAll('[data-field]').forEach(function(el){
@@ -219,18 +219,24 @@ function mount(box){
   box.querySelector('#tm-finish').onclick=function(){persist();finishAndAdvance(false)};
  }
  function finishAndAdvance(noData){
-  P=load();draft=P.threeMirrors||draft;draft.completedAt=Date.now();draft.noData=!!noData;draft.updatedAt=Date.now();P.threeMirrors=draft;save(P);
+  P=load();draft=P.threeMirrors||draft;draft.completedAt=Date.now();draft.noData=!!noData;draft.updatedAt=Date.now();P.threeMirrors=draft;
+  if(!save(P)){var saveError=box.querySelector('.tm-save');if(saveError)saveError.textContent='Не удалось сохранить исследование. Проверь память браузера и попробуй еще раз.';return}
   if(w.GResultCard&&typeof w.GResultCard.saveToDiary==='function'){
-   var entry=diaryEntry(P,states,draft);
-   if(noData){entry.lead='В сохраненных ответах пока недостаточно данных, чтобы выделить ведущие фоновые состояния. Выводы не подменялись предположениями.';entry.insightMore='<p>Игрок продолжил маршрут без персонального разбора, поскольку в результатах не было достаточно данных.</p>'}
-   w.GResultCard.saveToDiary(entry);
+   try{var entry=diaryEntry(P,states,draft);
+    if(noData){entry.lead='В сохраненных ответах пока недостаточно данных, чтобы выделить ведущие фоновые состояния. Выводы не подменялись предположениями.';entry.insightMore='<p>Игрок продолжил маршрут без персонального разбора, поскольку в результатах не было достаточно данных.</p>'}
+    w.GResultCard.saveToDiary(entry);
+   }catch(e){}
   }
-  /* Завершаем именно экран «Три зеркала», а не страницу,
-     которую случайно считает текущей общий указатель маршрута. */
+  /* Завершаем именно экран «Три зеркала» и проверяем, что маршрут сдвинулся. */
   var routeStep='slot.html?id=three_mirrors';
   if(w.GRoute&&w.GRoute.complete)w.GRoute.complete(routeStep,P);
   var next=w.GRoute&&w.GRoute.resume?w.GRoute.resume():'map.html';
-  location.href=next||'map.html';
+  if(!next||next===routeStep){
+   var routeError=box.querySelector('.tm-save');
+   if(routeError)routeError.textContent='Ответы сохранены, но маршрут не подтвердил переход. Обнови экран и попробуй продолжить еще раз.';
+   return;
+  }
+  location.href=next;
  }
  render();
 }
