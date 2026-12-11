@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мой ритм — планер</title>
+<meta name="claude:search" content="Личный планер на 28 дней: сетка всех дней с мини-кольцом суток, по нажатию открывается день с планом привычек, кольцом на 24 часа и вертикальными ползунками энергии, самочувствия и эмоций. Повторяющиеся действия с днями недели и временем, система 12 недель для целей, графики. Похоже на трекер привычек и настроения в стиле The Sims. Светлая и тёмная тема.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f2fb;--cd:#fff;--tx:#1d1b2e;--mu:#7b7893;--ac:#6d4aff;--ln:#e6e3f3;--sh:0 6px 24px #4b32b014;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0d16;--cd:#1a1826;--tx:#f2f0ff;--mu:#9c98b8;--ac:#a08cff;--ln:#2c2942;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0d16;--cd:#1a1826;--tx:#f2f0ff;--mu:#9c98b8;--ac:#a08cff;--ln:#2c2942;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:12px 16px}
+.cd{background:var(--cd);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+h2{font-size:15px;font-weight:650;margin:0 0 12px}
+.mu,small{color:var(--mu)}small{font-size:12px}
+.rw{display:flex;gap:8px;align-items:center}.sb{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--ln);background:transparent;color:var(--tx);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--c,var(--ac));border-color:transparent;color:#fff}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:16px;padding:13px 18px;font:inherit;font-weight:650;width:100%;cursor:pointer}
+input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;font:inherit;min-width:0}
+textarea{width:100%;box-sizing:border-box;resize:vertical}
+button:focus-visible,input:focus-visible,select:focus-visible,.vs:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.hero{background:linear-gradient(135deg,#6d4aff,#e0489b);color:#fff;font-size:17px;font-weight:600;line-height:1.35}.sr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;margin:6px 0;border:1px solid var(--ln);transition:background .2s}.sr.on{background:color-mix(in srgb,#ec4899 16%,transparent);border-color:#ec4899}.sr .ck.on{background:#ec4899;border-color:#ec4899}.sg{cursor:pointer}.sg.sel{stroke:var(--tx);stroke-width:2.5}
+.sl{display:flex;justify-content:space-around;gap:8px;margin-bottom:16px}
+.vsw{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}.vsw b{font-size:24px}
+.vs{position:relative;width:58px;height:170px;border-radius:29px;background:var(--bg);overflow:hidden;touch-action:none;cursor:pointer;border:1px solid var(--ln)}
+.vs .f{position:absolute;left:0;right:0;bottom:0;background:var(--c);opacity:.9}
+.vs .th{position:absolute;left:9px;right:9px;height:7px;border-radius:4px;background:#fff;box-shadow:0 1px 5px #0005}
+.gl{stroke:var(--ln)}.tl{fill:var(--mu);font-size:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal small{text-align:center}
+.dc{background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:3px 3px 5px;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.dc.td{outline:2px solid var(--ac)}.dc svg{width:100%;display:block}
+.pr{height:4px;border-radius:2px;background:var(--ln);overflow:hidden;margin:0 3px}.pr i{display:block;height:100%;background:#22c55e}
+.ck{width:28px;height:28px;border-radius:9px;border:2px solid var(--ln);background:transparent;cursor:pointer;flex:none;color:#fff;font-size:15px;padding:0}
+.ck.on{background:#22c55e;border-color:#22c55e}.ck.on::after{content:"✓"}
+.bars{display:flex;gap:4px;height:72px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.bar i{width:100%;border-radius:5px;background:var(--ac);opacity:.35}.bar i.cur{opacity:1}
+.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px}
+.dt{aspect-ratio:1;border-radius:7px;background:var(--ac)}.dt.cw{outline:2px solid var(--tx);outline-offset:1px}
+.hb{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.hb i{height:10px;border-radius:5px;display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--cd) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:11px;padding:8px 2px 7px;cursor:pointer}
+.nav button.on{color:var(--ac);font-weight:650}.nav span{display:block;font-size:20px;line-height:1.2}
+#ts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-90px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:14px;transition:transform .3s;z-index:20;max-width:90%}
+#ts.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#ts{transition:none}}
+</style>
+</head>
+<body>
+<main id="v"></main><div id="ts" role="status"></div>
+<nav class="nav" id="nav">
+<button data-t="cal"><span>▦</span>28 дней</button>
+<button data-t="chart"><span>📈</span>Графики</button>
+<button data-t="goals"><span>🎯</span>12 недель</button>
+<button data-t="hab"><span>🔁</span>Привычки</button>
+<button data-t="self"><span>💜</span>Для себя</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),
+ACT=[["Сон","#6366f1"],["Работа","#0ea5e9"],["Учёба","#8b5cf6"],["Спорт","#22c55e"],["Дела","#f59e0b"],["Общение","#ec4899"],["Отдых","#14b8a6"],["Еда","#f97316"]],
+EMW=[["Отчаяние","Ужас","Опустошённость"],["Тоска","Горе","Подавленность"],["Грусть","Тревога","Одиночество"],["Скука","Раздражение","Усталость"],["Спокойствие","Безразличие","Нейтрально"],["Уют","Облегчение","Умиротворение"],["Интерес","Благодарность","Довольство"],["Радость","Уверенность","Гордость"],["Азарт","Вдохновение","Восторг"],["Счастье","Восхищение","Эйфория"]],
+EMC=["#4c1d95","#5b3fc4","#3b6fe0","#2b9bd8","#2fb5a8","#4cc27a","#9ccc3c","#f2c53d","#f5993a","#f0587a"],
+WC=Object.fromEntries(EMW.flatMap((l,i)=>l.map(w=>[w,EMC[i]]))),
+K=[["e","Энергия","#f59e0b"],["w","Самочувствие","#22c55e"],["m","Эмоции","#ec4899"]],
+WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
+pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
+pd=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)),
+esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),
+avg=a=>a.reduce((s,v)=>s+v,0)/a.length,
+addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return key(d)},
+wd=k=>(pd(k).getDay()+6)%7,
+mon=()=>addD(key(new Date()),-wd(key(new Date())));
+let S=null;try{S=JSON.parse(localStorage.getItem('rhythm2')||localStorage.getItem('rhythm1'))}catch(e){}
+S=S||{};S.days=S.days||{};S.goals=(S.goals||[]).map(g=>({n:g.n||'',w:g.w||''}));S.acts=S.acts||[];S.done=S.done||{};S.notes=S.notes||{};
+S.start=S.start||mon();S.self=S.self||{};S.g=S.g||'f';S.hr=S.hr||0;S.fired=S.fired||{};S.fd=S.fd||'';
+const save=()=>{try{localStorage.setItem('rhythm2',JSON.stringify(S))}catch(e){}},
+td=()=>key(new Date()),since=()=>Math.round((pd(td())-pd(S.start))/864e5),
+sched=k=>S.acts.filter(a=>a.days[wd(k)]).sort((a,b)=>a.t<b.t?-1:1),
+isDone=(k,id)=>(S.done[k]||{})[id],
+ds=k=>{const l=sched(k);return[l.filter(a=>isDone(k,a.id)).length,l.length]};
+let tab='cal',dayOpen=0,blk=Math.min(2,Math.max(0,Math.floor(since()/28))),vd=new Date(),H=new Date().getHours(),V={e:5,w:5,m:5},A=null,EMs=[],dur=1,per='day';
+
+const PH={day:["Тебе не нужно заслуживать отдых. Он положен тебе просто так.","Маленький шаг для себя — это тоже результат.","Ты ценн{а|ен} не за то, сколько сделал{а}, а за то, что ты есть.","Сегодня достаточно сделать одно доброе дело для себя.","Забота о себе — не эгоизм, а топливо.","Ты уже начал{а}, и это самое сложное.","Можно двигаться медленно. Главное — не бросать себя.","Твои чувства важны, даже когда они неудобные.","Ты имеешь право на ошибки и на второй шанс.","Чтобы быть достойн{ой|ым} любви, не нужно быть идеальн{ой|ым}.","Ты стараешься, и это видно.","Каждая отметка — доказательство, что ты есть у себя.","Сегодня ты можешь быть на своей стороне.","Отдых — часть пути, а не награда в конце.","Ты растёшь не от давления на себя, а от поддержки."],
+act:["Отмечено. Ты сделал{а} то, что обещал{а} себе, — так растёт доверие к себе.","Ещё одно доказательство: на тебя можно положиться.","Ты держишь слово перед собой. Это ценно.","Маленький шаг, но настоящий.","Засчитано. Ты в процессе."],
+hour:["Час отмечен: ты замечаешь себя, а это уже забота.","Спасибо, что остановил{ась|ся} и прислушал{ась|ся} к себе.","Ты важн{а|ен} для себя — этот час тому доказательство.","Честно отметить своё состояние — это смелость."],
+self:["Ты сделал{а} что-то для себя. Ты достойн{а|ен} этого без условий.","Забота о себе засчитана. Ты стал{а} к себе ближе.","Хороший выбор — выбрать себя сегодня.","Так ты возвращаешь себе силы. Скажи себе «спасибо»."],
+low:["Сейчас тяжело, и так бывает. Ты не обязан{а} быть в порядке.","Низкая энергия — не твоя вина. Можно сделать только самое малое.","Ты заметил{а} это — значит, не бросаешь себя. Этого достаточно.","Тяжёлый час — ещё не тяжёлая жизнь. Если тяжело уже много дней, расскажи близкому человеку или специалисту."]},
+FM=[["Я опять всё провалил{а}","Сегодня не получилось. Что я могу сделать завтра?"],["Я должен{а}","Я выбираю. Мне это важно."],["Мне нужно заслужить отдых","Мне можно отдыхать просто так."],["Я ленив{ая|ый}","Мне не хватает сил. Что мне сейчас нужно?"],["Я хуже других","У меня свой путь и свой темп."],["Опять я сорвал{ась|ся}","Срыв — это информация, а не приговор. Продолжаю с ближайшего шага."],["Я не достоин{а|ен} этого","Я имею право на заботу."],["Я должен{а} быть идеальн{ой|ым}","Достаточно сделать достаточно хорошо."],["Нельзя просить о помощи","Я могу просить о помощи, это нормально."],["Я ничего не добил{ась|ся}","Что изменилось за этот месяц? Я смотрю на путь, а не на финиш."]],
+SC=["10 минут тишины","Тёплый душ или ванна","Прогулка без телефона","Любимая музыка","Вкусная еда без спешки","Лечь спать вовремя","Позвонить близкому","Сделать что-то красивое","Сказать «нет» лишнему","Написать себе добрую записку"],
+PQ=["Что я сегодня сделал{а} для себя хорошего?","За что я могу себя поблагодарить?","Что получилось, пусть даже мелочь?","Какое моё качество мне сегодня помогло?","Что я позволил{а} себе сегодня?","Что сегодня было хорошего, и в чём моя заслуга?","Что я хочу сказать себе перед сном?"],
+T=s=>s.split('{').map((p,i)=>{if(!i)return p;const j=p.indexOf('}'),[a,b='']=p.slice(0,j).split('|');return (S.g=='m'?b:a)+p.slice(j+1)}).join(''),
+say=t=>T(PH[t][Math.floor(Math.random()*PH[t].length)]),
+dayIdx=()=>Math.floor(Date.now()/864e5)%PH.day.length;
+function selfSet(k,f,v){const x=S.self[k]=S.self[k]||{};x[f]=v;save()}
+function selfDone(k,el){const x=S.self[k]=S.self[k]||{};if(!x.a&&!x.d){toast('Сначала впиши, что сделаешь для себя');return}x.d=x.d?0:1;save();if(x.d)toast(say('self'));if(el)el.classList.toggle('on',!!x.d)}
+function vSelf(){const k=td(),x=S.self[k]||{},ks=Object.keys(S.self).filter(q=>S.self[q].d);let n=0,q=k;if(!(S.self[q]||{}).d)q=addD(q,-1);while((S.self[q]||{}).d){n++;q=addD(q,-1)}
+const sv=[...Array(7)].map((_,i)=>(S.self[addD(k,-i)]||{}).s).filter(Boolean);
+$('#v').innerHTML=`<div class="cd hero"><small style="color:#ffffffcc">Фраза дня</small><div style="margin-top:6px">${T(PH.day[dayIdx()])}</div></div>
+<div class="cd"><h2>Сегодня — что-то для себя</h2><div class="chips">${SC.map((t,i)=>`<button class="chip${x.a==t?' on':''}" onclick="selfSet('${k}','a',SC[${i}]);vSelf()">${t}</button>`).join('')}</div>
+<input style="width:100%;box-sizing:border-box" value="${esc(x.a||'')}" placeholder="Или своё: что сделаю для себя" onchange="selfSet('${k}','a',this.value)">
+<button class="btn" style="margin-top:12px;${x.d?'background:#22c55e':''}" onclick="selfDone('${k}');vSelf()">${x.d?'✓ Сделано':'Сделано'}</button>
+<small style="display:block;margin-top:10px">Дней для себя: ${ks.length} · подряд: ${n}. Одного маленького действия достаточно.</small></div>
+<div class="cd"><h2>Вечером</h2><div style="margin-bottom:8px">${T(PQ[wd(k)])}</div><textarea rows="3" placeholder="Одна-две строки для себя" onchange="selfSet('${k}','w',this.value)">${esc(x.w||'')}</textarea>
+<div style="margin:12px 0 6px">Насколько я сегодня на своей стороне?</div><div class="chips" style="margin:0">${[1,2,3,4,5].map(i=>`<button class="chip${x.s==i?' on':''}" onclick="selfSet('${k}','s',${i});vSelf()">${i}</button>`).join('')}</div>${sv.length?`<small>Среднее за 7 дней: ${avg(sv).toFixed(1)}</small>`:''}</div>
+<div class="cd"><h2>Формулировки, которые поддерживают</h2>${FM.map(f=>`<div style="margin:10px 0"><small style="text-decoration:line-through">${T(f[0])}</small><div style="font-weight:600">${T(f[1])}</div></div>`).join('')}</div>
+<div class="cd"><div class="rw"><small>Обращение</small><button class="chip${S.g=='f'?' on':''}" onclick="S.g='f';save();vSelf()">она</button><button class="chip${S.g=='m'?' on':''}" onclick="S.g='m';save();vSelf()">он</button></div></div>`}
+function si(k){const x=S.self[k]=S.self[k]||{};if(!x.i)x.i=x.a?[{n:x.a,tm:'',d:x.d?1:0}]:[];return x}
+function selfRender(k){const x=si(k);x.d=x.i.some(a=>a.d)?1:0;const ks=Object.keys(S.self).filter(q=>S.self[q].d);let n=0,q=td();if(!(S.self[q]||{}).d)q=addD(q,-1);while((S.self[q]||{}).d){n++;q=addD(q,-1)}
+$('#sf').innerHTML=`<h2>Для себя</h2>${x.i.length?x.i.map((it,j)=>`<div class="sr${it.d?' on':''}"><button class="ck${it.d?' on':''}" aria-label="Сделано" onclick="selfTog('${k}',${j})"></button><span style="flex:1">${esc(it.n)}</span><input type="time" value="${it.tm||''}" aria-label="Время" onchange="selfTm('${k}',${j},this.value)" style="width:96px"><button class="chip" aria-label="Убрать" onclick="selfDel('${k}',${j})">✕</button></div>`).join(''):'<small style="display:block;margin-bottom:8px">Нажми на идею ниже или впиши своё. Рядом можно указать время.</small>'}<div class="chips" style="margin:10px 0">${SC.map((t,i)=>`<button class="chip${x.i.some(a=>a.n==t)?' on':''}" style="--c:#ec4899" onclick="selfChip('${k}',${i})">${t}</button>`).join('')}</div><div class="rw"><input style="flex:1" placeholder="Своё: что сделаю для себя" onkeydown="if(event.key=='Enter')selfAdd('${k}',this.value)" id="sn"><button class="chip on" style="--c:#ec4899" aria-label="Добавить" onclick="selfAdd('${k}',$('#sn').value)">+</button></div>${k==td()?`<small style="display:block;margin-top:10px">Дней для себя: ${ks.length} · подряд: ${n}</small>`:''}`}
+function selfAdd(k,n){n=(n||'').trim();if(!n)return;const x=si(k);if(!x.i.some(a=>a.n==n))x.i.push({n,tm:'',d:0});save();selfRender(k)}
+function selfChip(k,i){const x=si(k),t=SC[i],j=x.i.findIndex(a=>a.n==t);if(j>=0){x.i.splice(j,1);save();selfRender(k)}else selfAdd(k,t)}
+function selfTog(k,j){const it=si(k).i[j];it.d=it.d?0:1;save();selfRender(k);if(it.d)toast(say('self'))}
+function selfTm(k,j,v){si(k).i[j].tm=v;save()}
+function selfDel(k,j){si(k).i.splice(j,1);save();selfRender(k)}
+function vSelf(){const k=td(),x=si(k),sv=[...Array(7)].map((_,i)=>(S.self[addD(k,-i)]||{}).s).filter(Boolean);
+$('#v').innerHTML=`<div class="cd hero rw sb"><div><small style="color:#ffffffcc">Фраза дня</small><div style="margin-top:6px">${T(PH.day[dayIdx()])}</div></div><button class="chip" aria-label="Мне откликается" style="flex:none;font-size:20px;${x.h?'background:#fff;color:#e0489b':'color:#fff;border-color:#fff8'}" onclick="selfSet('${k}','h',${x.h?0:1});vSelf()">${x.h?'♥':'♡'}</button></div>
+<div class="cd" id="sf"></div>
+<div class="cd"><h2>Вечером</h2><div style="margin-bottom:8px">${T(PQ[wd(k)])}</div><textarea rows="3" placeholder="Одна-две строки для себя" onchange="selfSet('${k}','w',this.value)">${esc(x.w||'')}</textarea>
+<div style="margin:12px 0 6px">Насколько я сегодня на своей стороне?</div><div class="chips" style="margin:0">${[1,2,3,4,5].map(i=>`<button class="chip${x.s==i?' on':''}" onclick="selfSet('${k}','s',${i});vSelf()">${i}</button>`).join('')}</div>${sv.length?`<small>Среднее за 7 дней: ${avg(sv).toFixed(1)}</small>`:''}</div>
+<div class="cd"><h2>Формулировки, которые поддерживают</h2>${FM.map(f=>`<div style="margin:10px 0"><small style="text-decoration:line-through">${T(f[0])}</small><div style="font-weight:600">${T(f[1])}</div></div>`).join('')}</div>
+<div class="cd"><div class="rw"><small>Обращение</small><button class="chip${S.g=='f'?' on':''}" onclick="S.g='f';save();vSelf()">она</button><button class="chip${S.g=='m'?' on':''}" onclick="S.g='m';save();vSelf()">он</button></div></div>`;selfRender(k)}
+function toast(m,n){const t=$('#ts');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3500);
+if(n)try{if(Notification.permission==='granted')new Notification(m)}catch(e){}}
+function P(r1,r2,a,b){const f=(r,t)=>[150+r*Math.cos(t),150+r*Math.sin(t)],t0=a*Math.PI/180,t1=b*Math.PI/180;
+return `M${f(r2,t0)}A${r2} ${r2} 0 0 1 ${f(r2,t1)}L${f(r1,t1)}A${r1} ${r1} 0 0 0 ${f(r1,t0)}Z`}
+const ec=e=>`hsl(${(e-1)*13} 75% 55%)`;
+function loadEd(){const x=(S.days[key(vd)]||{})[H]||{};V={e:x.e||V.e,w:x.w||V.w,m:x.m||V.m};A=x.a??null;EMs=x.em?x.em.slice():[];dur=1}
+
+/* ---- 28 дней ---- */
+function mini(k){const d=S.days[k]||{};let s='';
+for(let h=0;h<24;h++){const x=d[h]||{};s+=`<path d="${P(100,142,h*15-89,h*15-76)}" style="fill:${x.a!=null?ACT[x.a][1]:'var(--ln)'}"/>`}
+const es=Object.values(d).map(x=>x.m).filter(Boolean);if(es.length)s+=`<circle cx="150" cy="150" r="84" fill="${EMC[Math.round(avg(es))-1]}" opacity=".45"/>`;
+if((S.self[k]||{}).d)s+=`<circle cx="262" cy="42" r="32" fill="#ec4899"/>`;return `<svg viewBox="0 0 300 300">${s}<text x="150" y="184" text-anchor="middle" font-size="96" font-weight="650" style="fill:var(--tx)">${+k.slice(8)}</text></svg>`}
+function openDay(k){vd=pd(k);loadEd();dayOpen=1;go('cal')}
+function vCal(){const t=td(),b0=addD(S.start,blk*28);let p=0,n=0,c='';
+for(let i=0;i<28;i++){const k=addD(b0,i),[d,l]=ds(k);if(k<=t){p+=l;n+=d}
+c+=`<button class="dc${k==t?' td':''}" aria-label="${k}" onclick="openDay('${k}')">${mini(k)}<div class="pr">${l?`<i style="width:${d/l*100}%"></i>`:''}</div></button>`}
+$('#v').innerHTML=`<div class="cd hero" style="cursor:pointer" onclick="go('self')">${T(PH.day[dayIdx()])}</div><div class="cd"><div class="rw sb"><button class="chip" ${blk?'':'disabled'} onclick="blk--;vCal()" aria-label="Назад">‹</button><div style="text-align:center"><b>Дни ${blk*28+1}–${blk*28+28} из 84</b><br><small>${pd(b0).toLocaleDateString('ru',{day:'numeric',month:'short'})} — ${pd(addD(b0,27)).toLocaleDateString('ru',{day:'numeric',month:'short'})}${p?' · действия '+Math.round(n/p*100)+'%':''}</small></div><button class="chip" ${blk<2?'':'disabled'} onclick="blk++;vCal()" aria-label="Вперёд">›</button></div></div>
+<div class="cd"><div class="cal">${WD.map(w=>`<small>${w}</small>`).join('')}${c}</div><small style="display:block;margin-top:10px">В кольце — занятия по часам, цвет в центре — эмоции дня, полоска — выполненные действия, розовая точка — день для себя. Нажми на день.</small></div>`}
+
+/* ---- день ---- */
+function plan(){const k=key(vd),l=sched(k);
+$('#pl').innerHTML=l.length?l.map(a=>`<div class="rw" style="margin:8px 0"><button class="ck${isDone(k,a.id)?' on':''}" aria-label="Отметить" onclick="tgl('${k}','${a.id}')"></button><small style="width:42px">${a.t}</small><span>${esc(a.x||'Без названия')}</span></div>`).join(''):'<small>На этот день ничего не запланировано. Расставь повторяющиеся действия во вкладке «Привычки».</small>'}
+function tgl(k,id){const d=S.done[k]=S.done[k]||{};d[id]=d[id]?0:1;save();plan();if(d[id])toast(say('act'))}
+function ring(){const d=S.days[key(vd)]||{};let s='';
+for(let h=0;h<24;h++){const x=d[h]||{},a0=h*15-89.5,a1=h*15-75.5;
+s+=`<path class="sg${h==H?' sel':''}" data-h="${h}" d="${P(100,140,a0,a1)}" style="fill:${x.a!=null?ACT[x.a][1]:'var(--ln)'}"/><path class="sg" data-h="${h}" d="${P(80,92,a0,a1)}" style="fill:${x.e?ec(x.e):'var(--ln)'}"/><path class="sg" data-h="${h}" d="${P(62,74,a0,a1)}" style="fill:${x.m?EMC[x.m-1]:'var(--ln)'}"/>`}
+[0,6,12,18].forEach(h=>{const t=(h*15-90)*Math.PI/180;s+=`<text class="tl" x="${150+153*Math.cos(t)}" y="${154+150*Math.sin(t)}" text-anchor="middle">${h}</text>`});
+const es=Object.values(d).map(x=>x.e).filter(Boolean);
+s+=`<g style="pointer-events:none" text-anchor="middle"><text x="150" y="156" font-size="26" font-weight="700" style="fill:var(--tx)">${pad(H)}:00</text><text x="150" y="174" font-size="11" style="fill:var(--mu)">${es.length?'энергия ср. '+avg(es).toFixed(1):'отметь час'}</text></g>`;
+$('#rg').innerHTML=s}
+function upd(){K.forEach(([k])=>{const p=(V[k]-1)/9*100,el=document.querySelector(`.vs[data-k=${k}]`);
+el.firstChild.style.height=p+'%';el.lastChild.style.bottom=`max(5px,calc(${p}% - 12px))`;el.setAttribute('aria-valuenow',V[k]);if(k=='m'){const c=EMC[V.m-1],n=$('#n'+k);el.style.background=`linear-gradient(0deg,${EMC.join(',')})`;el.firstChild.style.display='none';n.textContent=EMW[V.m-1][0];n.style.cssText=`font-size:14px;color:${c}`;$('#eo').innerHTML=EMW[V.m-1].map(w=>`<button class="chip${EMs.includes(w)?' on':''}" data-e="${w}" style="--c:${c}">${w}</button>`).join('')}else $('#n'+k).textContent=V[k]});
+document.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',+b.dataset.a===A));
+document.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on',EMs.includes(b.dataset.e)));
+$('#du').value=dur;$('#ht').textContent=`${pad(H)}:00 — как ты сейчас?`}
+function vDay(){
+$('#v').innerHTML=`<div class="cd rw sb"><button class="chip" onclick="dayOpen=0;go('cal')">‹ 28 дней</button><button class="chip" id="pv" aria-label="Предыдущий день">←</button><b style="flex:1;text-align:center">${vd.toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'long'})}</b><button class="chip" id="nx" aria-label="Следующий день">→</button></div>
+<div class="cd"><h2>План дня</h2><div id="pl"></div></div>
+<div class="cd" id="sf"></div>
+<div class="cd"><h2>Сутки по часам</h2><svg id="rg" viewBox="-16 -16 332 332" style="width:100%;max-width:340px;display:block;margin:auto"></svg><small style="display:block;text-align:center;margin-top:6px">Внешнее кольцо — занятие, внутреннее — энергия. Нажми на час.</small></div>
+<div class="cd" id="ed"><h2 id="ht"></h2><div class="sl">${K.map(([k,n,c])=>`<div class="vsw" style="--c:${c}"><b id="n${k}"></b><div class="vs" data-k="${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="1" aria-valuemax="10"><div class="f"></div><div class="th"></div></div><small>${n}</small></div>`).join('')}</div>
+<small style="display:block;margin-bottom:6px">Эмоции: двигай вверх — приятнее, вниз — тяжелее, затем выбери слово.</small><div class="chips" id="eo"></div>
+<div class="chips">${ACT.map(([n,c],i)=>`<button class="chip" data-a="${i}" style="--c:${c}">${n}</button>`).join('')}</div>
+<div class="rw" style="margin-bottom:12px"><small>Занятие длится</small><select id="du"><option value="1">1 час</option><option value="2">2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="8">8 часов</option></select></div>
+<button class="btn" id="sv">Сохранить час</button></div>`;
+$('#pv').onclick=()=>{vd.setDate(vd.getDate()-1);loadEd();vDay()};
+$('#nx').onclick=()=>{vd.setDate(vd.getDate()+1);loadEd();vDay()};
+$('#rg').onclick=e=>{const h=e.target.dataset.h;if(h!=null){H=+h;loadEd();ring();upd()}};
+document.querySelectorAll('.vs').forEach(el=>{const k=el.dataset.k,mv=ev=>{const r=el.getBoundingClientRect();const o=V[k];V[k]=Math.min(10,Math.max(1,Math.round(1+(1-(ev.clientY-r.top)/r.height)*9)));if(k=='m'&&V.m!=o)EMs=[];upd()};
+el.onpointerdown=ev=>{el.setPointerCapture(ev.pointerId);mv(ev);el.onpointermove=mv};el.onpointerup=()=>el.onpointermove=null;
+el.onkeydown=e=>{if(e.key=='ArrowUp'||e.key=='ArrowRight')V[k]=Math.min(10,V[k]+1);else if(e.key=='ArrowDown'||e.key=='ArrowLeft')V[k]=Math.max(1,V[k]-1);else return;e.preventDefault();if(k=='m')EMs=[];upd()}});
+$('#ed').onclick=e=>{const b=e.target.closest('button');if(!b||b.id=='sv')return;
+if(b.dataset.a!=null)A=A===+b.dataset.a?null:+b.dataset.a;else EMs=EMs.includes(b.dataset.e)?EMs.filter(x=>x!=b.dataset.e):[...EMs,b.dataset.e];upd()};
+$('#du').onchange=e=>dur=+e.target.value;
+$('#sv').onclick=()=>{const d=S.days[key(vd)]=S.days[key(vd)]||{};d[H]={a:A,e:V.e,w:V.w,m:V.m,em:EMs.slice()};
+for(let i=1;i<dur&&H+i<24;i++){const y=d[H+i]=d[H+i]||{};y.a=A}save();ring();toast(V.m<=3||V.e<=3?say('low'):say('hour'))};
+plan();selfRender(key(vd));ring();upd()}
+
+/* ---- графики ---- */
+function vChart(){const N=per=='week'?7:28,dk=key(vd),ks=[...Array(N)].map((_,i)=>addD(td(),i-N+1)),n=per=='day'?24:N,
+X=i=>28+i*(304/(n-1)),Y=v=>12+(10-v)*14.4;
+const val=(k,i)=>{if(per=='day'){const x=(S.days[dk]||{})[i];return x&&x[k]||null}
+const a=Object.values(S.days[ks[i]]||{}).map(x=>x[k]).filter(Boolean);return a.length?avg(a):null};
+let g='';[1,5,10].forEach(v=>g+=`<line class="gl" x1="28" x2="332" y1="${Y(v)}" y2="${Y(v)}"/><text class="tl" x="4" y="${Y(v)+3}">${v}</text>`);
+(per=='day'?[0,6,12,18,23]:per=='week'?[0,1,2,3,4,5,6]:[0,7,14,21,27]).forEach(i=>g+=`<text class="tl" x="${X(i)}" y="168" text-anchor="middle">${per=='day'?i:per=='week'?WD[wd(ks[i])]:+ks[i].slice(8)+'.'+ks[i].slice(5,7)}</text>`);
+K.forEach(([k,,c])=>{let p='',cs='';for(let i=0;i<n;i++){const v=val(k,i);if(v){p+=(p?'L':'M')+X(i)+' '+Y(v);cs+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.2" fill="${k=='m'?EMC[Math.round(v)-1]:c}"/>`}}
+g+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+cs});
+const hs=[...Array(24)].map(()=>[]);Object.values(S.days).forEach(d=>Object.entries(d).forEach(([h,x])=>x.e&&hs[h].push(x.e)));
+const av=hs.map((a,h)=>a.length?[h,avg(a)]:null).filter(Boolean);
+let ins='Отметь энергию в нескольких часах — здесь появятся выводы о пиках и спадах.';
+if(av.length>=3){const mx=av.reduce((a,b)=>b[1]>a[1]?b:a),mn=av.reduce((a,b)=>b[1]<a[1]?b:a);ins=`Пик энергии около ${pad(mx[0])}:00, спад около ${pad(mn[0])}:00. Сложное ставь на пик, рутину и отдых — на спад.`}
+const pk=per=='day'?[dk]:ks,ac=ACT.map(()=>0),em={};
+pk.forEach(k=>Object.values(S.days[k]||{}).forEach(x=>{if(x.a!=null)ac[x.a]++;(x.em||[]).forEach(t=>em[t]=(em[t]||0)+1)}));
+const mxa=Math.max(1,...ac),top=Object.entries(em).sort((a,b)=>b[1]-a[1]);
+$('#v').innerHTML=`<div class="cd"><div class="rw" style="margin-bottom:12px">${[['day','День'],['week','7 дней'],['month','28 дней']].map(([p,t])=>`<button class="chip${per==p?' on':''}" onclick="per='${p}';vChart()">${t}</button>`).join('')}<small style="margin-left:auto">${per=='day'?vd.toLocaleDateString('ru',{day:'numeric',month:'long'}):'среднее за день'}</small></div>
+<svg viewBox="0 0 340 176" style="width:100%">${g}</svg><div class="rw" style="justify-content:center;gap:14px;margin-top:6px">${K.map(([,n,c])=>`<small><span style="color:${c}">●</span> ${n}</small>`).join('')}</div></div>
+<div class="cd"><h2>Вывод</h2>${ins}</div>
+<div class="cd"><h2>Чем занят период</h2>${ac.some(x=>x)?ACT.map(([nm,c],i)=>ac[i]?`<div class="hb"><span style="width:76px">${nm}</span><i style="width:${ac[i]/mxa*55}%;background:${c}"></i>${ac[i]} ч</div>`:'').join(''):'<small>Пока нет отметок занятий.</small>'}
+<div class="chips" style="margin:12px 0 0">${top.map(([t,c])=>`<span class="chip on" style="--c:${WC[t]||'var(--ac)'}">${t} · ${c}</span>`).join('')}</div></div>`}
+
+/* ---- 12 недель ---- */
+function wkScore(w,gi){let p=0,d=0;for(let i=0;i<7;i++){const k=addD(S.start,w*7+i);if(k>td())break;
+sched(k).forEach(a=>{if(gi==null?a.g>=0:a.g==gi){p++;if(isDone(k,a.id))d++}})}return p?Math.round(d/p*100):null}
+function delG(i){S.goals.splice(i,1);S.acts.forEach(a=>{if(a.g==i)a.g=-1;else if(a.g>i)a.g--});save();vGoals()}
+function vGoals(){const n=Math.floor(since()/7)+1,cw=Math.min(12,Math.max(1,n)),s=wkScore(cw-1);
+let h=`<div class="cd"><h2>Цикл 12 недель</h2><div class="rw sb" style="align-items:flex-end"><div><div style="font-size:36px;font-weight:700">${s==null?'—':s+'%'}</div><small>исполнение недели ${cw} из 12 · цель 85%</small></div><label><small>старт цикла</small><br><input type="date" value="${S.start}" onchange="S.start=this.value;save();blk=Math.min(2,Math.max(0,Math.floor(since()/28)));vGoals()"></label></div>
+<div class="bars">${[...Array(12)].map((_,w)=>{const x=wkScore(w);return `<div class="bar"><i class="${w==cw-1?'cur':''}" style="height:${Math.max(4,x||0)}%"></i><small>${w+1}</small></div>`}).join('')}</div>${n>12?'<small>Цикл завершён. Сдвинь дату старта, чтобы начать новый.</small>':n<1?'<small>Цикл ещё не начался.</small>':''}
+<h2 style="margin-top:16px">Итог недели ${cw}</h2><textarea rows="3" placeholder="Что получилось? Что мешало? Что изменю на следующей неделе?" onchange="S.notes[${cw}]=this.value;save()">${esc(S.notes[cw]||'')}</textarea></div>`;
+if(!S.goals.length)h+=`<div class="cd"><small>Принцип: 1–3 цели на 12 недель. Для каждой во вкладке «Привычки» задаёшь действия — какие дни и во сколько. Каждое выполненное действие в дне идёт в недельный процент. От 85% — отличная неделя.</small></div>`;
+S.goals.forEach((g,i)=>{const l=S.acts.filter(a=>a.g==i);
+h+=`<div class="cd"><div class="rw"><input style="flex:1;font-weight:650" value="${esc(g.n)}" placeholder="Цель, например: пробежать 10 км" onchange="S.goals[${i}].n=this.value;save()"><button class="chip" aria-label="Удалить цель" onclick="delG(${i})">✕</button></div>
+<input style="width:100%;box-sizing:border-box;margin-top:8px" value="${esc(g.w)}" placeholder="Зачем мне это" onchange="S.goals[${i}].w=this.value;save()">
+<div class="dots">${[...Array(12)].map((_,w)=>{const x=wkScore(w,i);return `<div class="dt${w==cw-1?' cw':''}" title="Неделя ${w+1}" style="opacity:${x==null?.12:.25+x/133}"></div>`}).join('')}</div>
+<div style="margin-top:10px">${l.length?l.map(a=>`<small style="display:block">${esc(a.x||'Без названия')} · ${a.days.map((d,j)=>d?WD[j]:'').filter(Boolean).join(', ')||'нет дней'} · ${a.t}</small>`).join(''):'<small>Привяжи действия к цели во вкладке «Привычки».</small>'}</div></div>`});
+if(S.goals.length<3)h+=`<button class="btn" onclick="S.goals.push({n:'',w:''});save();vGoals()">Добавить цель</button>`;
+$('#v').innerHTML=h}
+
+/* ---- привычки ---- */
+const EX=[["Утренняя растяжка","07:30",[1,1,1,1,1,1,1]],["Прогулка или спорт","18:00",[1,0,1,0,1,0,0]],["Чтение","21:30",[1,1,1,1,1,1,1]]];
+function ha(i,k,v){S.acts[i][k]=v;save()}
+function newAct(x,t,d){S.acts.push({id:'a'+Math.random().toString(36).slice(2,8),x:x||'',days:d||[1,1,1,1,1,0,0],t:t||'09:00',g:-1,b:1});save();vHab()}
+function vHab(){$('#v').innerHTML=`<div class="cd"><h2>Повторяющиеся действия</h2>${S.acts.length?'':'<small style="display:block;margin-bottom:10px">Добавь действие, выбери дни недели и время. Оно появится в каждом подходящем дне календаря.</small>'}
+${S.acts.map((a,i)=>`<div style="padding:12px 0;border-top:1px solid var(--ln)"><div class="rw"><input style="flex:1" value="${esc(a.x)}" placeholder="Название действия" onchange="ha(${i},'x',this.value)"><button class="chip" aria-label="Удалить" onclick="S.acts.splice(${i},1);save();vHab()">✕</button></div>
+<div class="chips" style="margin:10px 0">${WD.map((w,j)=>`<button class="chip${a.days[j]?' on':''}" onclick="S.acts[${i}].days[${j}]^=1;save();vHab()">${w}</button>`).join('')}</div>
+<div class="rw" style="flex-wrap:wrap"><input type="time" value="${a.t}" onchange="ha(${i},'t',this.value)"><select onchange="ha(${i},'g',+this.value)"><option value="-1">Без цели</option>${S.goals.map((g,j)=>`<option value="${j}"${a.g==j?' selected':''}>${esc(g.n||'Цель '+(j+1))}</option>`).join('')}</select><button class="chip${a.b?' on':''}" onclick="S.acts[${i}].b^=1;save();vHab()">🔔 напомнить</button></div></div>`).join('')}
+<button class="btn" onclick="newAct()">Добавить действие</button>
+${S.acts.length?'':`<div class="chips" style="margin:12px 0 0">${EX.map(e=>`<button class="chip" onclick="newAct('${e[0]}','${e[1]}',[${e[2]}])">+ ${e[0]}</button>`).join('')}</div>`}</div>
+<div class="cd"><label class="rw"><input type="checkbox" ${S.hr?'checked':''} onchange="S.hr=this.checked?1:0;save()"> Каждый час с 8 до 22 напоминать отметиться</label>
+<button class="chip" style="margin-top:12px" onclick="try{Notification.requestPermission().then(p=>toast(p=='granted'?'Уведомления включены':'Уведомления выключены'))}catch(e){toast('Уведомления тут недоступны')}">Включить уведомления</button>
+<p><small>Напоминания срабатывают, пока страница открыта. Для сигналов в любое время продублируй нужные часы в напоминаниях телефона.</small></p></div>`}
+
+setInterval(()=>{const d=new Date(),k=key(d),t=pad(d.getHours())+':'+pad(d.getMinutes());
+if(S.fd!=k){S.fd=k;S.fired={}}
+sched(k).forEach(a=>{if(a.b&&a.t==t&&!S.fired[a.id]){S.fired[a.id]=1;save();toast('🔔 '+(a.x||'Время действия'),1)}});
+const sx=S.self[k];if(sx&&sx.i)sx.i.forEach((it,j)=>{const f='s'+j+it.n;if(it.tm&&it.tm==t&&!it.d&&!S.fired[f]){S.fired[f]=1;save();toast('💜 Время для себя: '+it.n,1)}});
+if(S.hr&&d.getMinutes()==0&&d.getHours()>=8&&d.getHours()<=22&&!S.fired['h'+d.getHours()]){S.fired['h'+d.getHours()]=1;toast('Как ты сейчас? Отметь этот час',1)}},20000);
+
+function go(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+({cal:()=>dayOpen?vDay():vCal(),chart:vChart,goals:vGoals,hab:vHab,self:vSelf})[t]();scrollTo(0,0)}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.t=='cal')dayOpen=0;go(b.dataset.t)}};
+loadEd();go('cal');
+</script>
+</body>
+</html>

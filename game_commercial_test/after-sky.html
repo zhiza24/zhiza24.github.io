@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0806">
+<title>Твоя карта пути — Путь современного Алхимика</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css?v=map1">
+<link rel="stylesheet" href="after-sky.css?v=5">
+<script src="flow.js?v=m10"></script>
+<script src="route.js?v=rv1"></script>
+<script src="inner-mechanism-data.js?v=1"></script>
+</head>
+<body data-page="task">
+<div class="sky-noise" aria-hidden="true"></div>
+<main class="journey" id="journey">
+  <header class="topline"><span>ПУТЬ СОВРЕМЕННОГО АЛХИМИКА</span><span id="stepCount">ОТКРЫТИЕ · 1 / 5</span></header>
+  <div class="progress"><i id="progressFill"></i></div>
+  <section class="scene active" data-scene="0">
+    <div class="eyebrow">ПОСЛЕ НЕБА ЖЕЛАНИЙ</div>
+    <div class="sigil"><span class="sigil-core">✦</span><i></i><b></b></div>
+    <h1>Ты выбрал звезду.<br><em>Теперь увидишь путь к ней.</em></h1>
+    <p class="lead">Ты уже исследовал свои реакции, состояния, желания и опоры. Сейчас мы соберем эти открытия в одну картину — и посмотрим, где у тебя появляется возможность выбирать.</p>
+    <div class="quote">«Между тем, чего ты хочешь, и тем, что делаешь, есть важный момент. Давай его найдем».</div>
+    <button class="primary next">Открыть мою карту <span>→</span></button>
+  </section>
+  <section class="scene" data-scene="1">
+    <div class="eyebrow">ПЕРВЫЙ СЛОЙ · ФОНОВОЕ СОСТОЯНИЕ</div>
+    <h2>Из какого состояния ты чаще смотришь на происходящее</h2>
+    <p class="lead">Это не ярлык и не описание всей твоей личности. Карта показывает, какие внутренние состояния чаще звучали в твоих ответах на жизненные ситуации.</p>
+    <div id="stateMap" class="data-panel"></div>
+    <p class="note">Состояния могут меняться в зависимости от обстоятельств. Смотри на эту карту как на материал для самонаблюдения, а не как на окончательный вывод о себе.</p>
+    <button class="primary next">Посмотреть, как я реагирую <span>→</span></button>
+  </section>
+  <section class="scene" data-scene="2">
+    <div class="eyebrow">ВТОРОЙ СЛОЙ · ПРИВЫЧНЫЙ ОТВЕТ</div>
+    <h2>Что происходит, когда что-то тебя задевает</h2>
+    <p class="lead">Состояние — это еще не действие. В похожих обстоятельствах ты можешь реагировать по-разному: быстро включаться, пытаться все контролировать, подстраиваться, отступать или замирать.</p>
+    <div id="reactionMap" class="data-panel"></div>
+    <p class="note">Здесь собраны только те сигналы, которые сохранились в твоих ответах. Если какого-то исследования недостаточно, мы не будем додумывать результат.</p>
+    <button class="primary next">Собрать повторяющийся маршрут <span>→</span></button>
+  </section>
+  <section class="scene" data-scene="3">
+    <div class="eyebrow">ТРЕТИЙ СЛОЙ · СВЯЗЬ</div>
+    <h2>Как может складываться твой привычный маршрут</h2>
+    <p class="lead">Посмотри на последовательность. Это рабочая гипотеза, которую важно сверить с собственным опытом, а не готовое объяснение причин.</p>
+    <div id="routeMap" class="route-map"></div>
+    <div class="question-card"><span>ВОПРОС ДЛЯ СВЕРКИ</span><p id="checkQuestion">В каких ситуациях этот маршрут действительно повторяется, а где ты действуешь иначе?</p></div>
+    <button class="primary next">Найти точку переключения <span>→</span></button>
+  </section>
+  <section class="scene" data-scene="4">
+    <div class="eyebrow">ЧЕТВЕРТЫЙ СЛОЙ · САМОСТЬ</div>
+    <h2>Вернуть себе право выбора</h2>
+    <p class="lead">Самость — это твоя способность не терять себя в привычной реакции. Замечать, что происходит, понимать, чего хочешь ты, и выбирать следующий шаг с учетом реальности.</p>
+    <div class="switch-steps">
+      <div><b>01</b><span><strong>Заметь</strong><small>Что произошло на самом деле? Не торопись решать, что это значит.</small></span></div>
+      <div><b>02</b><span><strong>Услышь себя</strong><small>Что ты чувствуешь? Чего хочешь именно ты? Что для тебя сейчас важно?</small></span></div>
+      <div><b>03</b><span><strong>Выбери</strong><small>Что ты можешь сделать сейчас, не предавая себя и не отрицая обстоятельства?</small></span></div>
+    </div>
+    <div class="choose-card">
+      <h3>Какой переключатель ты хочешь проверить в ближайшие 28 дней?</h3>
+      <p>Выбери один ориентир. Это не обещание измениться, а эксперимент, который ты сам себе предлагаешь.</p>
+      <div id="samostContext" class="samost-context"></div><div id="switchChoices" class="choices"></div>
+    </div>
+    <button class="primary" id="enterReactor">Перейти в Реактор <span>→</span></button>
+    <p class="footnote">Твой выбор сохранится в личной карте и станет одним из ориентиров Реактора.</p>
+  </section>
+  <footer class="bottomline"><button id="backBtn" class="text-btn">← Назад</button><span>ТВОЯ КАРТА · ЛИЧНОЕ ИССЛЕДОВАНИЕ</span><button id="skipBtn" class="text-btn">Позже</button></footer>
+</main>
+<script src="after-sky.js?v=5"></script>
+<script src="nav.js?v=m27"></script>
+</body>
+</html>

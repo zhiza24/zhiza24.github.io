@@ -1,0 +1,95 @@
+<!doctype html><html lang="ru"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script src="theme.js?v=dk2"></script><script src="sound.js?v=9"></script><script src="flow.js?v=m10"></script><script src="opening.js?v=opening2"></script><script src="route.js?v=rv1"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=rv1"></script><script src="gender.js?v=2"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Я есмь</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4ecdf;-webkit-tap-highlight-color:transparent}
+.sc{position:fixed;inset:0;overflow:hidden;background:#000}
+.sc video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.sc:after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62) 38%,rgba(0,0,0,.9));pointer-events:none}
+.sc:before{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 72px);background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none}
+.ttl{position:absolute;z-index:3;left:18px;top:calc(env(safe-area-inset-top) + 20px);font:700 15px/1 Manrope,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e9c97f;text-shadow:0 1px 6px #000;opacity:.9}
+.skip{position:absolute;z-index:6;right:14px;top:calc(env(safe-area-inset-top) + 10px);height:36px;padding:0 16px;border-radius:18px;border:1.5px solid rgba(233,201,127,.75);background:rgba(20,12,6,.55);color:#f4dfab;font:600 17px Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.tx{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 124px);text-align:center;pointer-events:none}
+.tx:before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;top:-34px;bottom:-30px;background:radial-gradient(ellipse 62% 58% at 50% 50%,rgba(20,10,0,.62),rgba(20,10,0,.3) 60%,rgba(20,10,0,0) 100%);opacity:0;transition:opacity .9s ease}
+.tx.has:before{opacity:1}
+.tx p{margin:0 0 .3em;font:700 clamp(20px,2.9vh,27px)/1.22 'Cormorant Garamond',serif;color:#fff0cc;text-shadow:0 0 14px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.9),0 2px 3px #000;opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease}
+.tx p.on{opacity:1;transform:none}
+.tx.out p{opacity:0;transition:opacity .7s ease}
+.nx{position:absolute;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom) + 44px);transform:translateX(-50%);width:min(70%,300px);height:54px;border-radius:999px;border:2px solid #f5dca0;background:radial-gradient(ellipse at 50% 30%,#fff1c8,#e2b45e 55%,#9a6a28);color:#2a1606;font:700 24px 'Cormorant Garamond',serif;box-shadow:0 0 18px rgba(255,205,120,.45);opacity:0;pointer-events:none;transition:opacity 1s;cursor:pointer}
+.nx.on{opacity:1;pointer-events:auto}
+.st{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,rgba(60,38,10,.35),rgba(0,0,0,.82) 70%),url(img/cutscene/pravo_poster.jpg?v=p1) center 40%/cover;cursor:pointer;transition:opacity .8s ease}
+.st h1{text-align:center}.stgo{margin-top:34px;min-width:260px;padding:16px 30px;font:700 17px Manrope,sans-serif;border:0;border-radius:999px;background:linear-gradient(180deg,#f6c768,#d98a2b);color:#3a1d06;box-shadow:0 6px 24px rgba(240,170,60,.35);cursor:pointer}.stskip{margin-top:4px;padding:10px 22px;border:1.5px solid rgba(233,201,127,.6);border-radius:999px;background:rgba(20,12,6,.45);color:#f4dfab;font:600 16px Manrope,sans-serif;cursor:pointer}.skip{display:none}.skip.on{display:block}
+.st.off{opacity:0;pointer-events:none}
+.st small{font:700 15px/1 Manrope,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e9c97f}
+.st h1{margin:0;font:700 54px/1 'Cormorant Garamond',serif;color:#fbe6b4;text-shadow:0 0 24px rgba(255,205,120,.6),0 2px 10px #000}
+.play{margin-top:26px;width:96px;height:96px;border-radius:50%;border:2px solid #f5dca0;background:radial-gradient(circle at 35% 30%,#fff5d0 0%,#f0c870 35%,#c98a40 70%,#8a5420 100%);box-shadow:0 0 0 3px #7a4a16,0 0 30px rgba(255,211,106,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pl 2.2s ease-in-out infinite}
+.play svg{width:38px;height:38px;margin-left:6px}
+@keyframes pl{0%,100%{box-shadow:0 0 0 3px #7a4a16,0 0 18px rgba(255,211,106,.5)}50%{box-shadow:0 0 0 3px #7a4a16,0 0 40px rgba(255,211,106,.9)}}
+.st p{margin:6px 0 0;font:500 17px Manrope,sans-serif;color:#e8d6ad;text-shadow:0 1px 6px #000}
+.ztm{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}.ztm.on{opacity:1}
+@media(min-width:600px){body{background:#000}.sc,.st{left:50%;right:auto;width:430px;transform:translateX(-50%)}.skip{position:fixed;right:calc(50% - 201px)}}
+</style><link rel="stylesheet" href="scroll.css?v=d8"><script src="scroll.js?v=self1" defer></script></head><body data-page="cutscene">
+<div class="sc">
+  <video id="v" poster="img/cutscene/pravo_poster.jpg?v=p1" playsinline webkit-playsinline preload="none"></video>
+  
+  <div class="tx" id="tx"></div>
+  <button class="nx" id="nx" type="button">Далее</button>
+</div>
+<div class="st" id="st" role="button" aria-label="Начать">
+  <h1>Право выбора<br>никто не отменял</h1>
+  <button type="button" class="stgo">Смотреть со звуком</button>
+  <button type="button" class="stskip" id="skip0">Пропустить</button>
+</div>
+<button class="skip" id="skip" type="button">Пропустить</button>
+<div class="ztm" id="ztm"></div>
+<script>
+(function(){
+'use strict';
+var SEEN='alch_v5_cutscene_iam', NEXT='slot.html?id=dialog';
+/* Captions follow the voice: [show, hide, [[text, at], ...]] */
+var CAP=[];
+var v=document.getElementById('v'),tx=document.getElementById('tx'),st=document.getElementById('st'),nx=document.getElementById('nx'),cur=-1,ps=[],started=false,leaving=false;
+function setGroup(i){
+ if(i===cur)return;cur=i;
+ if(i<0){tx.classList.add('out');tx.classList.remove('has');return}
+ tx.classList.remove('out');tx.classList.add('has');tx.innerHTML=CAP[i][2].map(function(l){return '<p>'+l[0]+'</p>'}).join('');ps=tx.querySelectorAll('p');
+}
+function tick(){
+ var t=v.currentTime,g=-1;
+ for(var i=0;i<CAP.length;i++)if(t>=CAP[i][0]&&t<CAP[i][1]){g=i;break}
+ setGroup(g);
+ if(g>=0)CAP[g][2].forEach(function(l,k){if(t>=l[1]&&ps[k])ps[k].classList.add('on')});
+ if(t>=56.5)nx.classList.add('on');
+ if(!v.paused&&!v.ended)requestAnimationFrame(tick);
+}
+function go(){
+ if(leaving)return;leaving=true;
+ try{v.pause()}catch(e){}
+ document.getElementById('ztm').classList.add('on');
+ /* Шаг маршрута: отмечаем пройденным и идем к следующему шагу GFLOW. */
+ if(window.GReview){setTimeout(function(){location.href='tasks.html'},700);return}
+ try{if(window.GRoute&&GRoute.status('cutscene.html')!=='locked')GRoute.complete('cutscene.html');var L=window.GFLOW||[],ix=L.findIndex(function(x){return x.u==='cutscene.html'});if(ix>=0&&L[ix+1])NEXT=L[ix+1].u}catch(e){}
+ try{localStorage.setItem(SEEN,String(Date.now()))}catch(e){}
+ var url=window.GOpening&&GOpening.active?GOpening.url(NEXT):NEXT;
+ setTimeout(function(){location.href=url},700);
+}
+var SRC='media/pravo.mp4?v=p1',ready=false,want=false;
+function useSrc(s){if(ready)return;ready=true;v.src=s;if(want)play()}
+fetch(SRC).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){useSrc(URL.createObjectURL(b))}).catch(function(){useSrc(SRC)});
+setTimeout(function(){useSrc(SRC)},15000);
+function play(){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){go()})})}
+function start(){
+ if(started)return;started=true;st.classList.add('off');document.getElementById('skip').classList.add('on');
+ want=true;if(ready)play()}
+st.addEventListener('click',start);
+v.addEventListener('play',function(){requestAnimationFrame(tick)});
+v.addEventListener('seeked',tick);
+v.addEventListener('ended',function(){tick();document.getElementById('skip').classList.remove('on');var fin=function(){nx.classList.add('on')};try{if(window.GSelf&&GSelf.voice)GSelf.voice('iam',{everyTime:true,onClose:go})}catch(e){}setTimeout(function(){if(!window.Scroll)fin()},2500)});
+v.addEventListener('error',function(){nx.classList.add('on')});
+nx.onclick=go;
+document.getElementById('skip').onclick=go;document.getElementById('skip0').onclick=function(e){e.stopPropagation();go()};
+})();
+</script>
+</body></html>
