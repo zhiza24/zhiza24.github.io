@@ -59,7 +59,7 @@ if(window.GViewOnly){
   var mo=new MutationObserver(lock);mo.observe(main,{childList:true,subtree:true});
   var panel=document.createElement('div');panel.id='gBrowseView';
   panel.innerHTML='<div class="gbv-note">Ты просматриваешь пройденный шаг. Твои ответы и прогресс сохранены.</div><button type="button" id="gBrowseContinue">Продолжить путь</button>';
-  panel.style.cssText='position:fixed;z-index:10000;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:536px;margin:auto;padding:12px;border:1px solid #c99a45;border-radius:16px;background:linear-gradient(145deg,#3a240c,#20170e);box-shadow:0 8px 30px rgba(0,0,0,.55);text-align:center';
+  panel.style.cssText='position:fixed;z-index:10000;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));max-width:536px;margin:auto;padding:12px;border:1px solid #c99a45;border-radius:16px;background:linear-gradient(145deg,#3a240c,#20170e);box-shadow:0 8px 30px rgba(0,0,0,.55);text-align:center';
   var note=panel.querySelector('.gbv-note');note.style.cssText='color:#f4dfb5;font:500 13px/1.4 Manrope,sans-serif;margin:0 0 8px';
   var btn=panel.querySelector('button');btn.style.cssText='width:100%;min-height:48px;border:0;border-radius:11px;background:linear-gradient(#f6d58b,#e8b257);color:#291a08;font:800 17px Manrope,sans-serif;cursor:pointer';
   btn.onclick=function(){
