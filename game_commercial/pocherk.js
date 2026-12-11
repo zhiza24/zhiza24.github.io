@@ -278,7 +278,7 @@ function showBreakdown(R,fresh){
   artifact:{name:'Кристалл опоры',note:'Ты '+(F?'получила':'получил')+' кристалл. Он хранится у твоего героя.',icon:CRYSTAL},
   preview:new URLSearchParams(location.search).get('preview')==='1',
   nextLabel:'Дальше',
-  onNext:function(){vib(20);stopAudio();location.href=window.GReview?'tasks.html':GRoute.advance()}
+  onNext:function(){vib(20);stopAudio();location.href=GRoute.advance()}
  });
 
  requestAnimationFrame(function(){fin.classList.add('on');veil.classList.add('off')});
