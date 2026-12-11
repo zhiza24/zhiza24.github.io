@@ -43,6 +43,9 @@ if(window.GViewOnly){
   var main=document.querySelector('main')||document.body;
   function lock(){
    main.querySelectorAll('button,input,textarea,select,a,[role="button"],[contenteditable="true"]').forEach(function(el){
+    // Интерактивная инструкция-свиток не является содержимым игрового шага:
+    // ее кнопки «Закрыть» и «Свернуть» должны работать и в режиме просмотра.
+    if(el.closest('#gsc-root'))return;
     if(el.tagName==='BUTTON'||el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT')el.disabled=true;
     el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';
    });
