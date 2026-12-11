@@ -297,7 +297,7 @@
     <div class="detail-actions"><button class="secondary" id="pathClose2">Закрыть</button></div>
   </section>
 </div>
-<script src="nav.js?v=m29"></script>
+<script src="nav.js?v=m30"></script>
 <script>
 (() => {
   const AX=50,CASTLE_Y=11,N8_Y=17.5;
@@ -483,9 +483,9 @@
       }
     }
     const button=document.getElementById("continue");
-    button.textContent=t.status==="locked"?"Территория закрыта":t.status!=="current"?"Войти в начало уровня":"Продолжить путь";
+    button.textContent=t.status==="locked"?"Посмотреть уровень":t.status!=="current"?"Войти в начало уровня":"Продолжить путь";
     const res=document.getElementById("closeSecondary");res.textContent=(t.status==="locked"||t.status==="current")?"Закрыть":"Смотреть результаты";res.dataset.res=(t.status==="locked"||t.status==="current")?"":t.url;
-    button.disabled=t.status==="locked";
+    button.disabled=false;
     button.style.opacity=button.disabled?".55":"1";
     button.style.cursor=button.disabled?"not-allowed":"pointer";
     note.textContent=t.status==="locked"?"Продолжай путь по текущей территории.":"Здесь сохраняется твой путь. К прежним результатам можно возвращаться в дневнике.";
@@ -498,7 +498,7 @@
   document.getElementById("closeSecondary").addEventListener("click",()=>{const r=document.getElementById("closeSecondary").dataset.res;if(r){location.href=r;return}close()});
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(t.status==='locked')return;if(t.status==='current'){location.href=nextUrl;return}const p=window.__terrPlay&&__terrPlay(selected);location.href=p||t.url});
+  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(t.status==='current'){location.href=nextUrl;return}const p=window.__terrPlay&&__terrPlay(selected);if(!p||t.status==='locked'){try{sessionStorage.setItem('gBrowse','1')}catch(e){}}location.href=p||window.__terrFirst&&__terrFirst(selected)||t.url});
 
   /* ===== шаги пути: данные только из маршрута (GFLOW) и прогресса профиля ===== */
   const LOCK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="2.2" y="5.4" width="7.6" height="5" rx="1.2"/><path d="M4 5.4V4a2 2 0 0 1 4 0v1.4"/></svg>';
@@ -536,14 +536,14 @@
   fitLabs();addEventListener('resize',fitLabs);
   function stepLi(o){
     const li=document.createElement('li');li.className=o.st==='done'?'done':o.st==='current'?'cur':'lock';
-    const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'закрыто';
+    const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'посмотреть';
     const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+ss+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
-    if(o.st==='locked'){li.innerHTML=inner;li.querySelector('.nm').textContent=o.t;return li;}
-    const a=document.createElement('a');a.href=playUrl(o);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
+    const a=document.createElement('a');a.href=playUrl(o);if(o.st==='locked')a.addEventListener('click',function(){try{sessionStorage.setItem('gBrowse','1')}catch(e){}});a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
   }
   const RETAKE=['slot.html?id=bg16','slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=km','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','betray.html','slot.html?id=im','values-main.html','benefit-main.html'];
   function playUrl(o){const u=o.x.u;if(o.st==='current')return nextUrl;if(o.st!=='done')return u;if(u==='wish.html')return 'wish.html?sky=1';if(u==='reactor.html'||u==='wheel8.html'||u==='wheel-test.html')return u;const sep=u.indexOf('?')<0?'?':'&';if(u==='hero.html')return u;if(RETAKE.indexOf(u)>=0)return u+sep+'retake=1';if(GRoute.visualReview&&GRoute.visualReview(u))return GRoute.reviewUrl(u);return u+sep+'replay=1';}
   window.__terrPlay=function(id){const a=items.filter(o=>o.terr===id&&o.st!=='locked');return a.length?playUrl(a[0]):null};
+  window.__terrFirst=function(id){const a=items.filter(o=>o.terr===id);return a.length?a[0].x.u:null};
   function stepsOf(id){const ul=document.createElement('ul');ul.className='steps';items.filter(o=>o.terr===id).forEach(o=>ul.append(stepLi(o)));return ul;}
   function terrSummary(id){const a=items.filter(o=>o.terr===id),d=a.filter(o=>o.st==='done').length;return d+' из '+a.length;}
   const origOpen=openTerritory;
