@@ -77,17 +77,9 @@ function begin(){
  var vp=v.play();if(vp&&vp.catch)vp.catch(function(){});
  startTick();
  t0=lastMove=Date.now();lastT=-1;fallback=false;setTimeout(wd,400);
- if(!soundOn()){paintSnd(false);return true}
  paintSnd(true);
- var p=au.play();
- if(p&&p.catch){
-  p.catch(function(){
-   paintSnd(false);
-   started=false;
-   try{v.pause();v.currentTime=0}catch(e){}
-   showHint();
-  });
- }
+ try{au.play().catch(function(){paintSnd(false)})}catch(e){paintSnd(false)}
+ setTimeout(function(){nx.classList.add('on')},8000);
  return true;
 }
 document.getElementById('nxb').onclick=function(){try{au.pause();v.pause()}catch(e){}try{var S=JSON.parse(localStorage.getItem('alch_v5_profile'))||{};S.heroSeen=Date.now();localStorage.setItem('alch_v5_profile',JSON.stringify(S))}catch(e){}location.href=GRoute.advance()};
