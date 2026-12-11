@@ -166,7 +166,7 @@ function mount(box){
   var st=r.style;if(st){var T=D.STYLE_TXT;html+='<section class="bg16-card"><h2>Как ты восстанавливаешь силы</h2><p><b>'+esc(T[st.social].t)+'.</b> '+esc(T[st.social].x)+'</p>'+(st.channel?'<p><b>'+esc(T[st.channel].t)+'.</b> '+esc(T[st.channel].x)+(st.second?' Также тебе подходит: '+esc(T[st.second].t.toLowerCase())+'.':'')+'</p>':'')+'</section>'}
   html+='<section class="bg16-card"><h2>Как пользоваться этой картой</h2><p>Посмотри, в каких ситуациях реакция включается особенно часто. В следующий раз попробуй заметить момент, когда появляется привычный внутренний вывод, и отделить его от того, что действительно произошло.</p><p>Не нужно заставлять себя немедленно реагировать иначе. Сначала важно увидеть повторение, понять, что его запускает, и найти доступный способ поддержать себя.</p></section>'+
    '<p class="bg16-muted">Реальная опасность, нехватка денег, нарушение границ и несправедливое отношение не объясняются автоматически внутренним состоянием. Учитывай реальные обстоятельства, а не только собственную реакцию.</p>'+
-   '<div class="bg16-actions"><button type="button" id="bg16Work">Разобрать свое состояние</button><button type="button" id="bg16Continue">'+(preview||retake?'Вернуться к заданиям':'Продолжить путь')+'</button><button type="button" class="gh" id="bg16Retake">Пройти исследование заново</button></div>';
+   '<div class="bg16-actions"><button type="button" id="bg16Continue">Продолжить игру</button></div>';
   shell(html);
   if(root.GResultCard&&!preview){
    var pLead=(r.groups.protective.leaders||[]).map(function(id){return tx(D.PROFILES[id].title)}).join(' · ');
@@ -175,7 +175,7 @@ function mount(box){
   }
  }
  function bind(){
-  var work=box.querySelector('#bg16Work');if(work)work.onclick=function(){location.href='state-reflection.html'};
+  
   var start=box.querySelector('#bg16Start');if(start)start.onclick=function(){if(!draft)draft=freshDraft();step=firstMissing();if(step>=N)deepStart();else question()};
   var show=box.querySelector('#bg16Show');if(show)show.onclick=function(){result()};
   box.querySelectorAll('[data-bg16-opt]').forEach(function(b){b.onclick=function(){var qid=draft.order[step],a=draft.answers[qid]||{},o=qById(qid)[3][+b.dataset.bg16Opt];a.opt=+b.dataset.bg16Opt;a.primary=o[1];a.sub=o[2]||null;if(a.secondary===a.primary)a.secondary=null;delete a.skipped;draft.answers[qid]=a;saveDraft();box.querySelectorAll('[data-bg16-opt]').forEach(function(x){x.classList.toggle('selected',x===b);x.disabled=true});setTimeout(function(){step++;saveDraft();if(step>=N)deepStart();else question();bg16Top()},380)}});
@@ -187,7 +187,7 @@ function mount(box){
   var backQ=box.querySelector('#bg16BackToQuestions');if(backQ)backQ.onclick=function(){step=N-1;question()};
   var finish=box.querySelector('#bg16Finish');if(finish)finish.onclick=function(){var r=E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});saveResult(r);result()};
   var cont=box.querySelector('#bg16Continue');if(cont)cont.onclick=function(){if(preview||retake){location.href='tasks.html'+(retake?'#skipped':'');return}if(root.GRoute&&GRoute.advance)location.href=GRoute.advance();else location.href='tasks.html'};
-  var again=box.querySelector('#bg16Retake');if(again)again.onclick=function(){draft=freshDraft();step=0;saveDraft();intro()};
+  
  }
  if(saved&&!(draft&&draft.updatedAt&&draft.updatedAt>(saved.completedAt||saved.at||0))&&!retake){result();return}
  intro();
