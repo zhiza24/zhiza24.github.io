@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 const MAIN_ROUTE=/values-main\.html$/.test(location.pathname),VQ=new URLSearchParams(location.search),V_REVIEW=MAIN_ROUTE&&VQ.get('review')==='1',V_RETAKE=MAIN_ROUTE&&VQ.get('retake')==='1';
+const GAME_ROUTE=MAIN_ROUTE&&!V_REVIEW&&!V_RETAKE&&window.GRoute&&GRoute.currentUrl()==='values-main.html'&&GRoute.status('values-main.html')==='current';
 const KEY=MAIN_ROUTE?'alch_commercial_values_main_route_v1':'alch_values_lab_v1';
 const app=document.getElementById('valuesApp');
 const domains=[
@@ -52,7 +53,8 @@ function btn(txt,fn,cls){const b=node('button',cls||'vl-primary',txt);b.type='bu
 function panel(){const p=node('section','vl-panel');app.append(p);return p;}
 function reset(){state={version:5,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:state.history||[]};save();}
 function renderIntro(){
- document.body.classList.remove('vl-question-mode');app.innerHTML='';
+ if(GAME_ROUTE){document.body.classList.add('game-route-lab');app.innerHTML='<section class="game-scroll"><span class="game-scroll-mark">ПУТЬ АЛХИМИКА · ТОЧКА А</span><h1>Свиток ценностей</h1><p>У каждого желания есть своя опора. Выбери сферу, в которой хочешь получить конкретный результат. Затем посмотрим, что для тебя действительно важно.</p><button type="button" class="vl-primary game-open" id="openValuesScroll">Открыть свиток</button></section>';document.getElementById('openValuesScroll').onclick=function(){state.step='sphere';save();renderSphere()};return;}
+ document.body.classList.remove('game-route-lab');document.body.classList.remove('vl-question-mode');app.innerHTML='';
  app.append(node('h1','','Почему я хочу одного, а выбираю другое?'));
  app.append(node('p','vl-intro','Исследование не ограничивается одной сферой. Мы ищем, как желаемый результат может сталкиваться с тем, что для тебя важно в других частях жизни.'));
  const p=panel();
@@ -69,7 +71,7 @@ function renderIntro(){
  if(state.history.length){const ar=node('div','vl-archive');ar.append(node('h2','','Предыдущие исследования'));state.history.slice().reverse().forEach(x=>ar.append(node('p','vl-muted',new Date(x.date).toLocaleDateString('ru-RU')+' · '+x.goal)));p.append(ar);}
 }
 function renderSphere(){
- document.body.classList.remove('vl-question-mode');app.innerHTML='';app.append(node('h1','','С чего начнем?'));app.append(node('p','vl-intro','Выбери сферу, в которой хочешь получить конкретный результат. Позже мы проверим, не находится ли препятствие в другой части жизни.'));
+ document.body.classList.remove('vl-question-mode');app.innerHTML='';app.append(node('h1','',GAME_ROUTE?'Выбери сферу':'С чего начнем?'));app.append(node('p','vl-intro',GAME_ROUTE?'В какой сфере ты хочешь получить конкретный результат?':'Выбери сферу, в которой хочешь получить конкретный результат. Позже мы проверим, не находится ли препятствие в другой части жизни.'));
  const p=panel();SPHERES.forEach(s=>p.append(btn(s.name,()=>{state.goalSphere=s.id;state.step='goal';save();renderGoal();},'vl-option')));
 }
 const GOALS=[
@@ -88,11 +90,11 @@ const GOALS=[
 ];
 function renderGoal(){
  document.body.classList.remove('vl-question-mode');app.innerHTML='';
- app.append(node('h1','','Какого результата ты хочешь?'));
- app.append(node('p','vl-intro','Выбери конкретное направление. Мы подготовили варианты для каждой сферы, чтобы дальше исследование могло проверять именно эту цель, а не произвольную формулировку.'));
+ app.append(node('h1','',GAME_ROUTE?'Какого результата ты хочешь?':'Какого результата ты хочешь?'));
+ app.append(node('p','vl-intro',GAME_ROUTE?'Выбери один конкретный результат.':'Выбери конкретное направление. Мы подготовили варианты для каждой сферы, чтобы дальше исследование могло проверять именно эту цель, а не произвольную формулировку.'));
  const p=panel(),goals=GOALS[state.goalSphere]||GOALS[0];
  goals.forEach((g,i)=>p.append(btn(g,()=>{state.goal=g;state.goalBranch=i;state.step='domains';state.domainIndex=0;state.answers=[];save();renderDomain();},'vl-option')));
- p.append(btn('Назад к выбору сферы',()=>renderSphere(),'vl-secondary'));
+ if(!GAME_ROUTE)p.append(btn('Назад к выбору сферы',()=>renderSphere(),'vl-secondary'));
 }
 function renderQuestion(title,question,sub,choices,onPick,progress){
  document.body.classList.add('vl-question-mode');app.innerHTML='';const screen=node('section','vl-screen');
@@ -173,7 +175,7 @@ function conflictText(goalTags,inner){
  for(const g of goalTags){for(const [tag] of inner){const key=[g,tag].sort().join('|');if(CONFLICTS[key])return CONFLICTS[key];}}
  return 'Пока нет достаточно выраженного противоречия между целью и повторяющимися приоритетами в других сферах. Возможно, дело не в конфликте ценностей, а в условиях, навыках, ресурсах или выбранном способе движения.';
 }
-function renderResult(){
+function renderResultFull(){
  document.body.classList.remove('vl-question-mode');app.innerHTML='';
  app.append(node('h1','','Карта твоей системы ценностей'));
  app.append(node('p','vl-intro','Здесь сопоставлены твой осознанный ориентир и повторяющиеся приоритеты, которые проявились в выборе между разными жизненными укладами.'));
@@ -226,6 +228,33 @@ function renderResult(){
  p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам, а не чтение мыслей и не диагноз. Повторяющийся выбор показывает значимый приоритет, но не доказывает его единственную причину. Реальные ограничения, обстоятельства и нехватка ресурсов тоже имеют значение.'));
  p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames};if(MAIN_ROUTE&&window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);location.href=GRoute.advance();return;}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
  p.append(btn('Пройти заново с другой целью',()=>{reset();renderSphere();},'vl-secondary'));
+ app.append(p);
+}
+function finishGameStep(step,id,raw,result){
+ try{
+  if(!window.GResearchLedger||!GResearchLedger.recordLab(id,raw,result))throw new Error('Не удалось сохранить исследование');
+  var p=GRoute.load();GRoute.complete(step,p);GRoute.save(p);
+  var next=GRoute.resume();
+  if(!next||next===step||next==='tasks.html')next=step==='values-main.html'?'benefit-main.html':'slot.html?id=three_mirrors';
+  location.href=next;
+ }catch(e){console.error(e);var old=app.querySelector('.game-save-error');if(!old){old=node('p','game-save-error','Не удалось сохранить результат. Попробуй еще раз.');app.append(old)}}
+}
+function renderResult(){
+ if(!GAME_ROUTE){renderResultFull();return;}
+ document.body.classList.remove('vl-question-mode');app.innerHTML='';
+ var own=state.answers[state.goalSphere],inner=tagCounts(true),goalTags=(GOAL_TAGS[state.goalSphere]||[])[state.goalBranch||0]||[];
+ var leading=inner.slice(0,3).map(x=>VALUE_NAMES[x[0]]||x[0]);
+ var goalName=goalTags.map(t=>VALUE_NAMES[t]||t).join(' и ');
+ var conflict=conflictText(goalTags,inner);
+ var p=panel();
+ p.append(node('div','game-result-mark','ФРАГМЕНТ КАРТЫ СОБРАН'));
+ p.append(node('h1','','Твои ценностные ориентиры'));
+ p.append(renderInsight('ТВОЯ ЦЕЛЬ',state.goal+' · '+SPHERES[state.goalSphere].name,'vl-result vl-result-conscious'));
+ p.append(renderInsight('ЧТО ВАЖНО В ВЫБРАННОЙ СФЕРЕ',own?own.value:'Ответ не зафиксирован','vl-result vl-result-conscious'));
+ if(leading.length)p.append(renderInsight('ЧТО ПОВТОРЯЛОСЬ В ДРУГИХ СФЕРАХ',leading.join(' · '),'vl-result vl-result-inner'));
+ const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};
+ const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:leading.join(', ')};
+ p.append(btn('Сохранить и продолжить',()=>finishGameStep('values-main.html','valuesMain',raw,result)));
  app.append(p);
 }
 function renderNext(){
