@@ -72,3 +72,10 @@ if(h){h.style.position='relative';h.style.paddingRight='56px';h.appendChild(b)}e
 b.onclick=function(){try{var rt=sessionStorage.getItem('gRet');if(rt){location.href=rt;return}}catch(e){}
 var u='tasks.html';try{if(window.GRoute&&GRoute.resume){var x=GRoute.resume();if(typeof x==='string'&&x)u=x;else if(x&&x.u)u=x.u}}catch(e){}location.href=u}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,600)})();
+/* 11.12: практика, открытая из Заданий, всегда имеет выход обратно в Задания */
+(function(){var f=(location.pathname.split('/').pop()||'');if(['samost.html','belief-lab.html','values-lab.html','benefit-lab.html'].indexOf(f)<0)return;
+try{if(/tasks\.html/.test(document.referrer))sessionStorage.setItem('gFromTasks',f);if(sessionStorage.getItem('gFromTasks')!==f)return}catch(e){return}
+function run(){if(document.getElementById('gTaskExit'))return;var m=document.querySelector('main');if(!m)return;var b=document.createElement('button');b.id='gTaskExit';b.type='button';b.textContent='✕ Закрыть практику';
+b.style.cssText='position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:40;display:block;margin:0 0 12px;padding:8px 14px;border:1px solid rgba(240,200,112,.5);border-radius:999px;background:rgba(20,14,8,.92);color:#f0c870;font:700 17px Manrope,sans-serif;cursor:pointer';
+b.onclick=function(){try{sessionStorage.removeItem('gFromTasks')}catch(e){}location.href='tasks.html'};m.insertBefore(b,m.firstChild)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,700)})();
