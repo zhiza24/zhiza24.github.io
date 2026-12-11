@@ -479,6 +479,7 @@ function mount(box){
   hallCss();if(!preview){try{var P3=G.load();P3.portrait=P3.portrait||{done:true,at:Date.now(),zones:(P3.maps||{}).zones0||[]};localStorage.setItem('alch_v5_profile',JSON.stringify(P3));if(window.GArts)GArts.grant('hero_passport')}catch(e){}G.store('im',rec,'Зазеркалье: картина собрана');try{if(window.GPart1)GPart1.save()}catch(e){}}
   var html=hallStatic(H);
   G.result(box,'im',{html:html,diary:diary},function(){scene=0;draw()});
+  var routeButton=box.querySelector('#nx');if(routeButton)routeButton.onclick=function(){var next=window.GRoute&&GRoute.advance?GRoute.advance():'values-main.html';if(next)location.href=next};
   if(go){var nx=box.querySelector('#nx');if(nx)nx.click()}
  }
  function finish(){
@@ -508,6 +509,7 @@ function mount(box){
   }
   var html='<span class="tag">Зазеркалье</span>'+finalHtml().replace('<button class="next" id="imFinish">Сохранить в дневник</button>','<p class="im-saved">Карта сохранена в дневнике.</p>');
   G.result(box,'im',{html:html,diary:diary},function(){scene=0;feedback={};draw()});
+  var routeButton=box.querySelector('#nx');if(routeButton)routeButton.onclick=function(){var next=window.GRoute&&GRoute.advance?GRoute.advance():'values-main.html';if(next)location.href=next};
  }
  css();draw();
 }
