@@ -84,14 +84,11 @@ function advance(){
   const u=currentUrl(),repeat=window.GOpening&&GOpening.active,checkpoint=state();
   if(!u){const target=checkpoint.url||'map.html';return repeat?GOpening.url(target):target;}
   const before=status(u),done=complete(u),after=state();
-  /* Ошибка подтверждения не должна выбрасывать игрока в «Задания».
-     Возвращаем на актуальную контрольную точку; если шаг уже закрыт,
-     state() сам укажет следующий незавершенный шаг. */
   if(!done&&before!=='done'&&after.url===u)return repeat?GOpening.url(u):u;
   const next=after.finished?'map.html':(after.url||'map.html');
   markAdvance();
   return repeat?GOpening.url(next):next;
- }
+}
 function recordVisit(u,p){
  const passed=arguments.length>1&&!!p;
  u=u||currentUrl();p=p||load();
