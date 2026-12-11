@@ -405,7 +405,7 @@ function mount(box){
   '<p class="im-muted">Это твоя карта внутренней архитектуры. Возвращайся к ней по мере прохождения пути и отмечай, что меняется в твоих решениях и действиях.</p><button class="next" id="imFinish">Сохранить в дневник</button></div>';
  }
  function bind(){
-  var n=box.querySelector('#imNext');if(n)n.onclick=function(){scene++;draw()};
+  var n=box.querySelector('#imNext');if(n){n.type='button';n.disabled=false;n.style.pointerEvents='auto';n.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();scene=1;draw()},{once:true})}
   box.querySelectorAll('[data-feedback]').forEach(function(b){b.onclick=function(){feedback[+b.dataset.feedback]=b.dataset.v;draw()}});
   box.querySelectorAll('[data-discriminator]').forEach(function(b){b.onclick=function(){
    if(!P.backgroundProfile||typeof P.backgroundProfile!=='object')P.backgroundProfile={};
