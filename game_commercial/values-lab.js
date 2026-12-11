@@ -72,7 +72,17 @@ function renderIntro(){
  if(state.history.length){const ar=node('div','vl-archive');ar.append(node('h2','','Предыдущие исследования'));state.history.slice().reverse().forEach(x=>ar.append(node('p','vl-muted',new Date(x.date).toLocaleDateString('ru-RU')+' · '+x.goal)));p.append(ar);}
 }
 function renderSphere(){
- document.body.classList.remove('vl-question-mode');app.innerHTML='';app.append(node('h1','',GAME_ROUTE?'Выбери сферу':'С чего начнем?'));app.append(node('p','vl-intro',GAME_ROUTE?'В какой сфере ты хочешь получить конкретный результат?':'Выбери сферу, в которой хочешь получить конкретный результат. Позже мы проверим, не находится ли препятствие в другой части жизни.'));
+ document.body.classList.remove('vl-question-mode');app.innerHTML='';
+ if(GAME_ROUTE){
+  const stage=node('section','vl-game-stage');
+  stage.append(node('div','vl-game-kicker','ПЕРВЫЙ ВЫБОР · ТОЧКА ОПОРЫ'));
+  stage.append(node('h1','vl-game-title','Выбери сферу'));
+  stage.append(node('p','vl-game-intro','В какой части жизни ты хочешь получить конкретный результат?'));
+  const grid=node('div','vl-game-grid');
+  SPHERES.forEach((s,i)=>{const b=btn(s.name,()=>{state.goalSphere=s.id;state.step='goal';save();renderGoal();},'vl-game-card');b.prepend(node('span','vl-game-index',String(i+1).padStart(2,'0')));grid.append(b);});
+  stage.append(grid);app.append(stage);return;
+ }
+ app.append(node('h1','','С чего начнем?'));app.append(node('p','vl-intro','Выбери сферу, в которой хочешь получить конкретный результат. Позже мы проверим, не находится ли препятствие в другой части жизни.'));
  const p=panel();SPHERES.forEach(s=>p.append(btn(s.name,()=>{state.goalSphere=s.id;state.step='goal';save();renderGoal();},'vl-option')));
 }
 const GOALS=[
@@ -91,18 +101,34 @@ const GOALS=[
 ];
 function renderGoal(){
  document.body.classList.remove('vl-question-mode');app.innerHTML='';
- app.append(node('h1','',GAME_ROUTE?'Какого результата ты хочешь?':'Какого результата ты хочешь?'));
- app.append(node('p','vl-intro',GAME_ROUTE?'Выбери один конкретный результат.':'Выбери конкретное направление. Мы подготовили варианты для каждой сферы, чтобы дальше исследование могло проверять именно эту цель, а не произвольную формулировку.'));
- const p=panel(),goals=GOALS[state.goalSphere]||GOALS[0];
- goals.forEach((g,i)=>p.append(btn(g,()=>{state.goal=g;state.goalBranch=i;state.step='domains';state.domainIndex=0;state.answers=[];save();renderDomain();},'vl-option')));
- if(!GAME_ROUTE)p.append(btn('Назад к выбору сферы',()=>renderSphere(),'vl-secondary'));
+ const goals=GOALS[state.goalSphere]||GOALS[0];
+ if(GAME_ROUTE){
+  const stage=node('section','vl-game-stage');
+  stage.append(node('div','vl-game-kicker','ВТОРОЙ ВЫБОР · ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ'));
+  stage.append(node('h1','vl-game-title','Какого результата ты хочешь?'));
+  stage.append(node('p','vl-game-intro','Выбери один ориентир. Дальше посмотрим, какие жизненные приоритеты могут поддерживать его или вступать с ним в противоречие.'));
+  const grid=node('div','vl-game-grid vl-game-goals');
+  goals.forEach((g,i)=>{const b=btn(g,()=>{state.goal=g;state.goalBranch=i;state.step='domains';state.domainIndex=0;state.answers=[];save();renderDomain();},'vl-game-card');b.prepend(node('span','vl-game-index',String(i+1).padStart(2,'0')));grid.append(b);});
+  stage.append(grid);app.append(stage);return;
+ }
+ app.append(node('h1','','Какого результата ты хочешь?'));
+ app.append(node('p','vl-intro','Выбери конкретное направление. Мы подготовили варианты для каждой сферы, чтобы дальше исследование могло проверять именно эту цель, а не произвольную формулировку.'));
+ const p=panel();goals.forEach((g,i)=>p.append(btn(g,()=>{state.goal=g;state.goalBranch=i;state.step='domains';state.domainIndex=0;state.answers=[];save();renderDomain();},'vl-option')));
+ p.append(btn('Назад к выбору сферы',()=>renderSphere(),'vl-secondary'));
 }
 function renderQuestion(title,question,sub,choices,onPick,progress){
- document.body.classList.add('vl-question-mode');app.innerHTML='';const screen=node('section','vl-screen');
- screen.append(node('div','vl-kicker',title.toUpperCase()));
- if(progress!==undefined){const m=node('div','vl-meter'),f=node('i');f.style.width=progress+'%';m.append(f);screen.append(m);}
- screen.append(node('h2','vl-question',question));if(sub)screen.append(node('p','vl-context',sub));
- const opts=node('div','vl-options');choices.forEach((c,i)=>opts.append(btn(c,()=>onPick(i),'vl-option')));screen.append(opts);app.append(screen);
+ document.body.classList.add('vl-question-mode');app.innerHTML='';
+ const screen=node('section',GAME_ROUTE?'vl-game-stage vl-game-question':'vl-screen');
+ screen.append(node('div',GAME_ROUTE?'vl-game-kicker':'vl-kicker',title.toUpperCase()));
+ if(progress!==undefined){
+  if(GAME_ROUTE){const wrap=node('div','vl-game-progress'),fill=node('i');fill.style.width=progress+'%';wrap.append(fill);screen.append(wrap);}
+  else{const m=node('div','vl-meter'),f=node('i');f.style.width=progress+'%';m.append(f);screen.append(m);}
+ }
+ screen.append(node('h2',GAME_ROUTE?'vl-game-question-title':'vl-question',question));
+ if(sub)screen.append(node('p',GAME_ROUTE?'vl-game-intro':'vl-context',sub));
+ const opts=node('div',GAME_ROUTE?'vl-game-grid vl-game-answers':'vl-options');
+ choices.forEach((c,i)=>{const b=btn(c,()=>onPick(i),GAME_ROUTE?'vl-game-card vl-game-answer':'vl-option');if(GAME_ROUTE)b.prepend(node('span','vl-game-index',String(i+1).padStart(2,'0')));opts.append(b);});
+ screen.append(opts);app.append(screen);
 }
 
 const VALUE_NAMES={
@@ -247,7 +273,13 @@ function renderResult(){
  var leading=inner.slice(0,3).map(x=>VALUE_NAMES[x[0]]||x[0]);
  var goalName=goalTags.map(t=>VALUE_NAMES[t]||t).join(' и ');
  var conflict=conflictText(goalTags,inner);
- var p=panel();
+ var p;
+ if(GAME_ROUTE){
+  p=node('section','vl-game-stage vl-game-result');
+  p.append(node('div','vl-game-kicker','ФРАГМЕНТ КАРТЫ СОБРАН'));
+  p.append(node('h1','vl-game-title','Твои ценностные ориентиры'));
+  app.append(p);
+ }else{p=panel();app.append(p);}
  p.append(node('div','game-result-mark','ФРАГМЕНТ КАРТЫ СОБРАН'));
  p.append(node('h1','','Твои ценностные ориентиры'));
  p.append(renderInsight('ТВОЯ ЦЕЛЬ',state.goal+' · '+SPHERES[state.goalSphere].name,'vl-result vl-result-conscious'));
@@ -256,7 +288,7 @@ function renderResult(){
  const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};
  const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:leading.join(', ')};
  p.append(btn('Сохранить и продолжить',()=>finishGameStep('values-main.html','valuesMain',raw,result)));
- app.append(p);
+ if(!GAME_ROUTE)app.append(p);
 }
 function renderNext(){
  const map={sphere:renderSphere,goal:renderGoal,domains:renderDomain,result:renderResult};
