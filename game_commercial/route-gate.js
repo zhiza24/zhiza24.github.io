@@ -17,12 +17,14 @@ let bgOld=false;if(u==='slot.html?id=bg16'&&!retake){try{const bp=(JSON.parse(lo
 // Новая версия теста bg16: старый результат не мешает пройти тест заново.
 if(bgOld)retake=true;
 window.GRetake=retake;
+let replay=q.get('replay')==='1';try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gReplay');else if(replay)sessionStorage.setItem('gReplay','1');else replay=sessionStorage.getItem('gReplay')==='1'}catch(e){}
+window.GReplay=replay;
 if(u&&!resource&&!archPreview&&!retake){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
  if(!preview){
   if(status==='locked')target='tasks.html?locked=1';
-  else if(status==='done'&&['wheel8.html','wheel-test.html'].indexOf(u)<0&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=GRoute.reviewUrl(u);
+  else if(status==='done'&&['wheel8.html','wheel-test.html'].indexOf(u)<0&&!replay&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=GRoute.reviewUrl(u);
  }
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
