@@ -22,7 +22,7 @@ if(u&&!resource&&!archPreview&&!retake){
  if(status==='locked'&&!(preview&&file==='breath.html'))target=(GRoute.resume()&&GRoute.resume()!==u?GRoute.resume():'map.html');
  if(!preview){
   if(status==='locked')target=(GRoute.resume()&&GRoute.resume()!==u?GRoute.resume():'map.html');
-  else if(status==='done'&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=(GRoute.resume()&&GRoute.resume()!==u?GRoute.resume():'map.html');
+  else if(status==='done'&&!(window.GOpening&&GOpening.active)&&!window.GReview&&q.get('review')!=='1'&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=(GRoute.resume()&&GRoute.resume()!==u?GRoute.resume():'map.html');
  }
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
