@@ -27,6 +27,12 @@ GRoute.reviewUrl=function(v){return v+(v.indexOf('?')>=0?'&':'?')+'browse=1'};
 window.GViewOnly=!!(browse&&u&&GRoute.status(u)==='done');
 window.GReview=window.GReview||window.GViewOnly;
 if(window.GViewOnly){
+ function blockSave(obj){
+  if(!obj||typeof obj.save!=='function'||obj.__gBrowseReadOnly)return;
+  obj.save=function(){return false};obj.__gBrowseReadOnly=true;
+ }
+ blockSave(window.GPro);blockSave(window.GProfile);
+ GRoute.save=function(){return false};
  const original={complete:GRoute.complete,advance:GRoute.advance,init:GRoute.init,recordVisit:GRoute.recordVisit};
  GRoute.complete=function(){return false};
  GRoute.advance=function(){return false};
