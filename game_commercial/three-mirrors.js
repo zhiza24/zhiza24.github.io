@@ -162,7 +162,7 @@ function mount(box){
    '<button type="button" id="tm-prev" '+(index===0?'disabled':'')+'>Назад</button>'+
    '<button type="button" class="primary" id="tm-next">'+(index===count-1?(count===3?'Посмотреть все три зеркала':'Посмотреть итог'):'Следующее зеркало')+'</button></div></div>'+
    '<p class="tm-footer">Можно вернуться к любому зеркалу и изменить ответы. Пропущенный вопрос не нужно заполнять ради завершения.</p></div>';
-  box.innerHTML=html;bind();
+  box.innerHTML='<style>.tm h2,.tm p,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k{color:#fff!important;text-shadow:0 1px 3px #000!important}</style>'+html;bind();
  }
  function bind(){
   box.querySelectorAll('[data-field]').forEach(function(el){
