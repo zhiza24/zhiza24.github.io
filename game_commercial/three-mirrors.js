@@ -162,7 +162,7 @@ function mount(box){
    '<button type="button" id="tm-prev" '+(index===0?'disabled':'')+'>Назад</button>'+
    '<button type="button" class="primary" id="tm-next">'+(index===count-1?(count===3?'Посмотреть все три зеркала':'Посмотреть итог'):'Следующее зеркало')+'</button></div></div>'+
    '<p class="tm-footer">Можно вернуться к любому зеркалу и изменить ответы. Пропущенный вопрос не нужно заполнять ради завершения.</p></div>';
-  box.innerHTML='<style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p{color:#fff!important;text-shadow:none!important}.tm .tm-section p,.tm .tm-label,.tm textarea{color:#2a1908!important;text-shadow:none!important}</style>'+html;bind();
+  box.innerHTML='<style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p,.tm .tm-tab{color:#fff!important;text-shadow:none!important}.tm .tm-section p,.tm .tm-label,.tm textarea{color:#2a1908!important;text-shadow:none!important}.tm .tm-tab.active{color:#2a1908!important}</style>'+html;bind();
  }
  function bind(){
   box.querySelectorAll('[data-field]').forEach(function(el){
