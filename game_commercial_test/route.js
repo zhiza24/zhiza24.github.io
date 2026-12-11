@@ -23,6 +23,11 @@ function ready(u,p){
  if(u==='slot.html?id=mirrors')return !mirrorReadonly()&&!((p.mirrors||{}).draft)&&!!(p.mirror_exercise&&p.mirror_exercise.completed_at);
  if(u==='slot.html?id=bg16')return !!(p.backgroundProfile&&p.backgroundProfile.backgroundState&&p.backgroundProfile.backgroundState.version>=2&&p.backgroundProfile.backgroundState.completedAt);
  if(u==='slot.html?id=mechanism')return !!(p.innerMechanism&&p.innerMechanism.completedAt);
+ if(u==='values-main.html')return !!(p.researchLedger&&p.researchLedger.rows&&p.researchLedger.rows.valuesMain&&p.researchLedger.rows.valuesMain.status==='complete');
+ if(u==='benefit-main.html')return !!(p.researchLedger&&p.researchLedger.rows&&p.researchLedger.rows.benefitMain&&p.researchLedger.rows.benefitMain.status==='complete');
+ if(u==='slot.html?id=three_mirrors')return !!(p.threeMirrors&&p.threeMirrors.completedAt);
+ if(u==='slot.html?id=pa_end')return true;
+ if(u==='slot.html?id=pb_intro')return true;
  if(u==='form.html')return !!(p.name&&window.GPassport&&GPassport.parse(p.birth)&&['m','f'].includes(p.gender)&&p.points);
  if((p.flow||{}).completed&&p.flow.completed[u])return true;
  if(u==='bridge.html')return !!(p.pocherk&&p.pocherk.doneAt);
