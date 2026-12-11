@@ -300,7 +300,27 @@ function hallCss(){if(document.getElementById('mh-css'))return;var s=document.cr
 '@media(min-width:760px){.mh-grid{grid-template-columns:300px 1fr;align-items:start}.mh-side{display:block;position:sticky;top:12px}.mh-inl{display:none}}';
 document.head.appendChild(s)}
 function mount(box){
- var G=window.GTests;if(!G)return;G.css();var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0,H=hallData(P);H.p0=p0Rows(P);var open=Math.max(0,H.mirrors.findIndex(function(m){return m.lit}));
+ var G=window.GTests;if(!G)return;G.css();
+ /* Перехватываем именно итоговую кнопку Зазеркалья до обработчиков тестового шаблона.
+    Завершение шага фиксируется в основном маршруте; переход в «Задания» здесь запрещен. */
+ if(!box.__imRouteGuard){
+  box.__imRouteGuard=true;
+  box.addEventListener('click',function(e){
+   var target=e.target&&e.target.closest?e.target.closest('#nx'):null;if(!target)return;
+   e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   var route=window.GRoute,url='slot.html?id=im',next='values-main.html';
+   if(route){
+    try{
+     var profile=route.load(),status=route.status(url,profile);
+     if(status==='current')route.complete(url,profile);
+     next=route.resume()||next;
+     if(!next||next===url||next==='tasks.html')next='values-main.html';
+    }catch(err){next='values-main.html'}
+   }
+   location.href=next;
+  },true);
+ }
+ var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0,H=hallData(P);H.p0=p0Rows(P);var open=Math.max(0,H.mirrors.findIndex(function(m){return m.lit}));
  var existing=P.backgroundProfile;
  function intro(){return '<span class="tag">Зазеркалье</span><div class="dk im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall2.jpg" alt="Зазеркалье"></div><div class="im-quote">«В каждом из нас живет несколько субличностей: одна старается, другая защищается, третья ищет опору. Каждое зеркало показало тебе одну из них. Здесь они сложатся в целую картину».</div></div><h1>Зазеркалье</h1><p>'+genderText('Ты уже {прошел|прошла} несколько исследований.')+' Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в Зазеркалье</button>'}
  function sceneHtml(){
