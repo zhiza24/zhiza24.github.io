@@ -184,7 +184,7 @@ function mount(box){
   box.querySelectorAll('[data-bg16-follow]').forEach(function(b){b.onchange=function(){draft.followup[b.dataset.bg16Follow]=b.value;saveDraft()}});
   var backQ=box.querySelector('#bg16BackToQuestions');if(backQ)backQ.onclick=function(){step=N-1;question()};
   var finish=box.querySelector('#bg16Finish');if(finish)finish.onclick=function(){var r=E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});saveResult(r);result()};
-  var cont=box.querySelector('#bg16Continue');if(cont)cont.onclick=function(){/* preview/retake check removed */var u='slot.html?id=bg16',p=root.GRoute&&GRoute.load?GRoute.load():{},done=!!(p.flow&&p.flow.completed&&p.flow.completed[u]);if(root.GRoute&&GRoute.complete&&!done)GRoute.complete(u);var i=(root.GFLOW||[]).findIndex(function(x){return x.u===u}),next=i>=0&&root.GFLOW[i+1]?root.GFLOW[i+1].u:'betray.html';if(root.GRoute&&GRoute.markAdvance)GRoute.markAdvance();location.href=next};
+  var cont=box.querySelector('#bg16Continue');if(cont)cont.onclick=function(){var next=root.GRoute&&GRoute.advance?GRoute.advance():'betray.html';if(next)location.href=next};
  }
  if(saved&&!(draft&&draft.updatedAt&&draft.updatedAt>(saved.completedAt||saved.at||0))&&!retake){result();return}
  intro();
