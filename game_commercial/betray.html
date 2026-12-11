@@ -135,14 +135,14 @@ function result(){
 }
 function finish(skipped,rec){
  tick();var P=Pget(),B=P.betray;
- if(skipped){B.skipped=Date.now();save(P);if(AGAIN){location.href='slot.html?id=compare';return}location.href=window.GRoute?GRoute.advance():'tasks.html';return}
+ if(skipped){B.skipped=Date.now();save(P);if(AGAIN){location.href='slot.html?id=compare';return}location.href=window.GRoute?GRoute.advance():'map.html';return}
  rec=rec||GBW.result(answers);legacyFields(rec);rec.at=Date.now();rec.v=3;
  if(AGAIN){if(B.end){(B.history=B.history||[]).push(B.end)}B.end=rec;delete B.draftEnd}
  else{if(B.start){(B.history=B.history||[]).push(B.start)}B.start=rec;B.done=Date.now();delete B.draft;B.picked=GBW.legacyPicked(rec)}
  if(window.GProfile)try{GProfile.saveResult('betrayWheel',rec,answers,{profile:P})}catch(e){}
  save(P);
  if(AGAIN){location.href='slot.html?id=compare';return}
- location.href=window.GRoute?GRoute.advance():'tasks.html';
+ location.href=window.GRoute?GRoute.advance():'map.html';
 }
 function draw(){if(index>=order.length){result();return}if(index<0)index=0;if(!document.getElementById('bt').dataset.started){intro();document.getElementById('bt').dataset.started='1';return}step()}
 GBW.css();draw();
