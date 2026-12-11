@@ -198,6 +198,7 @@ function clearStars(){
 }
 
 function skyBox(){
+  if(window.__mapBox&&document.body.getAttribute('data-ws')==='map')return window.__mapBox;
   var top=Math.max(280,Math.min(innerHeight*0.32,320));
   var bot=Math.max(top+60,Math.min(innerHeight*0.45,380));
   return {top:top,bot:bot};
@@ -210,6 +211,7 @@ function constPos(i){
   var a=i*Math.PI/4-Math.PI/2+Math.PI/8;
   var c=ringCenter(), b=skyBox();
   var rx=Math.min(innerWidth*0.36, 200), ry=Math.max(90,(b.bot-b.top)/2-24);
+  if(b.map){rx=Math.min(innerWidth/2-56,190);ry=Math.max(70,(b.bot-b.top)/2-22)}
   return {x:c.x+Math.cos(a)*rx, y:c.y+Math.sin(a)*ry, a:a};
 }
 function halton(i,b){var f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r}
@@ -255,6 +257,7 @@ function drawStars(opts){
   document.body.appendChild(starsLayer);
   var P=ensure(), W=liveWishes(P), hide=opts.hideCaps, focus=opts.focus, dimOthers=opts.dim;
   W.forEach(function(w,i){placeAt(w,i)});
+  if(opts.bySphere){var cnt={},tot={};W.forEach(function(w){tot[w.cid]=(tot[w.cid]||0)+1});W.forEach(function(w){var ci=-1;CONS.forEach(function(c,k){if(c.id===w.cid)ci=k});if(ci<0)return;var k=cnt[w.cid]=(cnt[w.cid]||0)+1,n=tot[w.cid],p=constPos(ci),c=ringCenter(),f=n>1?(k-1)/(n-1)-.5:0,a=p.a+f*.5,rr=(Math.sin(p.a)<0?.72:.5)-(n>2&&k%2?.1:0);w.x=c.x+Math.cos(a)*(p.x-c.x)/Math.cos(p.a)*rr;w.y=c.y+Math.sin(a)*(p.y-c.y)/Math.sin(p.a)*rr})}
   var glow=opts.glow||{};
   var pick=opts.pick||[];
   var born=P.wishMod.lastBorn;
@@ -778,7 +781,19 @@ function mapView(){
   var P=ensure();
   var dirs=(P.tracker&&P.tracker.directions)||[];
   var big=P.wishMod.big||(P.tracker&&P.tracker.declared);
-  drawStars({onStar:function(w){openWishCard(w.id)}, pick:(P.wishMod.confirmed||dirs.map(function(d){return d.id}))});
+  shell(
+    '<div class="composer">'+
+    (big&&(big.text||big.raw)?'<p class="wish-echo" style="margin:0 0 6px">«'+esc(big.text||big.raw)+'»</p>':'')+
+      (window.__wSky?'<button class="go" id="toTr">Вернуться в трекер</button>':'')+
+      '<button class="go" id="go3">Выбрать следующие три</button>'+
+      '<button type="button" class="quiet" id="goMore">Зажечь еще звезду</button>'+
+      '<button type="button" class="quiet" id="goC">Заветное желание</button>'+
+    '</div>',
+    'sky-sc'
+  );
+  var cmp=app.querySelector('.composer'),gt=document.querySelector('.gtop'),t0=(gt?gt.getBoundingClientRect().bottom:60)+58,b0=(cmp?cmp.getBoundingClientRect().top:innerHeight*.6)-34;
+  window.__mapBox={top:t0,bot:Math.max(t0+170,b0),map:true};
+  drawStars({bySphere:true,onStar:function(w){openWishCard(w.id)}, pick:(P.wishMod.confirmed||dirs.map(function(d){return d.id}))});
   drawConstHits(P,function(c){
     P=ensure();P.wishMod.openCid=c.id;save(P);setScene('sky');
   });
@@ -791,17 +806,6 @@ function mapView(){
     b.onclick=function(){setScene('center')};
     if(starsLayer)starsLayer.appendChild(b);
   }
-  shell(
-    '<div class="composer">'+
-    (big&&(big.text||big.raw)?'<p class="wish-echo" style="margin:0 0 6px">«'+esc(big.text||big.raw)+'»</p>':'')+
-      (dirs.length?'<p class="mute">Звезды пути: '+dirs.map(function(d){return esc(d.text||d)}).join(' · ')+'</p>':'')+
-      (window.__wSky?'<button class="go" id="toTr">Вернуться в трекер</button>':'')+
-      '<button class="go" id="go3">Выбрать следующие три</button>'+
-      '<button type="button" class="quiet" id="goMore">Зажечь еще звезду</button>'+
-      '<button type="button" class="quiet" id="goC">Заветное желание</button>'+
-    '</div>',
-    'sky-sc'
-  );
   var tt=document.getElementById('toTr');if(tt)tt.onclick=function(){location.href='reactor.html'};
   document.getElementById('go3').onclick=function(){setScene('pick3')};
   document.getElementById('goC').onclick=function(){setScene('center')};

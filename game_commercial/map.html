@@ -492,7 +492,7 @@
     document.getElementById("close").focus();
   }
   function close(){overlay.classList.remove("show")}
-  document.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{const id=Number(node.dataset.id),t=territories[id];if(id===6){location.href="wish.html?sky=1";return}if(t&&t.status==="current"){location.href=nextUrl;return}openTerritory(id)}));
+  document.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{const id=Number(node.dataset.id),t=territories[id];if(document.body.dataset.scrollJust==="1")return;if(id===6&&t&&t.status!=="locked"){location.href="wish.html?sky=1";return}if(t&&t.status==="current"){location.href=nextUrl;return}openTerritory(id)}));
   document.getElementById("close").addEventListener("click",close);
   document.getElementById("closeSecondary").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
@@ -577,7 +577,7 @@ var SCROLL_HTML='<p>Приветствую вас, господа пробужд
   var KEY='alch_v5_author_seen_v2',seen=false,closed=false;
   try{seen=!!localStorage.getItem(KEY)}catch(e){}
   function cl(){
-    if(closed||!o.classList.contains('ready'))return;closed=true;
+    if(closed||!o.classList.contains('ready'))return;closed=true;document.body.dataset.scrollJust='1';setTimeout(function(){document.body.dataset.scrollJust=''},1600);
     try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}
     if(au){au.pause();a.classList.remove('on')}
     clearTimeout(hideT);
