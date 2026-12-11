@@ -183,3 +183,21 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
   .bl-action-tip>span{font-size:13px}
   .bl-action-tip>p{font-size:16px;line-height:1.7}
 }
+
+/* Игровая подача маршрута. Визуал раздела «Задания» не меняется. */
+body.game-route-lab .vl-head,body.game-route-lab .bl-head{display:none}
+body.game-route-lab .vl-work,body.game-route-lab .benefit-work{padding-top:calc(76px + env(safe-area-inset-top));max-width:760px}
+body.game-route-lab .game-scroll{position:relative;max-width:680px;margin:5vh auto 0;padding:clamp(24px,6vw,48px);text-align:center;border:1px solid rgba(224,185,108,.55);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,rgba(190,143,61,.22),transparent 58%),linear-gradient(145deg,rgba(55,39,20,.94),rgba(13,10,7,.97));box-shadow:0 22px 70px rgba(0,0,0,.38)}
+body.game-route-lab .game-scroll:before{content:"";position:absolute;inset:10px;border:1px solid rgba(224,185,108,.18);border-radius:15px;pointer-events:none}
+body.game-route-lab .game-scroll-mark{display:block;color:#d7b36d;font:800 11px Manrope,sans-serif;letter-spacing:.2em;margin-bottom:20px}
+body.game-route-lab .game-scroll h1{margin:0 0 16px;font:600 clamp(34px,7vw,48px)/1.08 'Cormorant Garamond',Georgia,serif;color:#f2d18e}
+body.game-route-lab .game-scroll p{max-width:540px;margin:0 auto 24px;color:#e4d5bb;font:500 17px/1.7 Manrope,Arial,sans-serif}
+body.game-route-lab .game-open{min-width:min(100%,260px);margin:6px auto 0}
+body.game-route-lab .vl-question-mode .vl-screen,body.game-route-lab .bl-question-screen{min-height:60svh}
+body.game-route-lab .game-result-mark{color:#d7b36d;font:800 11px Manrope,sans-serif;letter-spacing:.18em;text-align:center;margin:4px 0 12px}
+body.game-route-lab .game-result-panel h1,body.game-route-lab .vl-panel>h1{font-size:clamp(31px,6vw,42px);text-align:center;margin:0 0 18px}
+body.game-route-lab .game-result-panel .bl-intro{margin-bottom:12px}
+body.game-route-lab .game-result-panel .bl-map-hero{margin:12px 0;padding:20px}
+body.game-route-lab .game-save-error{color:#f0b39c;text-align:center;font:600 15px Manrope,sans-serif}
+body.game-route-lab .vl-panel>.vl-primary,body.game-route-lab .bl-actions .bl-primary{min-width:min(100%,300px)}
+@media(max-width:520px){body.game-route-lab .game-scroll{margin:2vh auto 0;padding:26px 20px}body.game-route-lab .game-scroll p{font-size:16px}body.game-route-lab .vl-work,body.game-route-lab .benefit-work{padding-top:calc(68px + env(safe-area-inset-top))}}
