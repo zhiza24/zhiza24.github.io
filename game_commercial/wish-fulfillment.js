@@ -201,7 +201,6 @@ function renderDone(prepared){
   try{
    if(window.GRoute){
     if(GRoute.status('wish.html',P)==='current')GRoute.complete('wish.html',P);
-    if(GRoute.status('wish-fulfillment.html',P)==='current')GRoute.complete('wish-fulfillment.html',P);
     location.href=GRoute.resume()||'reactor.html';
    }else location.href='reactor.html';
   }catch(e){location.href='reactor.html'}
