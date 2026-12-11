@@ -216,8 +216,8 @@ function mount(box){
    if(noData){entry.lead='В сохраненных ответах пока недостаточно данных, чтобы выделить ведущие фоновые состояния. Выводы не подменялись предположениями.';entry.insightMore='<p>Игрок продолжил маршрут без персонального разбора, поскольку в результатах не было достаточно данных.</p>'}
    w.GResultCard.saveToDiary(entry);
   }
-  var next=w.GRoute&&w.GRoute.advance?w.GRoute.advance():'tasks.html';
-  location.href=next||'tasks.html';
+  var next=w.GRoute&&w.GRoute.advance?w.GRoute.advance():'map.html';
+  location.href=next||'map.html';
  }
  render();
 }
