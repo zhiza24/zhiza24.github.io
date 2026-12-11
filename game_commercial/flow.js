@@ -73,6 +73,7 @@ window.GFLOW=[
 {u:'slot.html?id=pa_end',pt:'А',t:'Карта исходного положения'},
 {u:'slot.html?id=pb_intro',pt:'Б',t:'Вход в Точку Б'},
 {u:'wish.html',pt:'Б',t:'Небо желаний'},
+{u:'wish-fulfillment.html',pt:'Б',t:'Проверка желания и план пути'},
 {u:'reactor.html',pt:'С',t:'Трекер 28 дней'},
 {u:'slot.html?id=retest',pt:'Финал',t:'Финальный замер'},
 {u:'slot.html?id=compare',pt:'Финал',t:'Было и стало: личная карта пути'},
