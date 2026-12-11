@@ -768,7 +768,7 @@ function acceptedView(){
   nx.onclick=function(){
     P=ensure();P.wishMod.scene='map';save(P);
     if(window.__wSky){location.href='reactor.html';return}
-    if(window.GReview){location.href='tasks.html';return}
+    /* GReview check removed - always advance */
     if(window.GRoute){location.href='wish-fulfillment.html';return}
     location.href='reactor.html';
   };

@@ -19,7 +19,7 @@ function store(part,val,raw,logText,extra){var f=FIELD[part];
  if(preview){var o=pvs();o[f]=val;if(o.archDrafts)delete o.archDrafts[f];sessionStorage.setItem(PV,JSON.stringify(o));return}
  var P=prof();if(P.archDrafts)delete P.archDrafts[f];(P.log=P.log||[]).push({t:Date.now(),x:logText});if(extra)extra(P);
  if(window.GProfile)GProfile.saveResult(f,val,raw,{profile:P});else{P[f]=val;localStorage.setItem(K,JSON.stringify(P))}}
-function go(part){if(preview){location.href=NEXT_PV[part];return}if(retakeMode){location.href='tasks.html#skipped';return}location.href=window.GRoute?GRoute.advance():'tasks.html'}
+function go(part){if(preview){location.href=NEXT_PV[part];return}location.href=window.GRoute?GRoute.advance():'tasks.html'}
 /* устойчивое перемешивание вариантов: seed от имени и даты игрока */
 function seedOf(id){var P=prof(),s=String(P.name||'')+'|'+String(P.birth||'')+'|'+id,x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
 function shuffle(list,id){var a=list.slice(),x=seedOf(id)||1;for(var i=a.length-1;i>0;i--){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;var j=x%(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
