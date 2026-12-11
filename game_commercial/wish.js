@@ -759,7 +759,7 @@ function acceptedView(){
     '<p class="line mute">Следуй импульсам души и наблюдай, как желание проявляется.</p>'+
     (t?'<div class="track-note">Заветное желание записано отдельной строкой:<br><b>'+esc(t)+'</b></div>':'')+
     '<button class="go" id="nx">'+(window.__wSky?'Войти в трекер':window.GReview?'Вернуться к заданиям':'Раскрыть желание')+'</button>'+
-    (window.__wSky?'<button type="button" class="quiet" id="toMap">Вернуться на карту игры</button>':'')+'<button type="button" class="quiet" id="stay">Остаться в небе</button>',
+    (window.__wSky?'<button type="button" class="quiet" id="toMap">Вернуться на карту игры</button>':''),
     'ctr'
   );
   var nx=document.getElementById('nx');
@@ -773,7 +773,7 @@ function acceptedView(){
     location.href='reactor.html';
   };
   var tm=document.getElementById('toMap');if(tm)tm.onclick=function(){location.href='map.html'};
-  document.getElementById('stay').onclick=function(){var P2=ensure();P2.wishMod.scene='map';save(P2);setScene('map')};
+  
   window.gBack=function(){return false};
 }
 
