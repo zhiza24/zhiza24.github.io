@@ -38,36 +38,17 @@ if(window.GViewOnly){
  GRoute.advance=function(){return false};
  GRoute.init=function(){};
  GRoute.recordVisit=function(){return GRoute.load()};
- const at=GFLOW.findIndex(function(x){return x.u===u}),next=at>=0&&GFLOW[at+1]?GFLOW[at+1].u:'tasks.html';
  function installView(){
-  if(!document.body||document.getElementById('gBrowseView'))return;
+  if(!document.body)return;
   var main=document.querySelector('main')||document.body;
   function lock(){
    main.querySelectorAll('button,input,textarea,select,a,[role="button"],[contenteditable="true"]').forEach(function(el){
-    if(el.closest('#gBrowseView'))return;
     if(el.tagName==='BUTTON'||el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT')el.disabled=true;
     el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';
    });
   }
   lock();
-  function freeze(e){
-   if(e.target&&e.target.closest&&e.target.closest('#gBrowseView'))return;
-   if(e.type==='click')e.preventDefault();
-   e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
-  }
-  ['click','pointerdown','touchstart','keydown'].forEach(function(type){main.addEventListener(type,freeze,true)});
   var mo=new MutationObserver(lock);mo.observe(main,{childList:true,subtree:true});
-  var panel=document.createElement('div');panel.id='gBrowseView';
-  panel.innerHTML='<div class="gbv-note">Ты просматриваешь пройденный шаг. Твои ответы и прогресс сохранены.</div><button type="button" id="gBrowseContinue">Продолжить путь</button>';
-  panel.style.cssText='position:fixed;z-index:10000;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));max-width:536px;margin:auto;padding:12px;border:1px solid #c99a45;border-radius:16px;background:linear-gradient(145deg,#3a240c,#20170e);box-shadow:0 8px 30px rgba(0,0,0,.55);text-align:center';
-  var note=panel.querySelector('.gbv-note');note.style.cssText='color:#f4dfb5;font:500 13px/1.4 Manrope,sans-serif;margin:0 0 8px';
-  var btn=panel.querySelector('button');btn.style.cssText='width:100%;min-height:48px;border:0;border-radius:11px;background:linear-gradient(#f6d58b,#e8b257);color:#291a08;font:800 17px Manrope,sans-serif;cursor:pointer';
-  btn.onclick=function(){
-   var st=GRoute.status(next,GRoute.load());
-   try{if(st==='done'||st==='locked')sessionStorage.setItem('gBrowse','1');else sessionStorage.removeItem('gBrowse')}catch(e){}
-   location.href=next;
-  };
-  document.body.appendChild(panel);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installView);else installView();
 }
