@@ -252,7 +252,7 @@ function render0(){
   rxInit();
   var P=ensure(), T=Tget(P);
   if(T.archiveIndex!=null){host.innerHTML=viewArchive(P,T);bind();return;}
-  if(T.strategyError){host.innerHTML='<div class="t28"><h1>Не удалось собрать стратегию</h1><p>Проверь, что предыдущие этапы сохранены, затем вернись к Конструктору пути.</p><a class="go" href="tasks.html">Вернуться к карте пути</a></div>';bind();return;}
+  if(T.strategyError){host.innerHTML='<div class="t28"><h1>Не удалось собрать стратегию</h1><p>Проверь, что предыдущие этапы сохранены, затем вернись к Конструктору пути.</p><a class="go" href="map.html">Вернуться к карте пути</a></div>';bind();return;}
   if(!T.strategySeen&&T.strategy&&window.GStrategy&&T.view!=='mirror'&&T.space!=='mirror'){
     host.innerHTML=viewStrategy(P,T); bind(); return;
   }
@@ -285,7 +285,7 @@ function portrait(P){
 }
 function viewStrategy(P,T){
   if(!(P.pathPlan&&P.pathPlan.done)&&!T.strategySeen&&!(window.GRoute&&GRoute.status('reactor.html')!=='locked')){
-    return '<div class="t28"><h1>Сначала заверши Конструктор пути</h1><p>После него здесь появится стратегия, собранная по всем твоим ответам и выбранным направлениям. Тогда можно будет запустить 28 дней.</p><a class="go" href="tasks.html">Вернуться к карте пути</a></div>';
+    return '<div class="t28"><h1>Сначала заверши Конструктор пути</h1><p>После него здесь появится стратегия, собранная по всем твоим ответам и выбранным направлениям. Тогда можно будет запустить 28 дней.</p><a class="go" href="map.html">Вернуться к карте пути</a></div>';
   }
   var h='<div class="t28">'+((window.GStrategy&&GStrategy.html)?GStrategy.html(T.strategy):'<h1>Твоя стратегия готова</h1>');
   h+=portrait(P);
