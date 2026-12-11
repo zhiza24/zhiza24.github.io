@@ -405,6 +405,8 @@ function mount(box){
   '<p class="im-muted">Это твоя карта внутренней архитектуры. Возвращайся к ней по мере прохождения пути и отмечай, что меняется в твоих решениях и действиях.</p><button class="next" id="imFinish">Сохранить в дневник</button></div>';
  }
  function bind(){
+  /* Надежный делегированный обработчик входа: кнопка создается заново при каждом draw(). */
+  if(!box.__imEntryBound){box.__imEntryBound=true;box.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#imNext'):null;if(!b||!box.contains(b))return;if(scene===0){e.preventDefault();e.stopImmediatePropagation();scene=1;draw()}},true)}
   var n=box.querySelector('#imNext');if(n){n.type='button';n.disabled=false;n.removeAttribute('disabled');n.style.pointerEvents='auto';n.style.touchAction='manipulation';n.onclick=function(e){if(e){e.preventDefault();e.stopPropagation()}if(scene!==0)return false;scene=1;draw();return false}}
   box.querySelectorAll('[data-feedback]').forEach(function(b){b.onclick=function(){feedback[+b.dataset.feedback]=b.dataset.v;draw()}});
   box.querySelectorAll('[data-discriminator]').forEach(function(b){b.onclick=function(){
