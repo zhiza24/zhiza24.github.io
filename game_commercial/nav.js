@@ -63,7 +63,7 @@ b.onclick=function(){if(b.dataset.cardWait==='1')return;if(window.GRoute&&GRoute
 fw.onclick=function(){var n=nxt();if(!n)return;if(!ok()){try{sessionStorage.setItem('gBrowse','1')}catch(e){}location.href=n;return}if(window.GRoute&&!(window.GOpening&&GRoute.status(GFLOW[i].u)==='done')&&!GRoute.complete()){try{sessionStorage.setItem('gBrowse','1')}catch(e){}location.href=n;return};if(window.GRoute&&GRoute.markAdvance)GRoute.markAdvance();location.href=n}})();
 /* Крестик закрытия на справочных страницах (дневник, герой, информация): вернуться туда, откуда открыли */
 (function(){var pg=document.body&&document.body.dataset.page;var heroStep=false;if(pg==='hero'){try{heroStep=!!(window.GRoute&&GRoute.status&&GRoute.status('hero.html')!=='done')}catch(e){}}
-if(['diary','hero','info','tasks'].indexOf(pg)<0||heroStep){try{sessionStorage.setItem('gRet',location.href)}catch(e){}return}
+if(['diary','hero','info'].indexOf(pg)<0||heroStep){try{sessionStorage.setItem('gRet',location.href)}catch(e){}return}
 function run(){if(document.getElementById('gClose'))return;var fx=pg==='tasks'||pg==='map';var h=fx?null:document.querySelector('main h1, h1');if(!h&&!fx)return;
 
 var b=document.createElement('button');b.id='gClose';b.type='button';b.setAttribute('aria-label','Закрыть');b.textContent='✕';
