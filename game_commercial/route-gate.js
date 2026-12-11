@@ -23,9 +23,12 @@ let browse=false
 try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gBrowse')
 else browse=sessionStorage.getItem('gBrowse')==='1'}catch(e){}
 window.GBrowse=browse;
-if(u&&!resource&&!archPreview&&!retake&&!browse){
+if(u&&!resource&&!archPreview&&!retake){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
- if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
+ /* Просмотр уже пройденных шагов разрешен, но закрытый будущий шаг
+    всегда возвращает к текущей контрольной точке. Флаг просмотра не
+    может разблокировать будущий этап и перескочить маршрут. */
+ if(status==='locked'&&!(preview&&file==='breath.html'))target=GRoute.resume()||'map.html';
  // Don't redirect done stages to review during active play - let advance() handle progression
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
