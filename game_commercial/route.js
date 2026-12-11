@@ -9,7 +9,7 @@ function relocate(p){p=p||{};const f=p.flow;if(!f)return p;let ch=false;if(f.cur
     Заставка «Я есмь» стала шагом маршрута после дыхания; уже просмотренная считается пройденной. */
  const B='breath.html?at=p0&v=breath1',C='cutscene.html';f.completed=f.completed||{};if(f.current==='lanterns.html'){f.current=B;ch=true}if(f.last==='lanterns.html'){f.last=B;ch=true}if(f.completed['lanterns.html']&&!f.completed[B]){f.completed[B]=f.completed['lanterns.html'];ch=true}
  let seen=null;try{seen=localStorage.getItem('alch_v5_cutscene_iam')}catch(e){}if(seen&&f.completed[B]&&!f.completed[C]&&f.current!==B&&f.current!==C){f.completed[C]=+seen||Date.now();ch=true}/* Новые шаги большого теста: если игрок уже прошел что-то дальше по маршруту, шаг не возвращает его назад. */
- const FL=window.GFLOW||[];['slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=bg16','slot.html?id=mechanism','slot.html?id=im','slot.html?id=three_mirrors','values-main.html','benefit-main.html','wish-fulfillment.html'].forEach(u=>{const i=FL.findIndex(x=>x.u===u);if(i<0||f.completed[u])return;const currentIndex=FL.findIndex(x=>x.u===f.current),laterSeen=currentIndex>i||FL.slice(i+1).some(x=>f.completed[x.u]||f.visited&&f.visited[x.u]);if(laterSeen){f.completed[u]=Date.now();f.archSkipped=f.archSkipped||{};f.archSkipped[u]=1;ch=true}});
+ const FL=window.GFLOW||[];['slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=bg16','slot.html?id=mechanism','slot.html?id=im','slot.html?id=three_mirrors','values-main.html','benefit-main.html'].forEach(u=>{const i=FL.findIndex(x=>x.u===u);if(i<0||f.completed[u])return;const currentIndex=FL.findIndex(x=>x.u===f.current),laterSeen=currentIndex>i||FL.slice(i+1).some(x=>f.completed[x.u]||f.visited&&f.visited[x.u]);if(laterSeen){f.completed[u]=Date.now();f.archSkipped=f.archSkipped||{};f.archSkipped[u]=1;ch=true}});
  if(ch){try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}}return p}
 function load(){try{return relocate(JSON.parse(localStorage.getItem(K))||{})}catch(e){return {}}}
 function save(p){if(window.GPro)GPro.save(p);else if(window.GProfile)GProfile.save(p);else localStorage.setItem(K,JSON.stringify(p))}
@@ -35,7 +35,6 @@ function ready(u,p){
  if(u==='values.html')return p.valuesStage==='done';
  if(u==='reactor.html')return !!(p.tracker&&p.tracker.finale&&p.tracker.finale.done)||(+(p.reactor||{}).day>=21&&!(p.tracker&&p.tracker.start));
  if(u==='wish.html')return !!(p.tracker&&p.tracker.declared&&Array.isArray(p.tracker.directions)&&p.tracker.directions.length>=1&&p.tracker.directions.length<=3);
- if(u==='wish-fulfillment.html')return !!(p.tracker&&p.tracker.preparation&&p.tracker.preparation.confirmedAt);
  if(u==='slot.html?id=dialog')return !!p.dialog;
  if(u==='slot.html?id=sort')return !!(p.lab&&p.lab.sort&&p.lab.sort.length===6);
  if(u==='slot.html?id=evidence')return !!(p.fractal&&p.fractal.evidence&&p.fractal.evidence.length>=1);
