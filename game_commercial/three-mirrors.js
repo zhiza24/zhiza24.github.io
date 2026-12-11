@@ -143,8 +143,8 @@ function mount(box){
   var tabs=states.map(function(x,i){return '<button type="button" class="tm-tab '+(i===index?'active':'')+'" data-index="'+i+'">'+(i+1)+' · Зеркало<small>'+esc(tx(x.title))+'</small></button>'}).join('');
   var evidenceCount=s.evidence.length;
   var sphereText=s.spheres.length?' Сигналы отмечены в сферах: '+s.spheres.join(', ')+'.':'';
-  var html='<div class="tm"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Мы сопоставили три наиболее заметных повторяющихся хода реакции.':'В ответах проявилось '+count+' повторяющихся хода. Недостающие не будем додумывать.')+' Здесь важны не названия тестов, а то, как эти ходы могут проявляться в твоей жизни.</p>'+
-   '<div class="tm-note">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+researchContext(P)+
+  var html='<div class="tm" style="color:#fff!important"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Мы сопоставили три наиболее заметных повторяющихся хода реакции.':'В ответах проявилось '+count+' повторяющихся хода. Недостающие не будем додумывать.')+' Здесь важны не названия тестов, а то, как эти ходы могут проявляться в твоей жизни.</p>'+
+   '<div class="tm-note" style="color:#fff!important;background:#3a2a18">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+researchContext(P)+
    '<div class="tm-tabs">'+tabs+'</div><div class="tm-panel"><div class="tm-k">Зеркало '+(index+1)+' из '+count+'</div><h2 class="tm-state-title">'+esc(tx(s.title))+'</h2><p class="tm-state-summary">'+esc(tx(s.summary))+'</p><p class="tm-footer">'+(evidenceCount?'Этот ход отмечен в '+evidenceCount+' ситуациях.'+esc(sphereText):'По этому ходу пока мало конкретных ситуационных сигналов.')+'</p>'+
    '<div class="tm-meter"><i style="width:'+Math.round((index+1)/count*100)+'%"></i></div>'+
    '<section class="tm-section"><h2>1. Узнать знакомую реакцию</h2><p>В каких недавних ситуациях ты замечал(а) что-то похожее? Не обязательно искать большой эпизод — подойдет обычный разговор, решение или мысль.</p>'+
@@ -188,7 +188,7 @@ function mount(box){
   box.querySelector('#tm-no-data').onclick=function(){finishAndAdvance(true)};
  }
  function renderSummary(){
-  var html='<div class="tm"><span class="tag">Точка А · Итог</span><h1>Что показали зеркала</h1><p class="tm-lead">Ты можешь вернуться к любому состоянию, дополнить ответы или оставить часть вопросов открытыми.</p>';
+  var html='<div class="tm" style="color:#fff!important"><span class="tag">Точка А · Итог</span><h1>Что показали зеркала</h1><p class="tm-lead">Ты можешь вернуться к любому состоянию, дополнить ответы или оставить часть вопросов открытыми.</p>';
   states.forEach(function(s,i){var a=draft.byState[s.id]||blankAnswers();
    html+='<section class="tm-final"><h2>'+(i+1)+'. '+esc(tx(s.title))+'</h2>'+
     '<p><b>Пример:</b> '+esc(a.example||'Вопрос оставлен открытым')+'</p>'+
@@ -203,7 +203,7 @@ function mount(box){
    '<p>Посмотри на три истории вместе. Что в них повторяется именно у тебя — не в названиях результатов, а в моменте выбора?</p>'+
    '<label class="tm-label" for="tm-common">Что объединяет эти ситуации?</label><textarea id="tm-common" data-synthesis="commonThread" rows="3" placeholder="Своя мысль, наблюдение или пока открытый вопрос">'+esc(syn.commonThread||'')+'</textarea>'+
    '<label class="tm-label" for="tm-choice">Что теперь хочется попробовать иначе?</label><textarea id="tm-choice" data-synthesis="nextChoice" rows="3" placeholder="Не обещание себе, а один возможный новый выбор">'+esc(syn.nextChoice||'')+'</textarea></section>'+
-   '<div class="tm-note">В дневнике сохранятся твои примеры, правила, факты, исключения, личная нить и связи с другими исследованиями. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Можно вернуться к любому зеркалу и дополнить исследование позже.</p></div>';
+   '<div class="tm-note" style="color:#fff!important;background:#3a2a18">В дневнике сохранятся твои примеры, правила, факты, исключения, личная нить и связи с другими исследованиями. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Можно вернуться к любому зеркалу и дополнить исследование позже.</p></div>';
   box.innerHTML=html;
   box.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){draft.activeIndex=+b.dataset.edit;persist();render()}});
   box.querySelectorAll('[data-synthesis]').forEach(function(el){el.oninput=function(){draft.synthesis=draft.synthesis||{};draft.synthesis[el.dataset.synthesis]=el.value;persist()}});
