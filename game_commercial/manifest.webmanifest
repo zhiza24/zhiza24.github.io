@@ -3,7 +3,7 @@
   "name": "Путь современного Алхимика",
   "short_name": "Путь Алхимика",
   "description": "Авторская игра самоисследования и персональный 28-дневный Реактор.",
-  "start_url": "./map.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
