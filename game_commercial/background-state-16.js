@@ -166,7 +166,7 @@ function mount(box){
   var st=r.style;if(st){var T=D.STYLE_TXT;html+='<section class="bg16-card"><h2>Как ты восстанавливаешь силы</h2><p><b>'+esc(T[st.social].t)+'.</b> '+esc(T[st.social].x)+'</p>'+(st.channel?'<p><b>'+esc(T[st.channel].t)+'.</b> '+esc(T[st.channel].x)+(st.second?' Также тебе подходит: '+esc(T[st.second].t.toLowerCase())+'.':'')+'</p>':'')+'</section>'}
   html+='<section class="bg16-card"><h2>Как пользоваться этой картой</h2><p>Посмотри, в каких ситуациях реакция включается особенно часто. В следующий раз попробуй заметить момент, когда появляется привычный внутренний вывод, и отделить его от того, что действительно произошло.</p><p>Не нужно заставлять себя немедленно реагировать иначе. Сначала важно увидеть повторение, понять, что его запускает, и найти доступный способ поддержать себя.</p></section>'+
    '<p class="bg16-muted">Реальная опасность, нехватка денег, нарушение границ и несправедливое отношение не объясняются автоматически внутренним состоянием. Учитывай реальные обстоятельства, а не только собственную реакцию.</p>'+
-   '<div class="bg16-actions"><button type="button" id="bg16Continue">Продолжить путь</button></div>;
+   '<div class="bg16-actions"><button type="button" id="bg16Continue">Продолжить путь</button></div>';
   shell(html);
   if(root.GResultCard&&!preview){
    var pLead=(r.groups.protective.leaders||[]).map(function(id){return tx(D.PROFILES[id].title)}).join(' · ');
