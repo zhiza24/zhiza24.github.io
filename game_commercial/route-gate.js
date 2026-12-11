@@ -19,10 +19,45 @@ if(bgOld)retake=true;
 window.GRetake=retake;
 let replay=q.get('replay')==='1';try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gReplay');else if(replay)sessionStorage.setItem('gReplay','1');else replay=sessionStorage.getItem('gReplay')==='1'}catch(e){}
 window.GReplay=replay
-let browse=false
-try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gBrowse')
-else browse=sessionStorage.getItem('gBrowse')==='1'}catch(e){}
+let browse=q.get('browse')==='1';
+try{if(['map.html','tasks.html','index.html'].includes(file)){sessionStorage.removeItem('gBrowse');browse=q.get('browse')==='1'}
+else browse=browse||sessionStorage.getItem('gBrowse')==='1'}catch(e){}
 window.GBrowse=browse;
+window.GViewOnly=!!(browse&&u&&GRoute.status(u)==='done');
+if(window.GViewOnly){
+ const original={complete:GRoute.complete,advance:GRoute.advance,init:GRoute.init,recordVisit:GRoute.recordVisit};
+ GRoute.complete=function(){return false};
+ GRoute.advance=function(){return false};
+ GRoute.init=function(){};
+ GRoute.recordVisit=function(){return GRoute.load()};
+ const at=GFLOW.findIndex(function(x){return x.u===u}),next=at>=0&&GFLOW[at+1]?GFLOW[at+1].u:'tasks.html';
+ GRoute.reviewUrl=function(v){return v+(v.indexOf('?')>=0?'&':'?')+'browse=1'};
+ function installView(){
+  if(!document.body||document.getElementById('gBrowseView'))return;
+  var main=document.querySelector('main')||document.body;
+  function lock(){
+   main.querySelectorAll('button,input,textarea,select,a,[role="button"],[contenteditable="true"]').forEach(function(el){
+    if(el.closest('#gBrowseView'))return;
+    if(el.tagName==='BUTTON'||el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT')el.disabled=true;
+    el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';
+   });
+  }
+  lock();
+  var mo=new MutationObserver(lock);mo.observe(main,{childList:true,subtree:true});
+  var panel=document.createElement('div');panel.id='gBrowseView';
+  panel.innerHTML='<div class="gbv-note">Ты просматриваешь пройденный шаг. Твои ответы и прогресс сохранены.</div><button type="button" id="gBrowseContinue">Продолжить путь</button>';
+  panel.style.cssText='position:fixed;z-index:10000;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:536px;margin:auto;padding:12px;border:1px solid #c99a45;border-radius:16px;background:linear-gradient(145deg,#3a240c,#20170e);box-shadow:0 8px 30px rgba(0,0,0,.55);text-align:center';
+  var note=panel.querySelector('.gbv-note');note.style.cssText='color:#f4dfb5;font:500 13px/1.4 Manrope,sans-serif;margin:0 0 8px';
+  var btn=panel.querySelector('button');btn.style.cssText='width:100%;min-height:48px;border:0;border-radius:11px;background:linear-gradient(#f6d58b,#e8b257);color:#291a08;font:800 17px Manrope,sans-serif;cursor:pointer';
+  btn.onclick=function(){
+   var st=GRoute.status(next,GRoute.load());
+   try{if(st==='done'||st==='locked')sessionStorage.setItem('gBrowse','1');else sessionStorage.removeItem('gBrowse')}catch(e){}
+   location.href=next;
+  };
+  document.body.appendChild(panel);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installView);else installView();
+}
 if(u&&!resource&&!archPreview&&!retake&&!browse){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
