@@ -24,7 +24,7 @@ try{if(['map.html','tasks.html','index.html'].includes(file)){sessionStorage.rem
 else browse=browse||sessionStorage.getItem('gBrowse')==='1'}catch(e){}
 window.GBrowse=browse;
 GRoute.reviewUrl=function(v){return v+(v.indexOf('?')>=0?'&':'?')+'browse=1'};
-try{if(['form.html','choose.html','bridge.html','slot.html'].includes(location.pathname.split('/').pop()))sessionStorage.removeItem('gBrowse')}catch(e){}
+try{if(['form.html','choose.html','bridge.html','slot.html','elder.html','hero.html'].includes(location.pathname.split('/').pop()))sessionStorage.removeItem('gBrowse')}catch(e){}
 window.GViewOnly=!!(browse&&u&&GRoute.status(u)==='done');
 window.GReview=window.GReview||window.GViewOnly;
 if(window.GViewOnly){
