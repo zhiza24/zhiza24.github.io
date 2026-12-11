@@ -85,7 +85,7 @@ function complete(u,p){
 const ADV_KEY='alch_v5_justAdvanced',ADV_MS=1500;
 function markAdvance(){try{sessionStorage.setItem(ADV_KEY,String(Date.now()))}catch(e){}}
 function justAdvanced(ms){try{const t=+sessionStorage.getItem(ADV_KEY)||0;return !!t&&(Date.now()-t)<(ms==null?ADV_MS:ms)}catch(e){return false}}
-function advance(){const u=currentUrl(),repeat=window.GOpening&&GOpening.active;if(!u)return 'map.html';const i=index(u);if(i<0)return 'map.html';const st=status(u);if(st==='locked'){const resume=state().url;return resume||'map.html';}if(st!=='done'&&!complete(u)){const resume=state().url;return resume&&resume!==u?resume:u;}const next=GFLOW[i+1]?GFLOW[i+1].u:'map.html';markAdvance();return repeat?GOpening.url(next):next;}
+function advance(){const u=currentUrl(),repeat=window.GOpening&&GOpening.active;if(!u)return 'map.html';const i=index(u);if(i<0)return 'map.html';const st=status(u);if(st==='locked'){const resume=state().url;return resume||'map.html';}if(st==='done'){const resume=state().url,next=resume&&resume!==u?resume:(GFLOW[i+1]?GFLOW[i+1].u:'map.html');markAdvance();return repeat?GOpening.url(next):next;}if(!complete(u)){const resume=state().url;return resume&&resume!==u?resume:u;}const next=GFLOW[i+1]?GFLOW[i+1].u:'map.html';markAdvance();return repeat?GOpening.url(next):next;}
 function recordVisit(u,p){
  const passed=arguments.length>1&&!!p;
  u=u||currentUrl();p=p||load();
