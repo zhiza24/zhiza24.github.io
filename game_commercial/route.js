@@ -80,7 +80,7 @@ function complete(u,p){
 const ADV_KEY='alch_v5_justAdvanced',ADV_MS=1500;
 function markAdvance(){try{sessionStorage.setItem(ADV_KEY,String(Date.now()))}catch(e){}}
 function justAdvanced(ms){try{const t=+sessionStorage.getItem(ADV_KEY)||0;return !!t&&(Date.now()-t)<(ms==null?ADV_MS:ms)}catch(e){return false}}
-function advance(){const u=currentUrl(),repeat=window.GOpening&&GOpening.active;if(!(repeat&&status(u)==='done')&&!complete(u))return 'tasks.html';const i=index(u),next=i>=0&&GFLOW[i+1]?GFLOW[i+1].u:'tasks.html';markAdvance();return repeat?GOpening.url(next):next;}
+function advance(){const u=currentUrl(),repeat=window.GOpening&&GOpening.active;const done=complete(u);if(!done&&status(u)!=='done')return 'tasks.html';const i=index(u),next=i>=0&&GFLOW[i+1]?GFLOW[i+1].u:'tasks.html';markAdvance();return repeat?GOpening.url(next):next;}
 function recordVisit(u,p){
  const passed=arguments.length>1&&!!p;
  u=u||currentUrl();p=p||load();
