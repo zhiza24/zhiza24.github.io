@@ -23,6 +23,7 @@ let browse=q.get('browse')==='1';
 try{if(['map.html','tasks.html','index.html'].includes(file)){sessionStorage.removeItem('gBrowse');browse=q.get('browse')==='1'}
 else browse=browse||sessionStorage.getItem('gBrowse')==='1'}catch(e){}
 window.GBrowse=browse;
+GRoute.reviewUrl=function(v){return v+(v.indexOf('?')>=0?'&':'?')+'browse=1'};
 window.GViewOnly=!!(browse&&u&&GRoute.status(u)==='done');
 if(window.GViewOnly){
  const original={complete:GRoute.complete,advance:GRoute.advance,init:GRoute.init,recordVisit:GRoute.recordVisit};
@@ -31,7 +32,6 @@ if(window.GViewOnly){
  GRoute.init=function(){};
  GRoute.recordVisit=function(){return GRoute.load()};
  const at=GFLOW.findIndex(function(x){return x.u===u}),next=at>=0&&GFLOW[at+1]?GFLOW[at+1].u:'tasks.html';
- GRoute.reviewUrl=function(v){return v+(v.indexOf('?')>=0?'&':'?')+'browse=1'};
  function installView(){
   if(!document.body||document.getElementById('gBrowseView'))return;
   var main=document.querySelector('main')||document.body;
