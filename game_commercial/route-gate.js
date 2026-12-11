@@ -22,7 +22,7 @@ if(u&&!resource&&!archPreview&&!retake){
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
  if(!preview){
   if(status==='locked')target='tasks.html?locked=1';
-  else if(status==='done'&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=GRoute.reviewUrl(u);
+  else if(status==='done'&&['wheel8.html','wheel-test.html'].indexOf(u)<0&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=GRoute.reviewUrl(u);
  }
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
