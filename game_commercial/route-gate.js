@@ -18,8 +18,12 @@ let bgOld=false;if(u==='slot.html?id=bg16'&&!retake){try{const bp=(JSON.parse(lo
 if(bgOld)retake=true;
 window.GRetake=retake;
 let replay=q.get('replay')==='1';try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gReplay');else if(replay)sessionStorage.setItem('gReplay','1');else replay=sessionStorage.getItem('gReplay')==='1'}catch(e){}
-window.GReplay=replay;
-if(u&&!resource&&!archPreview&&!retake){
+window.GReplay=replay
+let browse=false
+try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gBrowse')
+else browse=sessionStorage.getItem('gBrowse')==='1'}catch(e){}
+window.GBrowse=browse;
+if(u&&!resource&&!archPreview&&!retake&&!browse){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
  if(!preview){
