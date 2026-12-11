@@ -26,10 +26,7 @@ window.GBrowse=browse;
 if(u&&!resource&&!archPreview&&!retake&&!browse){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
- if(!preview){
-  if(status==='locked')target='tasks.html?locked=1';
-  else if(status==='done'&&['wheel8.html','wheel-test.html'].indexOf(u)<0&&!replay&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=GRoute.reviewUrl(u);
- }
+ // Don't redirect done stages to review during active play - let advance() handle progression
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
 // «Я есмь» теперь отдельный шаг маршрута после дыхания (flow.js), отдельный переход перед диалогом не нужен.
