@@ -410,7 +410,7 @@
     t.progress=steps.filter(item=>stOf(item.x,item.i)==='done').length;
     const seen=steps.some(item=>item.i<position);
     t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
-    t.url='tasks.html#block-'+encodeURIComponent(steps[0]?.x.pt||'0');
+    t.url=id===7?'reactor.html':'diary.html?tab=tests&at='+(steps.length?steps[0].i+'-'+steps[steps.length-1].i:'0-0');
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);

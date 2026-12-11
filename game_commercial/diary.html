@@ -118,12 +118,13 @@ function render(){
      '</div>'});
    });
   }
-  if(OUT.length){OUT.sort(function(a,b){return a.o-b.o});var lp=null;OUT.forEach(function(x){var f=window.GFLOW&&GFLOW[x.o],pt=f?f.pt:'';if(pt!==lp){lp=pt;h+='<div class="diary-sec">'+(pt==='0'?'Точка 0 · Начало пути':pt==='Финал'?'Финал':pt?'Точка '+pt:'Дополнительно')+'</div>'}h+=x.h})}
+  if(OUT.length){OUT.sort(function(a,b){return a.o-b.o});var lp=null;OUT.forEach(function(x){var f=window.GFLOW&&GFLOW[x.o],pt=f?f.pt:'';if(pt!==lp){lp=pt;h+='<div class="diary-sec">'+(pt==='0'?'Точка 0 · Начало пути':pt==='Финал'?'Финал':pt?'Точка '+pt:'Дополнительно')+'</div>'}h+='<div data-o="'+x.o+'">'+x.h+'</div>'})}
   if(h)h='<p class="muted" style="white-space:normal">Расшифровки всех пройденных блоков сохраняются здесь автоматически по порядку пути. Артефакты хранятся в разделе <a href="herocard.html" style="color:#f0c870">Герой</a>.</p><div id="hmBox">'+h+'</div>';
   else h='<p class="muted">Здесь автоматически соберутся расшифровки всех пройденных блоков, твои ключевые ответы и записи к ним.</p>';
  }
 
  c.innerHTML=h;
+ (function(){var at=new URLSearchParams(location.search).get('at');if(!at||cur!=='tests'||window._atDone)return;var r=at.split('-').map(Number),el=[].slice.call(c.querySelectorAll('[data-o]')).filter(function(e){var o=+e.dataset.o;return o>=r[0]&&o<=r[1]})[0];if(!el)return;window._atDone=1;setTimeout(function(){el.scrollIntoView({block:'start',behavior:'smooth'});el.style.transition='box-shadow .6s';el.style.borderRadius='14px';el.style.boxShadow='0 0 0 2px #f0c870';setTimeout(function(){el.style.boxShadow='none'},2200)},150)})();
  if(cur==='book'&&window.GDiaryBook){GDiaryBook.render(c);window.scrollTo(0,0)}
  var ad=document.getElementById('ad');
  if(ad)ad.onclick=function(){
