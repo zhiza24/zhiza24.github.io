@@ -34,14 +34,14 @@ var st0=section.querySelector(':scope > .task-status');if(st0)st0.hidden=true;
 var dOpen=dhead.querySelector('.dp-open'),dIsOpen=false;
 var reIntro=el('button','dp-reintro','Как проходить практику');reIntro.type='button';cardBody.insertBefore(reIntro,cardBody.firstChild);
 reIntro.onclick=function(){intro.hidden=false;cardBody.hidden=true;intro.scrollIntoView({block:'start',behavior:'smooth'})};
-var dBack=el('button','sp-back dp-back','‹ Библиотека алхимика');dBack.type='button';dBack.hidden=true;section.insertBefore(dBack,section.firstChild);
-var dHid=[];
+var dBack=el('button','sp-back dp-back','✕ Закрыть практику');dBack.type='button';dBack.hidden=true;section.insertBefore(dBack,section.firstChild);
+var dHid=[],dWas=false;
 function dFocus(on){if(on){var n=section;while(n&&n.parentElement&&n!==document.body){Array.prototype.forEach.call(n.parentElement.children,function(c){if(c!==n&&!c.hidden&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE'&&!c.matches('.gnav,.gclose,nav,[class*=bottom-nav],[class*=tabbar],#gClose,.g-close')){c.hidden=true;dHid.push(c)}});n=n.parentElement;if(n.tagName==='MAIN')break}}else{dHid.forEach(function(c){c.hidden=false});dHid=[]}}
 function dTop(){var y=section.getBoundingClientRect().top+window.pageYOffset-70;window.scrollTo(0,Math.max(0,y))}
 function dSet(o){dIsOpen=o;
 cardToggle.hidden=true;dOpen.hidden=o;dBack.hidden=!o;var mu=dhead.querySelector('.muted');if(mu)mu.hidden=o;var ts=dhead.querySelector('.task-status');if(ts)ts.hidden=o;
 dFocus(o);
-if(!o){intro.hidden=true;cardBody.hidden=true;section.scrollIntoView({block:'center'});return}
+if(!o){intro.hidden=true;cardBody.hidden=true;if(dWas)window.scrollTo(0,0);dWas=true;return}
 if(!data.introSeen){intro.hidden=false;cardBody.hidden=true}else{intro.hidden=true;cardBody.hidden=false}
 window.scrollTo(0,0);setTimeout(dTop,30)}
 dOpen.onclick=function(e){e.preventDefault();dSet(true)};
