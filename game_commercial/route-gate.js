@@ -41,11 +41,13 @@ if(window.GViewOnly){
  function installView(){
   if(!document.body)return;
   var main=document.querySelector('main')||document.body;
+  var file=location.pathname.split('/').pop()||'';
+  var skipLock=['form.html','choose.html','bridge.html'].indexOf(file)>=0;
   function lock(){
+   if(skipLock)return;
    main.querySelectorAll('button,input,textarea,select,a,[role="button"],[contenteditable="true"]').forEach(function(el){
-    // Интерактивная инструкция-свиток не является содержимым игрового шага:
-    // ее кнопки «Закрыть» и «Свернуть» должны работать и в режиме просмотра.
     if(el.closest('#gsc-root'))return;
+    if(el.id==='nx'||el.classList.contains('grc-go')||el.classList.contains('next')||el.dataset.grc==='retake')return;
     if(el.tagName==='BUTTON'||el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT')el.disabled=true;
     el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';
    });
