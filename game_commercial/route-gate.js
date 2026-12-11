@@ -25,6 +25,7 @@ else browse=browse||sessionStorage.getItem('gBrowse')==='1'}catch(e){}
 window.GBrowse=browse;
 GRoute.reviewUrl=function(v){return v+(v.indexOf('?')>=0?'&':'?')+'browse=1'};
 window.GViewOnly=!!(browse&&u&&GRoute.status(u)==='done');
+window.GReview=window.GReview||window.GViewOnly;
 if(window.GViewOnly){
  const original={complete:GRoute.complete,advance:GRoute.advance,init:GRoute.init,recordVisit:GRoute.recordVisit};
  GRoute.complete=function(){return false};
