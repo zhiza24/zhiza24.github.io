@@ -323,7 +323,7 @@ function result(box,k,built,retake){var S=STEP[k],n=nextOf(S.u);box.innerHTML=bu
  }
 try{built.bind(box)}catch(e){}
  if(window.GSupport)GSupport.after(box,'test',box.querySelector('#nx'));
- var nx=box.querySelector('#nx');window.nx=nx;nx.onclick=function(){if(preview){location.href=n&&STEP[Object.keys(STEP).filter(function(x){return STEP[x].u===n.u})[0]]?n.u+'&preview=1':'tasks.html';return}if(k==='im'){location.href=GRoute.advance();return}var next=window.flowNext?flowNext():null;location.href=next||GRoute.advance()};
+ var nx=box.querySelector('#nx');window.nx=nx;nx.onclick=function(){if(preview){location.href=n&&STEP[Object.keys(STEP).filter(function(x){return STEP[x].u===n.u})[0]]?n.u+'&preview=1':'tasks.html';return}if(k==='im'){var routeUrl=STEP.im.u,routeIndex=(window.GFLOW||[]).findIndex(function(step){return step.u===routeUrl}),nextStep=routeIndex>=0&&GFLOW[routeIndex+1]?GFLOW[routeIndex+1].u:'values-main.html';if(!preview)GRoute.complete(routeUrl);location.href=nextStep;return}var next=window.flowNext?flowNext():null;location.href=next||GRoute.advance()};
  var re=box.querySelector('#gtRe');if(re)re.onclick=function(){retake()};scrollTo(0,0)}
 function mountTest(k,box){css();var P=load(),S=STEP[k],have=P[S.f];
  function run(){new Runner(box,ITEMS[k](),function(ans){var b=BUILD[k](ans);store(k,b.res,b.log);result(box,k,b,run)},S.mod).draw()}
