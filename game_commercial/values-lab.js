@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const MAIN_ROUTE=/values-main\.html$/.test(location.pathname),VQ=new URLSearchParams(location.search),V_REVIEW=MAIN_ROUTE&&VQ.get('review')==='1',V_RETAKE=MAIN_ROUTE&&VQ.get('retake')==='1';
-const GAME_ROUTE=MAIN_ROUTE&&!V_REVIEW&&!V_RETAKE&&window.GRoute&&GRoute.currentUrl()==='values-main.html'&&GRoute.status('values-main.html')==='current';
+const GAME_ROUTE=MAIN_ROUTE&&!V_REVIEW&&!V_RETAKE;
 const KEY=MAIN_ROUTE?'alch_commercial_values_main_route_v1':'alch_values_lab_v1';
 const app=document.getElementById('valuesApp');
 if(GAME_ROUTE)document.body.classList.add('game-route-lab');
