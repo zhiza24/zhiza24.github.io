@@ -175,6 +175,8 @@ function mount(box){
   box.innerHTML='<style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-tab{color:#fff!important}.tm .tm-section,.tm .tm-section *,.tm .tm-label,.tm textarea{color:#2a1908!important}</style><style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p,.tm .tm-tab{color:#fff!important;text-shadow:none!important}.tm .tm-section p{color:#f4ead7!important;text-shadow:none!important}.tm .tm-label{color:#f2d18e!important;text-shadow:none!important}.tm textarea{color:#fff4df!important;text-shadow:none!important}.tm .tm-tab.active{color:#2a1908!important}</style>'+html;bind();
  }
  function bind(){
+ setTimeout(function(){document.querySelectorAll('.tm-panel,.tm-panel *,.tm-note,.tm-note *,.tm-state-title,.tm-state-summary,.tm-tab').forEach(function(el){el.style.color='#fff'});document.querySelectorAll('.tm-section,.tm-section *,.tm-label,textarea').forEach(function(el){el.style.color='#2a1908'})},100);
+
   box.querySelectorAll('[data-field]').forEach(function(el){
    if(el.tagName==='TEXTAREA')el.oninput=function(){var s=current();draft.byState[s.id]=draft.byState[s.id]||blankAnswers();draft.byState[s.id][el.dataset.field]=el.value;persist()};
   });
