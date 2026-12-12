@@ -2,7 +2,8 @@
 (function(){
 'use strict';
 const file=location.pathname.split('/').pop()||'index.html',q=new URLSearchParams(location.search);
-let target=null,u=null;window.GReview=GRoute.isVisualReview();
+let target=null,u=null;const mapPreview=GRoute.isMapPreview();
+window.GReview=GRoute.isVisualReview()||mapPreview;
 for(const step of GFLOW){const [name,query]=step.u.split('?'),params=new URLSearchParams(query||'');if(name!==file)continue;if(params.has('k')&&params.get('k')!==q.get('k'))continue;if(params.has('id')&&params.get('id')!==q.get('id'))continue;if(params.has('at')&&params.get('at')!==q.get('at'))continue;u=step.u;break;}
 // Hero, diary and map remain permanent resources, not an alternate route.
 const resource=['index.html','cover_v1.html','map.html','diary.html','hero.html','tasks.html','wish-track.html','herocard.html','reactor.html','info.html','learning.html','swipe.html','clearpath.html','wish.html','after-sky.html'].includes(file);
@@ -17,7 +18,7 @@ let bgOld=false;if(u==='slot.html?id=bg16'&&!retake){try{const bp=(JSON.parse(lo
 // Новая версия теста bg16: старый результат не мешает пройти тест заново.
 if(bgOld)retake=true;
 window.GRetake=retake;
-if(u&&!resource&&!archPreview&&!retake){
+if(u&&!resource&&!archPreview&&!retake&&!mapPreview){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
  if(!preview){
