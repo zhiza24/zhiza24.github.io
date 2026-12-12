@@ -59,18 +59,8 @@ function css(){
  if(document.getElementById('tm-css'))return;
  var s=document.createElement('style');s.id='tm-css';
  s.textContent=
- '.tm .tm-state-title,.tm .tm-state-summary{color:#fff!important;text-shadow:none!important}.tm .tm-section p{color:#f4ead7!important;text-shadow:none!important}.tm h1{font:700 32px/1.1 "Cormorant Garamond",Georgia,serif;color:#f0c870;text-align:center;margin:14px 0}.tm .tm-lead{font-size:16px;line-height:1.6;color:#e4d3b7;text-align:center}.tm .tm-note{border:1px solid rgba(201,162,74,.35);background:linear-gradient(145deg,#3a2a18,#2a1e10);border-radius:16px;padding:14px;margin:14px 0;color:#fff!important;font-size:14px;line-height:1.5}.tm .tm-note p,.tm .tm-panel p,.tm .tm-section p,.tm .tm-state-summary,.tm .tm-quote,.tm .tm-final p{color:#fff}.tm .tm-chip{color:#fff}.tm .tm-lead{color:#fff}.tm .tm-note p,.tm .tm-note li,.tm .tm-note span,.tm .tm-note small,.tm .tm-panel p,.tm .tm-panel li,.tm .tm-panel span,.tm .tm-panel small,.tm .tm-section p,.tm .tm-section li,.tm .tm-section span,.tm .tm-section small,.tm .tm-final p,.tm .tm-final li,.tm .tm-final span,.tm .tm-final small{color:#f4ead7!important;text-shadow:none!important}.tm .tm-section h2,.tm .tm-section h3,.tm .tm-panel h2,.tm .tm-panel h3,.tm .tm-final h2,.tm .tm-final h3{color:#f2d18e!important}.tm .tm-label,.tm .tm-k{color:#e4bd72!important}.tm .tm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0}.tm .tm-tab{min-width:0;border:1px solid #80602e;border-radius:12px;background:#20170e;color:#e9d8b8;padding:10px 5px;font:700 13px Manrope,sans-serif;cursor:pointer}.tm .tm-tab.active{background:linear-gradient(#f5d68a,#d5a64d);color:#2a1908;border-color:#f0c870}.tm .tm-tab small{display:block;font:500 11px Manrope,sans-serif;opacity:.8;margin-top:3px}.tm .tm-panel{border:1px solid #75572c;border-radius:18px;background:linear-gradient(160deg,#d4c4b4,#c4b4a4);padding:16px 14px;margin:12px 0;color:#fff!important}.tm .tm-k{font:800 11px Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#c9a24a;text-align:center}.tm .tm-state-title{font:700 28px/1.15 "Cormorant Garamond",Georgia,serif;color:#fff!important;text-align:center;margin:8px 0}.tm .tm-state-summary{font-size:15px;line-height:1.55;color:#fff!important}.tm .tm-meter{height:5px;border-radius:5px;background:#46331c;overflow:hidden;margin:12px 0 18px}.tm .tm-meter i{display:block;height:100%;background:linear-gradient(90deg,#9a6b2b,#f0c870)}.tm .tm-section{border-top:1px solid rgba(201,162,74,.2);padding-top:14px;margin-top:15px}.tm .tm-section h2{font:700 22px/1.2 "Cormorant Garamond",Georgia,serif;color:#f0c870;margin:0 0 7px}.tm .tm-section p{font-size:14px;line-height:1.5;color:#fff!important;margin:6px 0;position:relative;z-index:3}.tm .tm-quote{padding:10px 12px;border-left:2px solid #c9a24a;background:rgba(201,162,74,.08);border-radius:0 10px 10px 0;color:#fff;font-size:14px;line-height:1.5;margin:8px 0}.tm .tm-label{display:block;font:700 13px Manrope,sans-serif;color:#f0d18a;margin:12px 0 6px}.tm textarea{width:100%;min-height:72px;resize:vertical;box-sizing:border-box;border:1px solid #775a30;border-radius:11px;background:#100c08;color:#fff4df;padding:11px;font:500 14px/1.5 Manrope,sans-serif;outline:none}.tm textarea:focus{border-color:#e4bd67;box-shadow:0 0 0 2px rgba(228,189,103,.12)}.tm .tm-options{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tm .tm-chip{border:1px solid rgba(201,162,74,.42);border-radius:999px;background:rgba(201,162,74,.08);color:#e8d8ba;padding:7px 10px;font:500 12px/1.35 Manrope,sans-serif;cursor:pointer;text-align:left}.tm .tm-open{border:0;background:none;color:#bfa77f;text-decoration:underline;font:500 12px Manrope,sans-serif;padding:5px 0;cursor:pointer}.tm .tm-save{font:500 11px Manrope,sans-serif;color:#a99470;text-align:right;min-height:16px}.tm .tm-actions{display:flex;gap:8px;margin-top:18px}.tm .tm-actions button{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid #9e783a;background:#20170e;color:#f4ecdf;font:700 14px Manrope,sans-serif;padding:9px}.tm .tm-actions .primary{background:linear-gradient(#f5d68a,#d5a64d);color:#2a1908;border:0}.tm .tm-final{border:1px solid #8a6a38;background:linear-gradient(145deg,#2b2016,#120e0a);border-radius:16px;padding:14px;margin:12px 0}.tm .tm-final h2{font:700 23px "Cormorant Garamond",Georgia,serif;color:#f0c870;margin:0 0 6px}.tm .tm-final p{font-size:14px;line-height:1.5;color:#fff;margin:5px 0}.tm .tm-final button{margin-top:8px;border:1px solid #80602e;border-radius:999px;background:#20170e;color:#f0d18a;padding:7px 12px;font:700 12px Manrope,sans-serif}.tm .tm-footer{font-size:12px;line-height:1.5;color:#bfa77f;text-align:center;margin:12px 0}@media(min-width:560px){.tm .tm-panel{padding:20px}.tm .tm-tabs{gap:10px}.tm .tm-tab{font-size:14px}}';
-
- s.textContent +=
- '.tm .tm-note,.tm .tm-panel,.tm .tm-final{background:linear-gradient(150deg,#3a2a18,#17110b)!important;color:#f7eddb!important}'+
- '.tm .tm-note p,.tm .tm-note b,.tm .tm-note strong,.tm .tm-panel p,.tm .tm-section p,.tm .tm-final p,.tm .tm-lead,.tm .tm-state-summary,.tm .tm-footer{color:#f4ead7!important;text-shadow:none!important}'+
- '.tm .tm-section h2,.tm .tm-final h2,.tm .tm-note h3{color:#f2d18e!important}'+
- '.tm .tm-label{color:#f2d18e!important}'+
- '.tm .tm-chip{color:#f7eddb!important;background:#24190e!important;border-color:rgba(224,185,108,.6)!important}'+
- '.tm textarea{color:#fff4df!important;background:#100c08!important}'+
- '.tm .tm-tab{color:#f7eddb!important}';
+ '.tm{color:#f4ecdf}.tm h1{font:700 32px/1.1 "Cormorant Garamond",Georgia,serif;color:#f0c870;text-align:center;margin:14px 0}.tm .tm-lead{font-size:16px;line-height:1.6;color:#e4d3b7;text-align:center}.tm .tm-note{border:1px solid rgba(201,162,74,.35);background:linear-gradient(145deg,#241a10,#120d08);border-radius:16px;padding:14px;margin:14px 0;color:#e8d9bf;font-size:14px;line-height:1.5}.tm .tm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0}.tm .tm-tab{min-width:0;border:1px solid #80602e;border-radius:12px;background:#20170e;color:#e9d8b8;padding:10px 5px;font:700 13px Manrope,sans-serif;cursor:pointer}.tm .tm-tab.active{background:linear-gradient(#f5d68a,#d5a64d);color:#2a1908;border-color:#f0c870}.tm .tm-tab small{display:block;font:500 11px Manrope,sans-serif;opacity:.8;margin-top:3px}.tm .tm-panel{border:1px solid #75572c;border-radius:18px;background:linear-gradient(160deg,#2b2016,#120e0a);padding:16px 14px;margin:12px 0}.tm .tm-k{font:800 11px Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#c9a24a;text-align:center}.tm .tm-state-title{font:700 28px/1.15 "Cormorant Garamond",Georgia,serif;color:#ffe1a0;text-align:center;margin:8px 0}.tm .tm-state-summary{font-size:15px;line-height:1.55;color:#e7d8bd}.tm .tm-meter{height:5px;border-radius:5px;background:#46331c;overflow:hidden;margin:12px 0 18px}.tm .tm-meter i{display:block;height:100%;background:linear-gradient(90deg,#9a6b2b,#f0c870)}.tm .tm-section{border-top:1px solid rgba(201,162,74,.2);padding-top:14px;margin-top:15px}.tm .tm-section h2{font:700 22px/1.2 "Cormorant Garamond",Georgia,serif;color:#f0c870;margin:0 0 7px}.tm .tm-section p{font-size:14px;line-height:1.5;color:#e2d2b8;margin:6px 0}.tm .tm-quote{padding:10px 12px;border-left:2px solid #c9a24a;background:rgba(201,162,74,.08);border-radius:0 10px 10px 0;color:#f5e6c8;font-size:14px;line-height:1.5;margin:8px 0}.tm .tm-label{display:block;font:700 13px Manrope,sans-serif;color:#f0d18a;margin:12px 0 6px}.tm textarea{width:100%;min-height:72px;resize:vertical;box-sizing:border-box;border:1px solid #775a30;border-radius:11px;background:#100c08;color:#fff4df;padding:11px;font:500 14px/1.5 Manrope,sans-serif;outline:none}.tm textarea:focus{border-color:#e4bd67;box-shadow:0 0 0 2px rgba(228,189,103,.12)}.tm .tm-options{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tm .tm-chip{border:1px solid rgba(201,162,74,.42);border-radius:999px;background:rgba(201,162,74,.08);color:#e8d8ba;padding:7px 10px;font:500 12px/1.35 Manrope,sans-serif;cursor:pointer;text-align:left}.tm .tm-open{border:0;background:none;color:#bfa77f;text-decoration:underline;font:500 12px Manrope,sans-serif;padding:5px 0;cursor:pointer}.tm .tm-save{font:500 11px Manrope,sans-serif;color:#a99470;text-align:right;min-height:16px}.tm .tm-actions{display:flex;gap:8px;margin-top:18px}.tm .tm-actions button{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid #9e783a;background:#20170e;color:#f4ecdf;font:700 14px Manrope,sans-serif;padding:9px}.tm .tm-actions .primary{background:linear-gradient(#f5d68a,#d5a64d);color:#2a1908;border:0}.tm .tm-final{border:1px solid #8a6a38;background:linear-gradient(145deg,#2b2016,#120e0a);border-radius:16px;padding:14px;margin:12px 0}.tm .tm-final h2{font:700 23px "Cormorant Garamond",Georgia,serif;color:#f0c870;margin:0 0 6px}.tm .tm-final p{font-size:14px;line-height:1.5;color:#e7d8bd;margin:5px 0}.tm .tm-final button{margin-top:8px;border:1px solid #80602e;border-radius:999px;background:#20170e;color:#f0d18a;padding:7px 12px;font:700 12px Manrope,sans-serif}.tm .tm-footer{font-size:12px;line-height:1.5;color:#bfa77f;text-align:center;margin:12px 0}@media(min-width:560px){.tm .tm-panel{padding:20px}.tm .tm-tabs{gap:10px}.tm .tm-tab{font-size:14px}}';
  document.head.appendChild(s);
- /* Удалено принудительное затемнение текста: оно перекрывало контрастные цвета блоков. */
 }
 function researchContext(P){
  var L=P&&P.researchLedger||{},rows=L.rows||{},v=rows.valuesMain,b=rows.benefitMain;
@@ -153,30 +143,28 @@ function mount(box){
   var tabs=states.map(function(x,i){return '<button type="button" class="tm-tab '+(i===index?'active':'')+'" data-index="'+i+'">'+(i+1)+' · Зеркало<small>'+esc(tx(x.title))+'</small></button>'}).join('');
   var evidenceCount=s.evidence.length;
   var sphereText=s.spheres.length?' Сигналы отмечены в сферах: '+s.spheres.join(', ')+'.':'';
-  var html='<div class="tm" style="color:#fff!important"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Мы сопоставили три наиболее заметных повторяющихся хода реакции.':'В ответах проявилось '+count+' повторяющихся хода. Недостающие не будем додумывать.')+' Здесь важны не названия тестов, а то, как эти ходы могут проявляться в твоей жизни.</p>'+
-   '<div class="tm-note" style="color:#fff!important;background:#3a2a18">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+researchContext(P)+
-   '<div class="tm-tabs">'+tabs+'</div><div class="tm-panel" style="color:#fff!important"><div class="tm-k">Зеркало '+(index+1)+' из '+count+'</div><h2 class="tm-state-title">'+esc(tx(s.title))+'</h2><p class="tm-state-summary">'+esc(tx(s.summary))+'</p><p class="tm-footer">'+(evidenceCount?'Этот ход отмечен в '+evidenceCount+' ситуациях.'+esc(sphereText):'По этому ходу пока мало конкретных ситуационных сигналов.')+'</p>'+
+  var html='<div class="tm"><span class="tag">Точка А · Исследование</span><h1>Три зеркала</h1><p class="tm-lead">'+(count===3?'Мы сопоставили три наиболее заметных повторяющихся хода реакции.':'В ответах проявилось '+count+' повторяющихся хода. Недостающие не будем додумывать.')+' Здесь важны не названия тестов, а то, как эти ходы могут проявляться в твоей жизни.</p>'+
+   '<div class="tm-note">Это не диагноз и не характеристика личности. Мы рассматриваем повторяющиеся реакции как гипотезы: они могут быть точными в одних обстоятельствах и не подходить к другим. Можно согласиться, уточнить или оставить вопрос открытым.</div>'+researchContext(P)+
+   '<div class="tm-tabs">'+tabs+'</div><div class="tm-panel"><div class="tm-k">Зеркало '+(index+1)+' из '+count+'</div><h2 class="tm-state-title">'+esc(tx(s.title))+'</h2><p class="tm-state-summary">'+esc(tx(s.summary))+'</p><p class="tm-footer">'+(evidenceCount?'Этот ход отмечен в '+evidenceCount+' ситуациях.'+esc(sphereText):'По этому ходу пока мало конкретных ситуационных сигналов.')+'</p>'+
    '<div class="tm-meter"><i style="width:'+Math.round((index+1)/count*100)+'%"></i></div>'+
-   '<section class="tm-section" style="color:#2a1908!important"><h2>1. Узнать знакомую реакцию</h2><p>В каких недавних ситуациях ты замечал(а) что-то похожее? Не обязательно искать большой эпизод — подойдет обычный разговор, решение или мысль.</p>'+
+   '<section class="tm-section"><h2>1. Узнать знакомую реакцию</h2><p>В каких недавних ситуациях ты замечал(а) что-то похожее? Не обязательно искать большой эпизод — подойдет обычный разговор, решение или мысль.</p>'+
    '<p>Вспомни конкретный момент, когда это могло проявиться. Важно не название состояния, а то, что ты сделал(а), подумал(а) или решил(а) в той ситуации.</p>'+
    field('Мой пример','example','Что произошло? Как ты отреагировал(а)? Что сделал(а) дальше.')+
-   '</section><section class="tm-section" style="color:#2a1908!important"><h2>2. Какое правило звучит внутри?</h2><p>Когда возникает эта реакция, какое заключение о себе, людях или жизни кажется очевидным?</p>'+
+   '</section><section class="tm-section"><h2>2. Какое правило звучит внутри?</h2><p>Когда возникает эта реакция, какое заключение о себе, людях или жизни кажется очевидным?</p>'+
    '<p>'+esc(tx(s.focus))+'</p>'+
    field('Мое привычное правило','rule','Какое негласное правило будто бы управляет твоим решением?')+
-   '</section><section class="tm-section" style="color:#2a1908!important"><h2>3. Проверить это правило</h2><p>Не нужно доказывать, что оно неверно. Сначала посмотри на факты с обеих сторон.</p>'+
+   '</section><section class="tm-section"><h2>3. Проверить это правило</h2><p>Не нужно доказывать, что оно неверно. Сначала посмотри на факты с обеих сторон.</p>'+
    field('Что говорит в пользу этой мысли?','evidence','Какие конкретные события ты вспоминаешь?')+
    field('Что не вписывается? Были ли исключения?','exception','Когда было иначе? От чего это зависело?',['Были случаи, когда все складывалось иначе.','Это зависит от конкретной ситуации и людей.','Пока не нахожу исключений.'])+
-   '</section><section class="tm-section" style="color:#2a1908!important"><h2>4. Найти более точный взгляд</h2><p>Как можно описать ситуацию так, чтобы учесть факты, но не превращать одну реакцию в универсальное правило? Не обязательно искать позитивную формулировку.</p>'+
+   '</section><section class="tm-section"><h2>4. Найти более точный взгляд</h2><p>Как можно описать ситуацию так, чтобы учесть факты, но не превращать одну реакцию в универсальное правило? Не обязательно искать позитивную формулировку.</p>'+
    field('Мой более точный взгляд','alternative','Можно написать свою версию или пока оставить вопрос открытым.',['Это первая мысль, а не доказанный факт.','Даже если часть этого верна, она не описывает всю ситуацию.','Мне пока не хватает данных, чтобы сделать вывод.'])+
    '</section><div class="tm-save">Ответы сохраняются автоматически</div><div class="tm-actions">'+
    '<button type="button" id="tm-prev" '+(index===0?'disabled':'')+'>Назад</button>'+
    '<button type="button" class="primary" id="tm-next">'+(index===count-1?(count===3?'Посмотреть все три зеркала':'Посмотреть итог'):'Следующее зеркало')+'</button></div></div>'+
    '<p class="tm-footer">Можно вернуться к любому зеркалу и изменить ответы. Пропущенный вопрос не нужно заполнять ради завершения.</p></div>';
-  box.innerHTML='<style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-final,.tm .tm-final *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p,.tm .tm-tab{color:#f4ead7!important;text-shadow:none!important}.tm .tm-section h2,.tm .tm-final h2,.tm .tm-note h3{color:#f2d18e!important}.tm .tm-label{color:#f2d18e!important;text-shadow:none!important}.tm textarea{color:#fff4df!important;background:#100c08!important;text-shadow:none!important}.tm .tm-tab.active{color:#2a1908!important}</style>'+html;bind();
+  box.innerHTML=html;bind();
  }
  function bind(){
- /* Цвета остаются под управлением CSS; отложенная перекраска удалена. */
-
   box.querySelectorAll('[data-field]').forEach(function(el){
    if(el.tagName==='TEXTAREA')el.oninput=function(){var s=current();draft.byState[s.id]=draft.byState[s.id]||blankAnswers();draft.byState[s.id][el.dataset.field]=el.value;persist()};
   });
@@ -200,7 +188,7 @@ function mount(box){
   box.querySelector('#tm-no-data').onclick=function(){finishAndAdvance(true)};
  }
  function renderSummary(){
-  var html='<div class="tm" style="color:#fff!important"><span class="tag">Точка А · Итог</span><h1>Что показали зеркала</h1><p class="tm-lead">Ты можешь вернуться к любому состоянию, дополнить ответы или оставить часть вопросов открытыми.</p>';
+  var html='<div class="tm"><span class="tag">Точка А · Итог</span><h1>Что показали зеркала</h1><p class="tm-lead">Ты можешь вернуться к любому состоянию, дополнить ответы или оставить часть вопросов открытыми.</p>';
   states.forEach(function(s,i){var a=draft.byState[s.id]||blankAnswers();
    html+='<section class="tm-final"><h2>'+(i+1)+'. '+esc(tx(s.title))+'</h2>'+
     '<p><b>Пример:</b> '+esc(a.example||'Вопрос оставлен открытым')+'</p>'+
@@ -215,31 +203,21 @@ function mount(box){
    '<p>Посмотри на три истории вместе. Что в них повторяется именно у тебя — не в названиях результатов, а в моменте выбора?</p>'+
    '<label class="tm-label" for="tm-common">Что объединяет эти ситуации?</label><textarea id="tm-common" data-synthesis="commonThread" rows="3" placeholder="Своя мысль, наблюдение или пока открытый вопрос">'+esc(syn.commonThread||'')+'</textarea>'+
    '<label class="tm-label" for="tm-choice">Что теперь хочется попробовать иначе?</label><textarea id="tm-choice" data-synthesis="nextChoice" rows="3" placeholder="Не обещание себе, а один возможный новый выбор">'+esc(syn.nextChoice||'')+'</textarea></section>'+
-   '<div class="tm-note" style="color:#fff!important;background:#3a2a18">В дневнике сохранятся твои примеры, правила, факты, исключения, личная нить и связи с другими исследованиями. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Можно вернуться к любому зеркалу и дополнить исследование позже.</p></div>';
+   '<div class="tm-note">В дневнике сохранятся твои примеры, правила, факты, исключения, личная нить и связи с другими исследованиями. Ответы останутся на этом устройстве.</div><button type="button" class="next" id="tm-finish">Завершить и продолжить путь</button><p class="tm-footer">Можно вернуться к любому зеркалу и дополнить исследование позже.</p></div>';
   box.innerHTML=html;
   box.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){draft.activeIndex=+b.dataset.edit;persist();render()}});
   box.querySelectorAll('[data-synthesis]').forEach(function(el){el.oninput=function(){draft.synthesis=draft.synthesis||{};draft.synthesis[el.dataset.synthesis]=el.value;persist()}});
   box.querySelector('#tm-finish').onclick=function(){persist();finishAndAdvance(false)};
  }
  function finishAndAdvance(noData){
-  P=load();draft=P.threeMirrors||draft;draft.completedAt=Date.now();draft.noData=!!noData;draft.updatedAt=Date.now();P.threeMirrors=draft;
-  if(!save(P)){var saveError=box.querySelector('.tm-save');if(saveError)saveError.textContent='Не удалось сохранить исследование. Проверь память браузера и попробуй еще раз.';return}
+  P=load();draft=P.threeMirrors||draft;draft.completedAt=Date.now();draft.noData=!!noData;draft.updatedAt=Date.now();P.threeMirrors=draft;save(P);
   if(w.GResultCard&&typeof w.GResultCard.saveToDiary==='function'){
-   try{var entry=diaryEntry(P,states,draft);
-    if(noData){entry.lead='В сохраненных ответах пока недостаточно данных, чтобы выделить ведущие фоновые состояния. Выводы не подменялись предположениями.';entry.insightMore='<p>Игрок продолжил маршрут без персонального разбора, поскольку в результатах не было достаточно данных.</p>'}
-    w.GResultCard.saveToDiary(entry);
-   }catch(e){}
+   var entry=diaryEntry(P,states,draft);
+   if(noData){entry.lead='В сохраненных ответах пока недостаточно данных, чтобы выделить ведущие фоновые состояния. Выводы не подменялись предположениями.';entry.insightMore='<p>Игрок продолжил маршрут без персонального разбора, поскольку в результатах не было достаточно данных.</p>'}
+   w.GResultCard.saveToDiary(entry);
   }
-  /* Завершаем именно экран «Три зеркала» и проверяем, что маршрут сдвинулся. */
-  var routeStep='slot.html?id=three_mirrors';
-  if(w.GRoute&&w.GRoute.complete)w.GRoute.complete(routeStep,P);
-  var next=w.GRoute&&w.GRoute.resume?w.GRoute.resume():'map.html';
-  if(!next||next===routeStep){
-   var routeError=box.querySelector('.tm-save');
-   if(routeError)routeError.textContent='Ответы сохранены, но маршрут не подтвердил переход. Обнови экран и попробуй продолжить еще раз.';
-   return;
-  }
-  location.href=next;
+  var next=w.GRoute&&w.GRoute.advance?w.GRoute.advance():'tasks.html';
+  location.href=next||'tasks.html';
  }
  render();
 }

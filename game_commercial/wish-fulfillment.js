@@ -198,12 +198,8 @@ function renderDone(prepared){
  document.getElementById('editPlan').onclick=renderPlan;
  document.getElementById('toReactor').onclick=function(){
   P=read();
-  try{
-   if(window.GRoute){
-    if(GRoute.status('wish.html',P)==='current')GRoute.complete('wish.html',P);
-    location.href=GRoute.resume()||'reactor.html';
-   }else location.href='reactor.html';
-  }catch(e){location.href='reactor.html'}
+  try{if(window.GRoute&&GRoute.status('wish.html',P)==='current')GRoute.complete('wish.html',P)}catch(e){}
+  location.href='reactor.html';
  };
 }
 if(F.stage==='prepared'&&PRE.wishes)renderDone(PRE.wishes);

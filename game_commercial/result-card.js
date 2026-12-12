@@ -41,9 +41,9 @@ function css(){
   '.grc-note textarea{width:100%;min-height:76px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(138,90,34,.35);background:#fffdf6;color:#2c1808;font:500 15.5px/1.45 Manrope,sans-serif;padding:9px 10px;resize:vertical}'+
   '.grc-nsave{margin-top:8px;width:100%;min-height:40px;border:0;border-radius:10px;background:#6e4314;color:#fff7e4;font:700 14.5px Manrope,sans-serif;cursor:pointer}'+
   '.grc-saved{margin-top:8px;font:700 14px Manrope,sans-serif;color:#5c350c}'+
-  '.grc-go{display:block;width:100%;margin:16px 0 0;min-height:52px;padding:13px 20px;border:0;border-radius:999px;background:linear-gradient(180deg,#f5d68a,#cfa046);color:#261606;font:800 17px Manrope,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);position:relative;z-index:60;pointer-events:auto}'+
+  '.grc-go{display:block;width:100%;margin:16px 0 0;min-height:52px;padding:13px 20px;border:0;border-radius:999px;background:linear-gradient(180deg,#f5d68a,#cfa046);color:#261606;font:800 17px Manrope,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}'+
   '.grc-sub{display:flex;justify-content:center;gap:18px;margin-top:10px;font:600 14px Manrope,sans-serif}'+
-  '.grc-sub button,.grc-sub a{background:none;border:0;color:#6e4314;text-decoration:underline;cursor:pointer;padding:4px;font:inherit;position:relative;z-index:60;pointer-events:auto}'+
+  '.grc-sub button,.grc-sub a{background:none;border:0;color:#6e4314;text-decoration:underline;cursor:pointer;padding:4px;font:inherit}'+
   '.grc-bk{margin-top:14px;padding:10px 12px;border-left:2px solid #9c6b26;background:rgba(255,250,236,.45);border-radius:0 10px 10px 0}'+
   '.grc-bk-c{font:700 11px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a4e1c;margin:0 0 4px}'+
   '.grc-bk-t{font:500 15px/1.45 Manrope,sans-serif;color:#2c1808;margin:0}';
@@ -208,9 +208,9 @@ function render(container,opts){
   };
  }
  var nx=container.querySelector('#nx');
- if(nx){window.nx=nx;if(opts.onNext){nx.onclick=opts.onNext;nx.addEventListener('click',opts.onNext,{once:false});}}
+ if(nx){window.nx=nx;if(opts.onNext)nx.onclick=opts.onNext}
  var re=container.querySelector('[data-grc="retake"]');
- if(re&&opts.onRetake){re.onclick=opts.onRetake;re.addEventListener('click',opts.onRetake,{once:false});}
+ if(re&&opts.onRetake)re.onclick=opts.onRetake;
  return container.querySelector('.grc');
 }
 

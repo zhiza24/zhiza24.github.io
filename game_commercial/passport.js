@@ -50,13 +50,8 @@ function answer(key,value,note){
  localStorage.setItem('alch_v5_profile',JSON.stringify(P));return record;
 }
 function say(text,gender){if(gender===undefined)gender=load().gender;const pair=D.genderedTexts&&D.genderedTexts[text];return pair?(gender==='f'?pair.f:pair.m):text}
-function context(P){P=P||load();const b=P.passport;if(!b||b.birth!==P.birth)return {themes:[],positions:[],digits:[],directions:[]};const a=b.answers||{};
- return {
-  themes:D.themes.filter(t=>a['theme:'+t.id]&&a['theme:'+t.id].choice==='yes').map(t=>({id:t.id,name:t.name})),
-  positions:D.positions.filter(p=>a['position:'+p.id]&&['yes','partly'].includes(a['position:'+p.id].choice)).map(p=>({id:p.id,arcana:b.layers.positions[p.id],choice:a['position:'+p.id].choice,note:a['position:'+p.id].note})),
-  digits:Object.keys(a).filter(k=>k.startsWith('digit:')&&a[k].choice==='yes').map(k=>({id:k.slice(6),choice:a[k].choice,note:a[k].note})),
-  directions:Object.keys(a).filter(k=>k.startsWith('direction:')&&a[k].choice==='yes').map(k=>({id:k.slice(10),choice:a[k].choice,note:a[k].note}))
- };
+function context(P){P=P||load();const b=P.passport;if(!b||b.birth!==P.birth)return {themes:[],positions:[]};const a=b.answers||{};
+ return {themes:D.themes.filter(t=>a['theme:'+t.id]&&a['theme:'+t.id].choice==='yes').map(t=>({id:t.id,name:t.name})),positions:D.positions.filter(p=>a['position:'+p.id]&&['yes','partly'].includes(a['position:'+p.id].choice)).map(p=>({id:p.id,arcana:b.layers.positions[p.id],choice:a['position:'+p.id].choice,note:a['position:'+p.id].note}))};
 }
 function practice(day,P){P=P||load();const c=context(P);if(!c.positions.length)return null;const position=c.positions[Math.max(0,Number(day)||0)%c.positions.length],a=D.arcana[position.arcana-1];return {source:'passport',position:position.id,arcana:a.id,title:say(a.game_task.title,P.gender),instruction:say(a.game_task.instruction,P.gender),observation:say(a.game_task.observation,P.gender),note:position.note,choice:position.choice};}
 root.GPassport={say,context,practice,calculate,parse,red,counts,directionLevel,hypotheses,ensure,answer,load};

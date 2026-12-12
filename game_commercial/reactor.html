@@ -9,7 +9,7 @@
 <script src="flow.js?v=m10"></script>
 <script src="route.js?v=rv1"></script>
 <script src="profile-layer.js?v=art1"></script>
-<script src="route-gate.js?v=br2"></script>
+<script src="route-gate.js?v=br1"></script>
 <script src="gender.js?v=2"></script>
 <script src="upd.js?v=1794512684"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,35 +31,6 @@ var st=document.createElement('style');st.textContent='.rx-steps{position:fixed;
 document.head.append(st);document.body.append(w);
 var L=window.GFLOW||[],ix=L.findIndex(function(x){return x.u==='reactor.html'});
 w.children[0].onclick=function(){if(ix>0)go(L[ix-1].u==='wish.html'?'wish.html?sky=1':L[ix-1].u)};
-w.children[1].onclick=function(){
- if(ix<0||!L[ix+1])return;
- var cycle=null,day=0,total=28;
- try{
-  cycle=JSON.parse(localStorage.getItem('alch_circle_game_v1')||'null');
-  var start=String(cycle&&cycle.start||'').split('-').map(Number);
-  if(start.length===3&&start.every(function(x){return Number.isFinite(x)&&x>0})){
-   var a=new Date(start[0],start[1]-1,start[2],12),n=new Date(),b=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);
-   day=Math.round((b-a)/86400000)+1;
-  }
-  total=Math.max(28,Math.min(364,Number(cycle&&cycle.len)||28));
- }catch(e){}
- var P=window.GRoute?GRoute.load():{};
- var already=!!(P.tracker&&P.tracker.finale&&P.tracker.finale.done);
- if(!already&&day<total){
-  var msg=document.getElementById('toast');
-  if(msg){msg.textContent=day>0?'Цикл продолжается. До завершения осталось '+(total-day)+' дн.':'Не удалось определить дату начала цикла. Продолжи в трекере.';msg.classList.add('show');setTimeout(function(){msg.classList.remove('show')},2600)}
-  return;
- }
- if(window.GRoute){
-  P.tracker=P.tracker||{};
-  P.tracker.finale=Object.assign({},P.tracker.finale||{},{done:true,completedAt:Date.now(),day:total});
-  GRoute.complete('reactor.html',P);
-  var next=GRoute.resume();
-  if(next&&next!=='reactor.html'){go(next);return}
-  var msg2=document.getElementById('toast');if(msg2){msg2.textContent='Не удалось подтвердить завершение этапа. Попробуй еще раз.';msg2.classList.add('show');setTimeout(function(){msg2.classList.remove('show')},2600)}
-  return;
- }
- go(L[ix+1].u);
-}})()</script>
+w.children[1].onclick=function(){if(ix>=0&&L[ix+1])go(L[ix+1].u)}})()</script>
 </body>
 </html>
