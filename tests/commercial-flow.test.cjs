@@ -21,7 +21,7 @@ function routeEnv(){
 }
 {
  const {dom,w}=routeEnv(),steps=w.GFLOW;
- assert.equal(steps.length,35,'commercial path must contain 35 steps');
+ assert.equal(steps.length,26,'commercial path must contain 26 steps');
  assert.equal(w.GRoute.state().url,'form.html','fresh profile starts at the initiation form');
  let p={
   name:'Проверка',birth:'10.02.2000',gender:'f',points:{personality:1},
@@ -69,7 +69,7 @@ function routeEnv(){
  assert.equal(counted.filled,3,'opening a day without a record must not count as a completed journal day');
  assert.equal(counted.day,1,'cycle day count begins from the stored start timestamp');
 
- assert.equal(Object.keys(p.flow.completed).length,34,'all 34 playable steps persist completion');
+ assert.equal(Object.keys(p.flow.completed).length,25,'all 25 playable steps persist completion');
  dom.window.close();
 }
 {
