@@ -210,14 +210,14 @@ function echoMapHtml(r){
   return {code:c,name:D.resB[c].name,count:n,available:available,pct:p,rate:rates[c]||0}
  }).sort(function(a,b){return b.rate-a.rate||b.count-a.count||order.indexOf(a.code)-order.indexOf(b.code)});
  var leadNames=r.status==='leading'?[r.leaders[0]]:r.status==='mixed'?r.leaders:r.status==='tentative'&&r.cand&&r.cand[0]?[r.cand[0]]:[];
- var html='<section class="ar-echo-map"><h3>Карта восьми отражений</h3><p class="ar-echo-note">Здесь показано, какие реакции чаще встречались в предложенных ситуациях. Полоски помогают сравнить их между собой.</p>';
+ var html='<section class="ar-echo-map"><h3>Как ты реагировал в разных ситуациях</h3><p class="ar-echo-note">Здесь показано, какие реакции чаще встречались в предложенных ситуациях. Полоски помогают сравнить их между собой.</p>';
  labels.forEach(function(x){
   var top=leadNames.indexOf(x.code)>=0;
   html+='<div class="ar-echo-row'+(top?' top':'')+'"><span class="ar-echo-name">'+h(x.name)+'</span><span class="ar-echo-value">'+x.count+'/'+x.available+' · '+x.pct+'%</span><div class="ar-echo-track"><div class="ar-echo-fill" style="width:'+x.pct+'%"></div></div></div>'
  });
  html+='<div class="ar-echo-legend"><span class="ar-echo-dot"></span> Это не оценка личности, а только сравнение ответов в этих ситуациях</div>';
  if(r.status==='leading')html+='<div class="ar-echo-lead"><b>Чаще других повторялся ход:</b> '+h(D.resB[r.leaders[0]].name)+'. Похоже, в этих ситуациях ты чаще выбирал именно такой способ. Но это не постоянная характеристика тебя.</div>';
- else if(r.status==='mixed')html+='<div class="ar-echo-lead"><b>Сопоставимо проявились:</b> '+r.leaders.map(function(c){return h(D.resB[c].name)}).join('; ')+'. В этих ответах нет оснований сводить все к одному ходу.</div>';
+ else if(r.status==='mixed')html+='<div class="ar-echo-lead"><b>Похожим образом проявились:</b> '+r.leaders.map(function(c){return h(D.resB[c].name)}).join('; ')+'. Но это не значит, что все твои реакции сводятся к одному способу.</div>';
  else if(r.status==='tentative')html+='<div class="ar-echo-lead">Похоже, этот способ иногда повторяется. Посмотри, встречается ли он в твоей обычной жизни.</div>';
  else if(r.status==='weak')html+='<div class="ar-echo-lead">В этих ситуациях не было одного привычного способа. Возможно, твои реакции заметно меняются в зависимости от обстоятельств.</div>';
  else html+='<div class="ar-echo-lead">Пока ответы показывают разные способы реагировать. Это тоже важное наблюдение.</div>';
@@ -229,7 +229,7 @@ function partB(box){
  new Runner({box:box,skin:'slot',items:items,module:'archB',done:function(ans){
   var r=scoreB(ans),lead=r.status==='leading'?r.cand[0]:null;
   var res={v:5,line:'B',top:'Привычные реакции собраны',lead:lead,leaders:r.leaders,answers:ans,scores:r.scores,count:r.count,hits:r.hits,availability:r.availability,rates:r.rates,cand:r.cand,answered:r.answered,coded:r.coded,status:r.status,wheelSnapshot:wheel?JSON.parse(JSON.stringify(wheel)):null,at:Date.now()};
-  var html='<span class="tag">Точка 0</span><span class="tag">Эхо</span><div class="al">Привычные реакции собраны</div><div class="aq">Продолжим наблюдение</div><p>Дальше сопоставим ответы с тем, как ты описываешь реальные ситуации. Отдельный ответ или повторяющийся ход еще не объясняет весь внутренний сценарий.</p>';
+  var html='<span class="tag">Точка 0</span><span class="tag">Эхо</span><div class="al">Привычные реакции собраны</div><div class="aq">Продолжим наблюдение</div><p>Дальше посмотрим, как эти ответы соотносятся с тем, что происходит в твоей жизни. Отдельный ответ или повторяющийся ход еще не объясняет весь внутренний сценарий.</p>';
   resultScreen(box,'slot',html,'b',function(){store('b',res,{answers:ans},'Линия Б: привычные реакции собраны')})
  }}).start()
 }
