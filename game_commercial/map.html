@@ -195,7 +195,7 @@
   .steps li.cur{color:#fff1c8}
   .steps li.cur .nm{font-weight:700}
   .steps li.cur .ic,.steps li.cur .ss{color:#f3d99b}
-  .steps li.lock{opacity:.55}
+  .steps li.lock{opacity:.82}
   .steps svg{width:12px;height:12px;vertical-align:-1px}
   .pgroup{border-top:1px solid rgba(222,184,111,.25);padding:4px 0}
   .pgroup summary{cursor:pointer;padding:9px 0;font:600 16px/1.3 Georgia,serif;color:#f0dfbb;list-style:none;display:flex;justify-content:space-between;gap:8px}
@@ -409,7 +409,7 @@
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
-    node.querySelector('.state').textContent=t.status==='current'?'Ты здесь':t.status==='done'?'Пройдена':t.status==='available'?'Посещена':'Пока закрыта';
+    node.querySelector('.state').textContent=t.status==='current'?'Ты здесь':t.status==='done'?'Пройдена':t.status==='available'?'Посещена':'Впереди · можно открыть';
     if(t.reactor)node.querySelectorAll('.reactor-meter i').forEach((cell,i)=>cell.classList.toggle('on',i<t.progress));
   });
   const pin=document.getElementById('heroPin');
@@ -447,7 +447,7 @@
     start.href='form.html';
     start.setAttribute('aria-label','Старт');
   }
-  const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Закрыта"};
+  const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Впереди"};
   const overlay=document.getElementById("overlay");
   function mapEntryUrl(url){return url+(url.indexOf('?')>=0?'&':'?')+'map=1';}
   const title=document.getElementById("detailTitle");
@@ -531,8 +531,7 @@
   fitLabs();addEventListener('resize',fitLabs);
   function stepLi(o){
     const li=document.createElement('li');li.className=o.st==='done'?'done':o.st==='current'?'cur':'lock';
-    const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'закрыто';
-    const state=o.st==='locked'?'впереди':ss;
+    const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':'\u25CB',state=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'впереди';
     const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+state+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
     const a=document.createElement('a');a.href=mapEntryUrl(o.x.u);a.setAttribute('aria-label','Открыть начало шага: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
   }
