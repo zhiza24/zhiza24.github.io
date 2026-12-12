@@ -47,11 +47,16 @@ assert.match(route,/const candidates=\[index\(f\.current\),index\(f\.last\)\]/,'
 assert.match(map,/step\.u==='values-main\.html'.*step\.u==='benefit-main\.html'.*return 5/,'values and benefits belong to the Looking Glass territory');
 assert.match(map,/const hasRouteProgress=checkpoint\.index>1/,'map must prefer saved route progress over passport completeness');
 assert.match(tasks,/research:'Сохраненное исследование'/,'completed research steps must have readable review data');
+assert.match(nav,/menu=1/,'every available menu level must open its actual game screen directly');
+assert.doesNotMatch(nav,/reviewUrl\(x\.u\)|L\('tasks\.html','Задания'/,'the cross-menu must not route levels through review cards or task placeholders');
+assert.match(nav,/status\(u\)==='done'\|\|GRoute\.reading/,'completed levels must remain playable from the cross-menu');
+assert.match(gate,/const menuEntry=q\.get\('menu'\)==='1'/,'route gate must recognize direct game-menu entry');
+assert.match(gate,/status==='done'&&!menuEntry/,'completed steps opened from menu must not be redirected to review placeholders');
 const gate=read('route-gate.js'),tracker=read('track28.js');
 for(const id of ['mechanism','km','arch_b','fs','ct','pi','rs','sv'])assert.ok(gate.includes("'"+id+"'")&&tracker.includes('slot.html?id='+id+'&lab=1'),'optional lab link missing: '+id);
 assert.match(gate,/q.get\('lab'\)==='1'/);
 const sw=read('sw.js');
-assert.match(sw,/alch-commercial-shell-/);
+assert.match(sw,/alch-commercial-shell-2026-12-12-direct-game-menu/);
 assert.match(sw,/alch-commercial-runtime/);
 assert.doesNotMatch(sw,/alch-v5-shell-|alch-v5-runtime/);
 const theme=read('theme.js'),sound=read('sound.js');
