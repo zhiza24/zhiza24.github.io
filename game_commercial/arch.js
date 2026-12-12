@@ -213,7 +213,7 @@ function echoMapHtml(r){
  var html='<section class="ar-echo-map"><h3>Как ты реагировал в разных ситуациях</h3><p class="ar-echo-note">Здесь показано, какие реакции чаще встречались в предложенных ситуациях. Полоски помогают сравнить их между собой.</p>';
  labels.forEach(function(x){
   var top=leadNames.indexOf(x.code)>=0;
-  html+='<div class="ar-echo-row'+(top?' top':'')+'"><span class="ar-echo-name">'+h(x.name)+'</span><span class="ar-echo-value">'+(x.pct>=60?'Встречалось чаще':x.pct>=30?'Встречалось иногда':'Встречалось реже')</span><div class="ar-echo-track"><div class="ar-echo-fill" style="width:'+x.pct+'%"></div></div></div>'
+  html+='<div class="ar-echo-row'+(top?' top':'')+'"><span class="ar-echo-name">'+h(x.name)+'</span><span class="ar-echo-value">'+(x.pct>=60?'Встречалось чаще':x.pct>=30?'Встречалось иногда':'Встречалось реже')+'</span><div class="ar-echo-track"><div class="ar-echo-fill" style="width:'+x.pct+'%"></div></div></div>'
  });
  html+='<div class="ar-echo-legend"><span class="ar-echo-dot"></span> Это не оценка личности, а только сравнение ответов в этих ситуациях</div>';
  if(r.status==='leading')html+='<div class="ar-echo-lead"><b>Чаще других повторялся ход:</b> '+h(D.resB[r.leaders[0]].name)+'. Похоже, в этих ситуациях ты чаще выбирал именно такой способ. Но это не постоянная характеристика тебя.</div>';
