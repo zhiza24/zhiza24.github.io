@@ -40,6 +40,13 @@ storage.clear();
 assert.equal(nativeGet.call(storage,'alch_v5_profile'),'MAIN_PROFILE','commercial clear must not erase main-game data');
 assert.equal(nativeGet.call(storage,'alch_commercial_profile'),null);
 
+const route=read('route.js'),map=read('map.html'),nav=read('nav.js'),tasks=read('tasks.js');
+assert.match(route,/values-main\.html'.*researchLedger/s,'values research must unlock the shared next-step control after saving');
+assert.match(route,/benefit-main\.html'.*researchLedger/s,'secondary-benefits research must unlock the shared next-step control after saving');
+assert.match(route,/const candidates=\[index\(f\.current\),index\(f\.last\)\]/,'resume must recover from a stale current pointer using the last confirmed checkpoint');
+assert.match(map,/step\.u==='values-main\.html'.*step\.u==='benefit-main\.html'.*return 5/,'values and benefits belong to the Looking Glass territory');
+assert.match(map,/const hasRouteProgress=checkpoint\.index>1/,'map must prefer saved route progress over passport completeness');
+assert.match(tasks,/research:'Сохраненное исследование'/,'completed research steps must have readable review data');
 const gate=read('route-gate.js'),tracker=read('track28.js');
 for(const id of ['mechanism','km','arch_b','fs','ct','pi','rs','sv'])assert.ok(gate.includes("'"+id+"'")&&tracker.includes('slot.html?id='+id+'&lab=1'),'optional lab link missing: '+id);
 assert.match(gate,/q.get\('lab'\)==='1'/);
@@ -114,4 +121,15 @@ assert.equal(manifest.start_url,'./map.html');
  assert.equal(scoreCtx.window.result.mixed,true,'a tie is represented internally as a tie');
  assert.deepEqual([...scoreCtx.window.result.leads],['act','obs']);
 
-console.log('Commercial edition checks passed: 26 route entries, all route files resolve, localStorage namespace isolation, PWA cache namespace.');
+// Route recovery: when the current pointer is stale but the previous step is confirmed,
+ // resume from the furthest valid cursor instead of sending the player back to the form.
+const routeStorage=new MemoryStorage();
+const routeWindow={localStorage:routeStorage,GFLOW:steps.map(s=>({u:s.url,pt:s.point,t:s.title}))};
+const routeContext={window:routeWindow,localStorage:routeStorage,Date,URLSearchParams,location:{search:'',pathname:'/game_commercial/values-main.html'},sessionStorage:new MemoryStorage()};
+vm.runInNewContext(route,routeContext);
+routeStorage.setItem('alch_v5_profile',JSON.stringify({flow:{version:2,current:'form.html',last:'benefit-main.html',completed:{'form.html':1,'elder.html':1,'hero.html':1,'choose.html':1,'bridge.html':1,'slot.html?id=km':1,'breath.html?at=p0&v=breath1':1,'cutscene.html':1,'scene.html?k=pa':1,'wheel8.html':1,'scene.html?k=pa_test':1,'wheel-test.html':1,'slot.html?id=dialog':1,'slot.html?id=bg16':1,'betray.html':1,'slot.html?id=im':1,'values-main.html':1}}}));
+assert.equal(routeWindow.GRoute.state().url,'benefit-main.html','stale current pointer must resume at secondary benefits after the completed values research');
+const readyProfile={researchLedger:{rows:{valuesMain:{result:{ok:true}},benefitMain:{result:{ok:true}}}}};
+assert.equal(routeWindow.GRoute.ready('values-main.html',readyProfile),true,'saved values research unlocks the next-step control');
+assert.equal(routeWindow.GRoute.ready('benefit-main.html',readyProfile),true,'saved benefits research unlocks the next-step control');
+console.log('Commercial edition checks passed: route recovery, research continuation, map territory mapping, 26 route entries, storage isolation, PWA cache namespace.');
