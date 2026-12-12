@@ -323,7 +323,7 @@ function result(box,k,built,retake){var S=STEP[k],n=nextOf(S.u);box.innerHTML=bu
  }
 try{built.bind(box)}catch(e){}
  if(window.GSupport)GSupport.after(box,'test',box.querySelector('#nx'));
- var nx=box.querySelector('#nx');window.nx=nx;nx.onclick=function(){if(preview){location.href=n&&STEP[Object.keys(STEP).filter(function(x){return STEP[x].u===n.u})[0]]?n.u+'&preview=1':'tasks.html';return}if(k==='im'){location.href='slot.html?id=three_mirrors';return}var routeUrl=S&&S.u,routeIndex=(window.GFLOW||[]).findIndex(function(step){return step.u===routeUrl});if(routeIndex>=0&&routeIndex<GFLOW.length-1){if(!retakeMode)GRoute.complete(routeUrl);location.href=GFLOW[routeIndex+1].u;return}location.href='map.html'};
+ var nx=box.querySelector('#nx');window.nx=nx;nx.onclick=function(){if(preview){location.href=n&&STEP[Object.keys(STEP).filter(function(x){return STEP[x].u===n.u})[0]]?n.u+'&preview=1':'tasks.html';return}var routeUrl=S&&S.u,routeIndex=(window.GFLOW||[]).findIndex(function(step){return step.u===routeUrl});if(routeIndex>=0&&routeIndex<GFLOW.length-1){if(!retakeMode)GRoute.complete(routeUrl);location.href=GFLOW[routeIndex+1].u;return}location.href='map.html'};
  var re=box.querySelector('#gtRe');if(re)re.onclick=function(){retake()};scrollTo(0,0)}
 function mountTest(k,box){css();var P=load(),S=STEP[k],have=P[S.f];
  function run(){new Runner(box,ITEMS[k](),function(ans){var b=BUILD[k](ans);store(k,b.res,b.log);result(box,k,b,run)},S.mod).draw()}
