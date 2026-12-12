@@ -404,7 +404,7 @@
     /* Сначала выделяем специальные главы внутри Точки А, затем общий остаток Точки А. */
     if(step.u==='slot.html?id=dialog'||step.u==='slot.html?id=bg16')return 3;
     if(step.u==='betray.html')return 4;
-    if(step.u==='slot.html?id=im'||step.u==='slot.html?id=pa_end')return 5;
+    if(step.u==='slot.html?id=im'||step.u==='values-main.html'||step.u==='benefit-main.html'||step.u==='slot.html?id=pa_end')return 5;
     if(step.pt==='0')return 1;
     if(step.pt==='А')return 2;
     if(step.pt==='Б')return 6;
@@ -441,10 +441,11 @@
   const started=position>1||Object.keys(saved.completed||{}).length>0||
     ['name','birth','points','mapStyle','ego','wheel','wheelTest','mirrors','passport'].some(key=>profile[key]&&(!(Array.isArray(profile[key]))||profile[key].length))||
     Number(profile.reactor?.day)>0||Object.keys(profile.reactor?.days||{}).length>0;
+  const hasRouteProgress=checkpoint.index>1||checkpoint.finished||Object.keys(saved.completed||{}).length>0;
   cta.hidden=true;
-  // Если инициация не завершена — всегда ведём на форму, даже если в профиле есть другие следы.
-  const nextUrl=!formReady?'form.html':checkpoint.finished?'tasks.html':checkpoint.url;
-  cta.textContent=!formReady?'Ввести имя и дату':checkpoint.finished?'Посмотреть пройденное':'Продолжить игру';
+  // После начала маршрута паспорт больше не может отправить игрока на форму повторно.
+  const nextUrl=hasRouteProgress?(checkpoint.finished?'tasks.html':checkpoint.url):(!formReady?'form.html':checkpoint.url);
+  cta.textContent=!hasRouteProgress&&!formReady?'Ввести имя и дату':checkpoint.finished?'Посмотреть пройденное':'Продолжить игру';
   cta.href=nextUrl;
   if(!cta.hidden){
     const ms=document.querySelector('.map-screen');ms.appendChild(cta);
@@ -453,14 +454,14 @@
   window.addEventListener('resize',layoutAxis);
   const start=document.getElementById('start');
   const beginning='form.html';
-  if(!formReady){
+  if(hasRouteProgress||started&&formReady){
+    start.href=nextUrl;
+    start.setAttribute('aria-label','Продолжить игру');
+    var lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='ПРОДОЛЖИТЬ';
+  }else if(!formReady){
     start.href='form.html';
     start.setAttribute('aria-label','Старт');
     var lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='СТАРТ';
-  }else if(started){
-    start.href=cta.href;
-    start.setAttribute('aria-label','Продолжить игру');
-    var lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='ПРОДОЛЖИТЬ';
   }else{
     start.href='form.html';
     start.setAttribute('aria-label','Старт');
