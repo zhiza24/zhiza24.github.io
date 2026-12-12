@@ -171,7 +171,7 @@ function mount(box){
   if(root.GResultCard&&!preview){
    var pLead=(r.groups.protective.leaders||[]).map(function(id){return tx(D.PROFILES[id].title)}).join(' · ');
    var resLead=(r.groups.resource.leaders||[]).map(function(id){return tx(D.PROFILES[id].title)}).join(' · ');
-   root.GResultCard.attachDiaryBar(box.querySelector('.bg16')||box,{id:'bg16',step:'slot.html?id=bg16',title:'Ведущее фоновое состояние',passed:'Точка 0',lead:r.coverage.answered+' из '+D.Q.length+' ситуаций, охвачено сфер: '+r.coverage.spheres+'.',strong:pLead,insight:resLead,insightLabel:'Твой ресурс',at:r.completedAt||Date.now()});
+   root.GResultCard.attachDiaryBar(box.querySelector('.bg16')||box,{id:'bg16',step:'slot.html?id=bg16',title:'Ведущее фоновое состояние',passed:'Точка 0',lead:'Здесь собраны реакции, которые чаще встречались в твоих ответах.',strong:pLead,insight:resLead,insightLabel:'Твой ресурс',at:r.completedAt||Date.now()});
   }
  }
  function bind(){
