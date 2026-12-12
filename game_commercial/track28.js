@@ -114,7 +114,22 @@ function todayNum(T){
   var n=Math.floor((Date.now()-T.start)/86400000)+1;
   if(n<1)return 1; if(n>28)return 28; return n;
 }
-function hintOf(n){return gx(HINTS[Math.max(0,Math.min(27,n-1))])}
+function hintOf(n,P){
+  var base=gx(HINTS[Math.max(0,Math.min(27,n-1))]);
+  if(!P)return base;
+  try{
+    var wishes=P.wishMod&&P.wishMod.wishes||[];
+    var confirmed=(wishes.filter(function(w){return w&&w.confirmed})[0]||wishes[0]);
+    var lowSpheres=(P.wheelTest&&P.wheelTest.spheres||[]).filter(function(s){return s&&s.score!=null&&s.score<=4}).map(function(s){return s.name}).slice(0,2);
+    var shadow=P.betray&&P.betray.shadow;
+    var extra='';
+    if(confirmed&&confirmed.text)extra+=' В контексте желания «'+confirmed.text+'».';
+    if(lowSpheres.length)extra+=' Обрати внимание на сферы: '+lowSpheres.join(', ')+'.';
+    if(shadow)extra+=' Учти привычную реакцию: '+shadow+'.';
+    if(extra)return base+extra;
+  }catch(e){}
+  return base;
+}
 
 function allGrat(T){var n=0;for(var i=1;i<=28;i++)n+=(dayRec(T,i).grat||[]).length;return n}
 function proofsAdd(T,text,n){T.proofs.push({t:Date.now(),day:n,text:text});}
@@ -616,7 +631,7 @@ function viewDay(P,T){
     h+='<div class="tgoals">'+ds.map(function(d,i){return '<span class="'+(i===focus?'on':'')+'">'+esc(d.text)+'</span>'}).join('')+'</div>';
   }
   h+='</div>';
-  var att=bwHint(P,n)||(T.strategy?'':hintOf(n));
+  var att=bwHint(P,n)||(T.strategy?'':hintOf(n,P));
   if(att)h+='<div class="tcard tatt"><span class="tk">Внимание дня</span><p>'+esc(att)+'</p></div>';
   h+=dayPanel(P,T,n);
   return h+'</div>';
@@ -1606,7 +1621,7 @@ function scheduleNote(T){
     var ms=at-now; if(ms<0)ms+=86400000;
     window._t28to=setTimeout(function(){
       var P=ensure(), Tt=Tget(P), n=todayNum(Tt);
-      try{new Notification('Настройка внимания',{body:hintOf(n),silent:true})}catch(e){}
+      try{new Notification('Настройка внимания',{body:hintOf(n,P),silent:true})}catch(e){}
     }, ms);
   }catch(e){}
 }

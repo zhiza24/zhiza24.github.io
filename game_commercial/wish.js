@@ -158,6 +158,17 @@ function priorityScore(P,w){
   if(w.horizon==='now')s+=2;
   else if(w.horizon==='year')s+=1;
   if(w.done)s-=8;
+  // Additional signals from previous stages
+  try{
+    var values=P.valuesCore&&P.valuesCore.top3||P.values&&P.values.order||[];
+    if(values.some(function(v){return String(v).toLowerCase().indexOf(w.text||'')>=0||links.indexOf(v)>=0}))s+=2;
+    var betray=P.betray||{};
+    if(betray.shadow&&String(betray.shadow).toLowerCase().indexOf(w.text||'')>=0)s+=1;
+    var benefit=P.benefitMain||P.benefit||{};
+    if(benefit.needs&&benefit.needs.some(function(n){return links.indexOf(n)>=0||String(n).toLowerCase().indexOf(w.text||'')>=0}))s+=2;
+    var mirrors=P.threeMirrors||P.im||{};
+    if(mirrors.byState&&Object.keys(mirrors.byState).length)s+=1;
+  }catch(e){}
   return s;
 }
 function ranked(P){
