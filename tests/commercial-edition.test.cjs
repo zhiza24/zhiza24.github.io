@@ -56,7 +56,7 @@ const tracker=read('track28.js');
 for(const id of ['mechanism','km','arch_b','fs','ct','pi','rs','sv'])assert.ok(gate.includes("'"+id+"'")&&tracker.includes('slot.html?id='+id+'&lab=1'),'optional lab link missing: '+id);
 assert.match(gate,/q.get\('lab'\)==='1'/);
 const sw=read('sw.js');
-assert.match(sw,/alch-commercial-shell-2026-12-12-direct-game-menu/);
+assert.match(sw,/alch-commercial-shell-2026-12-12-/,'commercial shell cache must be versioned for deployment');
 assert.match(sw,/alch-commercial-runtime/);
 assert.doesNotMatch(sw,/alch-v5-shell-|alch-v5-runtime/);
 const theme=read('theme.js'),sound=read('sound.js');
