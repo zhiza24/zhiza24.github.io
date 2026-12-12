@@ -368,16 +368,26 @@ saveButton.onclick=function(){
    var result={answersCount:state.answers.length,needs:needNames(state.primary),signals:counts,summary:'Собраны ответы по выбранной цели, значимым потребностям, возможным стратегиям, альтернативному маршруту, цене перемен, фактическому действию и внешним условиям.'};
    if(GResearchLedger.recordLab('benefitMain',raw,result)===false)throw new Error('result-not-recorded');
    saved=true;
-   /* If the values page was completed and its result is stored, reconcile a stale route
-      checkpoint before advancing from this page. Do not skip an unfinished prior step. */
+   /* Commit this known route step explicitly after its result has been saved.
+      Do not rely on the generic advance() path to infer the current checkpoint. */
    var routeStatus=GRoute.status('benefit-main.html');
-   if(routeStatus==='locked'){
-    var profile=GRoute.load(),rows=profile&&profile.researchLedger&&profile.researchLedger.rows||{};
-    if(rows.valuesMain&&GRoute.status('values-main.html')==='current')GRoute.complete('values-main.html');
-   }
-   var next=GRoute.advance();
-   if(!next||next==='tasks.html')throw new Error('route-not-advanced');
-   location.href=next;
+   if(routeStatus==='locked')throw new Error('route-locked');
+   var profile=GProfile.load();
+   profile.flow=profile.flow||{};
+   profile.flow.completed=profile.flow.completed||{};
+   profile.flow.results=profile.flow.results||{};
+   profile.flow.visited=profile.flow.visited||{};
+   profile.flow.completed['benefit-main.html']=profile.flow.completed['benefit-main.html']||Date.now();
+   profile.flow.results['benefit-main.html']=profile.flow.results['benefit-main.html']||GRoute.snapshot('benefit-main.html',profile);
+   profile.flow.visited['benefit-main.html']=profile.flow.visited['benefit-main.html']||Date.now();
+   var next='slot.html?id=pa_end';
+   profile.flow.current=next;
+   profile.flow.last=next;
+   profile.flow.version=2;
+   GProfile.save(profile);
+   var verify=GProfile.load();
+   if(!verify.flow||!verify.flow.completed||!verify.flow.completed['benefit-main.html']||verify.flow.current!==next)throw new Error('route-checkpoint-not-saved');
+   location.href=next+'?menu=1';
   }catch(err){
    var note=app.querySelector('.bl-save-note');
    if(!note){note=document.createElement('p');note.className='bl-caution bl-save-note';app.querySelector('.bl-panel').appendChild(note);}
