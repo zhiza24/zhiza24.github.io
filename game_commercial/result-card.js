@@ -166,7 +166,7 @@ function render(container,opts){
  '</div>';
 
  html+='<div class="grc-note" hidden>'+
-  '<div class="grc-ntabs"><button type="button" class="on" data-kind="ins">Инсайт</button><button type="button" data-kind="q">Вопрос</button></div>'+
+  '<div class="grc-ntabs"><button type="button" class="on" data-kind="ins">Мысль</button><button type="button" data-kind="q">Вопрос</button></div>'+
   '<textarea placeholder="Запиши мысль или открытие по этому этапу…"></textarea>'+
   '<button type="button" class="grc-nsave">Сохранить в дневник</button>'+
   '<div class="grc-saved" hidden>Сохранено в Дневнике.</div>'+
