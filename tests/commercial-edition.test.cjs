@@ -149,5 +149,5 @@ const normalWindow={localStorage:normalStorage,GFLOW:steps.map(s=>({u:s.url,pt:s
 const normalContext={window:normalWindow,localStorage:normalStorage,Date,URLSearchParams,location:{search:'',pathname:'/game_commercial/benefit-main.html'},sessionStorage:new MemoryStorage(),gIdx:()=>18};
 vm.runInNewContext(route,normalContext);
 normalStorage.setItem('alch_v5_profile',JSON.stringify({flow:{version:2,current:'slot.html?id=pa_end',last:'slot.html?id=pa_end',completed:{'form.html':1,'elder.html':1,'hero.html':1,'choose.html':1,'bridge.html':1,'slot.html?id=km':1,'breath.html?at=p0&v=breath1':1,'cutscene.html':1,'scene.html?k=pa':1,'wheel8.html':1,'scene.html?k=pa_test':1,'wheel-test.html':1,'slot.html?id=dialog':1,'slot.html?id=bg16':1,'betray.html':1,'slot.html?id=im':1,'values-main.html':1,'benefit-main.html':1}}}));
-assert.equal(normalWindow.GRoute.advance(),'slot.html?id=pa_end','continuing from completed research in the normal route must not flash or fall back to the generic tasks page');
+assert.equal(normalWindow.GRoute.advance(),'slot.html?id=pa_end&menu=1','continuing from completed research must enter the next game screen directly and bypass the completed-step review redirect');
 console.log('Commercial edition checks passed: route recovery, research continuation, map territory mapping, 26 route entries, storage isolation, PWA cache namespace.');
