@@ -17,7 +17,7 @@ function index(u){return (window.GFLOW||[]).findIndex(x=>x.u===u)}
 function currentUrl(){const i=window.gIdx?gIdx():-1;return i<0?null:GFLOW[i].u}
 function mirrorReadonly(){const q=new URLSearchParams(location.search);return q.get('id')==='mirrors'&&(q.get('preview')==='1'||q.has('review'));}
 function visualReview(u){return ['cutscene.html','index.html','form.html','elder.html','sum.html','fin.html','scene.html?k=ego','scene.html?k=pa','scene.html?k=pa_test','slot.html?id=source','slot.html?id=pa_end','slot.html?id=pb_intro','slot.html?id=pc_intro','slot.html?id=mirage','slot.html?id=dialog'].includes(u);}
-function isMapPreview(){return new URLSearchParams(location.search).get('map')==='1';}
+const MAP_PREVIEW_KEY='alch_v5_map_preview';function isMapPreview(){const q=new URLSearchParams(location.search);if(q.get('map')==='1'){try{sessionStorage.setItem(MAP_PREVIEW_KEY,'1')}catch(e){}return true;}const file=location.pathname.split('/').pop()||'index.html';if(file==='map.html'){try{sessionStorage.removeItem(MAP_PREVIEW_KEY)}catch(e){}return false;}try{return sessionStorage.getItem(MAP_PREVIEW_KEY)==='1'}catch(e){return false;}}
 function isVisualReview(){if(window.GOpening&&GOpening.active)return false;const q=new URLSearchParams(location.search),f=location.pathname.split('/').pop()||'index.html';const u=f==='scene.html'?f+'?k='+q.get('k'):f==='slot.html'?f+'?id='+q.get('id'):f;return q.get('review')==='1'&&visualReview(u);}
 function ready(u,p){
  if(isVisualReview())return false;
