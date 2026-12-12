@@ -1,6 +1,6 @@
 /* Единый чистый шаблон экрана итога любого блока (в стиле эталона sum.html)
    + автосохранение расшифровки в Дневник (P.diary.blocks) без артефактов
-   + быстрая запись инсайта/вопроса в Дневник прямо с экрана итога. */
+   + быстрая запись мысли или вопроса в Дневник прямо с экрана итога. */
 (function(){
 'use strict';
 if(window.GResultCard)return;
@@ -142,7 +142,7 @@ function render(container,opts){
  }
 
  if(opts.insight||opts.insightMore){
-  html+='<div class="grc-sec"><div class="grc-l">'+(opts.insightLabel||'Мы узнали о тебе · на что обратить внимание')+'</div>';
+  html+='<div class="grc-sec"><div class="grc-l">'+(opts.insightLabel||'Что это значит для тебя')+'</div>';
   if(opts.insight)html+='<p class="grc-p">'+esc(opts.insight)+'</p>';
   if(opts.insightMore)html+='<details class="grc-det"><summary>'+(opts.insightDetLabel||'Развернуть объяснение')+'</summary><div class="grc-det-b">'+opts.insightMore+'</div></details>';
   html+='</div>';
