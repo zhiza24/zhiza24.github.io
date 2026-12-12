@@ -348,10 +348,42 @@ if(reality){var ext=reality.signal==='external_limits';html+='<div class="bl-rea
 html+='</div></div>';
 html+='<div class="bl-final-synthesis"><span>ГЛАВНЫЙ ВЫВОД</span><h2>'+(convergences.length?'Есть тема, к которой стоит присмотреться':'Сейчас важнее заметить, как меняется твой выбор в разных обстоятельствах')+'</h2><p>'+(convergences.length?'В разных частях исследования повторилась тема «'+esc(convergences[0].info.name)+'». Она может объяснять часть осторожности или выбора, но сама по себе не доказывает вторичную выгоду. Сверь ее с реальными действиями и ограничениями.':'Твои ответы показывают несколько контекстных реакций. Не нужно сводить их к одной «выгоде»: сначала проверь, какие из них повторяются в реальной жизни и что действительно ограничивает движение.')+'</p></div>';
 html+='<div class="bl-caution">Это наблюдения по твоим ответам, а не диагноз и не окончательное объяснение твоих поступков. Важно учитывать и реальные обстоятельства: нехватку времени или денег, обязанности, поддержку и выбранный способ действий.</div>';
-if(!archived)html+='<div class="bl-actions"><button class="bl-primary" id="saveBenefit">Сохранить карту</button><button class="bl-secondary" id="restartBenefit">Новое исследование</button></div>';
+if(!archived)html+='<div class="bl-actions"><button class="bl-primary" id="saveBenefit">Сохранить карту</button>'+(MAIN_ROUTE?'':'<button class="bl-secondary" id="restartBenefit">Новое исследование</button>')+'</div>';
 return html+'</section>';
 }
-function renderResult(){app.innerHTML=buildResultView(state,false);document.getElementById('saveBenefit').textContent=MAIN_ROUTE?'Сохранить и продолжить':'Сохранить карту';document.getElementById('saveBenefit').onclick=function(){if(MAIN_ROUTE&&window.GResearchLedger){var raw={version:state.v,sphere:state.sphere,sphereName:SPHERES[state.sphere]&&SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()};var counts={};state.answers.forEach(function(a){var k=a&&a.signal||'unspecified';counts[k]=(counts[k]||0)+1});var result={answersCount:state.answers.length,needs:needNames(state.primary),signals:counts,summary:'Собраны ответы по выбранной цели, значимым потребностям, возможным стратегиям, альтернативному маршруту, цене перемен, фактическому действию и внешним условиям.'};GResearchLedger.recordLab('benefitMain',raw,result);location.href=GRoute.advance();return;}state.history.push({date:new Date().toISOString(),sphere:SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()});reset();intro();window.scrollTo(0,0)};document.getElementById('restartBenefit').onclick=function(){reset();renderSphere();window.scrollTo(0,0)}}
+function renderResult(){
+app.innerHTML=buildResultView(state,false);
+var saveButton=document.getElementById('saveBenefit');
+if(!saveButton)return;
+saveButton.textContent=MAIN_ROUTE?'Сохранить и продолжить':'Сохранить карту';
+saveButton.onclick=function(){
+ if(MAIN_ROUTE){
+  var saved=false;
+  try{
+   if(!window.GResearchLedger||!window.GRoute)throw new Error('route-services-unavailable');
+   var raw={version:state.v,sphere:state.sphere,sphereName:SPHERES[state.sphere]&&SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()};
+   var counts={};
+   state.answers.forEach(function(a){var k=a&&a.signal||'unspecified';counts[k]=(counts[k]||0)+1});
+   var result={answersCount:state.answers.length,needs:needNames(state.primary),signals:counts,summary:'Собраны ответы по выбранной цели, значимым потребностям, возможным стратегиям, альтернативному маршруту, цене перемен, фактическому действию и внешним условиям.'};
+   if(GResearchLedger.recordLab('benefitMain',raw,result)===false)throw new Error('result-not-recorded');
+   saved=true;
+   var next=GRoute.advance();
+   if(!next||next==='tasks.html')throw new Error('route-not-advanced');
+   location.href=next;
+  }catch(err){
+   var note=app.querySelector('.bl-save-note');
+   if(!note){note=document.createElement('p');note.className='bl-caution bl-save-note';app.querySelector('.bl-panel').appendChild(note);}
+   note.textContent=saved?'Ответы сохранены. Не удалось открыть следующий этап. Нажми «Сохранить и продолжить» еще раз.':'Не удалось сохранить ответы. Они остались на этом экране. Не закрывай страницу и попробуй еще раз.';
+   if(window.console&&console.warn)console.warn('Benefit result save failed',err);
+  }
+  return;
+ }
+ state.history.push({date:new Date().toISOString(),sphere:SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()});
+ reset();intro();window.scrollTo(0,0);
+ };
+ var restartButton=document.getElementById('restartBenefit');
+ if(restartButton)restartButton.onclick=function(){reset();renderSphere();window.scrollTo(0,0)};
+}
 load();
 if(state.v===6&&state.stage==='sphere')renderSphere();
 else if(state.v===6&&state.stage==='goal')renderGoal();
