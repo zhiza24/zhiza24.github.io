@@ -55,7 +55,10 @@
   .scl.op{opacity:0;pointer-events:none}
   .sov{position:fixed;left:0;right:0;top:var(--sov-top);bottom:var(--nav-h);z-index:48;display:flex;justify-content:center;align-items:flex-start;pointer-events:none;visibility:hidden}
   .sov:before{content:"";position:absolute;inset:0;background:rgba(12,8,4,.52);opacity:0;transition:opacity .6s ease;will-change:opacity;pointer-events:none}
-  .sov.ready{visibility:visible;pointer-events:auto}
+  .sov.ready{visibility:visible;pointer-events:none}
+  /* The full-screen scroll shell must not intercept map-node clicks. */
+  .sov.on .sbd,.sov.on .sx,.sov.on .sau,.sov.on .sclose{pointer-events:auto}
+  .node{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,181,109,.22)}
   .sov.on:before{opacity:1}
   .spp{position:relative;width:min(var(--scroll-w),100%);height:100%;flex:none;--sc-ease:cubic-bezier(.45,.05,.25,1);--sc-dur:.6s}
   .spp-clip,.spp-inner,.spp-foot{transition:transform var(--sc-dur) var(--sc-ease);will-change:transform;backface-visibility:hidden}
@@ -477,21 +480,21 @@
       }
     }
     const button=document.getElementById("continue");
-    button.textContent=t.status==="locked"?"Территория закрыта":t.status!=="current"?"Смотреть результаты":"Продолжить путь";
-    button.disabled=t.status==="locked";
-    button.style.opacity=button.disabled?".55":"1";
-    button.style.cursor=button.disabled?"not-allowed":"pointer";
-    note.textContent=t.status==="locked"?"Продолжай путь по текущей территории.":"Здесь сохраняется твой путь. К прежним результатам можно возвращаться в дневнике.";
+    button.textContent=t.status==="current"?"Продолжить путь":"Открыть начало главы";
+    button.disabled=false;
+    button.style.opacity="1";
+    button.style.cursor="pointer";
+    note.textContent=t.status==="current"?"Продолжай с того места, где остановился.":"Главу можно открыть для просмотра. Это не меняет отметки прохождения и общий прогресс.";
     overlay.classList.add("show");
     document.getElementById("close").focus();
   }
   function close(){overlay.classList.remove("show")}
-  document.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{const id=Number(node.dataset.id),t=territories[id];if(id===6){location.href="wish.html?sky=1";return}if(t&&t.status==="current"){location.href=nextUrl;return}openTerritory(id)}));
+  document.querySelectorAll(".node").forEach(node=>{node.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openTerritory(Number(node.dataset.id));});node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openTerritory(Number(node.dataset.id));}})});
   document.getElementById("close").addEventListener("click",close);
   document.getElementById("closeSecondary").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(t.status==='locked')return;location.href=t.status==='current'?nextUrl:t.url});
+  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(!t)return;location.href=t.status==='current'?nextUrl:t.url});
 
   /* ===== шаги пути: данные только из маршрута (GFLOW) и прогресса профиля ===== */
   const LOCK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="2.2" y="5.4" width="7.6" height="5" rx="1.2"/><path d="M4 5.4V4a2 2 0 0 1 4 0v1.4"/></svg>';
