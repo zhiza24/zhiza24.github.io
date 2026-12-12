@@ -70,7 +70,7 @@ function css(){
  '.tm textarea{color:#fff4df!important;background:#100c08!important}'+
  '.tm .tm-tab{color:#f7eddb!important}';
  document.head.appendChild(s);
- var force=document.createElement('style');force.textContent='.tm,.tm *,.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm h2,.tm p,.tm .tm-tab,.tm .tm-section,.tm .tm-section *,.tm .tm-k,.tm .tm-footer{color:#fff!important}';document.head.appendChild(force);
+ var force=document.createElement('style');force.textContent='.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-tab,.tm .tm-k,.tm .tm-footer{color:#fff!important}.tm .tm-section,.tm .tm-section *,.tm .tm-label,.tm textarea,.tm .tm-chip{color:#2a1908!important}';document.head.appendChild(force);
 }
 function researchContext(P){
  var L=P&&P.researchLedger||{},rows=L.rows||{},v=rows.valuesMain,b=rows.benefitMain;
@@ -172,7 +172,7 @@ function mount(box){
    '<button type="button" id="tm-prev" '+(index===0?'disabled':'')+'>Назад</button>'+
    '<button type="button" class="primary" id="tm-next">'+(index===count-1?(count===3?'Посмотреть все три зеркала':'Посмотреть итог'):'Следующее зеркало')+'</button></div></div>'+
    '<p class="tm-footer">Можно вернуться к любому зеркалу и изменить ответы. Пропущенный вопрос не нужно заполнять ради завершения.</p></div>';
-  box.innerHTML='<style>.tm,.tm *,.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm h2,.tm p,.tm .tm-tab,.tm .tm-section,.tm .tm-section *{color:#fff!important;background:transparent!important}</style><style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p,.tm .tm-tab{color:#fff!important;text-shadow:none!important}.tm .tm-section p{color:#f4ead7!important;text-shadow:none!important}.tm .tm-label{color:#f2d18e!important;text-shadow:none!important}.tm textarea{color:#fff4df!important;text-shadow:none!important}.tm .tm-tab.active{color:#2a1908!important}</style>'+html;bind();
+  box.innerHTML='<style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-tab{color:#fff!important}.tm .tm-section,.tm .tm-section *,.tm .tm-label,.tm textarea{color:#2a1908!important}</style><style>.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm .tm-k,.tm .tm-footer,.tm h2,.tm p,.tm .tm-tab{color:#fff!important;text-shadow:none!important}.tm .tm-section p{color:#f4ead7!important;text-shadow:none!important}.tm .tm-label{color:#f2d18e!important;text-shadow:none!important}.tm textarea{color:#fff4df!important;text-shadow:none!important}.tm .tm-tab.active{color:#2a1908!important}</style>'+html;bind();
  }
  function bind(){
   box.querySelectorAll('[data-field]').forEach(function(el){
