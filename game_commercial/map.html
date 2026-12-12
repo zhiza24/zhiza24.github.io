@@ -392,6 +392,7 @@
   const lastIndex=flow.findIndex(x=>x.u===(window.GRoute?GRoute.resume():saved.last));
   const position=lastIndex>=0?lastIndex:Math.max(1,Math.min(Number(saved.max)||1,flow.length-1));
   const stOf=(x,i)=>{const st=GRoute.status(x.u,profile);return st==='done'||i<position?'done':i===position?'current':st};
+  function previewUrl(u){return u+(u.includes('?')?'&':'?')+'map=1';}
   function territory(step){
     if(step.pt==='0')return 1;if(step.pt==='А')return 2;
     if(step.u==='slot.html?id=dialog'||step.u==='slot.html?id=bg16')return 3;
@@ -407,7 +408,7 @@
     t.progress=steps.filter(item=>stOf(item.x,item.i)==='done').length;
     const seen=steps.some(item=>item.i<position);
     t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
-    t.url='tasks.html#block-'+encodeURIComponent(steps[0]?.x.pt||'0');
+    t.url=previewUrl(steps[0]?.x.u||'tasks.html');
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
@@ -534,8 +535,7 @@
     const li=document.createElement('li');li.className=o.st==='done'?'done':o.st==='current'?'cur':'lock';
     const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'закрыто';
     const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+ss+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
-    if(o.st==='locked'){li.innerHTML=inner;li.querySelector('.nm').textContent=o.t;return li;}
-    const a=document.createElement('a');a.href=o.st==='done'?GRoute.reviewUrl(o.x.u):o.st==='current'?nextUrl:o.x.u;a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
+    const a=document.createElement('a');a.href=previewUrl(o.x.u);a.setAttribute('aria-label','Открыть шаг: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
   }
   function stepsOf(id){const ul=document.createElement('ul');ul.className='steps';items.filter(o=>o.terr===id).forEach(o=>ul.append(stepLi(o)));return ul;}
   function terrSummary(id){const a=items.filter(o=>o.terr===id),d=a.filter(o=>o.st==='done').length;return d+' из '+a.length;}
