@@ -368,6 +368,13 @@ saveButton.onclick=function(){
    var result={answersCount:state.answers.length,needs:needNames(state.primary),signals:counts,summary:'Собраны ответы по выбранной цели, значимым потребностям, возможным стратегиям, альтернативному маршруту, цене перемен, фактическому действию и внешним условиям.'};
    if(GResearchLedger.recordLab('benefitMain',raw,result)===false)throw new Error('result-not-recorded');
    saved=true;
+   /* If the values page was completed and its result is stored, reconcile a stale route
+      checkpoint before advancing from this page. Do not skip an unfinished prior step. */
+   var routeStatus=GRoute.status('benefit-main.html');
+   if(routeStatus==='locked'){
+    var profile=GRoute.load(),rows=profile&&profile.researchLedger&&profile.researchLedger.rows||{};
+    if(rows.valuesMain&&GRoute.status('values-main.html')==='current')GRoute.complete('values-main.html');
+   }
    var next=GRoute.advance();
    if(!next||next==='tasks.html')throw new Error('route-not-advanced');
    location.href=next;
