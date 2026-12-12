@@ -387,7 +387,7 @@ saveButton.onclick=function(){
    GProfile.save(profile);
    var verify=GProfile.load();
    if(!verify.flow||!verify.flow.completed||!verify.flow.completed['benefit-main.html']||verify.flow.current!==next)throw new Error('route-checkpoint-not-saved');
-   location.href=next+'?menu=1';
+   location.href=next+'&menu=1';
   }catch(err){
    var note=app.querySelector('.bl-save-note');
    if(!note){note=document.createElement('p');note.className='bl-caution bl-save-note';app.querySelector('.bl-panel').appendChild(note);}
