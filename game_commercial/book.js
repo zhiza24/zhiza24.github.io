@@ -2,7 +2,7 @@
    Тексты в tochka-book.js, загружаются по нажатию. Кнопка в верхней панели .gtop. */
 (function(){
 if(window.GBook)return;
-var V='fx8';
+var V='fx9';
 /* шаг GFLOW (u) -> [глава 0..11, раздел или -1] */
 var MAP={
 'index.html':[0,-1],'form.html':[0,-1],'elder.html':[0,-1],
@@ -117,4 +117,6 @@ function init(){var bar=document.querySelector('.gtop'),c=cur();if(!bar||!c||btn
  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})}
 window.GBook={open:open,close:close,map:MAP,cur:cur,load:load,SEC:SEC,SL:SL,TT:TT,LVN:LVN,SUBS:SUBS,CHIMG:CHIMG,unlocked:unlocked,isPreview:isPreview,unlockedSet:unlockedSet,openChapter:openChapter,para:para,esc:esc,label:label,ensureFont:ensureFont,V:V};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ /* Автооткрытие авторского свитка только при первом переходе со Старца на экран Героя. */
+ try{var q=new URLSearchParams(location.search);if(q.get('openBook')==='1'){q.delete('openBook');var clean=location.pathname+(q.toString()?'?'+q.toString():'')+location.hash;history.replaceState(null,'',clean);setTimeout(function(){if(window.GBook)window.GBook.open()},220)}}catch(e){}
 })();
