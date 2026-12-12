@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><script src="flow.js?v=m11"></script><script src="theme.js?v=dk2"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=m11"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=sw3"></script><script src="gender.js?v=2"></script>
+<head><script src="flow.js?v=m10"></script><script src="theme.js?v=dk2"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=m9"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=sw2"></script><script src="gender.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
@@ -56,8 +56,9 @@
   .sov{position:fixed;left:0;right:0;top:var(--sov-top);bottom:var(--nav-h);z-index:48;display:flex;justify-content:center;align-items:flex-start;pointer-events:none;visibility:hidden}
   .sov:before{content:"";position:absolute;inset:0;background:rgba(12,8,4,.52);opacity:0;transition:opacity .6s ease;will-change:opacity;pointer-events:none}
   .sov.ready{visibility:visible;pointer-events:none}
-  /* The rolled-out scroll alone receives taps; the full-screen wrapper must never cover the map. */
+  /* The full-screen scroll shell must not intercept map-node clicks. */
   .sov.on .sbd,.sov.on .sx,.sov.on .sau,.sov.on .sclose{pointer-events:auto}
+  .node{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(217,181,109,.22)}
   .sov.on:before{opacity:1}
   .spp{position:relative;width:min(var(--scroll-w),100%);height:100%;flex:none;--sc-ease:cubic-bezier(.45,.05,.25,1);--sc-dur:.6s}
   .spp-clip,.spp-inner,.spp-foot{transition:transform var(--sc-dur) var(--sc-ease);will-change:transform;backface-visibility:hidden}
@@ -143,7 +144,7 @@
   /* plain chakra circles: no numerals, no captions; Start lifted off the nav */
   .node .num,.node .name{display:none!important}
   .node{
-    width:36px;height:36px;z-index:12;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,220,150,.25);
+    width:36px;height:36px;
     border:2.5px solid var(--ck);
     background:radial-gradient(circle at 38% 30%,color-mix(in srgb,var(--ck) 82%,#fff) 0%,color-mix(in srgb,var(--ck) 58%,#2a1810) 42%,color-mix(in srgb,var(--ck) 22%,#0c0806) 100%);
     box-shadow:0 0 0 2px rgba(18,10,4,.55),0 0 0 4px color-mix(in srgb,var(--ck) 85%,transparent),0 0 16px 5px var(--ckg)!important;
@@ -192,12 +193,12 @@
   .steps .ic{flex:none;width:16px;text-align:center;color:#d9b56d}
   .steps .nm{flex:1}
   .steps .ss{flex:none;font-size:12px;color:#928879}
-  .steps a{color:inherit;text-decoration:none;display:flex;align-items:baseline;gap:9px;width:100%;min-width:0;cursor:pointer;-webkit-tap-highlight-color:rgba(217,181,109,.2)}
+  .steps a{color:inherit;text-decoration:none;display:contents}
   .steps li.done .nm{color:#f0dfbb}
   .steps li.cur{color:#fff1c8}
   .steps li.cur .nm{font-weight:700}
   .steps li.cur .ic,.steps li.cur .ss{color:#f3d99b}
-  .steps li.lock{opacity:.82}
+  .steps li.lock{opacity:.55}
   .steps svg{width:12px;height:12px;vertical-align:-1px}
   .pgroup{border-top:1px solid rgba(222,184,111,.25);padding:4px 0}
   .pgroup summary{cursor:pointer;padding:9px 0;font:600 16px/1.3 Georgia,serif;color:#f0dfbb;list-style:none;display:flex;justify-content:space-between;gap:8px}
@@ -392,11 +393,10 @@
   const position=lastIndex>=0?lastIndex:Math.max(1,Math.min(Number(saved.max)||1,flow.length-1));
   const stOf=(x,i)=>{const st=GRoute.status(x.u,profile);return st==='done'||i<position?'done':i===position?'current':st};
   function territory(step){
-    if(step.pt==='0')return 1;
+    if(step.pt==='0')return 1;if(step.pt==='А')return 2;
     if(step.u==='slot.html?id=dialog'||step.u==='slot.html?id=bg16')return 3;
     if(step.u==='betray.html')return 4;
-    if(step.u==='slot.html?id=im'||step.u==='values-main.html'||step.u==='benefit-main.html'||step.u==='slot.html?id=pa_end')return 5;
-    if(step.pt==='А')return 2;
+    if(step.u==='slot.html?id=im'||step.u==='slot.html?id=pa_end')return 5;
     if(step.pt==='Б')return 6;if(step.pt==='С')return 7;return 8;
   }
   const currentId=flow[position]?territory(flow[position]):1;
@@ -407,12 +407,11 @@
     t.progress=steps.filter(item=>stOf(item.x,item.i)==='done').length;
     const seen=steps.some(item=>item.i<position);
     t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
-    const firstVisible=steps.find(item=>item.x.t&&!item.x.sub&&friendly(item.x.t));
-    t.url=mapEntryUrl((firstVisible&&(firstVisible.start||firstVisible.x.u))||(steps[0]&&steps[0].x.u)||'map.html');
+    t.url='tasks.html#block-'+encodeURIComponent(steps[0]?.x.pt||'0');
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
-    node.querySelector('.state').textContent=t.status==='current'?'Ты здесь':t.status==='done'?'Пройдена':t.status==='available'?'Посещена':'Впереди · можно открыть';
+    node.querySelector('.state').textContent=t.status==='current'?'Ты здесь':t.status==='done'?'Пройдена':t.status==='available'?'Посещена':'Пока закрыта';
     if(t.reactor)node.querySelectorAll('.reactor-meter i').forEach((cell,i)=>cell.classList.toggle('on',i<t.progress));
   });
   const pin=document.getElementById('heroPin');
@@ -450,9 +449,8 @@
     start.href='form.html';
     start.setAttribute('aria-label','Старт');
   }
-  const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Впереди"};
+  const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Закрыта"};
   const overlay=document.getElementById("overlay");
-  function mapEntryUrl(url){return url+(url.indexOf('?')>=0?'&':'?')+'map=1';}
   const title=document.getElementById("detailTitle");
   const kicker=document.getElementById("detailKicker");
   const description=document.getElementById("detailDescription");
@@ -486,12 +484,12 @@
     button.disabled=false;
     button.style.opacity="1";
     button.style.cursor="pointer";
-    note.textContent=t.status==="current"?"Продолжай с того места, где остановился. Любую подглаву можно открыть отдельно.":"Откроется начало выбранной главы. Просмотр не меняет отметки прохождения и общий прогресс.";
+    note.textContent=t.status==="current"?"Продолжай с того места, где остановился.":"Главу можно открыть для просмотра. Это не меняет отметки прохождения и общий прогресс.";
     overlay.classList.add("show");
     document.getElementById("close").focus();
   }
   function close(){overlay.classList.remove("show")}
-  document.querySelectorAll(".node").forEach(node=>{node.addEventListener("click",e=>{e.preventDefault();openTerritory(Number(node.dataset.id));});});
+  document.querySelectorAll(".node").forEach(node=>{node.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openTerritory(Number(node.dataset.id));});node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openTerritory(Number(node.dataset.id));}})});
   document.getElementById("close").addEventListener("click",close);
   document.getElementById("closeSecondary").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
@@ -508,11 +506,10 @@
     if(/^(Тест|Лаборатория)/.test(t)||/Фактическая картина|Карта ценностей|Зал зеркал|Зазеркалье|Два зеркала/.test(t))return 8;
     return 4;}
   function fmt(m){m=Math.max(5,Math.round(m/5)*5);return m<60?m+' мин':Math.floor(m/60)+' ч'+(m%60?' '+(m%60)+' мин':'');}
-  const all=flow.map((x,i)=>({x,i,t:x.sub?'':friendly(x.t),terr:territory(x),st:stOf(x,i),min:minutes(x),start:x.u}));
+  const all=flow.map((x,i)=>({x,i,t:x.sub?'':friendly(x.t),terr:territory(x),st:stOf(x,i),min:minutes(x)}));
   /* подшаги и служебные заставки входят в ближайший видимый шаг: одна строчка на одно исследование */
-  let carry=null;for(let k=all.length-1;k>=0;k--){const o=all[k];if(o.t){if(carry){o.min+=carry.min;if(carry.st==='current')o.st='current';else if(carry.st!=='done'&&o.st==='done')o.st=carry.st}carry=null}else if(!o.x.sub){/* скрытая заставка: переносим вперед */const nx=all.slice(k+1).find(z=>z.t&&z.terr===o.terr);if(nx&&o.x.u!=='index.html')nx.start=o.x.u;if(nx&&o.st==='current'&&nx.st!=='done')nx.st='current'}else{carry=carry?{min:carry.min+o.min,st:carry.st==='current'||o.st==='current'?'current':(o.st!=='done'?o.st:carry.st)}:{min:o.min,st:o.st}}}
+  let carry=null;for(let k=all.length-1;k>=0;k--){const o=all[k];if(o.t){if(carry){o.min+=carry.min;if(carry.st==='current')o.st='current';else if(carry.st!=='done'&&o.st==='done')o.st=carry.st}carry=null}else if(!o.x.sub){/* скрытая заставка: переносим вперед */const nx=all.slice(k+1).find(z=>z.t);if(nx&&o.st==='current'&&nx.st!=='done')nx.st='current'}else{carry=carry?{min:carry.min+o.min,st:carry.st==='current'||o.st==='current'?'current':(o.st!=='done'?o.st:carry.st)}:{min:o.min,st:o.st}}}
   const items=all.filter(o=>o.t);
-  Object.keys(territories).forEach(key=>{const first=items.find(o=>o.terr===Number(key));if(first)territories[key].url=mapEntryUrl(first.start||first.x.u)});
   const total=items.length,passed=items.filter(o=>o.st==='done').length;
   const left=items.filter(o=>o.st!=='done'),leftMin=left.reduce((a,o)=>a+o.min,0),trLeft=left.some(o=>o.x.u==='reactor.html');
   const finished=passed===total;
@@ -535,9 +532,10 @@
   fitLabs();addEventListener('resize',fitLabs);
   function stepLi(o){
     const li=document.createElement('li');li.className=o.st==='done'?'done':o.st==='current'?'cur':'lock';
-    const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':'\u25CB',state=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'впереди';
-    const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+state+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
-    const a=document.createElement('a');a.href=mapEntryUrl(o.start||o.x.u);a.setAttribute('aria-label','Открыть начало шага: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
+    const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'закрыто';
+    const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+ss+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
+    if(o.st==='locked'){li.innerHTML=inner;li.querySelector('.nm').textContent=o.t;return li;}
+    const a=document.createElement('a');a.href=o.st==='done'?GRoute.reviewUrl(o.x.u):o.st==='current'?nextUrl:o.x.u;a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
   }
   function stepsOf(id){const ul=document.createElement('ul');ul.className='steps';items.filter(o=>o.terr===id).forEach(o=>ul.append(stepLi(o)));return ul;}
   function terrSummary(id){const a=items.filter(o=>o.terr===id),d=a.filter(o=>o.st==='done').length;return d+' из '+a.length;}
