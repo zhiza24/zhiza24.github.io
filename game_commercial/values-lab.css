@@ -89,3 +89,27 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
  .vl-option{font-size:17px!important}
  .vl-caution{font-size:18px!important}
 }
+
+
+/* Match all readable copy to the intro paragraph size; keep headings hierarchical. */
+#valuesApp p,
+#valuesApp li,
+#valuesApp .vl-option,
+#valuesApp .vl-rank-head,
+#valuesApp .vl-goal-input,
+#valuesApp .vl-result p,
+#valuesApp .vl-context,
+#valuesApp .vl-caution,
+#valuesApp .vl-panel p,
+#valuesApp .vl-intro {font-size:19px!important;line-height:1.75!important}
+#valuesApp .vl-muted,
+#valuesApp .vl-tag,
+#valuesApp .vl-kicker,
+#valuesApp .vl-rank-head span {font-size:16px!important;line-height:1.6!important}
+@media(max-width:520px){
+ #valuesApp p,#valuesApp li,#valuesApp .vl-option,
+ #valuesApp .vl-rank-head,#valuesApp .vl-goal-input,
+ #valuesApp .vl-result p,#valuesApp .vl-context,
+ #valuesApp .vl-caution,#valuesApp .vl-panel p,
+ #valuesApp .vl-intro {font-size:19px!important;line-height:1.75!important}
+}
