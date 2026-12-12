@@ -90,7 +90,7 @@ function begin(){
  }
  return true;
 }
-document.getElementById('nxb').onclick=function(){if(window.GReview){location.href='tasks.html';return}try{au.pause();v.pause()}catch(e){}try{var S=JSON.parse(localStorage.getItem('alch_v5_profile'))||{};S.heroSeen=Date.now();localStorage.setItem('alch_v5_profile',JSON.stringify(S))}catch(e){}try{if(window.GRoute)GRoute.complete('elder.html')}catch(e){}var destination='hero.html';location.href=window.GOpening?GOpening.url(destination):destination};
+document.getElementById('nxb').onclick=function(){if(window.GReview){location.href='tasks.html';return}try{au.pause();v.pause()}catch(e){}try{var S=JSON.parse(localStorage.getItem('alch_v5_profile'))||{};S.heroSeen=Date.now();localStorage.setItem('alch_v5_profile',JSON.stringify(S))}catch(e){}try{if(window.GRoute)GRoute.complete('elder.html')}catch(e){}var destination='hero.html?openBook=1';location.href=window.GOpening?GOpening.url(destination):destination};
 if(window.GReview){
  ps.forEach(function(p){p.classList.add('on')});
  nx.classList.add('on');
