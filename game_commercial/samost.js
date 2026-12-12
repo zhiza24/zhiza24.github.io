@@ -32,6 +32,6 @@ $('samostSave').onclick=function(){saveTopic(true)};
 $('samostSkip').onclick=function(){home()};
 $('samostPrev').onclick=function(){var o=readTopic();data.answers[TOPICS[active].id]=o;if(persist())openTopic(active-1)};
 $('samostNext').onclick=function(){var o=readTopic();data.answers[TOPICS[active].id]=o;if(persist())openTopic(active+1)};
-$('samostExport').onclick=exportData;$('samostClear').onclick=clearData;$('samostNewCycle').onclick=function(){if(!confirm('Сохранить текущие ответы в истории и открыть новый круг исследования?'))return;data.history.push({topic:'cycle',at:Date.now(),answer:{answers:data.answers,completed:data.completed}});data.answers={};data.completed={};if(!persist())return;home()};
+if($('samostExport'))$('samostExport').onclick=exportData;if($('samostClear'))$('samostClear').onclick=clearData;if($('samostNewCycle'))$('samostNewCycle').onclick=function(){if(!confirm('Сохранить текущие ответы в истории и открыть новый круг исследования?'))return;data.history.push({topic:'cycle',at:Date.now(),answer:{answers:data.answers,completed:data.completed}});data.answers={};data.completed={};if(!persist())return;home()};
 renderHome();
 })();
