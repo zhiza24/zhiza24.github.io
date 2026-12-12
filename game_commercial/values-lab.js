@@ -260,10 +260,9 @@ function renderResultFull(){
 function finishGameStep(step,id,raw,result){
  console.log('finishGameStep called',step,id);
  try{
-  if(!window.GResearchLedger||!GResearchLedger.recordLab(id,raw,result))throw new Error('Не удалось сохранить исследование');
-  var p=GRoute.load();GRoute.complete(step,p);GRoute.save(p);
-  var next=GRoute.resume();
-  if(!next||next===step||next==='tasks.html')next=step==='values-main.html'?'benefit-main.html':'slot.html?id=three_mirrors';
+  if(window.GResearchLedger){try{GResearchLedger.recordLab(id,raw,result)}catch(e){console.warn('ledger',e)}}
+  if(window.GRoute){try{var p=GRoute.load();GRoute.complete(step,p);GRoute.save(p)}catch(e){console.warn('route',e)}}
+  var next=step==='values-main.html'?'benefit-main.html':'slot.html?id=three_mirrors';
   location.href=next;
  }catch(e){console.error(e);var old=app.querySelector('.game-save-error');if(!old){old=node('p','game-save-error','Не удалось сохранить результат. Попробуй еще раз.');app.append(old)}}
 }
