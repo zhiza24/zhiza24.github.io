@@ -194,12 +194,12 @@ function wheelComparison(wheel){
   if(typeof a==='number'&&a>=50)marked.push({kind:'shadow',name:form.shadow.title,score:a});
   if(typeof b==='number'&&b>=50)marked.push({kind:'support',name:form.support.title,score:b});
  })});
- var out='<section class="ar-compare"><h3>Сопоставление с Кругом тени и опоры</h3><p>Сначала ты отдельно ответил(а) на ситуации «Эха». Теперь можно посмотреть на оба результата рядом.</p>';
+ var out='<section class="ar-compare"><h3>Рядом с результатом Круга тени и опоры</h3><p>Ты отдельно ответил(а) на ситуации «Эха». Теперь можно посмотреть, что повторяется в обоих исследованиях.</p>';
  if(!marked.length)out+='<p>В этот раз ответы не выделили один способ опоры или трудности заметнее других. Возможно, многое зависит от ситуации.</p>';
  else{
   var neg=marked.filter(function(x){return x.kind==='shadow'}),pos=marked.filter(function(x){return x.kind==='support'});
-  if(neg.length)out+='<p><b>В Круге чаще отмечалась тень:</b> '+neg.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
-  if(pos.length)out+='<p><b>В Круге заметны способы опоры:</b> '+pos.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
+  if(neg.length)out+='<p><b>В Круге тебе чаще встречались такие реакции:</b> '+neg.map(function(x){return esc(x.name)}).join('; ')+'.</p>';
+  if(pos.length)out+='<p><b>В Круге среди твоих опор заметны:</b> '+pos.map(function(x){return esc(x.name)}).join('; ')+'.</p>';
  }
  out+='<p>«Эхо» и Круг помогают посмотреть на твои реакции с разных сторон. Не нужно искать полное совпадение: важнее заметить, что повторяется, а что меняется в зависимости от обстоятельств.</p></section>';
  return out
