@@ -229,7 +229,7 @@ function partB(box){
  new Runner({box:box,skin:'slot',items:items,module:'archB',done:function(ans){
   var r=scoreB(ans),lead=r.status==='leading'?r.cand[0]:null;
   var res={v:5,line:'B',top:'Привычные реакции собраны',lead:lead,leaders:r.leaders,answers:ans,scores:r.scores,count:r.count,hits:r.hits,availability:r.availability,rates:r.rates,cand:r.cand,answered:r.answered,coded:r.coded,status:r.status,wheelSnapshot:wheel?JSON.parse(JSON.stringify(wheel)):null,at:Date.now()};
-  var html='<span class="tag">Точка 0</span><span class="tag">Эхо</span><div class="al">Привычные реакции собраны</div><div class="aq">Пока без выводов</div><p>Дальше сопоставим ответы с тем, как ты описываешь реальные ситуации. Отдельный ответ или повторяющийся ход еще не объясняет весь внутренний сценарий.</p>';
+  var html='<span class="tag">Точка 0</span><span class="tag">Эхо</span><div class="al">Привычные реакции собраны</div><div class="aq">Продолжим наблюдение</div><p>Дальше сопоставим ответы с тем, как ты описываешь реальные ситуации. Отдельный ответ или повторяющийся ход еще не объясняет весь внутренний сценарий.</p>';
   resultScreen(box,'slot',html,'b',function(){store('b',res,{answers:ans},'Линия Б: привычные реакции собраны')})
  }}).start()
 }
