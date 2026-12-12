@@ -110,7 +110,7 @@ function scoreScales(sc,ans){return sc.map(function(s){var vals=[];s.items.forEa
  var score=n===4?sum:n===3?Math.round(sum/3*4*10)/10:null;return {id:s.id,name:s.name,answered:n,possible:4,score:score,status:n===4?'full':n===3?'preliminary':'insufficient',level:score==null?null:score<4?0:score<8?1:score<12?2:3}})}
 function answered(sc,ans){var n=0;sc.forEach(function(s){s.items.forEach(function(it){if(num(ans[it.id])!=null)n++})});return n}
 function lvText(sc,r){var s=sc.filter(function(x){return x.id===r.id})[0];return r.level==null?'':g(s.lv[r.level])}
-function lvName(r,labels){return r.level==null?'Пока мало ответов':labels[r.level]+(r.status==='preliminary'?', '+W.prelim:'')}
+function lvName(r,labels){return r.level==null?'Пока мало ответов':labels[r.level]+(r.status==='preliminary'?', 'пока не все ответы собраны':'')}
 function detailsScales(sc,res,labels,title){return '<details class="ar-det"><summary>'+esc(title||'Посмотреть подробнее')+'</summary>'+res.map(function(r){return '<div class="gt-lv">'+esc(r.name)+' · '+esc(lvName(r,labels))+'</div>'+(r.level==null?'<p>'+esc(W.few)+'</p>':'<p>'+esc(lvText(sc,r))+'</p>')}).join('')+'</details>'}
 function leaders(res,within){var v=res.filter(function(r){return r.score!=null});if(!v.length)return [];var mx=Math.max.apply(null,v.map(function(r){return r.score}));return v.filter(function(r){return mx-r.score<=within+1e-9})}
 function statusOf(res){var v=res.filter(function(r){return r.score!=null});if(!v.length)return 'unclear';return v.every(function(r){return r.status==='full'})?'supported':'tentative'}
@@ -142,7 +142,7 @@ BUILD.rs=function(ans){var sc=T.rs.scales,res=scoreScales(sc,ans),n=answered(sc,
  var sk={};['over','away'].forEach(function(k){var S=T.rs.skew[k],v=S.items.map(function(id){return num(ans[id])}).filter(function(x){return x!=null});sk[k]=v.length?{mean:v.reduce(function(a,b){return a+b},0)/v.length,answered:v.length,show:v.reduce(function(a,b){return a+b},0)/v.length>=3,status:v.length===2?'full':'preliminary'}:{answered:0,show:false,status:'insufficient'}});out.skew=sk;
  if(n<18){out.status='insufficient';main=P_(esc(W.few))}else{var L=leaders(res,0),mx=L.length?L[0].score:0;out.status=statusOf(res);
   if(!L.length||mx<4){out.leadingScales=[];main='<div class="aq">Граница держится</div>'+P_(esc(W.clearRS))}
-  else{out.leadingScales=L.map(function(r){return r.id});main='<div class="al">Заметнее всего здесь</div>'+L.slice(0,2).map(function(r){return '<div class="aq">'+esc(r.name)+'</div><div class="gt-lv">'+esc(lvName(r,LVD))+'</div>'+P_(esc(lvText(sc,r)))}).join('')+(L.length>2?P_('Сопоставимо выражены еще: '+esc(L.slice(2).map(function(r){return r.name}).join(', '))+'.'):'')}}
+  else{out.leadingScales=L.map(function(r){return r.id});main='<div class="al">Заметнее всего здесь</div>'+L.slice(0,2).map(function(r){return '<div class="aq">'+esc(r.name)+'</div><div class="gt-lv">'+esc(lvName(r,LVD))+'</div>'+P_(esc(lvText(sc,r)))}).join('')+(L.length>2?P_('Также заметны: '+esc(L.slice(2).map(function(r){return r.name}).join(', '))+'.'):'')}}
  var skh=['over','away'].filter(function(k){return sk[k].show}).map(function(k){return '<div class="gt-lv">'+esc(T.rs.skew[k].name)+(sk[k].status==='preliminary'?', '+W.prelim:'')+'</div>'+P_(esc(g(T.rs.skew[k].t)))}).join('');
  out.top=out.status==='insufficient'?'Недостаточно данных':(out.leadingScales||[]).length?'Заметнее всего: '+res.filter(function(r){return out.leadingScales.indexOf(r.id)>=0}).map(function(r){return r.name}).join(', '):'Граница ответственности в основном держится';
  return {res:out,html:'<span class="tag">Точка Б</span><span class="tag">Ответственность</span>'+main+(skh?'<details class="ar-det" open><summary>Еще одна особенность ответов</summary>'+skh+'</details>':'')+detailsScales(sc,res,LVD),log:'Ответственность: '+out.top}};
@@ -187,7 +187,7 @@ function fsCrossHtml(ctx){ctx=ctx||{};var h='<section class="ar-compare"><h3>К�
  }
  if(e){
   if(e.status==='leading'&&e.lead&&e.top){h+='<p><b>Эхо — чаще повторявшийся ход:</b> '+esc(e.top)+'. Это описание ответов на жизненные ситуации, а не характеристика личности.</p>';any=true}
-  else if(e.status==='mixed'&&e.top){h+='<p><b>Эхо — сопоставимые ходы:</b> '+esc(e.top)+'. По ответам не выделяется один общий способ реакции.</p>';any=true}
+  else if(e.status==='mixed'&&e.top){h+='<p><b>В разных ситуациях повторились разные реакции:</b> '+esc(e.top)+'. По ответам не выделяется один общий способ реакции.</p>';any=true}
   else if(e.status==='weak'||e.status==='insufficient'){h+='<p><b>Эхо:</b> устойчивый ведущий ход пока не выделен. Это тоже результат; не нужно назначать его искусственно.</p>';any=true}
   else if(e.top){h+='<p><b>Эхо:</b> '+esc(e.top)+'. Результат приведен рядом, а не используется как объяснение детства.</p>';any=true}
  }
@@ -207,11 +207,11 @@ BUILD.fs=function(ans){var F=T.fs,names=Object.keys(F.str),P0=load(),out={v:VER,
   else if(c.mean>=2&&c.mean-x.mean>=1){var other=names.filter(function(m){return m!==n&&C[m].answered>=2&&N[m].answered>=2&&N[m].mean>=2&&N[m].mean-C[m].mean>=1&&N[m].mean>x.mean}).sort(function(a,b){return (N[b].mean-C[b].mean)-(N[a].mean-C[a].mean)})[0];r=other?'changed':'weaker';if(other)R[n+'_to']=other}
   else if(c.mean<1&&x.mean>=2)r='later';else r='none';R[n]=r});
  out.child=C;out.now=N;out.outcome=R;
- var RT={kept:'Стратегия сохранилась.',weaker:'Стратегия ослабла.',changed:'Стратегия изменилась.',later:'Стратегия появилась позже.',none:'Совпадение не выявлено.'};
+ var RT={kept:'Стратегия сохранилась.',weaker:'Стратегия ослабла.',changed:'Стратегия изменилась.',later:'Стратегия появилась позже.',none:'Похожая реакция не повторилась.'};
  var valid=names.filter(function(n){return N[n].answered>=2}),mx=valid.length?Math.max.apply(null,valid.map(function(n){return N[n].mean})):null,lead=valid.filter(function(n){return N[n].mean===mx&&mx>=2});out.leading=lead;
  out.status=!valid.length?'insufficient':lead.length>1?'mixed':lead.length?'supported':'unclear';
  function outTxt(n){var r=R[n];if(r==='notwas')return W.fsAbsent;if(r==='few')return g(F.sp['Недостаточно данных.']);var t=g(F.res[RT[r]]);if(r==='changed')t+=' '+W.fsWorse.replace('%S%',R[n+'_to']);if(r==='kept'&&N[n].mean-C[n].mean>=1)t+=' '+W.fsStronger;return t}
- function label(n){var r=R[n];return r==='notwas'?'Не было в детстве и сейчас не выделилось':r==='few'?'Недостаточно данных':RT[r].replace('.','')}
+ function label(n){var r=R[n];return r==='notwas'?'Не было в детстве и сейчас не выделилось':r==='few'?'Пока мало ответов':RT[r].replace('.','')}
  var main=(lead.length?'<div class="al">Сейчас заметнее всего</div>'+lead.map(function(n){var S=F.str[n];return '<div class="aq">'+esc(n)+'</div><div class="gt-lv">'+esc(label(n))+'</div>'+P_(esc(g(S.now)))+P_(esc(outTxt(n)))}).join(''):P_(esc(valid.length?g(F.res['Совпадение не выявлено.']):g(F.sp['Недостаточно данных.']))));
  var nr=names.some(function(n){return C[n].notRemember||N[n].notRemember}),nw=names.some(function(n){return C[n].notWas||N[n].notWas});
  var det='<details class="ar-det"><summary>Посмотреть все варианты</summary><p class="ar-ctx">'+esc(g(F.intro))+'</p>'+names.map(function(n){var S=F.str[n],x=R[n]==='kept'?S.kept:(R[n]==='weaker'||R[n]==='changed')?S.changed:'';return '<div class="gt-lv">'+esc(n)+' · '+esc(label(n))+'</div><p><b>Детство:</b> '+esc(g(S.child))+'</p><p><b>Сейчас:</b> '+esc(g(S.now))+'</p><p>'+esc(outTxt(n))+'</p>'+(x?'<p>'+esc(g(x))+'</p>':'')}).join('')+(nr?'<div class="gt-lv">Не помню</div><p>'+esc(g(F.sp['Не помню.']))+'</p>':'')+(nw?'<div class="gt-lv">Не было</div><p>'+esc(g(F.sp['Не было.']))+'</p>':'')+'</details>';
@@ -221,11 +221,11 @@ var AX=['Логика / Этика','Сенсорика / Интуиция','Э�
 BUILD.pi=function(ans){var Q=T.pi.q,out={v:VER,answers:ans,axes:{},at:Date.now()};
  var html=AX.map(function(ax,k){var qs=Q.slice(k*8,k*8+8),p1=0,p2=0;qs.forEach(function(x){if(ans[x.id]==='p1')p1++;if(ans[x.id]==='p2')p2++});var n=p1+p2,st,txt,pp=W.piPole[ax];
   if(n<4){st='insufficient';txt=W.piFew}else if(p1>=5&&p1-p2>=2){st='pole1';txt=pp[2]}else if(p2>=5&&p2-p1>=2){st='pole2';txt=pp[3]}else if(Math.abs(p1-p2)<=1){st='balance';txt=g(T.pi.bal[ax+'.'])}else{st='weak';txt=W.piWeak.replace('%P%',p1>p2?pp[0]:pp[1])}
-  out.axes[ax]={pole1:p1,pole2:p2,answered:n,status:st};var lab={insufficient:'Недостаточно данных',pole1:pp[0],pole2:pp[1],balance:'Баланс',weak:'Небольшой перевес: '+(p1>p2?pp[0]:pp[1])}[st];out.axes[ax].label=lab;
+  out.axes[ax]={pole1:p1,pole2:p2,answered:n,status:st};var lab={insufficient:'Пока мало ответов',pole1:pp[0],pole2:pp[1],balance:'Баланс',weak:'Небольшой перевес: '+(p1>p2?pp[0]:pp[1])}[st];out.axes[ax].label=lab;
   return {ax:ax,lab:lab,txt:txt}});
  out.top=html.map(function(x){return x.lab}).join(' · ');out.status=html.every(function(x){return out.axes[x.ax].status==='insufficient'})?'insufficient':'tentative';
  var main='<div class="al">Твои способы взаимодействия</div><ul class="gt-sum">'+html.map(function(x){return '<li><b>'+esc(x.ax)+':</b> '+esc(x.lab)+'</li>'}).join('')+'</ul><p class="ar-ctx">'+esc(g(T.pi.lim))+'</p>';
- var det='<details class="ar-det"><summary>Что это значит по каждой оси</summary>'+html.map(function(x){return '<div class="gt-lv">'+esc(x.ax)+' · '+esc(x.lab)+'</div>'+P_(esc(x.txt))}).join('')+'</details>';
+ var det='<details class="ar-det"><summary>Подробнее о каждом способе</summary>'+html.map(function(x){return '<div class="gt-lv">'+esc(x.ax)+' · '+esc(x.lab)+'</div>'+P_(esc(x.txt))}).join('')+'</details>';
  return {res:out,html:'<span class="tag">Точка Б</span><span class="tag">Профиль взаимодействия</span>'+main+det,log:'Профиль взаимодействия: '+out.top}};
 /* Лабиринт желаний */
 function opts(f){return f.split(';').map(function(x){x=x.trim();return x.charAt(0).toUpperCase()+x.slice(1)})}
@@ -251,7 +251,7 @@ BUILD.lab_d=function(ans){if(window.GLabD&&GLabD.build)return GLabD.build(ans);v
  var prac=arr(ans.LD12).filter(function(x){return /не хватает (времени|денег|навыка|поддержки)/i.test(x)});
  var price=arr(ans.LD13),pr=ans.LD14||{},PL={real:'реально неизбежно',maybe:'пока предполагаю',dk:'не знаю'};
  out.desire=txt(ans.LD07)||(conc06?ld06:null)||txt(ans.LD01);out.step=txt(ans.LD15);out.gains=gain;out.risks=risk;out.obstacles=arr(ans.LD12);out.price=price.map(function(p){return {item:p,status:pr[p]||null}});
- var main='<div class="al">Что видно сейчас</div><div class="aq">'+esc(r.replace('.',''))+'</div>'+P_(esc(g(R[r])))+(out.step?'<p class="ar-pt">Твой маленький шаг: '+esc(out.step)+'</p>':'');
+ var shown=r==='Недостаточно данных.'?'Пока не хватает ответов':r.replace('.','');var main='<div class="al">Что видно сейчас</div><div class="aq">'+esc(shown)+'</div>'+P_(esc(g(R[r])))+(out.step?'<p class="ar-pt">Твой маленький шаг: '+esc(out.step)+'</p>':'');
  var det=
   (gh?'<details class="ar-det"><summary>Что дает привычное положение</summary>'+gh+'</details>':'')+
   (prac.length?'<details class="ar-det"><summary>Препятствия</summary><p>'+esc(prac.join(', '))+'</p>'+P_(esc(g((T.ld.legacy||T.ld).gain['Реальное ограничение ресурса.'])))+'</details>':'')+
@@ -317,7 +317,7 @@ function result(box,k,built,retake){var S=STEP[k],n=nextOf(S.u);box.innerHTML=bu
    passed:_d.passed||'',lead:_d.lead||'',strong:_d.strong||'',
    strongMore:_d.strongMore||'',insight:_d.insight||'',
    insightMore:_d.insightMore||built.html||'',
-   insightLabel:_d.insightLabel||'Расшифровка результата',
+   insightLabel:_d.insightLabel||'Что это значит для тебя',
    answers:_d.answers||(built.res&&built.res.answers)||[],at:_d.at||(built.res&&built.res.at),preview:preview,before:box.querySelector('#nx')
   });
  }
