@@ -80,7 +80,15 @@ function complete(u,p){
 const ADV_KEY='alch_v5_justAdvanced',ADV_MS=1500;
 function markAdvance(){try{sessionStorage.setItem(ADV_KEY,String(Date.now()))}catch(e){}}
 function justAdvanced(ms){try{const t=+sessionStorage.getItem(ADV_KEY)||0;return !!t&&(Date.now()-t)<(ms==null?ADV_MS:ms)}catch(e){return false}}
-function advance(){const u=currentUrl(),repeat=window.GOpening&&GOpening.active;if(!(repeat&&status(u)==='done')&&!complete(u))return 'tasks.html';const i=index(u),next=i>=0&&GFLOW[i+1]?GFLOW[i+1].u:'tasks.html';markAdvance();return repeat?GOpening.url(next):next;}
+function advance(){
+  const u=currentUrl(),repeat=window.GOpening&&GOpening.active,checkpoint=state();
+  if(!u){const target=checkpoint.url||'map.html';return repeat?GOpening.url(target):target;}
+  const before=status(u),done=complete(u),after=state();
+  if(!done&&before!=='done'&&after.url===u)return repeat?GOpening.url(u):u;
+  const next=after.finished?'map.html':(after.url||'map.html');
+  markAdvance();
+  return repeat?GOpening.url(next):next;
+}
 function recordVisit(u,p){
  const passed=arguments.length>1&&!!p;
  u=u||currentUrl();p=p||load();
@@ -123,7 +131,7 @@ function snapshot(u,p){
   'slot.html?id=guard':['guard'], 'reactor.html':['reactor','tracker'], 'slot.html?id=retest':['retest'],
   'slot.html?id=compare':['wheel','retest','betray'], 'slot.html?id=end':['pathFinal','reactor','retest','arts','cycleBaseline','cycleHistory','trackerHistory'],
   'slot.html?id=km':['firstSet'], 'slot.html?id=fs':['firstSet'], 'slot.html?id=bg16':['backgroundProfile'], 'slot.html?id=mechanism':['innerMechanism'], 'slot.html?id=im':['im'], 'slot.html?id=three_mirrors':['threeMirrors'], 'slot.html?id=lab_d':['desireLab'], 'wish.html':['tracker','wishMod'], 'slot.html?id=pi':['interact'],
-  'slot.html?id=rs':['respTest'], 'slot.html?id=ct':['ctTest'], 'slot.html?id=sv':['selfWorth'], 'slot.html?id=vsort':['valuesCore','reactorIn']};
+  'slot.html?id=rs':['respTest'], 'slot.html?id=ct':['ctTest'], 'slot.html?id=sv':['selfWorth'], 'slot.html?id=vsort':['valuesCore','reactorIn'], 'wish-fulfillment.html':['wishPath','tracker','wishMod']};
  const arch={'ego.html':'ego','slot.html?id=arch_b':'archB','slot.html?id=arch_v':'archV','slot.html?id=arch_p':'archP','slot.html?id=arch_d':'archD'}[u],ar=arch&&p[arch];
  if(ar&&ar.v&&(arch!=='ego'||ar.v===2)){const t={archResult:ar.top||''};if(ar.map)t.archMap=ar.map;return JSON.parse(JSON.stringify({data:t,logs:(p.log||[]).slice(-3)}));}
  const data={};(keys[u]||['arts']).forEach(k=>{if(p[k]!==undefined)data[k]=p[k]});

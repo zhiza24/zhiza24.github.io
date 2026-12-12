@@ -226,14 +226,7 @@ function hallData(P){
   var pr=all.filter(function(s){return s.attitude==='improve'&&s.term==='month'}).map(nm);m2.prio=pr[0]||m2.low;
   m2.support='Крепче всего держится «'+nm(hi)+'»: это твой ресурс, на него можно опираться.'+(pr.length?' Ближайший месяц ты хочешь уделить сфере «'+pr.slice(0,2).join('» и «')+'».':'')}
  M.push(m2);
- /* 3. Диалог */
- var d=mod('dialog'),m3={id:'choice',icon:'⚖',title:'Кто сейчас выбирает',src:'Диалог Эго и Самости'};
- if(d&&(+d.ego||+d.self)){var e=+d.ego||0,s=+d.self||0,t=e+s;m3.lit=true;m3.ego=e>s;
-  m3.key=s>e?'Чаще выбирает Самость':e>s?'Чаще выбирает привычка':'Поровну';
-  m3.strong=s>e?g('В большинстве ситуаций ты {выбирал|выбирала} из своего настоящего желания, а не по привычке.'):e>s?'Пока чаще выбирает привычка: так, как принято, безопасно или удобно другим.':'Привычка и собственное желание пока звучат в тебе почти поровну.';
-  m3.also='Эго здесь не враг: оно защищает и помогает не рисковать. Самость знает, чего ты хочешь на самом деле.';
-  m3.support=s?g('В '+s+' из '+t+' ситуаций ты уже {выбрал|выбрала} по-своему: это и есть голос Самости, и его можно делать громче.'):'Голос Самости пока тихий, и путь поможет его услышать.'}
- M.push(m3);
+ /* Диалог Эго и Самости отключен: результаты не собираются, карточку не показываем. */
  /* 4. Фоновое состояние */
  var bp=mod('backgroundProfile'),bs=bp&&bp.backgroundState,PR=(window.GBGS16&&GBGS16.PROFILES)||{},m4={id:'state',icon:'✦',title:'Твое внутреннее состояние',src:'Ведущее фоновое состояние'};
  if(bs&&bs.groups){var pg=bs.groups.protective||{},fam=mhArr(pg.families).filter(function(f){return f.points>0&&PR[f.id]}).sort(function(a,b){return b.points-a.points}),ld=mhArr(pg.leaders).filter(function(x){return PR[x]});if(!ld.length&&fam[0])ld=[fam[0].id];
@@ -258,15 +251,14 @@ function hallData(P){
   if(com)T.push({a:0,b:3,title:'Детство и сегодня',text:'Чувство «'+MH_KMLAB[com].toLowerCase()+'» из детских историй и сегодня звучит внутри, в состоянии «'+g(PR[com].title)+'». Это одна нить: старая настройка когда-то помогала тебе защищаться и до сих пор включается сама.'})}
  if(m4.lit&&m5.lit&&m5.bad.length){var hit=m5.bad.filter(function(b){return mhArr(MH_LINK[m4.lead]).indexOf(b.id)>=0})[0];
   if(hit)T.push({a:3,b:4,title:'Состояние и поступки',text:'Состояние «'+m4.title2+'» видно и в поступках: '+mhLow(g(hit.t[0]))})}
- if(m3.lit&&m5.lit){if(m3.ego&&m5.step)T.push({a:2,b:4,title:'Где решает привычка',text:'Там, где выбирает привычка, ты чаще отодвигаешь себя. Каждый выбор «по-своему» укрепляет опору, например: '+g(m5.step)+'.'});
-  else if(!m3.ego&&m5.good.length)T.push({a:2,b:4,title:'Голос Самости',text:'Твоя Самость уже часто выбирает сама, и в Круге это видно как опора: '+mhLow(g(m5.good[0].t[1]))})}
+ /* Связи Эго/Самости не строим без результатов отключенного диалога. */
  if(m2.lit&&m4.lit)T.push({a:1,b:3,title:'Куда уходят силы',text:'Сфера «'+m2.low+'» сейчас просит больше всего сил. Посмотри, не там ли чаще всего включается «'+m4.title2+'»: так внутреннее состояние может забирать энергию.'});
  /* Точка прозрения */
  var R=null,dirs=mhArr(P.tracker&&P.tracker.directions),wish=dirs[0]&&dirs[0].text||'',ldr=m4.lit?m4.lead:(m1.lit&&mhArr(m1.lead)[0]);
  if(ldr&&MH_INS[ldr]){var I=MH_INS[ldr];R={h:g(I[0]),w:g(I[1]),n:g(I[2])};
   if(m1.lit&&m4.lit&&mhArr(m1.lead).indexOf(m4.lead)>=0)R.w+=' Эта настройка с тобой давно: она звучала уже в историях из детства.'}
  else if(m5.lit&&m5.bad.length)R={h:g(m5.bad[0].t[0]),w:'Так привычка защищает тебя от неудобства, но каждый раз отодвигает твое собственное желание.',n:m5.step?g(m5.step)+'.':'Заметь один такой момент сегодня и выбери себя.'};
- else if(m3.lit)R={h:m3.strong,w:m3.also,n:'В следующий раз, когда будешь выбирать, спроси себя: чего хочу я сам{|а}?'};
+ 
  if(R){R.n=g(R.n);if(wish)R.n+=' Начни с желания «'+wish+'».';if(m2.lit)R.n+=' Первые перемены ты увидишь в сфере «'+m2.prio+'».'}
  /* Итог */
  var sum=[];if(m4.lit)sum.push('Сейчас в тебе сильнее всего звучит «'+m4.title2+'».');
@@ -308,7 +300,27 @@ function hallCss(){if(document.getElementById('mh-css'))return;var s=document.cr
 '@media(min-width:760px){.mh-grid{grid-template-columns:300px 1fr;align-items:start}.mh-side{display:block;position:sticky;top:12px}.mh-inl{display:none}}';
 document.head.appendChild(s)}
 function mount(box){
- var G=window.GTests;if(!G)return;G.css();var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0,H=hallData(P);H.p0=p0Rows(P);var open=Math.max(0,H.mirrors.findIndex(function(m){return m.lit}));
+ var G=window.GTests;if(!G)return;G.css();
+ /* Перехватываем именно итоговую кнопку Зазеркалья до обработчиков тестового шаблона.
+    Завершение шага фиксируется в основном маршруте; переход в «Задания» здесь запрещен. */
+ if(!box.__imRouteGuard){
+  box.__imRouteGuard=true;
+  box.addEventListener('click',function(e){
+   var target=e.target&&e.target.closest?e.target.closest('#nx'):null;if(!target)return;
+   e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   var route=window.GRoute,url='slot.html?id=im',next='values-main.html';
+   if(route){
+    try{
+     var profile=route.load(),status=route.status(url,profile);
+     if(status==='current')route.complete(url,profile);
+     next=route.resume()||next;
+     if(!next||next===url||next==='tasks.html')next='values-main.html';
+    }catch(err){next='values-main.html'}
+   }
+   location.href=next;
+  },true);
+ }
+ var preview=G.preview,retake=G.retakeMode,P=G.load(),data=collect(P),feedback={},scene=0,H=hallData(P);H.p0=p0Rows(P);var open=Math.max(0,H.mirrors.findIndex(function(m){return m.lit}));
  var existing=P.backgroundProfile;
  function intro(){return '<span class="tag">Зазеркалье</span><div class="dk im-scene"><div class="im-halo"><img class="im-elder-img" src="img/mirror_hall2.jpg" alt="Зазеркалье"></div><div class="im-quote">«В каждом из нас живет несколько субличностей: одна старается, другая защищается, третья ищет опору. Каждое зеркало показало тебе одну из них. Здесь они сложатся в целую картину».</div></div><h1>Зазеркалье</h1><p>'+genderText('Ты уже {прошел|прошла} несколько исследований.')+' Сейчас не нужно отвечать на новый длинный тест. Мы соберем то, что уже проявилось, увидим знакомые тебе способы думать, чувствовать и действовать — и найдем точки, с которых можно начать перемены.</p><p class="im-muted">Каждое отражение складывается из твоих ответов и выборов на протяжении пути.</p><button class="next" id="imNext">Войти в Зазеркалье</button>'}
  function sceneHtml(){
@@ -413,7 +425,23 @@ function mount(box){
   '<p class="im-muted">Это твоя карта внутренней архитектуры. Возвращайся к ней по мере прохождения пути и отмечай, что меняется в твоих решениях и действиях.</p><button class="next" id="imFinish">Сохранить в дневник</button></div>';
  }
  function bind(){
-  var n=box.querySelector('#imNext');if(n)n.onclick=function(){scene++;draw()};
+  var n=box.querySelector('#imNext');
+  if(n){
+   n.type='button';n.disabled=false;n.removeAttribute('disabled');
+   n.style.pointerEvents='auto';n.style.touchAction='manipulation';n.style.position='relative';n.style.zIndex='5';
+   /* На iPhone переход срабатывает уже на pointerup/touchend; click оставлен для мыши и клавиатуры. */
+   var enter=function(e){
+    if(e){e.preventDefault();e.stopPropagation()}
+    if(scene!==0)return false;
+    scene=1;
+    try{hallCss();box.innerHTML=hallHtml(H,open);bind()}
+    catch(err){console.error('Не удалось открыть Зазеркалье',err);box.innerHTML=hallStatic(H)+'<button class="next" id="imGo">Дальше по пути</button>';bind()}
+    return false;
+   };
+   n.onclick=enter;
+   n.onpointerup=enter;
+   n.ontouchend=enter;
+  }
   box.querySelectorAll('[data-feedback]').forEach(function(b){b.onclick=function(){feedback[+b.dataset.feedback]=b.dataset.v;draw()}});
   box.querySelectorAll('[data-discriminator]').forEach(function(b){b.onclick=function(){
    if(!P.backgroundProfile||typeof P.backgroundProfile!=='object')P.backgroundProfile={};
@@ -471,7 +499,8 @@ function mount(box){
   hallCss();if(!preview){try{var P3=G.load();P3.portrait=P3.portrait||{done:true,at:Date.now(),zones:(P3.maps||{}).zones0||[]};localStorage.setItem('alch_v5_profile',JSON.stringify(P3));if(window.GArts)GArts.grant('hero_passport')}catch(e){}G.store('im',rec,'Зазеркалье: картина собрана');try{if(window.GPart1)GPart1.save()}catch(e){}}
   var html=hallStatic(H);
   G.result(box,'im',{html:html,diary:diary},function(){scene=0;draw()});
-  if(go){var nx=box.querySelector('#nx');if(nx)nx.click()}
+  var routeButton=box.querySelector('#nx');if(routeButton)routeButton.onclick=function(){location.href=(window.GRoute&&GRoute.advance?GRoute.advance():'values-main.html')};
+  if(go){location.href=(window.GRoute&&GRoute.advance?GRoute.advance():'values-main.html');return}
  }
  function finish(){
   var all=data.links.concat(data.tensions),rec={v:3,version:3,algoVersion:3,type:'synthesis',sources:data.sources,fragments:data.fragments,links:data.links,tensions:data.tensions,unknown:data.unknown,stateModel:data.stateModel||null,feedback:feedback,at:Date.now(),legacy:existing&&existing.answers?{answers:existing.answers,at:existing.at||null}:null};
@@ -500,6 +529,7 @@ function mount(box){
   }
   var html='<span class="tag">Зазеркалье</span>'+finalHtml().replace('<button class="next" id="imFinish">Сохранить в дневник</button>','<p class="im-saved">Карта сохранена в дневнике.</p>');
   G.result(box,'im',{html:html,diary:diary},function(){scene=0;feedback={};draw()});
+  var routeButton=box.querySelector('#nx');if(routeButton)routeButton.onclick=function(){location.href=(window.GRoute&&GRoute.advance?GRoute.advance():'values-main.html')};
  }
  css();draw();
 }

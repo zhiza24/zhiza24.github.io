@@ -48,6 +48,15 @@ body.st-fire .glow{display:block}
 .glow i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px #ff9a2a;opacity:0;animation:spk 2.4s linear infinite}
 @keyframes spk{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),-110px)}}
 body.st-fire.flare .glow b{animation-duration:.45s}
+/* Деревянная шкатулка Старца: появляется в момент, когда он протягивает ее герою. */
+.fire-chest{position:fixed;z-index:5;width:clamp(76px,19vw,112px);height:clamp(48px,12vw,70px);pointer-events:none;opacity:0;transform:translate(-50%,-42%) scale(.62);transform-origin:50% 80%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.85));transition:opacity .5s ease,transform .65s cubic-bezier(.2,1.25,.35,1)}
+.fire-chest.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.fc-shadow{position:absolute;left:4%;right:4%;bottom:-7%;height:18%;border-radius:50%;background:rgba(0,0,0,.65);filter:blur(5px)}
+.fc-body{position:absolute;left:5%;right:5%;bottom:0;height:62%;border:2px solid #bd8740;border-radius:3px 3px 8px 8px;background:repeating-linear-gradient(90deg,rgba(22,9,2,.35) 0 3px,transparent 3px 23%),linear-gradient(105deg,#321708,#925522 27%,#54270d 58%,#291205);box-shadow:inset 0 0 0 2px rgba(255,211,126,.16),inset 0 -7px 12px rgba(0,0,0,.5)}
+.fc-body i{position:absolute;top:0;bottom:0;width:4px;background:linear-gradient(90deg,#d9ad63,#6b3c16,#e0b56d);opacity:.85}.fc-body i:nth-child(1){left:18%}.fc-body i:nth-child(2){left:50%}.fc-body i:nth-child(3){right:18%}
+.fc-lid{position:absolute;left:0;right:0;top:4%;height:43%;border:2px solid #d4a45b;border-radius:7px 7px 3px 3px;background:linear-gradient(165deg,#b07836 0%,#6b3916 24%,#3b1c0a 78%,#a56a2c 100%);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);box-shadow:inset 0 2px 5px rgba(255,220,150,.35)}
+.fc-lid:after{content:"";position:absolute;left:12%;right:12%;top:18%;bottom:12%;border:1px solid rgba(241,202,126,.65);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.fc-lock{position:absolute;left:50%;top:40%;width:20px;height:23px;transform:translateX(-50%);display:grid;place-items:center;border:1.5px solid #f2d18a;border-radius:4px;background:linear-gradient(#d7a64e,#704012);color:#fff0b8;font:700 14px Georgia;box-shadow:0 1px 5px #1b0b03}
 /* stage caption */
 .cap{position:fixed;z-index:20;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:linear-gradient(#f0c870,#a8692a);color:#2a1606;font:800 15px Manrope;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap;opacity:0;transition:opacity .28s}
 .cap.on{opacity:1}
