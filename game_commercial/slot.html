@@ -335,10 +335,41 @@ var FLD='width:100%;box-sizing:border-box;background:#20170e;color:#f4ecdf;borde
 function fld(id,ph,v,rows){return rows?'<textarea id="'+id+'" rows="'+rows+'" placeholder="'+GEsc(ph)+'" style="'+FLD+'">'+GEsc(v||'')+'</textarea>':'<input id="'+id+'" placeholder="'+GEsc(ph)+'" value="'+GEsc(v||'')+'" style="'+FLD+'">'}
 function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
 function wishText(P){var D=(P.tracker||{}).declared;if(D&&D.text)return D.text;var W=P.wishMod||{},id=W.declaredId||W.chosenId;var w=(W.wishes||[]).filter(function(x){return x.id===id})[0];return w?(w.text||w.t||''):''}
-/* Точка А: карта исходного положения */
-(function(){var A=R.pa_end,AG=R.pa_end_go;
- R.pa_end=function(){return A().replace('<button class="next" id="nx">','<h2>Карта исходного положения</h2><p>Здесь собраны наблюдения из Точки А: твоя оценка сфер жизни, фактическая картина, различия между желаемым и текущим положением, доступные опоры, ценности и направления.</p><div id="mapA"></div><button class="next" id="nx">')};
- R.pa_end_go=function(){AG();var b=document.getElementById('mapA');if(b&&window.GMaps)GMaps.render(b,['А']);if(!window.nx)return;var o=nx.onclick;nx.onclick=function(e){if(!window.GReview&&window.GArts)GArts.grant('wheel');return o&&o.call(this,e)}}})();
+/* Точка А: понятный итог исходного положения и надежный переход к Точке Б. */
+(function(){
+ R.pa_end=function(){
+  return '<span class="tag">Точка А</span><h1>Где ты сейчас</h1>'+
+   '<p>Это краткий итог первой части пути. Ты уже посмотрел на важные сферы жизни, свое состояние, привычные реакции и то, что влияет на твои решения.</p>'+
+   '<div class="pt"><b>Что важно понять</b><p>Перед тобой не оценка и не вердикт. Это отправная точка — то, с чем ты начинаешь путь. Здесь не нужно ничего исправлять или выбирать.</p></div>'+
+   '<div class="pt"><b>Зачем мы это собрали</b><p>Позже ты сможешь вернуться к этим наблюдениям и сравнить их с тем, что изменится. Так будет заметен не только результат, но и сам путь.</p></div>'+
+   '<p>Следующая часть поможет разобраться, чего ты действительно хочешь и куда тебе важно двигаться.</p>'+
+   '<button class="next" id="nx">Перейти к Точке Б</button>';
+ };
+ R.pa_end_go=function(){
+  var btn=document.getElementById('nx');if(!btn)return;
+  btn.onclick=function(){
+   if(window.GReview){location.href='tasks.html';return}
+   try{
+    if(window.GArts)GArts.grant('wheel');
+    var P=GPro.load(),u='slot.html?id=pa_end',next='slot.html?id=pb_intro';
+    P.flow=P.flow||{};P.flow.completed=P.flow.completed||{};P.flow.results=P.flow.results||{};P.flow.visited=P.flow.visited||{};
+    P.flow.completed[u]=P.flow.completed[u]||Date.now();
+    P.flow.results[u]=P.flow.results[u]||GRoute.snapshot(u,P);
+    P.flow.visited[u]=P.flow.visited[u]||Date.now();
+    P.flow.current=next;P.flow.last=next;P.flow.version=2;
+    GPro.save(P);
+    var check=GPro.load();
+    if(!check.flow||!check.flow.completed||!check.flow.completed[u]||check.flow.current!==next||GRoute.status(next,check)==='locked')throw new Error('point-a-checkpoint-not-saved');
+    location.href=next+'&menu=1';
+   }catch(err){
+    var note=document.getElementById('pa-next-note');
+    if(!note){note=document.createElement('p');note.id='pa-next-note';note.className='pt';btn.insertAdjacentElement('afterend',note)}
+    note.textContent='Точка А сохранена. Не удалось открыть следующий этап. Попробуй еще раз.';
+    if(window.console&&console.warn)console.warn('Point A navigation failed',err);
+   }
+  };
+ };
+})();
 /* Точка Б: итог в конце, после возвращения к желанию и Стража */
 (function(){var B=R.pb_end;R.pb_end=function(){var P=GPro.load(),w=wishText(P);
  return B().replace('<h1>Твое главное противоречие</h1>','<h1>Итог Точки Б: карта противоречий</h1><p>Ты '+GG('исследовал','исследовала')+' повторяющуюся схему и ее возможные основания, '+GG('уточнил','уточнила')+' желание, '+GG('выбрал','выбрала')+' ориентиры и точку влияния. Вот что из этого сложилось.</p>'+(w?'<div class="pt">Подтвержденное желание: '+GEsc(w)+'</div>':'')+'<div id="mapB"></div><h2>Главное противоречие</h2>')};
