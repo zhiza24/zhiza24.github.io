@@ -489,7 +489,7 @@
     document.getElementById("close").focus();
   }
   function close(){overlay.classList.remove("show")}
-  document.querySelectorAll(".node").forEach(node=>{node.addEventListener("pointerup",e=>{if(e.pointerType==="touch"||e.pointerType==="pen"){e.preventDefault();e.stopPropagation();openTerritory(Number(node.dataset.id));}});node.addEventListener("click",e=>{if(e.detail===0)openTerritory(Number(node.dataset.id));});});
+  document.querySelectorAll(".node").forEach(node=>{node.addEventListener("click",e=>{e.preventDefault();openTerritory(Number(node.dataset.id));});});
   document.getElementById("close").addEventListener("click",close);
   document.getElementById("closeSecondary").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
