@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const file=location.pathname.split('/').pop()||'index.html',q=new URLSearchParams(location.search);
-let target=null,u=null;window.GReview=GRoute.isVisualReview();
+let target=null,u=null;const menuEntry=q.get('menu')==='1';window.GReview=GRoute.isVisualReview();
 for(const step of GFLOW){const [name,query]=step.u.split('?'),params=new URLSearchParams(query||'');if(name!==file)continue;if(params.has('k')&&params.get('k')!==q.get('k'))continue;if(params.has('id')&&params.get('id')!==q.get('id'))continue;if(params.has('at')&&params.get('at')!==q.get('at'))continue;u=step.u;break;}
 // Hero, diary and map remain permanent resources, not an alternate route.
 const resource=['index.html','cover_v1.html','map.html','diary.html','hero.html','tasks.html','wish-track.html','herocard.html','reactor.html','info.html','learning.html','swipe.html','clearpath.html','wish.html','after-sky.html'].includes(file);
@@ -22,7 +22,7 @@ if(u&&!resource&&!archPreview&&!retake){
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
  if(!preview){
   if(status==='locked')target='tasks.html?locked=1';
-  else if(status==='done'&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review')))target=GRoute.reviewUrl(u);
+  else if(status==='done'&&!menuEntry&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review')))target=GRoute.reviewUrl(u);
  }
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
