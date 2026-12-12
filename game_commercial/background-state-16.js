@@ -139,7 +139,7 @@ function mount(box){
    '<h3>Чем оно обходится</h3><p>'+esc(tx(p.cost))+'</p>'+
    '<h3>Куда направить внимание</h3><p>'+esc(tx(p.direction))+'</p>'+
    '<h3>Вопрос для дальнейшего исследования</h3><p><b>'+esc(tx(p.question))+'</b></p>'+
-   +'</article>';
+   '</article>';
  }
  function groupResult(r,key,title){
   var g=r.groups[key],html='<section class="bg16-card"><h2>'+title+'</h2>';
