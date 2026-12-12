@@ -97,6 +97,7 @@ function setStage(s,cb){
  if(s==='bridge'&&!deck)buildBridge();
  if(s==='fire'){sparks();buildFireChest();fireChest.classList.remove('on');placeFireChest();}
  layout();
+ if(s==='fire'&&D&&D.answers.some(function(a){return a.q===9}))revealFireChest();
  requestAnimationFrame(function(){veil.classList.add('off')});
  cb&&cb();
 }
