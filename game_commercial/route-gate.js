@@ -9,8 +9,8 @@ const resource=['index.html','cover_v1.html','map.html','diary.html','hero.html'
 const OPTIONAL_LABS=['mechanism','km','arch_b','fs','ct','pi','rs','sv'];
 const labResource=file==='slot.html'&&q.get('lab')==='1'&&OPTIONAL_LABS.indexOf(q.get('id'))>=0;
 window.GLabMode=!!labResource;
-if(['path.html','stage.html','wheel.html','crystal.html'].includes(file)||file==='slot.html'&&q.get('id')==='map_all')target='tasks.html';
-if(!u&&!labResource&&['scene.html','slot.html'].includes(file)&&!['info','theme'].includes(q.get('id')))target='tasks.html';
+if(['path.html','stage.html','wheel.html','crystal.html'].includes(file)||file==='slot.html'&&q.get('id')==='map_all')target=GRoute.resume()||'map.html';
+if(!u&&!labResource&&['scene.html','slot.html'].includes(file)&&!['info','theme'].includes(q.get('id')))target=GRoute.resume()||'map.html';
 const archPreview=q.get('preview')==='1'&&['ego.html','slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=km','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','slot.html?id=dialog','slot.html?id=im'].includes(u);
 let retake=(q.get('retake')==='1'||(u==='wish.html'&&q.get('change')==='1'))&&['slot.html?id=bg16','slot.html?id=arch_b','slot.html?id=arch_v','slot.html?id=arch_p','slot.html?id=arch_d','slot.html?id=km','slot.html?id=fs','slot.html?id=lab_d','slot.html?id=pi','slot.html?id=rs','slot.html?id=ct','slot.html?id=sv','slot.html?id=vsort','wish.html','betray.html','slot.html?id=im','values-main.html','benefit-main.html'].includes(u)&&GRoute.status(u)==='done';
 let bgOld=false;if(u==='slot.html?id=bg16'&&!retake){try{const bp=(JSON.parse(localStorage.getItem('alch_v5_profile'))||{}).backgroundProfile||{};bgOld=!(bp.backgroundState&&bp.backgroundState.version>=4)}catch(e){}}
@@ -23,13 +23,13 @@ let browse=false
 try{if(['map.html','tasks.html','index.html'].includes(file))sessionStorage.removeItem('gBrowse')
 else browse=sessionStorage.getItem('gBrowse')==='1'}catch(e){}
 window.GBrowse=browse;
-if(u&&!resource&&!archPreview&&!retake&&!browse){
+if(u&&!resource&&!archPreview&&!retake){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
- if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
- if(!preview){
-  if(status==='locked')target='tasks.html?locked=1';
-  else if(status==='done'&&['wheel8.html','wheel-test.html'].indexOf(u)<0&&!replay&&!(window.GOpening&&GOpening.active)&&!window.GReview&&!(u==='slot.html?id=mirrors'&&q.has('review'))&&!(u==='wish.html'&&q.get('sky')==='1')&&!((u==='values-main.html'||u==='benefit-main.html')&&q.get('review')==='1'))target=GRoute.reviewUrl(u);
- }
+ /* Просмотр уже пройденных шагов разрешен, но закрытый будущий шаг
+    всегда возвращает к текущей контрольной точке. Флаг просмотра не
+    может разблокировать будущий этап и перескочить маршрут. */
+ if(status==='locked'&&!(preview&&file==='breath.html'))target=GRoute.resume()||'map.html';
+ // Don't redirect done stages to review during active play - let advance() handle progression
 }
 // One-time cutscene before the Ego/Self dialogue; never changes route or saves.
 // «Я есмь» теперь отдельный шаг маршрута после дыхания (flow.js), отдельный переход перед диалогом не нужен.

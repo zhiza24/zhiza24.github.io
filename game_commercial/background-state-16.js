@@ -184,7 +184,7 @@ function mount(box){
   box.querySelectorAll('[data-bg16-follow]').forEach(function(b){b.onchange=function(){draft.followup[b.dataset.bg16Follow]=b.value;saveDraft()}});
   var backQ=box.querySelector('#bg16BackToQuestions');if(backQ)backQ.onclick=function(){step=N-1;question()};
   var finish=box.querySelector('#bg16Finish');if(finish)finish.onclick=function(){var r=E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});saveResult(r);result()};
-  var cont=box.querySelector('#bg16Continue');if(cont)cont.onclick=function(){if(preview||retake){location.href='tasks.html'+(retake?'#skipped':'');return}if(root.GRoute&&GRoute.advance)location.href=GRoute.advance();else location.href='tasks.html'};
+  var cont=box.querySelector('#bg16Continue');if(cont)cont.onclick=function(){var next=root.GRoute&&GRoute.advance?GRoute.advance():'betray.html';if(next)location.href=next};
  }
  if(saved&&!(draft&&draft.updatedAt&&draft.updatedAt>(saved.completedAt||saved.at||0))&&!retake){result();return}
  intro();

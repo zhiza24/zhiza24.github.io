@@ -4,7 +4,7 @@
 <script src="theme.js?v=dk2"></script><script src="sound.js?v=9"></script>
 <script src="flow.js?v=m10"></script><script src="opening.js?v=opening2"></script>
 <script src="route.js?v=rv1"></script><script src="profile-layer.js?v=art2"></script>
-<script src="route-gate.js?v=br1"></script><script src="gender.js?v=2"></script>
+<script src="route-gate.js?v=br3"></script><script src="gender.js?v=2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="upd.js?v=1794512684"></script><title>Круг тени и опоры</title>
 <link rel="icon" href="favicon.svg">
@@ -135,14 +135,14 @@ function result(){
 }
 function finish(skipped,rec){
  tick();var P=Pget(),B=P.betray;
- if(skipped){B.skipped=Date.now();save(P);if(AGAIN){location.href='slot.html?id=compare';return}location.href=window.GRoute?GRoute.advance():'tasks.html';return}
+ if(skipped){B.skipped=Date.now();save(P);if(AGAIN){location.href='slot.html?id=compare';return}location.href=window.GRoute?GRoute.advance():'map.html';return}
  rec=rec||GBW.result(answers);legacyFields(rec);rec.at=Date.now();rec.v=3;
  if(AGAIN){if(B.end){(B.history=B.history||[]).push(B.end)}B.end=rec;delete B.draftEnd}
  else{if(B.start){(B.history=B.history||[]).push(B.start)}B.start=rec;B.done=Date.now();delete B.draft;B.picked=GBW.legacyPicked(rec)}
  if(window.GProfile)try{GProfile.saveResult('betrayWheel',rec,answers,{profile:P})}catch(e){}
  save(P);
  if(AGAIN){location.href='slot.html?id=compare';return}
- location.href=window.GRoute?GRoute.advance():'tasks.html';
+ location.href=window.GRoute?GRoute.advance():'map.html';
 }
 function draw(){if(index>=order.length){result();return}if(index<0)index=0;if(!document.getElementById('bt').dataset.started){intro();document.getElementById('bt').dataset.started='1';return}step()}
 GBW.css();draw();
