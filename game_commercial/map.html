@@ -394,11 +394,15 @@
   const stOf=(x,i)=>{const st=GRoute.status(x.u,profile);return st==='done'||i<position?'done':i===position?'current':st};
   function previewUrl(u){return u+(u.includes('?')?'&':'?')+'map=1';}
   function territory(step){
-    if(step.pt==='0')return 1;if(step.pt==='А')return 2;
+    /* Сначала выделяем специальные главы внутри Точки А, затем общий остаток Точки А. */
     if(step.u==='slot.html?id=dialog'||step.u==='slot.html?id=bg16')return 3;
     if(step.u==='betray.html')return 4;
     if(step.u==='slot.html?id=im'||step.u==='slot.html?id=pa_end')return 5;
-    if(step.pt==='Б')return 6;if(step.pt==='С')return 7;return 8;
+    if(step.pt==='0')return 1;
+    if(step.pt==='А')return 2;
+    if(step.pt==='Б')return 6;
+    if(step.pt==='С')return 7;
+    return 8;
   }
   const currentId=flow[position]?territory(flow[position]):1;
   Object.keys(territories).forEach(key=>{
@@ -408,7 +412,8 @@
     t.progress=steps.filter(item=>stOf(item.x,item.i)==='done').length;
     const seen=steps.some(item=>item.i<position);
     t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
-    t.url=previewUrl(steps[0]?.x.u||'tasks.html');
+    const chapterStart=steps.find(item=>item.x.u!=='index.html')||steps[0];
+    t.url=previewUrl(chapterStart?.x.u||'tasks.html');
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
