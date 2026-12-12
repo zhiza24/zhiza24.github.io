@@ -162,14 +162,14 @@ Runner.prototype.raw=function(it,c){if(preview||!window.GProfile||!this.o.module
 function resultScreen(box,skin,html,part,save){
  var k=SKIN[skin];save();
  var resultSteps={a:'ego.html',b:'slot.html?id=arch_b',v:'slot.html?id=arch_v',p:'slot.html?id=arch_p',d:'slot.html?id=arch_d'};
- var resultTitles={a:'Первые сигналы',b:'Привычные стратегии',v:'Сверка наблюдений',p:'Точка переключения',d:'Выбор состояния'};
+ var resultTitles={a:'Первые наблюдения',b:'Привычные стратегии',v:'Сверка наблюдений',p:'Точка переключения',d:'Выбор состояния'};
  var resultPoints={a:'Точка 0',b:'Точка 0',v:'Точка А',p:'Точка Б',d:'Точка С'};
 box.innerHTML=html+(preview?'<p class="ar-ctx">Просмотр: ответы не сохраняются в твой путь.</p>':'')+'<button class="'+k.go+'" id="arNext">'+(retakeMode?'Дальше: Задания':preview&&part==='d'?'Закончить просмотр':preview?'Дальше':({a:'Дальше: Эхо',b:'Дальше: Первые настройки',v:'Дальше: итог Точки А',p:'Дальше: основание установки'})[part]||'Дальше')+'</button>';box.querySelector('#arNext').onclick=function(){go(part)};
  if(window.GResultCard){
   var snapshot=data(),summary=blocks(snapshot,part),source=snapshot[FIELD[part]]||{};
   GResultCard.attachDiaryBar(box,{
    id:'arch_'+part,step:resultSteps[part],title:resultTitles[part],passed:resultPoints[part],
-   lead:'Промежуточная карта наблюдений. Это не окончательный вывод о тебе: следующие этапы помогут проверить и уточнить увиденное.',
+   lead:'Это первые наблюдения. По мере прохождения следующих заданий станет яснее, какие реакции действительно повторяются.',
    insightLabel:'Что показали собранные наблюдения',insightMore:blocksHTML(summary),
    answers:Array.isArray(source.answers)?source.answers:[],at:source.at||Date.now(),
    preview:preview,before:box.querySelector('#arNext')
@@ -182,7 +182,7 @@ function partA(box,skin,hooks){var items=[{kind:'intro',key:'a'},{kind:'one',id:
  items.push({kind:'one',id:'A12',h:D.A12.h,t:D.A12.t,o:D.A12.o,ctx:function(ans){var picked=Array.isArray(ans.A11)?ans.A11:[];if(picked.indexOf('0')>=0)return 'Ты отметил'+g('','а')+' разные чувства в разных историях. Как часто все же повторяется какое-то одно из них?';var c=a12Code(ans);if(!c)return '';var m=picked.filter(function(x){return x!=='0'}).length;return (m?'Речь о чувстве: «':'Если вспоминать самое частое в твоих ответах: «')+g(D.phrase[c])+'»'}});
  new Runner({box:box,skin:skin,items:items,module:'ego',onStep:hooks&&hooks.step,done:function(ans){var r=scoreA(ans),c=r.cand[0],lead=c&&r.scores[c]>=3&&r.skips<5?c:null;
   var res={v:2,line:'A',top:'Предварительные сигналы собраны',lead:lead,period:ans.S1&&ans.S1!=='skip'?ans.S1:null,answers:ans,scores:r.scores,sit:r.sit,a11:r.a11,R:r.R,Rcode:r.Rcode,cand:r.cand,skips:r.skips,at:Date.now()};
-  var html='<div class="'+SKIN[skin].l+'">Первый слой собран</div><div class="'+SKIN[skin].q+'">Пока без выводов</div><p style="line-height:1.55">Ответы сохранены. Сначала посмотрим на привычные реакции, затем проверим возможные повторяющиеся состояния на конкретных примерах.</p>'+(res.period==='P3'?'<p>'+h(D.ui.stress)+'</p>':'')+'<div class="'+SKIN[skin].l+'">Черный кристалл у Героя · запись в Дневнике</div>';
+  var html='<div class="'+SKIN[skin].l+'">Первый слой собран</div><div class="'+SKIN[skin].q+'">Продолжим наблюдение</div><p style="line-height:1.55">Ответы сохранены. Сначала посмотрим на привычные реакции, затем проверим возможные повторяющиеся состояния на конкретных примерах.</p>'+(res.period==='P3'?'<p>'+h(D.ui.stress)+'</p>':'')+'<div class="'+SKIN[skin].l+'">Черный кристалл у Героя · запись в Дневнике</div>';
   resultScreen(box,skin,html,'a',function(){store('a',res,{answers:ans},'Линия А: предварительные ответы собраны',function(P){if(window.GArts)GArts.grantInto(P,'black_crystal');else{P.arts=P.arts||[];if(P.arts.indexOf('Черный кристалл')<0)P.arts.push('Черный кристалл')}
    try{var p=window.GP?GP():null;if(p){p.done[3]=1;p.log.push({s:3,t:'Фоновое состояние',r:res.top,d:new Date().toLocaleDateString('ru')});P.path=p}}catch(e){}})})}}).start()}
 function wheelComparison(wheel){
@@ -195,13 +195,13 @@ function wheelComparison(wheel){
   if(typeof b==='number'&&b>=50)marked.push({kind:'support',name:form.support.title,score:b});
  })});
  var out='<section class="ar-compare"><h3>Сопоставление с Кругом тени и опоры</h3><p>Сначала ты отдельно ответил(а) на ситуации «Эха». Теперь можно посмотреть на оба результата рядом.</p>';
- if(!marked.length)out+='<p>В Круге нет ветвей с отметками от 50% и выше. Это не означает отсутствия таких способов: возможно, ответы распределились иначе или часть ситуаций была пропущена.</p>';
+ if(!marked.length)out+='<p>В этот раз ответы не выделили один способ опоры или трудности заметнее других. Возможно, многое зависит от ситуации.</p>';
  else{
   var neg=marked.filter(function(x){return x.kind==='shadow'}),pos=marked.filter(function(x){return x.kind==='support'});
   if(neg.length)out+='<p><b>В Круге чаще отмечалась тень:</b> '+neg.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
   if(pos.length)out+='<p><b>В Круге заметны способы опоры:</b> '+pos.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
  }
- out+='<p>«Эхо» и Круг исследуют поведение с разных сторон. Их проценты нельзя складывать, а похожие названия сами по себе не доказывают совпадение. В следующих этапах важно смотреть, где результаты подтверждают друг друга, а где показывают разные реакции.</p></section>';
+ out+='<p>«Эхо» и Круг исследуют поведение с разных сторон. Эти результаты нельзя напрямую сравнивать по числам: они помогают заметить разные стороны твоих реакций. В следующих этапах важно смотреть, где результаты подтверждают друг друга, а где показывают разные реакции.</p></section>';
  return out
 }
 function echoMapHtml(r){
@@ -210,17 +210,17 @@ function echoMapHtml(r){
   return {code:c,name:D.resB[c].name,count:n,available:available,pct:p,rate:rates[c]||0}
  }).sort(function(a,b){return b.rate-a.rate||b.count-a.count||order.indexOf(a.code)-order.indexOf(b.code)});
  var leadNames=r.status==='leading'?[r.leaders[0]]:r.status==='mixed'?r.leaders:r.status==='tentative'&&r.cand&&r.cand[0]?[r.cand[0]]:[];
- var html='<section class="ar-echo-map"><h3>Карта восьми отражений</h3><p class="ar-echo-note">Заполнено '+r.answered+' из 12 ситуаций; в '+den+' ответах выбран один из восьми ходов. Для каждого хода показана доля выборов среди ситуаций, где он предлагался. Проценты не складываются в 100%.</p>';
+ var html='<section class="ar-echo-map"><h3>Карта восьми отражений</h3><p class="ar-echo-note">Здесь показано, какие реакции чаще встречались в предложенных ситуациях. Полоски помогают сравнить их между собой.</p>';
  labels.forEach(function(x){
   var top=leadNames.indexOf(x.code)>=0;
   html+='<div class="ar-echo-row'+(top?' top':'')+'"><span class="ar-echo-name">'+h(x.name)+'</span><span class="ar-echo-value">'+x.count+'/'+x.available+' · '+x.pct+'%</span><div class="ar-echo-track"><div class="ar-echo-fill" style="width:'+x.pct+'%"></div></div></div>'
  });
- html+='<div class="ar-echo-legend"><span class="ar-echo-dot"></span> Частота выбора, не процент личности и не оценка качества реакции</div>';
- if(r.status==='leading')html+='<div class="ar-echo-lead"><b>Чаще других повторялся ход:</b> '+h(D.resB[r.leaders[0]].name)+'. Это предварительная закономерность в ответах, а не постоянная характеристика.</div>';
+ html+='<div class="ar-echo-legend"><span class="ar-echo-dot"></span> Это не оценка личности, а только сравнение ответов в этих ситуациях</div>';
+ if(r.status==='leading')html+='<div class="ar-echo-lead"><b>Чаще других повторялся ход:</b> '+h(D.resB[r.leaders[0]].name)+'. Похоже, в этих ситуациях ты чаще выбирал именно такой способ. Но это не постоянная характеристика тебя.</div>';
  else if(r.status==='mixed')html+='<div class="ar-echo-lead"><b>Сопоставимо проявились:</b> '+r.leaders.map(function(c){return h(D.resB[c].name)}).join('; ')+'. В этих ответах нет оснований сводить все к одному ходу.</div>';
- else if(r.status==='tentative')html+='<div class="ar-echo-lead">Этот ход повторился несколько раз, но пока недостаточно данных, чтобы считать его ведущим. Сверь его с примерами из своей жизни.</div>';
- else if(r.status==='weak')html+='<div class="ar-echo-lead">Ни один ход не повторился достаточно часто, чтобы выделить его как ведущий. Возможно, реакции заметно меняются от ситуации к ситуации.</div>';
- else html+='<div class="ar-echo-lead">Пока недостаточно повторений, чтобы выделить один привычный ход. Карта показывает предварительное распределение.</div>';
+ else if(r.status==='tentative')html+='<div class="ar-echo-lead">Похоже, этот способ иногда повторяется. Посмотри, встречается ли он в твоей обычной жизни.</div>';
+ else if(r.status==='weak')html+='<div class="ar-echo-lead">В этих ситуациях не было одного привычного способа. Возможно, твои реакции заметно меняются в зависимости от обстоятельств.</div>';
+ else html+='<div class="ar-echo-lead">Пока ответы показывают разные способы реагировать. Это тоже важное наблюдение.</div>';
  html+='</section>';return html
 }
 function partB(box){
