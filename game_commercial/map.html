@@ -40,6 +40,11 @@
   .node.locked{filter:grayscale(.45) brightness(.72);opacity:.78}
   .hero-pin{position:absolute;z-index:4;width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid #f0d18c;background:#2a1a0c;box-shadow:0 0 0 2px #7a4a16,0 0 10px rgba(255,211,106,.8);transform:translate(-50%,calc(-100% - 8px));pointer-events:none}
   .hero-pin img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+  .next-pointer{position:absolute;z-index:7;display:flex;align-items:center;gap:5px;transform:translate(23px,-50%);padding:6px 10px;border:1px solid #fff0c4;border-radius:999px;background:linear-gradient(180deg,#fff1c8,#efcd84 55%,#c9923f);color:#241506;font:800 11px/1 Manrope,Arial,sans-serif;letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 0 2px rgba(40,22,5,.65),0 0 18px rgba(255,211,106,.75);pointer-events:none;animation:nextPulse 2s ease-in-out infinite}
+  .next-pointer:before{content:"";position:absolute;left:-7px;top:50%;transform:translateY(-50%);border-top:7px solid transparent;border-bottom:7px solid transparent;border-right:8px solid #f0cf88}
+  @keyframes nextPulse{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px rgba(40,22,5,.65),0 0 12px rgba(255,211,106,.55)}50%{filter:brightness(1.12);box-shadow:0 0 0 2px rgba(40,22,5,.65),0 0 24px rgba(255,211,106,.95)}}
+  .node:disabled{cursor:default;pointer-events:none}
+  .node.current{cursor:pointer}
   .dock{position:absolute;left:0;right:0;bottom:0;height:158px;pointer-events:none;z-index:45}
   .dock a{pointer-events:auto}
   .start{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5d0 0%,#f0c870 30%,#c98a40 60%,#8a5420 100%);display:flex;align-items:center;justify-content:center;font:700 24px "Cormorant Garamond",serif;color:#fff8e0;text-shadow:0 2px 3px #000;text-decoration:none;animation:p 2s infinite;box-shadow:0 0 0 3px #7a4a16,0 0 0 6px rgba(201,138,64,.4),0 10px 24px rgba(0,0,0,.5),inset 0 3px 8px rgba(255,240,180,.5)}
@@ -183,6 +188,7 @@
   .node.locked .lab{background:rgba(10,6,3,.82);color:#bdae8a}
   .node.current .lab{color:#2a1405;background:linear-gradient(180deg,#fff1c8,#efcd84);border-color:#fff0c4;font-weight:800;box-shadow:0 0 12px rgba(255,211,106,.65)}
   .node.current .lab em{color:#6a4a1a}
+  .steps .step-locked{display:flex;align-items:center;gap:10px;opacity:.48;cursor:default}
   .node .bdg{position:absolute;right:-5px;top:-5px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#17110a;border:1px solid #f0d18c;color:#f3d99b;font:700 10px/1 Manrope,Arial,sans-serif;pointer-events:none}
   .node.locked .bdg{border-color:#6c6048;color:#9a8c6c}
   .node.locked{filter:saturate(.5) brightness(.78)!important}
@@ -253,6 +259,7 @@
     <svg class="axis-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="apg" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path id="apGlow" d=""/><path id="apDots" d=""/></svg>
     <div class="crown" aria-hidden="true"></div>
     <div class="hero-pin" id="heroPin" hidden style="display:none"><img data-hero-img="portrait" alt="" decoding="async"></div>
+    <div class="next-pointer" id="nextPointer" hidden aria-hidden="true"><span>ДАЛЬШЕ</span></div>
     <button class="node" data-id="1" aria-label="Открыть Ворота рождения"><span class="num">I</span><span class="name">Ворота рождения</span><span class="state">Текущая</span></button>
     <button class="node" data-id="2" aria-label="Открыть Земля отражений"><span class="num">II</span><span class="name">Земля отражений</span><span class="state">Пройдена</span></button>
     <button class="node" data-id="3" aria-label="Открыть Долина голосов"><span class="num">III</span><span class="name">Долина голосов</span><span class="state">Доступна</span></button>
@@ -389,9 +396,9 @@
   let profile={};
   try{profile=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
   const flow=window.GFLOW||[],saved=profile.flow||{};
-  const lastIndex=flow.findIndex(x=>x.u===(window.GRoute?GRoute.resume():saved.last));
-  const position=lastIndex>=0?lastIndex:Math.max(1,Math.min(Number(saved.max)||1,flow.length-1));
-  const stOf=(x,i)=>{const st=GRoute.status(x.u,profile);return st==='done'||i<position?'done':i===position?'current':st};
+  const checkpoint=window.GRoute?GRoute.state(profile):{index:1,url:'form.html',finished:false};
+  const position=Math.max(1,Math.min(Number(checkpoint.index)||1,flow.length-1));
+  const stOf=(x,i)=>window.GRoute?GRoute.status(x.u,profile):(i<position?'done':i===position?'current':'locked');
   function previewUrl(u){return u+(u.includes('?')?'&':'?')+'map=1';}
   function territory(step){
     /* Сначала выделяем специальные главы внутри Точки А, затем общий остаток Точки А. */
@@ -404,29 +411,32 @@
     if(step.pt==='С')return 7;
     return 8;
   }
-  const currentId=flow[position]?territory(flow[position]):1;
+  const currentId=checkpoint.finished?0:(flow[position]?territory(flow[position]):1);
   Object.keys(territories).forEach(key=>{
     const id=Number(key),t=territories[id];
     const steps=flow.map((x,i)=>({x,i})).filter(item=>territory(item.x)===id);
     t.indices=steps.map(item=>item.i);t.total=steps.length;
     t.progress=steps.filter(item=>stOf(item.x,item.i)==='done').length;
     const seen=steps.some(item=>item.i<position);
-    t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
+    t.status=t.progress===t.total?'done':id===currentId?'current':'locked';
     const chapterStart=steps.find(item=>item.x.u!=='index.html')||steps[0];
     t.url=previewUrl(chapterStart?.x.u||'tasks.html');
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
-    node.querySelector('.state').textContent=t.status==='current'?'Ты здесь':t.status==='done'?'Пройдена':t.status==='available'?'Посещена':'Пока закрыта';
+    node.disabled=t.status!=='current';
+    node.setAttribute('aria-label',t.status==='current'?'Продолжить путь: '+t.name:t.status==='done'?'Пройдена: '+t.name:'Пока закрыта: '+t.name);
+    node.querySelector('.state').textContent=t.status==='current'?'Продолжить':t.status==='done'?'Пройдена':'Пока закрыта';
     if(t.reactor)node.querySelectorAll('.reactor-meter i').forEach((cell,i)=>cell.classList.toggle('on',i<t.progress));
   });
   const pin=document.getElementById('heroPin');
   if(window.GHeroApply)GHeroApply();
   const pinImg=pin&&pin.querySelector('img');
   if(pinImg&&!pinImg.getAttribute('src'))pinImg.src=window.GHeroSrc?GHeroSrc('portrait'):'img/hero_m_portrait.webp?v=h3';
-  const pinAt=medalAt[currentId];
+  const pinAt=medalAt[currentId],pointer=document.getElementById('nextPointer');
   if(pin&&pinAt){pin.style.left=pinAt[0]+'%';pin.style.top=pinAt[1]+'%';pin.hidden=false;}
-  const checkpoint=GRoute.state(profile),cta=document.getElementById('resume');
+  if(pointer&&pinAt){pointer.style.left=pinAt[0]+'%';pointer.style.top=pinAt[1]+'%';pointer.hidden=false;}
+  const cta=document.getElementById('resume');
   const formReady=!!(profile.name&&window.GPassport&&GPassport.parse(profile.birth)&&['m','f'].includes(profile.gender)&&profile.points);
   const started=position>1||Object.keys(saved.completed||{}).length>0||
     ['name','birth','points','mapStyle','ego','wheel','wheelTest','mirrors','passport'].some(key=>profile[key]&&(!(Array.isArray(profile[key]))||profile[key].length))||
@@ -486,11 +496,11 @@
       }
     }
     const button=document.getElementById("continue");
-    button.textContent=t.status==="current"?"Продолжить путь":"Открыть начало главы";
-    button.disabled=false;
-    button.style.opacity="1";
-    button.style.cursor="pointer";
-    note.textContent=t.status==="current"?"Продолжай с того места, где остановился.":"Главу можно открыть для просмотра. Это не меняет отметки прохождения и общий прогресс.";
+    button.textContent="Продолжить путь";
+    button.disabled=t.status!=="current";
+    button.style.opacity=button.disabled?".45":"1";
+    button.style.cursor=button.disabled?"default":"pointer";
+    note.textContent=t.status==="current"?"Это твой следующий шаг. Продолжай отсюда.":"Эта территория пока недоступна.";
     overlay.classList.add("show");
     document.getElementById("close").focus();
   }
@@ -500,7 +510,7 @@
   document.getElementById("closeSecondary").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(!t)return;location.href=t.status==='current'?nextUrl:t.url});
+  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(!t||t.status!=='current')return;location.href=nextUrl});
 
   /* ===== шаги пути: данные только из маршрута (GFLOW) и прогресса профиля ===== */
   const LOCK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="2.2" y="5.4" width="7.6" height="5" rx="1.2"/><path d="M4 5.4V4a2 2 0 0 1 4 0v1.4"/></svg>';
@@ -540,7 +550,12 @@
     const li=document.createElement('li');li.className=o.st==='done'?'done':o.st==='current'?'cur':'lock';
     const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'закрыто';
     const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+ss+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
-    const a=document.createElement('a');a.href=previewUrl(o.x.u);a.setAttribute('aria-label','Открыть шаг: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
+    if(o.st==='current'){
+      const a=document.createElement('a');a.href=o.x.u;a.setAttribute('aria-label','Продолжить: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);
+    }else{
+      const span=document.createElement('span');span.className='step-locked';span.setAttribute('aria-disabled','true');span.innerHTML=inner;span.querySelector('.nm').textContent=o.t;li.append(span);
+    }
+    return li;
   }
   function stepsOf(id){const ul=document.createElement('ul');ul.className='steps';items.filter(o=>o.terr===id).forEach(o=>ul.append(stepLi(o)));return ul;}
   function terrSummary(id){const a=items.filter(o=>o.terr===id),d=a.filter(o=>o.st==='done').length;return d+' из '+a.length;}
