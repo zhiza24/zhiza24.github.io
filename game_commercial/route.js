@@ -17,6 +17,7 @@ function index(u){return (window.GFLOW||[]).findIndex(x=>x.u===u)}
 function currentUrl(){const i=window.gIdx?gIdx():-1;return i<0?null:GFLOW[i].u}
 function mirrorReadonly(){const q=new URLSearchParams(location.search);return q.get('id')==='mirrors'&&(q.get('preview')==='1'||q.has('review'));}
 function visualReview(u){return ['cutscene.html','index.html','form.html','elder.html','sum.html','fin.html','scene.html?k=ego','scene.html?k=pa','scene.html?k=pa_test','slot.html?id=source','slot.html?id=pa_end','slot.html?id=pb_intro','slot.html?id=pc_intro','slot.html?id=mirage','slot.html?id=dialog'].includes(u);}
+function isMapPreview(){return new URLSearchParams(location.search).get('map')==='1';}
 function isVisualReview(){if(window.GOpening&&GOpening.active)return false;const q=new URLSearchParams(location.search),f=location.pathname.split('/').pop()||'index.html';const u=f==='scene.html'?f+'?k='+q.get('k'):f==='slot.html'?f+'?id='+q.get('id'):f;return q.get('review')==='1'&&visualReview(u);}
 function ready(u,p){
  if(isVisualReview())return false;
@@ -66,7 +67,7 @@ function resume(){return state().url;}
 function reviewUrl(u){return visualReview(u)?u+(u.includes('?')?'&':'?')+'review=1':'tasks.html?review='+encodeURIComponent(u);}
 function complete(u,p){
  u=u||currentUrl();p=p||load();
- if(isVisualReview()||mirrorReadonly()||status(u,p)==='locked'||((u==='slot.html?id=mirrors'||u==='bridge.html')&&!ready(u,p)))return false;
+ if(isVisualReview()||isMapPreview()||mirrorReadonly()||status(u,p)==='locked'||((u==='slot.html?id=mirrors'||u==='bridge.html')&&!ready(u,p)))return false;
  if(!u||index(u)<0)return false;
  p.flow=p.flow||{};const f=p.flow;f.completed=f.completed||{};
  // Revisiting an already completed step must not change its date or route.
@@ -80,11 +81,11 @@ function complete(u,p){
 const ADV_KEY='alch_v5_justAdvanced',ADV_MS=1500;
 function markAdvance(){try{sessionStorage.setItem(ADV_KEY,String(Date.now()))}catch(e){}}
 function justAdvanced(ms){try{const t=+sessionStorage.getItem(ADV_KEY)||0;return !!t&&(Date.now()-t)<(ms==null?ADV_MS:ms)}catch(e){return false}}
-function advance(){const u=currentUrl(),repeat=window.GOpening&&GOpening.active;if(!(repeat&&status(u)==='done')&&!complete(u))return 'tasks.html';const i=index(u),next=i>=0&&GFLOW[i+1]?GFLOW[i+1].u:'tasks.html';markAdvance();return repeat?GOpening.url(next):next;}
+function advance(){if(isMapPreview())return 'map.html';const u=currentUrl(),repeat=window.GOpening&&GOpening.active;if(!(repeat&&status(u)==='done')&&!complete(u))return 'tasks.html';const i=index(u),next=i>=0&&GFLOW[i+1]?GFLOW[i+1].u:'tasks.html';markAdvance();return repeat?GOpening.url(next):next;}
 function recordVisit(u,p){
  const passed=arguments.length>1&&!!p;
  u=u||currentUrl();p=p||load();
- if(isVisualReview()||mirrorReadonly()||!u||index(u)<0)return p;
+ if(isVisualReview()||isMapPreview()||mirrorReadonly()||!u||index(u)<0)return p;
  if(status(u,p)==='locked')return p;
  p.flow=p.flow||{};const f=p.flow;f.visited=f.visited||{};
  // Первая отметка сохраняется, повторный заход ее не переписывает.
@@ -93,7 +94,7 @@ function recordVisit(u,p){
  return p;
 }
 function init(){
- const p=load(),u=currentUrl();if(isVisualReview()||mirrorReadonly()||!u)return;
+ const p=load(),u=currentUrl();if(isVisualReview()||isMapPreview()||mirrorReadonly()||!u)return;
  const st=status(u,p);if(st!=='current'&&st!=='done')return;
  p.flow=p.flow||{};const f=p.flow;
  if(!f.version){f.legacy={last:f.last||null,max:f.max||0};f.completed=f.completed||{};f.current=state(p).url;f.last=f.current;f.version=2;}
@@ -147,7 +148,7 @@ function trackDay(p){p=p||load();const T=p.tracker||{};let day=0,filled=0;
  const D=T.days||{};for(const k in D)if(dayHasRecord(D[k]))filled++;
  return {day,filled:Math.min(28,filled),done:!!(T.finale&&T.finale.done)||day>=28};}
 window.GTrackDay=trackDay;
-window.GRoute={load,save, resume,complete,advance,markAdvance,justAdvanced,init,recordVisit,currentUrl,ready,reading,state,status,reviewUrl,snapshot,visualReview,isVisualReview};
+window.GRoute={load,save, resume,complete,advance,markAdvance,justAdvanced,init,recordVisit,currentUrl,ready,reading,state,status,reviewUrl,snapshot,visualReview,isVisualReview,isMapPreview};
 })();
 /* Единый реестр ответов основного маршрута. */
 (function(){if(typeof document==='undefined'||window.GResearchLedger||document.querySelector('script[src*="research-ledger.js"]'))return;var s=document.createElement('script');s.src='research-ledger.js?v=1';s.async=false;(document.head||document.documentElement).appendChild(s)})();
