@@ -258,6 +258,7 @@ function renderResultFull(){
  app.append(p);
 }
 function finishGameStep(step,id,raw,result){
+ console.log('finishGameStep called',step,id);
  try{
   if(!window.GResearchLedger||!GResearchLedger.recordLab(id,raw,result))throw new Error('Не удалось сохранить исследование');
   var p=GRoute.load();GRoute.complete(step,p);GRoute.save(p);
@@ -285,7 +286,7 @@ function renderResult(){
  if(leading.length)p.append(renderInsight('ЧТО ПОВТОРЯЛОСЬ В ДРУГИХ СФЕРАХ',leading.join(' · '),'vl-result vl-result-inner'));
  const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};
  const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:leading.join(', ')};
- p.append(btn('Сохранить и продолжить',()=>finishGameStep('values-main.html','valuesMain',raw,result)));
+ var b=btn('Сохранить и продолжить',function(){console.log('button clicked');finishGameStep('values-main.html','valuesMain',raw,result);});b.style.position='relative';b.style.zIndex='10';p.append(b);
  if(!GAME_ROUTE)app.append(p);
 }
 function renderNext(){
