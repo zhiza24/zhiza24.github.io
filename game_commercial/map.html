@@ -478,7 +478,7 @@
   let selected=1;
 
   function openTerritory(id){
-    const t=territories[id]; if(!t)return;
+    const t=territories[id]; if(!t||t.status!=='current')return;
     selected=id;
     title.textContent=t.name;
     kicker.textContent=`Территория ${t.roman} · ${t.point} · ${statusNames[t.status]}`;
