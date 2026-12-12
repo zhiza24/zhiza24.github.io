@@ -315,7 +315,7 @@ html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>01<
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>02</span><div><h2>Как ты выбираешь в важных ситуациях</h2><p>Не перечень ответов, а повторяющиеся способы реагирования.</p></div></div>';
 branches.forEach(function(b,i){
 html+='<article class="bl-branch-card"><div class="bl-branch-head"><span class="bl-branch-index">НАПРАВЛЕНИЕ '+(i+1)+'</span><h3>'+esc(b.name)+'</h3></div>';
-if(!b.signals.length){html+='<p>По этой линии пока недостаточно данных для наблюдения.</p>'}
+if(!b.signals.length){html+='<p>В этой части пока не хватает ответов, чтобы заметить повторяющуюся реакцию.</p>'}
 else{
 b.signals.forEach(function(s){
 var pct=Math.round(s.count/2*100),frequency=s.count===2?'Встречается в обеих ситуациях':'Встречается в одной из ситуаций';
@@ -328,7 +328,7 @@ html+='</article>';
 html+='</div>';
 if(convergences.length){
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Что повторяется в разных ситуациях</h2><p>Похожая тема появилась в нескольких частях твоего исследования.</p></div></div>';
-convergences.slice(0,2).forEach(function(s){html+='<div class="bl-convergence"><div class="bl-convergence-top"><strong>'+esc(s.info.name)+'</strong><span>'Встречается в нескольких направлениях'</span></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ВОЗМОЖНАЯ ЗАЩИТНАЯ ФУНКЦИЯ</span><strong>'+esc(protectionFor(s.key))+'</strong></div></div>'});
+convergences.slice(0,2).forEach(function(s){html+='<div class="bl-convergence"><div class="bl-convergence-top"><strong>'+esc(s.info.name)+'</strong><span>Встречается в нескольких направлениях</span></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО МОЖЕТ СТОЯТЬ ЗА ЭТИМ ВЫБОРОМ</span><strong>'+esc(protectionFor(s.key))+'</strong></div></div>'});
 html+='</div>';
 }else{
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Ответы показывают разные стороны выбора</h2><p>Пока в разных обстоятельствах проявляются разные способы действовать. Это нормально: одна и та же цель может затрагивать несколько важных для тебя потребностей.</p></div></div></div>';
@@ -336,7 +336,7 @@ html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03<
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>04</span><div><h2>Другой путь к тому же смыслу</h2><p>Проверка: важен сам объект или то, что он должен дать?</p></div></div>';
 if(alternative){
 var alt=alternative.signal==='need_flexibility'?'Ты готов оценивать альтернативы по тому, насколько они закрывают твои реальные запросы. Значит, полезно сравнить несколько маршрутов, не обесценивая исходную цель.':'Сам желаемый результат имеет для тебя самостоятельную ценность. Альтернативы могут закрыть часть потребностей, но не обязаны быть равноценной заменой.';
-html+='<div class="bl-route-card"><div class="bl-route-node"><span>ЖЕЛАЕМЫЙ ОБЪЕКТ</span><strong>'+esc(goal)+'</strong></div><div class="bl-route-split"><i></i><i></i></div><div class="bl-route-node"><span>ТВОЯ ПОЗИЦИЯ</span><p>'+esc(alternative.answer)+'</p></div><p>'+esc(alt)+'</p></div>';
+html+='<div class="bl-route-card"><div class="bl-route-node"><span>ТВОЕ ЖЕЛАНИЕ</span><strong>'+esc(goal)+'</strong></div><div class="bl-route-split"><i></i><i></i></div><div class="bl-route-node"><span>ТВОЯ ПОЗИЦИЯ</span><p>'+esc(alternative.answer)+'</p></div><p>'+esc(alt)+'</p></div>';
 }
 if(cost){
 var c=cost.signal==='integrate_change'?'Ты склонен заранее думать, как встроить новый результат в жизнь. Это ресурс для подготовки реалистичного плана.':'Ты замечаешь цену перемен и проверяешь, не окажутся ли новые условия слишком дорогими. Это не отказ от цели, а способ заранее обозначить приемлемые границы.';
@@ -346,7 +346,7 @@ html+='</div><div class="bl-insight-section"><div class="bl-section-heading"><sp
 if(behavior){var did=behavior.signal==='real_action';html+='<div class="bl-reality-card"><span>ФАКТИЧЕСКОЕ ДЕЙСТВИЕ</span><strong>'+(did?'Шаг уже был':'Шаг пока не сделан')+'</strong><p>'+(did?'Ты вспомнил конкретное действие. Важно понять, какие условия помогли его совершить и можно ли их повторить.':'Между возможностью и действием пока остается пауза. Ее причины еще нужно различить: ресурсы, информация, время, стратегия или внутреннее противоречие.')+'</p></div>'}
 if(reality){var ext=reality.signal==='external_limits';html+='<div class="bl-reality-card"><span>ВНЕШНИЕ УСЛОВИЯ</span><strong>'+(ext?'Ограничения присутствуют':'Ограничения не отмечены')+'</strong><p>'+(ext?'Ресурсы, сроки, обязанности и реальные условия — самостоятельная часть задачи. Их нельзя записывать во вторичные выгоды.':'Можно дополнительно проверить способ действий, сохраняя внимание к обстоятельствам, которые могли остаться за рамками ответов.')+'</p></div>'}
 html+='</div></div>';
-html+='<div class="bl-final-synthesis"><span>ГЛАВНЫЙ ВЫВОД</span><h2>'+(convergences.length?'Есть тема, к которой стоит присмотреться':'Сейчас важнее заметить, как меняется твой выбор в разных обстоятельствах')+'</h2><p>'+(convergences.length?'В разных линиях проявилась тема «'+esc(convergences[0].info.name)+'». Она может объяснять часть осторожности или выбора, но сама по себе не доказывает вторичную выгоду. Сверь ее с реальными действиями и ограничениями.':'Твои ответы показывают несколько контекстных реакций. Не нужно сводить их к одной «выгоде»: сначала проверь, какие из них повторяются в реальной жизни и что действительно ограничивает движение.')+'</p></div>';
+html+='<div class="bl-final-synthesis"><span>ГЛАВНЫЙ ВЫВОД</span><h2>'+(convergences.length?'Есть тема, к которой стоит присмотреться':'Сейчас важнее заметить, как меняется твой выбор в разных обстоятельствах')+'</h2><p>'+(convergences.length?'В разных частях исследования повторилась тема «'+esc(convergences[0].info.name)+'». Она может объяснять часть осторожности или выбора, но сама по себе не доказывает вторичную выгоду. Сверь ее с реальными действиями и ограничениями.':'Твои ответы показывают несколько контекстных реакций. Не нужно сводить их к одной «выгоде»: сначала проверь, какие из них повторяются в реальной жизни и что действительно ограничивает движение.')+'</p></div>';
 html+='<div class="bl-caution">Это наблюдения по твоим ответам, а не диагноз и не окончательное объяснение твоих поступков. Важно учитывать и реальные обстоятельства: нехватку времени или денег, обязанности, поддержку и выбранный способ действий.</div>';
 if(!archived)html+='<div class="bl-actions"><button class="bl-primary" id="saveBenefit">Сохранить карту</button><button class="bl-secondary" id="restartBenefit">Новое исследование</button></div>';
 return html+'</section>';
