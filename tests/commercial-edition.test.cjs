@@ -40,7 +40,7 @@ storage.clear();
 assert.equal(nativeGet.call(storage,'alch_v5_profile'),'MAIN_PROFILE','commercial clear must not erase main-game data');
 assert.equal(nativeGet.call(storage,'alch_commercial_profile'),null);
 
-const route=read('route.js'),map=read('map.html'),nav=read('nav.js'),tasks=read('tasks.js');
+const route=read('route.js'),map=read('map.html'),nav=read('nav.js'),tasks=read('tasks.js'),gate=read('route-gate.js');
 assert.match(route,/values-main\.html'.*researchLedger/s,'values research must unlock the shared next-step control after saving');
 assert.match(route,/benefit-main\.html'.*researchLedger/s,'secondary-benefits research must unlock the shared next-step control after saving');
 assert.match(route,/const candidates=\[index\(f\.current\),index\(f\.last\)\]/,'resume must recover from a stale current pointer using the last confirmed checkpoint');
@@ -52,7 +52,7 @@ assert.doesNotMatch(nav,/reviewUrl\(x\.u\)|L\('tasks\.html','Задания'/,'t
 assert.match(nav,/status\(u\)==='done'\|\|GRoute\.reading/,'completed levels must remain playable from the cross-menu');
 assert.match(gate,/const menuEntry=q\.get\('menu'\)==='1'/,'route gate must recognize direct game-menu entry');
 assert.match(gate,/status==='done'&&!menuEntry/,'completed steps opened from menu must not be redirected to review placeholders');
-const gate=read('route-gate.js'),tracker=read('track28.js');
+const tracker=read('track28.js');
 for(const id of ['mechanism','km','arch_b','fs','ct','pi','rs','sv'])assert.ok(gate.includes("'"+id+"'")&&tracker.includes('slot.html?id='+id+'&lab=1'),'optional lab link missing: '+id);
 assert.match(gate,/q.get\('lab'\)==='1'/);
 const sw=read('sw.js');
