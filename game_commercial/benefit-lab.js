@@ -359,6 +359,7 @@ saveButton.textContent=MAIN_ROUTE?'Сохранить и продолжить':'
 saveButton.onclick=function(){
  if(MAIN_ROUTE){
   var saved=false;
+  window.GBenefitSaveInProgress=true;
   try{
    if(!window.GResearchLedger||!window.GRoute)throw new Error('route-services-unavailable');
    var raw={version:state.v,sphere:state.sphere,sphereName:SPHERES[state.sphere]&&SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()};
@@ -375,7 +376,7 @@ saveButton.onclick=function(){
    if(!note){note=document.createElement('p');note.className='bl-caution bl-save-note';app.querySelector('.bl-panel').appendChild(note);}
    note.textContent=saved?'Ответы сохранены. Не удалось открыть следующий этап. Нажми «Сохранить и продолжить» еще раз.':'Не удалось сохранить ответы. Они остались на этом экране. Не закрывай страницу и попробуй еще раз.';
    if(window.console&&console.warn)console.warn('Benefit result save failed',err);
-  }
+  }finally{window.GBenefitSaveInProgress=false;}
   return;
  }
  state.history.push({date:new Date().toISOString(),sphere:SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()});
