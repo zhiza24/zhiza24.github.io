@@ -1,3 +1,4 @@
+'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -9,56 +10,103 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'background-state-16-data.js'
 vm.runInNewContext(fs.readFileSync(path.join(root, 'background-state-16-engine.js'), 'utf8'), context);
 const D = context.GBGS16;
 const E = context.GBackgroundState16;
-assert.equal(D.Q.length, 16, 'commercial background state test must contain 16 situations');
-assert.equal(D.SPHERES.length, 8, 'test must cover eight life spheres');
-assert.deepEqual(Object.keys(D.PROFILES).sort(), ['D','K','O','R','S']);
+
+// The current commercial study is v5: 21 situations across five life spheres,
+// six protective states and seven resource states. Keep tests tied to this data,
+// not to the retired 16-question/five-label model.
+assert.equal(D.version, 5, 'commercial background-state data version');
+assert.equal(D.Q.length, 21, 'commercial study must contain 21 situations');
+assert.equal(D.SPHERES.length, 5, 'commercial study must cover five life spheres');
+assert.deepEqual(Object.keys(D.PROFILES).sort(),
+  ['NT','P1','P2','P3','P4','P5','P6','P7','RZ','SR','TI','ZH','ZS'].sort());
+const groups = {};
+for (const [id, profile] of Object.entries(D.PROFILES)) {
+  (groups[profile.group] ||= []).push(id);
+}
+assert.equal(groups.protective.length, 6);
+assert.equal(groups.resource.length, 7);
+
 const perSphere = {};
+const available = {};
+for (const id of Object.keys(D.PROFILES)) available[id] = new Set();
 for (const q of D.Q) {
   perSphere[q[1]] = (perSphere[q[1]] || 0) + 1;
-  assert.equal(q[3].length, 5, q[0] + ' must have five response options');
-  assert.deepEqual(Array.from(q[3], x => x[1]).sort(), ['D','K','O','R','S'], q[0] + ' must distinguish all five states');
+  assert.ok(q[0] && typeof q[2] === 'string', 'each situation has an id and prompt');
+  assert.equal(q[3].length, 8, q[0] + ' must have eight response options');
+  for (const option of q[3]) {
+    assert.ok(D.PROFILES[option[1]], q[0] + ' option must map to a known state: ' + option[1]);
+    available[option[1]].add(q[1]);
+  }
 }
-assert.equal(Object.keys(perSphere).length, 8);
-assert.ok(Object.values(perSphere).every(n => n === 2), 'each sphere must contain exactly two situations');
-function answersFor(id, sphereIndexes) {
-  const a = {};
-  D.Q.forEach(q => { if (sphereIndexes.includes(q[1])) a[q[0]] = { primary: id }; });
-  return a;
+assert.deepEqual(Object.values(perSphere).sort((a,b)=>a-b), [4,4,4,4,5]);
+assert.equal(Object.keys(perSphere).length, 5);
+
+function answersFor(id) {
+  const answers = {};
+  D.Q.forEach(q => {
+    const opt = q[3].findIndex(x => x[1] === id);
+    if (opt >= 0) answers[q[0]] = { primary: id, opt };
+  });
+  return answers;
 }
-for (const id of ['O','D','K','R','S']) {
-  const r = E.calculate(answersFor(id, [0,1,2]), {});
-  const group = id === 'S' ? r.groups.resource : r.groups.protective;
-  assert.ok(group.leaders.includes(id), id + ' must become a leader after recurring in three spheres');
+
+// Each of the 13 states must be capable of becoming a leader when its
+// available responses repeat across the spheres represented in the study.
+for (const id of Object.keys(D.PROFILES)) {
+  const answers = answersFor(id);
+  const result = E.calculate(answers, {});
+  const group = D.PROFILES[id].group === 'resource' ? result.groups.resource : result.groups.protective;
+  assert.ok(group.leaders.includes(id), id + ' must be eligible as a leading state');
+  assert.ok(available[id].size >= 2, id + ' must occur across at least two spheres');
 }
-const secondaryAnswers = {};
-secondaryAnswers[D.Q[0][0]] = { primary: 'O', secondary: 'D' };
-const weighted = E.calculate(secondaryAnswers, {});
-assert.equal(weighted.families.find(x => x.id === 'O').points, 2);
-assert.equal(weighted.families.find(x => x.id === 'D').points, 1);
-const limited = E.calculate(answersFor('O', [0,1]), {});
-assert.equal(limited.groups.protective.status, 'no_clear_leader', 'two spheres must not create a leading state');
+
+// A selected first response contributes two evidence points; a secondary
+// response contributes one, while the result keeps both roles explicit.
+const first = D.Q[0];
+const primaryId = first[3][0][1];
+const secondaryId = first[3].find(x => x[1] !== primaryId)[1];
+const weighted = E.calculate({
+  [first[0]]: { primary: primaryId, opt: 0, secondary: secondaryId }
+}, {});
+assert.ok(weighted.evidence.some(x => x.family === primaryId && x.role === 'primary' && x.points === 2));
+assert.ok(weighted.evidence.some(x => x.family === secondaryId && x.role === 'secondary' && x.points === 1));
+
+// Protective and resource groups are scored independently.
 const mixed = {};
 D.Q.forEach(q => {
-  if ([0,1,2].includes(q[1])) mixed[q[0]] = { primary: 'O' };
-  if ([3,4,5].includes(q[1])) mixed[q[0]] = { primary: 'S' };
+  const si = q[1];
+  if ([0,2].includes(si)) {
+    const opt = q[3].findIndex(x => x[1] === 'NT');
+    if (opt >= 0) mixed[q[0]] = { primary: 'NT', opt };
+  } else if ([1,3].includes(si)) {
+    const opt = q[3].findIndex(x => x[1] === 'P1');
+    if (opt >= 0) mixed[q[0]] = { primary: 'P1', opt };
+  }
 });
 const split = E.calculate(mixed, {});
-assert.ok(split.groups.protective.leaders.includes('O'));
-assert.ok(split.groups.resource.leaders.includes('S'), 'resource score must be calculated independently');
-const tied = {};
-D.Q.forEach(q => {
-  if ([0,1,2].includes(q[1])) tied[q[0]] = { primary: 'O' };
-  if ([3,4,5].includes(q[1])) tied[q[0]] = { primary: 'D' };
-});
-assert.equal(E.calculate(tied, {}).groups.protective.status, 'two_close');
+assert.ok(split.groups.protective.leaders.includes('NT'));
+assert.ok(split.groups.resource.leaders.includes('P1'));
+
 const skipped = {};
 D.Q.forEach(q => { skipped[q[0]] = { skipped: true }; });
 const empty = E.calculate(skipped, {});
 assert.equal(empty.coverage.answered, 0);
-assert.equal(empty.coverage.skipped, 16);
+assert.equal(empty.coverage.skipped, 21);
+assert.equal(empty.status, 'preliminary');
+
+const styleOption = D.STYLE[0][2][0][0];
+const style = E.style({ [D.STYLE[0][0]]: styleOption });
+assert.equal(style.answered, 1);
+
 const ui = fs.readFileSync(path.join(root, 'background-state-16.js'), 'utf8');
 new Function(ui);
-for (const phrase of ['Ведущее защитное ожидание','Ресурсная опора','Чем она обходится','Куда направить внимание','Вопрос для дальнейшего исследования']) {
+for (const phrase of [
+  'Твое ведущее фоновое состояние',
+  'Твой ресурс',
+  'Куда направить внимание',
+  'Вопрос для дальнейшего исследования',
+  'Карта фоновых состояний'
+]) {
   assert.ok(ui.includes(phrase), 'result UI must include: ' + phrase);
 }
-console.log('PASS: commercial background state — 16 human-readable situations, eight balanced spheres, five distinct states, 2/1 weighting, independent resource scoring, three-sphere threshold, close leaders, skip handling, and full result interpretations.');
+console.log('PASS: commercial background state v5 — 21 situations, five spheres, 13 states, evidence weighting, independent protective/resource scoring, skip handling, recovery style, and result UI.');
