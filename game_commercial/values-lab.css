@@ -46,3 +46,9 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .vl-result-conscious{border-left:2px solid #c99a45;padding-left:13px}
 .vl-result-inner{border-left:2px solid #8da78a;padding-left:13px}
 .vl-result-conflict{border-left:2px solid #c57d63;padding-left:13px}
+
+/* Result definitions must remain comfortably readable on a phone. */
+.vl-result p{font-size:16px;line-height:1.75}
+.vl-caution{font-size:15px;line-height:1.75}
+.vl-result strong{font-size:23px}
+@media(max-width:520px){.vl-result p{font-size:16px}.vl-caution{font-size:15px}}
