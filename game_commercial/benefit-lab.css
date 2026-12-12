@@ -242,3 +242,18 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .bl-next-check strong,.bl-evidence strong{font-size:14px}
 .bl-caution,.bl-note{font-size:15px;line-height:1.75}
 @media(max-width:520px){.bl-result-hero p,.bl-result-row p,.bl-discovery-card>p,.bl-next-check p,.bl-signal-block>p,.bl-convergence>p,.bl-route-node>p,.bl-route-card>p,.bl-cost-card p,.bl-reality-card p,.bl-map-hero>p{font-size:16px}.bl-caution,.bl-note{font-size:15px}}
+
+/* Final result typography: keep explanations readable on both desktop and mobile. */
+.benefit-work .bl-result-panel p:not(.bl-muted),
+.benefit-work .bl-result-panel li {font-size:18px!important;line-height:1.75!important}
+.benefit-work .bl-result-panel .bl-caution,
+.benefit-work .bl-result-panel .bl-note {font-size:17px!important;line-height:1.75!important}
+.benefit-work .bl-result-panel .bl-protection strong {font-size:17px!important;line-height:1.7!important}
+.benefit-work .bl-result-panel .bl-section-heading p {font-size:16px!important;line-height:1.65!important}
+.benefit-work .bl-result-panel .bl-muted {font-size:16px!important;line-height:1.65!important}
+@media(max-width:560px){
+ .benefit-work .bl-result-panel p:not(.bl-muted),
+ .benefit-work .bl-result-panel li {font-size:18px!important;line-height:1.75!important}
+ .benefit-work .bl-result-panel .bl-caution,
+ .benefit-work .bl-result-panel .bl-note {font-size:17px!important}
+}
