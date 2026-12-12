@@ -67,7 +67,7 @@ window.GFLOW=[
 {u:'slot.html?id=bg16',pt:'А',t:'Ведущее фоновое состояние'},
 {u:'betray.html',pt:'А',t:'Круг тени и опоры'},
 {u:'slot.html?id=im',pt:'А',t:'Зазеркалье'},
-{u:'slot.html?id=three_mirrors',pt:'А',t:'Три зеркала'},
+
 {u:'values-main.html',pt:'А',t:'Система ценностей'},
 {u:'benefit-main.html',pt:'А',t:'Вторичные выгоды'},
 {u:'slot.html?id=pa_end',pt:'А',t:'Карта исходного положения'},
