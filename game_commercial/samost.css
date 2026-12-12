@@ -76,3 +76,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#f7f2e9 0,#e9e0d2 58%
 
 /* Кнопка отдельной практики отключена; правило также скрывает ее из старой разметки */
 #samostQuick{display:none!important}
+
+/* Safety hide for legacy cached markup: redundant CTA removed from Samost */
+#samostStart{display:none!important}
