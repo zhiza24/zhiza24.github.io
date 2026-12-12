@@ -510,6 +510,7 @@
   /* подшаги и служебные заставки входят в ближайший видимый шаг: одна строчка на одно исследование */
   let carry=null;for(let k=all.length-1;k>=0;k--){const o=all[k];if(o.t){if(carry){o.min+=carry.min;if(carry.st==='current')o.st='current';else if(carry.st!=='done'&&o.st==='done')o.st=carry.st}carry=null}else if(!o.x.sub){/* скрытая заставка: переносим вперед */const nx=all.slice(k+1).find(z=>z.t&&z.terr===o.terr);if(nx&&o.x.u!=='index.html')nx.start=o.x.u;if(nx&&o.st==='current'&&nx.st!=='done')nx.st='current'}else{carry=carry?{min:carry.min+o.min,st:carry.st==='current'||o.st==='current'?'current':(o.st!=='done'?o.st:carry.st)}:{min:o.min,st:o.st}}}
   const items=all.filter(o=>o.t);
+  Object.keys(territories).forEach(key=>{const first=items.find(o=>o.terr===Number(key));if(first)territories[key].url=mapEntryUrl(first.start||first.x.u)});
   const total=items.length,passed=items.filter(o=>o.st==='done').length;
   const left=items.filter(o=>o.st!=='done'),leftMin=left.reduce((a,o)=>a+o.min,0),trLeft=left.some(o=>o.x.u==='reactor.html');
   const finished=passed===total;
