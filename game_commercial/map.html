@@ -406,7 +406,7 @@
     const seen=steps.some(item=>item.i<position);
     t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
     const firstVisible=steps.find(item=>item.x.t&&!item.x.sub&&friendly(item.x.t));
-    t.url=mapEntryUrl((firstVisible||steps[0]||{}).x?.u||'map.html');
+    t.url=mapEntryUrl((firstVisible&&(firstVisible.start||firstVisible.x.u))||(steps[0]&&steps[0].x.u)||'map.html');
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
@@ -506,9 +506,9 @@
     if(/^(Тест|Лаборатория)/.test(t)||/Фактическая картина|Карта ценностей|Зал зеркал|Зазеркалье|Два зеркала/.test(t))return 8;
     return 4;}
   function fmt(m){m=Math.max(5,Math.round(m/5)*5);return m<60?m+' мин':Math.floor(m/60)+' ч'+(m%60?' '+(m%60)+' мин':'');}
-  const all=flow.map((x,i)=>({x,i,t:x.sub?'':friendly(x.t),terr:territory(x),st:stOf(x,i),min:minutes(x)}));
+  const all=flow.map((x,i)=>({x,i,t:x.sub?'':friendly(x.t),terr:territory(x),st:stOf(x,i),min:minutes(x),start:x.u}));
   /* подшаги и служебные заставки входят в ближайший видимый шаг: одна строчка на одно исследование */
-  let carry=null;for(let k=all.length-1;k>=0;k--){const o=all[k];if(o.t){if(carry){o.min+=carry.min;if(carry.st==='current')o.st='current';else if(carry.st!=='done'&&o.st==='done')o.st=carry.st}carry=null}else if(!o.x.sub){/* скрытая заставка: переносим вперед */const nx=all.slice(k+1).find(z=>z.t);if(nx&&o.st==='current'&&nx.st!=='done')nx.st='current'}else{carry=carry?{min:carry.min+o.min,st:carry.st==='current'||o.st==='current'?'current':(o.st!=='done'?o.st:carry.st)}:{min:o.min,st:o.st}}}
+  let carry=null;for(let k=all.length-1;k>=0;k--){const o=all[k];if(o.t){if(carry){o.min+=carry.min;if(carry.st==='current')o.st='current';else if(carry.st!=='done'&&o.st==='done')o.st=carry.st}carry=null}else if(!o.x.sub){/* скрытая заставка: переносим вперед */const nx=all.slice(k+1).find(z=>z.t&&z.terr===o.terr);if(nx&&o.x.u!=='index.html')nx.start=o.x.u;if(nx&&o.st==='current'&&nx.st!=='done')nx.st='current'}else{carry=carry?{min:carry.min+o.min,st:carry.st==='current'||o.st==='current'?'current':(o.st!=='done'?o.st:carry.st)}:{min:o.min,st:o.st}}}
   const items=all.filter(o=>o.t);
   const total=items.length,passed=items.filter(o=>o.st==='done').length;
   const left=items.filter(o=>o.st!=='done'),leftMin=left.reduce((a,o)=>a+o.min,0),trLeft=left.some(o=>o.x.u==='reactor.html');
@@ -534,7 +534,7 @@
     const li=document.createElement('li');li.className=o.st==='done'?'done':o.st==='current'?'cur':'lock';
     const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':'\u25CB',state=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'впереди';
     const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+state+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
-    const a=document.createElement('a');a.href=mapEntryUrl(o.x.u);a.setAttribute('aria-label','Открыть начало шага: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
+    const a=document.createElement('a');a.href=mapEntryUrl(o.start||o.x.u);a.setAttribute('aria-label','Открыть начало шага: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
   }
   function stepsOf(id){const ul=document.createElement('ul');ul.className='steps';items.filter(o=>o.terr===id).forEach(o=>ul.append(stepLi(o)));return ul;}
   function terrSummary(id){const a=items.filter(o=>o.terr===id),d=a.filter(o=>o.st==='done').length;return d+' из '+a.length;}
