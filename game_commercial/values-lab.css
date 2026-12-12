@@ -47,8 +47,10 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .vl-result-inner{border-left:2px solid #8da78a;padding-left:13px}
 .vl-result-conflict{border-left:2px solid #c57d63;padding-left:13px}
 
-/* Result definitions must remain comfortably readable on a phone. */
-.vl-result p{font-size:16px;line-height:1.75}
-.vl-caution{font-size:15px;line-height:1.75}
-.vl-result strong{font-size:23px}
-@media(max-width:520px){.vl-result p{font-size:16px}.vl-caution{font-size:15px}}
+/* Result definitions use the same readable body scale as the main game. */
+.vl-result p,.vl-context{font-size:18px!important;line-height:1.65!important}
+.vl-caution{font-size:16px!important;line-height:1.65!important}
+.vl-result strong{font-size:24px!important}
+.vl-rank-head{font-size:17px!important;line-height:1.6!important}
+.vl-rank-head span{font-size:15px!important}
+@media(max-width:520px){.vl-result p,.vl-context{font-size:18px!important}.vl-caution{font-size:16px!important}.vl-rank-head{font-size:17px!important}.vl-rank-head span{font-size:15px!important}}
