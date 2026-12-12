@@ -70,6 +70,7 @@ function css(){
  '.tm textarea{color:#fff4df!important;background:#100c08!important}'+
  '.tm .tm-tab{color:#f7eddb!important}';
  document.head.appendChild(s);
+ var force=document.createElement('style');force.textContent='.tm .tm-panel,.tm .tm-panel *,.tm .tm-note,.tm .tm-note *,.tm .tm-state-title,.tm .tm-state-summary,.tm h2,.tm p{color:#fff!important}';document.head.appendChild(force);
 }
 function researchContext(P){
  var L=P&&P.researchLedger||{},rows=L.rows||{},v=rows.valuesMain,b=rows.benefitMain;
