@@ -55,7 +55,9 @@
   .scl.op{opacity:0;pointer-events:none}
   .sov{position:fixed;left:0;right:0;top:var(--sov-top);bottom:var(--nav-h);z-index:48;display:flex;justify-content:center;align-items:flex-start;pointer-events:none;visibility:hidden}
   .sov:before{content:"";position:absolute;inset:0;background:rgba(12,8,4,.52);opacity:0;transition:opacity .6s ease;will-change:opacity;pointer-events:none}
-  .sov.ready{visibility:visible;pointer-events:auto}
+  .sov.ready{visibility:visible;pointer-events:none}
+  /* The rolled-out scroll alone receives taps; the full-screen wrapper must never cover the map. */
+  .sov.on .sbd,.sov.on .sx,.sov.on .sau,.sov.on .sclose{pointer-events:auto}
   .sov.on:before{opacity:1}
   .spp{position:relative;width:min(var(--scroll-w),100%);height:100%;flex:none;--sc-ease:cubic-bezier(.45,.05,.25,1);--sc-dur:.6s}
   .spp-clip,.spp-inner,.spp-foot{transition:transform var(--sc-dur) var(--sc-ease);will-change:transform;backface-visibility:hidden}
