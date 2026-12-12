@@ -318,7 +318,7 @@ html+='<article class="bl-branch-card"><div class="bl-branch-head"><span class="
 if(!b.signals.length){html+='<p>По этой линии пока недостаточно данных для наблюдения.</p>'}
 else{
 b.signals.forEach(function(s){
-var pct=Math.round(s.count/2*100);
+var pct=Math.round(s.count/2*100),frequency=s.count===2?'Встречается в обеих ситуациях':'Встречается в одной из ситуаций';
 html+='<div class="bl-signal-block"><div class="bl-signal-title"><strong>'+esc(s.info.name)+'</strong><span>'+s.count+'/2</span></div><div class="bl-evidence-meter" role="img" aria-label="Проявилось в '+s.count+' из двух ситуаций"><i style="width:'+pct+'%"></i></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО ЭТО МОЖЕТ ПОМОГАТЬ СОХРАНИТЬ</span><strong>'+esc(protectionFor(s.key))+'</strong></div><div class="bl-action-tip"><span>ПОПРОБУЙ НА ПРАКТИКЕ</span><p>'+esc(s.info.way)+'</p></div></div>';
 });
 if(b.signals.length>1)html+='<p class="bl-muted">В двух связанных ситуациях проявились разные реакции. Это не единый устойчивый паттерн, а две стороны твоего выбора в зависимости от обстоятельств.</p>';
