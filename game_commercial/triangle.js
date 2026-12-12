@@ -322,7 +322,7 @@ function mount(box){
    lead:leadText,strong:strongLine,strongMore:strongMore,
    insight:insightLine,insightMore:insightMore,insightLabel:'На что обратить внимание',answers:chosenList,preview:preview,
    nextLabel:'Продолжить путь',
-   onNext:function(){vib(20);if(preview||window.GReview){location.href='tasks.html';return}var u=GRoute.advance();if(u)location.href=u},
+   onNext:function(){vib(20);var u=window.GRoute&&GRoute.advance&&GRoute.advance();if(u)location.href=u;else location.href='slot.html?id=bg16';},
    onRetake:function(){idx=0;ans=[];showDeck();scrollTo(0,0)}
   });
   scrollTo(0,0);

@@ -13,11 +13,11 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#393020 0,#211b13 42%
 .samost-intro-card p,.samost-finale p{color:#d5c8b3;font-size:17px;line-height:1.75;margin:12px 0}.samost-intro-card strong{color:#f4dfb6;font-weight:700}
 .samost-intro-card .samost-instruction{border-top:1px solid #59472c;padding-top:15px;color:var(--gold2);margin-top:18px}
 .samost-entries{display:grid;gap:14px}.samost-card{position:relative;padding:21px 19px 16px;overflow:hidden}
-.samost-number{position:absolute;right:17px;top:13px;color:#9b7846;font:24px Georgia,serif;opacity:.85}
+.samost-number{position:absolute;right:17px;top:13px;color:#b89a6a;font:24px Georgia,serif;opacity:.85}
 .samost-card h2{font:400 25px/1.2 Georgia,serif;color:#f1dfbd;margin:0 36px 10px 0}
 .samost-card-copy p{font-size:17px;line-height:1.65;color:#c7b9a2;margin:0 0 15px}
 .samost-card textarea{display:block;width:100%;min-height:120px;resize:vertical;border:1px solid #6a5638;border-radius:12px;background:#17140f;color:#f6eddf;padding:13px 14px;font:17px/1.6 Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;outline:none}
-.samost-card textarea::placeholder{color:#81745f;opacity:1}.samost-card textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #c8a15e20}
+.samost-card textarea::placeholder{color:#b5a78f;opacity:1}.samost-card textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #c8a15e20}
 .samost-save-state{min-height:16px;margin-top:7px;text-align:right;font-size:14px;color:#a99470}
 .samost-finale{margin-top:18px;padding:24px 21px;text-align:center;border-color:#947342;background:linear-gradient(145deg,#332817,#211b13)}
 .samost-finale h2{font:400 28px/1.2 Georgia,serif;color:var(--gold2);margin:11px 0 13px}.samost-finale p{margin:0;color:#d5c8b3}
