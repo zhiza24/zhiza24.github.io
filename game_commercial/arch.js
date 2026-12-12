@@ -186,7 +186,7 @@ function partA(box,skin,hooks){var items=[{kind:'intro',key:'a'},{kind:'one',id:
   resultScreen(box,skin,html,'a',function(){store('a',res,{answers:ans},'Линия А: предварительные ответы собраны',function(P){if(window.GArts)GArts.grantInto(P,'black_crystal');else{P.arts=P.arts||[];if(P.arts.indexOf('Черный кристалл')<0)P.arts.push('Черный кристалл')}
    try{var p=window.GP?GP():null;if(p){p.done[3]=1;p.log.push({s:3,t:'Фоновое состояние',r:res.top,d:new Date().toLocaleDateString('ru')});P.path=p}}catch(e){}})})}}).start()}
 function wheelComparison(wheel){
- if(!wheel||!Array.isArray(wheel.sectors))return '<section class="ar-compare"><h3>Сопоставление с Кругом тени и опоры</h3><p>В профиле пока нет завершенного результата Круга тени и опоры. Это исследование сохранится отдельно.</p></section>';
+ if(!wheel||!Array.isArray(wheel.sectors))return '<section class="ar-compare"><h3>Рядом с результатом Круга тени и опоры</h3><p>В профиле пока нет завершенного результата Круга тени и опоры. Это исследование сохранится отдельно.</p></section>';
  var marked=[];
  wheel.sectors.forEach(function(sec){(sec.forms||[]).forEach(function(form){
   if((form.answered||0)<2)return;
@@ -201,7 +201,7 @@ function wheelComparison(wheel){
   if(neg.length)out+='<p><b>В Круге чаще отмечалась тень:</b> '+neg.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
   if(pos.length)out+='<p><b>В Круге заметны способы опоры:</b> '+pos.map(function(x){return esc(x.name)+' — '+Math.round(x.score)+'%'}).join('; ')+'.</p>';
  }
- out+='<p>«Эхо» и Круг исследуют поведение с разных сторон. Эти результаты нельзя напрямую сравнивать по числам: они помогают заметить разные стороны твоих реакций. В следующих этапах важно смотреть, где результаты подтверждают друг друга, а где показывают разные реакции.</p></section>';
+ out+='<p>«Эхо» и Круг помогают посмотреть на твои реакции с разных сторон. Не нужно искать полное совпадение: важнее заметить, что повторяется, а что меняется в зависимости от обстоятельств.</p></section>';
  return out
 }
 function echoMapHtml(r){
