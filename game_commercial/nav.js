@@ -1,5 +1,5 @@
 var _cur='tasks.html';
-(function(){var cur=document.body.dataset.page||'';var _f=location.pathname.split('/').pop()||'index.html';if(_f==='index.html'||_f==='cover_v1.html'||cur==='tracker')return;
+(function(){var cur=document.body.dataset.page||'';var _f=location.pathname.split('/').pop()||'index.html';if(_f==='index.html'||_f==='cover_v1.html'||cur==='tracker'||cur==='elder'||_f==='elder.html'||_f==='cutscene.html')return;
 var built={'index.html':1,'map.html':1};
 function L(h,t,k){return '<a href="'+h+'"'+(k==cur?' class="cur"':'')+'>'+t+'</a>'}
 var d=document.createElement('div');d.className='gdraw';var DONATE='https://app.lava.top/mayayav?tabId=donate',ASK='';
