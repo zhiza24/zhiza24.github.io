@@ -183,3 +183,54 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
   .bl-action-tip>span{font-size:9px}
   .bl-action-tip>p{font-size:13px;line-height:1.7}
 }
+
+
+/* Readability pass: match the main commercial game's body-copy scale. */
+.benefit-work p,
+.benefit-work li,
+.bl-panel p,
+.bl-result-hero p,
+.bl-result-row p,
+.bl-discovery-card>p,
+.bl-next-check p,
+.bl-signal-block>p,
+.bl-convergence>p,
+.bl-route-node>p,
+.bl-route-card>p,
+.bl-cost-card p,
+.bl-reality-card p,
+.bl-final-synthesis p{
+  font-size:18px!important;
+  line-height:1.65!important;
+}
+.bl-intro,.bl-probe-desc{
+  font-size:18px!important;
+  line-height:1.65!important;
+}
+.bl-note,.bl-caution{
+  font-size:16px!important;
+  line-height:1.65!important;
+}
+.bl-option,.bl-choice,.bl-select-card{
+  font-size:17px!important;
+  line-height:1.6!important;
+}
+.bl-sphere span,.bl-result-hero p strong{
+  font-size:16px!important;
+  line-height:1.55!important;
+}
+.bl-evidence p,.bl-next-check p,.bl-route-node>p,.bl-route-card>p,
+.bl-cost-card p,.bl-reality-card p,.bl-signal-block .bl-way{
+  font-size:16px!important;
+  line-height:1.65!important;
+}
+.bl-text-input{
+  font-size:17px!important;
+}
+@media(max-width:520px){
+  .bl-intro,.bl-panel p,.benefit-work p,.benefit-work li,
+  .bl-result-hero p,.bl-result-row p,.bl-discovery-card>p,
+  .bl-final-synthesis p{font-size:18px!important;line-height:1.65!important}
+  .bl-note,.bl-caution{font-size:16px!important}
+  .bl-option,.bl-choice,.bl-select-card{font-size:17px!important}
+}
