@@ -13,7 +13,7 @@ function load(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){retu
 function save(P){if(window.GPro)GPro.save(P);else if(window.GProfile)GProfile.save(P);else localStorage.setItem(K,JSON.stringify(P))}
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 var LEGACY_DIRS={1:['act','obs','obs','sup'],2:['act','obs','obs','sup'],3:['sup','obs','cre','act'],4:['act','obs','cre','sup'],5:['act','obs','cre','sup'],6:['act','obs','cre','obs'],7:['act','obs','cre','sup'],8:['sup','cre','act','obs'],9:['act','obs','cre','sup'],10:['act','obs','cre','sup']};
-function migrateAnswers(answers,fromV){return answers.map(function(a){var map=LEGACY_DIRS[+a.q],i=LET.indexOf(a.opt),dir=fromV<6&&map&&map[i]?map[i]:a.dir;return Object.assign({},a,{dir:dir,v:V})})}
+function migrateAnswers(answers,fromV){return answers.map(function(a){var map=LEGACY_DIRS[+a.q],i=LET.indexOf(a.opt),dir=fromV<6&&map&&map[i]?map[i]:a.dir;if(fromV<7&&+a.q===10&&i>=0)dir=['sup','obs','cre','act'][i];return Object.assign({},a,{dir:dir,v:V})})}
 function draft(P){var d=P.pocherkDraft;if(!d||!Array.isArray(d.answers)||(!d.answers.length&&P.pocherk&&P.pocherk.v!==V&&Array.isArray(P.pocherk.answers)&&P.pocherk.answers.length)){if(P.pocherk&&Array.isArray(P.pocherk.answers)&&P.pocherk.answers.length)d={v:P.pocherk.v||5,answers:P.pocherk.answers.slice(),startedAt:P.pocherk.doneAt||Date.now()};else d={v:V,answers:[],startedAt:Date.now()}}if((+d.v||5)!==V){d.answers=migrateAnswers(d.answers,+d.v||5);d.v=V;P.pocherkDraft=d;save(P)}return d}
 function esc(v){return window.GEsc?GEsc(v):String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -47,7 +47,7 @@ function layout(){
 function IX(fx){return box.x+fx*box.w}
 
 /* ---------- bridge ---------- */
-var hero,deck,built=0;
+var hero,deck,built=0,fireChest=null;
 function buildBridge(){
  brg.innerHTML='<div class="deck" id="deck">'+[0,1,2,3].map(function(){return '<div class="sec"><div class="gh"></div><div class="bd"><i class="pk"></i><i class="pk"></i><i class="pk"></i><i class="pk"></i></div><i class="rope t"></i><i class="rope b"></i></div>'}).join('')+'</div><i class="post" id="p1"></i><i class="post" id="p2"></i><i class="post" id="p3"></i><i class="post" id="p4"></i>'+
   '<div class="tok hero" id="hero"><img alt="" src="'+(window.GHeroSrc?GHeroSrc('portrait'):'img/hero_m_portrait.webp')+'"></div>';
@@ -82,6 +82,9 @@ function setBuilt(n,anim){
 
 /* ---------- fire sparks ---------- */
 function sparks(){var sp=glow.querySelector('span');if(sp.children.length)return;var h='';for(var i=0;i<12;i++)h+='<i style="--x:'+((i%2?1:-1)*(8+i*5))+'px;animation-delay:'+(i*.2)+'s;animation-duration:'+(1.8+(i%4)*.4)+'s"></i>';sp.innerHTML=h}
+function buildFireChest(){if(fireChest)return;fireChest=document.createElement('div');fireChest.className='fire-chest';fireChest.setAttribute('aria-hidden','true');fireChest.innerHTML='<div class="fc-shadow"></div><div class="fc-body"><i></i><i></i><i></i></div><div class="fc-lid"></div><div class="fc-lock"><span>✧</span></div>';document.querySelector('.stg').appendChild(fireChest)}
+function placeFireChest(){if(!fireChest)return;fireChest.style.left=(box.x+.285*box.w)+'px';fireChest.style.top=(box.y+.505*box.h)+'px'}
+function revealFireChest(){buildFireChest();placeFireChest();requestAnimationFrame(function(){fireChest.classList.add('on')})}
 
 /* ---------- stage control (без мигания будущих вопросов) ---------- */
 function stageOf(i){return i<3?'fog':i<7?'bridge':'fire'}
@@ -92,7 +95,7 @@ function setStage(s,cb){
  cap.innerHTML=S.cap;cap.classList.add('on');
  measure(s);
  if(s==='bridge'&&!deck)buildBridge();
- if(s==='fire')sparks();
+ if(s==='fire'){sparks();buildFireChest();fireChest.classList.remove('on');placeFireChest();}
  layout();
  requestAnimationFrame(function(){veil.classList.add('off')});
  cb&&cb();
@@ -124,6 +127,7 @@ function showScroll(s,then){
 function ask(){
  if(idx>=Q.length){finish(true);return}
  var q=Q[idx],s=q.st;
+ if(q.id===9)revealFireChest();
  var list=Q.filter(function(x){return x.st===s});
  cap.innerHTML=STG[s].cap+'<small>'+(list.indexOf(q)+1)+' / '+list.length+'</small>';
  var wasOn=qz.classList.contains('on');
@@ -138,7 +142,7 @@ function ask(){
 function pick(q,b){
  if(locked)return;locked=true;var k=+b.dataset.k;b.classList.add('sel');qz.classList.add('lock');vib(25);
  P=load();D=draft(P);
- if(!D.answers.some(function(a){return a.q===q.id}))D.answers.push({q:q.id,stage:q.st,opt:LET[k],dir:KEY[k],pos:+b.dataset.pos+1,text:q.a[k],v:V,t:Date.now()});
+ if(!D.answers.some(function(a){return a.q===q.id}))D.answers.push({q:q.id,stage:q.st,opt:LET[k],dir:(q.dirs&&q.dirs[k])||KEY[k],pos:+b.dataset.pos+1,text:q.a[k],v:V,t:Date.now()});
  P.pocherkDraft=D;save(P);idx=D.answers.length;
  react(q,function(){
   if(idx>=Q.length){finish(true);return}
@@ -267,8 +271,8 @@ function showBreakdown(R,fresh){
  GResultCard.render($('finCard'),{
   id:'strategy',
   stepKey:'bridge.html',
-  passed:(F?'Ты прошла':'Ты прошел')+' туман, мост и костер',
-  title:'Твоя стратегия выбора',
+  passed:'Десять выборов. Три испытания. Один путь.',
+  title:'Твой почерк',
   lead:'',
   strong:strongText,
   strongMore:'',
@@ -298,6 +302,6 @@ function start(){
  });
 }
 window.addEventListener('pagehide',stopAudio);
-addEventListener('resize',function(){if(cur){layout()}});
+addEventListener('resize',function(){if(cur){layout();placeFireChest()}});
 start();
 })();
