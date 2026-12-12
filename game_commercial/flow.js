@@ -78,3 +78,4 @@ window.GFLOW=[
 {u:'slot.html?id=compare',pt:'Финал',t:'Было и стало: личная карта пути'},
 {u:'slot.html?id=end',pt:'Финал',t:'Личная карта пути',sub:1}
 ];
+// cache bust 1797085594
