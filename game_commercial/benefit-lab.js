@@ -314,24 +314,24 @@ html+='<div class="bl-map-hero"><span class="bl-result-kicker">СМЫСЛ ЗАП
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>01</span><div><h2>Опоры твоего желания</h2><p>Ты сам отметил их как наиболее важные.</p></div></div><div class="bl-pillars">'+needNames(primary).map(function(n,i){return '<div class="bl-pillar"><span class="bl-pillar-no">0'+(i+1)+'</span><strong>'+esc(n)+'</strong><small>ключевая потребность</small></div>'}).join('')+'</div><p class="bl-muted">Это не рейтинг между потребностями: все выбранные опоры важны. Остальные отмеченные запросы: '+esc(needNames(needs.filter(function(n){return primary.indexOf(n)<0})).join(' · ')||'не выделены')+'.</p></div>';
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>02</span><div><h2>Как ты выбираешь в важных ситуациях</h2><p>Не перечень ответов, а повторяющиеся способы реагирования.</p></div></div>';
 branches.forEach(function(b,i){
-html+='<article class="bl-branch-card"><div class="bl-branch-head"><span class="bl-branch-index">ЛИНИЯ '+(i+1)+'</span><h3>'+esc(b.name)+'</h3></div>';
+html+='<article class="bl-branch-card"><div class="bl-branch-head"><span class="bl-branch-index">НАПРАВЛЕНИЕ '+(i+1)+'</span><h3>'+esc(b.name)+'</h3></div>';
 if(!b.signals.length){html+='<p>По этой линии пока недостаточно данных для наблюдения.</p>'}
 else{
 b.signals.forEach(function(s){
 var pct=Math.round(s.count/2*100),frequency=s.count===2?'Встречается в обеих ситуациях':'Встречается в одной из ситуаций';
-html+='<div class="bl-signal-block"><div class="bl-signal-title"><strong>'+esc(s.info.name)+'</strong><span>'+s.count+'/2</span></div><div class="bl-evidence-meter" role="img" aria-label="Проявилось в '+s.count+' из двух ситуаций"><i style="width:'+pct+'%"></i></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО ЭТО МОЖЕТ ПОМОГАТЬ СОХРАНИТЬ</span><strong>'+esc(protectionFor(s.key))+'</strong></div><div class="bl-action-tip"><span>ПОПРОБУЙ НА ПРАКТИКЕ</span><p>'+esc(s.info.way)+'</p></div></div>';
+html+='<div class="bl-signal-block"><div class="bl-signal-title"><strong>'+esc(s.info.name)+'</strong><span>'+frequency+'</span></div><div class="bl-evidence-meter" role="img" aria-label="'+frequency+'"><i style="width:'+pct+'%"></i></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО ЭТО МОЖЕТ ПОМОГАТЬ СОХРАНИТЬ</span><strong>'+esc(protectionFor(s.key))+'</strong></div><div class="bl-action-tip"><span>ПОПРОБУЙ НА ПРАКТИКЕ</span><p>'+esc(s.info.way)+'</p></div></div>';
 });
-if(b.signals.length>1)html+='<p class="bl-muted">В двух связанных ситуациях проявились разные реакции. Это не единый устойчивый паттерн, а две стороны твоего выбора в зависимости от обстоятельств.</p>';
+if(b.signals.length>1)html+='<p class="bl-muted">В двух связанных ситуациях проявились разные реакции. Это не одна постоянная реакция: в разных обстоятельствах ты можешь выбирать по-разному.</p>';
 }
 html+='</article>';
 });
 html+='</div>';
 if(convergences.length){
-html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Сквозной мотив</h2><p>Одна и та же тема проявилась в разных линиях исследования.</p></div></div>';
-convergences.slice(0,2).forEach(function(s){html+='<div class="bl-convergence"><div class="bl-convergence-top"><strong>'+esc(s.info.name)+'</strong><span>'+s.lines+' линии</span></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ВОЗМОЖНАЯ ЗАЩИТНАЯ ФУНКЦИЯ</span><strong>'+esc(protectionFor(s.key))+'</strong></div></div>'});
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Что повторяется в разных ситуациях</h2><p>Похожая тема появилась в нескольких частях твоего исследования.</p></div></div>';
+convergences.slice(0,2).forEach(function(s){html+='<div class="bl-convergence"><div class="bl-convergence-top"><strong>'+esc(s.info.name)+'</strong><span>'Встречается в нескольких направлениях'</span></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ВОЗМОЖНАЯ ЗАЩИТНАЯ ФУНКЦИЯ</span><strong>'+esc(protectionFor(s.key))+'</strong></div></div>'});
 html+='</div>';
 }else{
-html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Пока без единого сквозного мотива</h2><p>Ответы не свелись к одной повторяющейся стратегии в разных линиях. Это не недостаток результата: возможно, разные потребности включают разные способы выбора.</p></div></div></div>';
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Ответы показывают разные стороны выбора</h2><p>Пока в разных обстоятельствах проявляются разные способы действовать. Это нормально: одна и та же цель может затрагивать несколько важных для тебя потребностей.</p></div></div></div>';
 }
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>04</span><div><h2>Другой путь к тому же смыслу</h2><p>Проверка: важен сам объект или то, что он должен дать?</p></div></div>';
 if(alternative){
@@ -346,8 +346,8 @@ html+='</div><div class="bl-insight-section"><div class="bl-section-heading"><sp
 if(behavior){var did=behavior.signal==='real_action';html+='<div class="bl-reality-card"><span>ФАКТИЧЕСКОЕ ДЕЙСТВИЕ</span><strong>'+(did?'Шаг уже был':'Шаг пока не сделан')+'</strong><p>'+(did?'Ты вспомнил конкретное действие. Важно понять, какие условия помогли его совершить и можно ли их повторить.':'Между возможностью и действием пока остается пауза. Ее причины еще нужно различить: ресурсы, информация, время, стратегия или внутреннее противоречие.')+'</p></div>'}
 if(reality){var ext=reality.signal==='external_limits';html+='<div class="bl-reality-card"><span>ВНЕШНИЕ УСЛОВИЯ</span><strong>'+(ext?'Ограничения присутствуют':'Ограничения не отмечены')+'</strong><p>'+(ext?'Ресурсы, сроки, обязанности и реальные условия — самостоятельная часть задачи. Их нельзя записывать во вторичные выгоды.':'Можно дополнительно проверить способ действий, сохраняя внимание к обстоятельствам, которые могли остаться за рамками ответов.')+'</p></div>'}
 html+='</div></div>';
-html+='<div class="bl-final-synthesis"><span>ГЛАВНЫЙ ВЫВОД</span><h2>'+(convergences.length?'Есть повторяющийся мотив, который стоит исследовать дальше':'Сейчас важнее не искать одну скрытую причину, а различить несколько способов выбора')+'</h2><p>'+(convergences.length?'В разных линиях проявилась тема «'+esc(convergences[0].info.name)+'». Она может объяснять часть осторожности или выбора, но сама по себе не доказывает вторичную выгоду. Сверь ее с реальными действиями и ограничениями.':'Твои ответы показывают несколько контекстных реакций. Не нужно сводить их к одной «выгоде»: сначала проверь, какие из них повторяются в реальной жизни и что действительно ограничивает движение.')+'</p></div>';
-html+='<div class="bl-caution">Это карта гипотез, а не психологический диагноз и не оценка силы мотива. Полосы показывают только то, сколько раз один способ ответа встретился в двух ситуациях конкретной линии. Они не являются процентом вероятности. Внешние ограничения, нехватка ресурсов и неподходящая стратегия остаются самостоятельными объяснениями.</div>';
+html+='<div class="bl-final-synthesis"><span>ГЛАВНЫЙ ВЫВОД</span><h2>'+(convergences.length?'Есть тема, к которой стоит присмотреться':'Сейчас важнее заметить, как меняется твой выбор в разных обстоятельствах')+'</h2><p>'+(convergences.length?'В разных линиях проявилась тема «'+esc(convergences[0].info.name)+'». Она может объяснять часть осторожности или выбора, но сама по себе не доказывает вторичную выгоду. Сверь ее с реальными действиями и ограничениями.':'Твои ответы показывают несколько контекстных реакций. Не нужно сводить их к одной «выгоде»: сначала проверь, какие из них повторяются в реальной жизни и что действительно ограничивает движение.')+'</p></div>';
+html+='<div class="bl-caution">Это наблюдения по твоим ответам, а не диагноз и не окончательное объяснение твоих поступков. Важно учитывать и реальные обстоятельства: нехватку времени или денег, обязанности, поддержку и выбранный способ действий.</div>';
 if(!archived)html+='<div class="bl-actions"><button class="bl-primary" id="saveBenefit">Сохранить карту</button><button class="bl-secondary" id="restartBenefit">Новое исследование</button></div>';
 return html+'</section>';
 }
