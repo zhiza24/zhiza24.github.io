@@ -19,6 +19,18 @@ let bgOld=false;if(u==='slot.html?id=bg16'&&!retake){try{const bp=(JSON.parse(lo
 // Новая версия теста bg16: старый результат не мешает пройти тест заново.
 if(bgOld)retake=true;
 window.GRetake=retake;
+/* Точка А -> Точка Б: восстанавливаем курсор по подтвержденной отметке завершения.
+   Экран Точки А сохраняет completed до перехода; старый current не должен закрывать следующий шаг. */
+if(u==='slot.html?id=pb_intro'){
+ try{
+  const checkpoint=GPro.load(),flow=checkpoint.flow||{},done=flow.completed||{};
+  if(done['slot.html?id=pa_end']){
+   if(flow.current!==u||flow.last!==u){
+    flow.current=u;flow.last=u;flow.version=2;checkpoint.flow=flow;GPro.save(checkpoint);
+   }
+  }
+ }catch(e){}
+}
 if(u&&!resource&&!archPreview&&!retake){
  const status=GRoute.status(u),preview=(u==='slot.html?id=mirrors'||file==='breath.html')&&q.get('preview')==='1';
  if(status==='locked'&&!(preview&&file==='breath.html'))target='tasks.html?locked=1';
