@@ -129,7 +129,7 @@ function mount(box){
    '<div class="bg16-actions"><button type="button" id="bg16Finish">Собрать мою карту</button><button type="button" class="gh" id="bg16BackToQuestions">Назад к ситуациям</button></div><p class="bg16-muted">Любой вопрос можно оставить без ответа.</p>');
  }
  function subsHtml(id){var r=saved||E.calculate(draft.answers,draft.followup,{}),f=r.families.filter(function(x){return x.id===id})[0];if(!f||!f.subs)return '';var k=Object.keys(f.subs).sort(function(a,b){return f.subs[b]-f.subs[a]});if(!k.length)return '';
-  return '<h3>Как ты сюда приходишь</h3><p class="bg16-muted">Разные ситуации, разные мысли, но все они ведут к одному состоянию.</p><ul class="bg16-subs">'+k.map(function(x){return '<li><span>'+esc(tx(x))+'</span><b>'+f.subs[x]+'</b></li>'}).join('')+'</ul>'}
+  return '<h3>Что чаще всего приводит к этому состоянию</h3><ul class="bg16-subs">'+k.map(function(x){return '<li><span>'+esc(tx(x))+'</span></li>'}).join('')+'</ul>'}
  function profileHtml(id,rank){
   var p=D.PROFILES[id];if(!p)return '';
   var f=(saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed})).families.filter(function(x){return x.id===id})[0];
@@ -139,24 +139,24 @@ function mount(box){
    '<h3>Чем оно обходится</h3><p>'+esc(tx(p.cost))+'</p>'+
    '<h3>Куда направить внимание</h3><p>'+esc(tx(p.direction))+'</p>'+
    '<h3>Вопрос для дальнейшего исследования</h3><p><b>'+esc(tx(p.question))+'</b></p>'+
-   (f?'<p class="bg16-muted">Выборов: '+f.picks+' · проявилось в '+f.sphereCount+' из '+D.SPHERES.length+' сфер'+(f.echo?' · подтверждено сверкой':'')+'.</p>':'')+'</article>';
+   +'</article>';
  }
  function groupResult(r,key,title){
   var g=r.groups[key],html='<section class="bg16-card"><h2>'+title+'</h2>';
   if(g.leaders.length){
-   html+='<p>'+(g.status==='two_close'?'В ответах выделяются два близких сигнала.':'В ответах выделяется повторяющийся сигнал.')+'</p>';
+   html+='<p>'+(g.status==='two_close'?'В разных ситуациях ты выбирал похожие реакции.':'В разных ситуациях чаще повторялась похожая реакция.')+'</p>';
    g.leaders.forEach(function(id,i){html+=profileHtml(id,g.leaders.length>1?'Ведущее состояние '+(i+1):'Ведущее состояние')});
   }else{
    var cand=g.families.filter(function(x){return x.points>0}).slice(0,2);
    if(cand.length){html+='<p>Ближе всего к тебе это состояние. Оно пока проявилось не во всех сферах, поэтому это предварительный вывод.</p>';cand.slice(0,1).forEach(function(x){html+=profileHtml(x.id,'Ближе всего к тебе')});if(cand[1])html+='<p class="bg16-muted">Рядом звучит еще: '+esc(D.PROFILES[cand[1].id].title)+'.</p>'}
-   else html+='<p><b>Выраженного состояния пока не выявлено.</b> Возможно, реакции сильно зависят от обстоятельств.</p>';
+   else html+='<p><b>Пока ни одно состояние не проявилось заметнее других.</b> Возможно, твои реакции сильно меняются в зависимости от обстоятельств.</p>';
   }
   return html+'</section>';
  }
  function result(){
   stage='result';var r=saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});
   var html='<span class="tag">Точка 0 · Результат</span><div class="bg16-kicker">Твоя карта фоновых состояний</div><h1>Твое ведущее фоновое состояние</h1>'+
-   '<div class="bg16-card"><b>Что показали ответы</b><p>Учтено '+r.coverage.answered+' из '+D.Q.length+' ситуаций, охвачено '+r.coverage.spheres+' из '+D.SPHERES.length+' сфер жизни. Первая мысль в каждой ситуации и сверка признаков вместе показывают, куда ты чаще приходишь внутри.</p>'+(r.coverage.answered<12?'<p><b>Пока это предварительная картина:</b> для надежного наблюдения ответь хотя бы на 12 ситуаций.</p>':'')+'<p class="bg16-muted">Это авторская карта самонаблюдения, а не диагноз.</p></div>'+
+   '<div class="bg16-card"><b>Что удалось заметить</b><p>Твои первые мысли в разных жизненных ситуациях помогают увидеть, к каким внутренним состояниям ты чаще возвращаешься.</p>'+(r.coverage.answered<12?'<p><b>Картина пока неполная.</b> Если захочешь, ответь еще на несколько ситуаций — так наблюдение станет точнее.</p>':'')+'<p class="bg16-muted">Это повод присмотреться к себе, а не окончательный вывод о тебе.</p></div>'+
    topHtml(r)+groupResult(r,'protective','Главное, что показали ответы')+stratHtml(r)+deepHtml(r)+
    groupResult(r,'resource','Твой ресурс');
   html+='<section class="bg16-card"><h2>Где что звучит</h2><p class="bg16-muted">В разных сферах жизни может включаться разное состояние.</p>';D.SPHERES.forEach(function(sp){var c={};(r.evidence||[]).forEach(function(e){var fm=r.stratTo&&r.stratTo[e.family]||e.family;if(e.sphere===sp&&D.PROFILES[fm]&&D.PROFILES[fm].group==='protective'&&!(r.groups.strategy&&r.groups.strategy.families.some(function(x){return x.id===fm})))c[fm]=(c[fm]||0)+e.points});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]});html+='<div class="bg16-mr'+(k.length?'':' z')+'"><span>'+esc(sp)+'</span><em>'+(k.length?esc(D.PROFILES[k[0]].title):'почти не проявилось')+'</em></div>'});html+='</section>';
