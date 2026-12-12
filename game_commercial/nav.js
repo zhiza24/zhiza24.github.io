@@ -62,7 +62,7 @@ setInterval(function(){fw.classList.toggle('off',!nxt()||!ok())},500);
 b.onclick=function(){if(b.dataset.cardWait==='1')return;if(window.GRoute&&GRoute.justAdvanced&&GRoute.justAdvanced())return;if(window.gBack&&window.gBack())return;if(i>0)location.href=window.GOpening?GOpening.url(GFLOW[i-1].u):GFLOW[i-1].u;else history.back()};
 fw.onclick=function(){var n=nxt();if(!n)return;if(!ok()){if(window.gToast){var tt=document.querySelector('.gtoast');if(tt){tt.textContent='Сначала заверши этот шаг';gToast();setTimeout(function(){tt.textContent='Скоро откроется'},1700)}}return}if(window.GRoute&&!(window.GOpening&&GRoute.status(GFLOW[i].u)==='done')&&!GRoute.complete())return;if(window.GRoute&&GRoute.markAdvance)GRoute.markAdvance();location.href=n}})();
 /* Крестик закрытия на справочных страницах (дневник, герой, информация): вернуться туда, откуда открыли */
-(function(){var pg=document.body&&document.body.dataset.page;if(['diary','hero','info'].indexOf(pg)<0)return;
+(function(){var pg=document.body&&document.body.dataset.page;if(['diary','info'].indexOf(pg)<0)return;
 function run(){var h=document.querySelector('main h1, h1');if(!h||document.getElementById('gClose'))return;
 var b=document.createElement('button');b.id='gClose';b.type='button';b.setAttribute('aria-label','Закрыть');b.textContent='✕';
 b.style.cssText='position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1.5px solid #d98a2b;background:linear-gradient(#f6c768,#d98a2b);color:#2a1a08;font:800 20px/1 Manrope,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5';
