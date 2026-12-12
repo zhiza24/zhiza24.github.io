@@ -70,7 +70,7 @@ b.onclick=function(){if(b.dataset.cardWait==='1')return;if(window.GRoute&&GRoute
 var menuEntry=new URLSearchParams(location.search).get('menu')==='1';if(menuEntry){var backTo='';try{backTo=sessionStorage.getItem('alch_menu_return')||'';sessionStorage.removeItem('alch_menu_return')}catch(_){}if(backTo){location.href=backTo+'#menu';return}}
 /* Вход с карты: возвращаем на карту, не на соседний этап маршрута. */
 var fromMap=false;try{fromMap=sessionStorage.getItem('alch_map_return')==='1';if(fromMap)sessionStorage.removeItem('alch_map_return')}catch(_){}if(fromMap){location.href='map.html?v=back-map-20261212';return}
-if(window.gBack&&window.gBack())return;if(i>0){location.href=window.GOpening?GOpening.url(GFLOW[i-1].u):GFLOW[i-1].u;return}location.href='map.html?v=back-map-20261212'};
+/* Не вызываем конкурирующий gBack: стрелка следует единому маршруту GFLOW. */if(i>0){location.href=window.GOpening?GOpening.url(GFLOW[i-1].u):GFLOW[i-1].u;return}location.href='map.html?v=back-map-20261212'};
 fw.onclick=function(){var n=nxt();if(!n)return;if(!ok()){if(window.gToast){var tt=document.querySelector('.gtoast');if(tt){tt.textContent='Сначала заверши этот шаг';gToast();setTimeout(function(){tt.textContent='Скоро откроется'},1700)}}return}var menuEntry=new URLSearchParams(location.search).get('menu')==='1';if(window.GRoute&&GRoute.status(GFLOW[i].u)!=='done'&&!GRoute.complete())return;if(window.GRoute&&GRoute.markAdvance)GRoute.markAdvance();if(menuEntry&&n!=='tasks.html')n+=n.indexOf('?')>=0?'&menu=1':'?menu=1';location.href=n}})();
 /* Крестик закрытия на справочных страницах (дневник, герой, информация): вернуться туда, откуда открыли */
 (function(){var pg=document.body&&document.body.dataset.page;if(['diary','info'].indexOf(pg)<0)return;
