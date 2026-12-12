@@ -13,11 +13,17 @@ var t=document.createElement('div');t.className='gtoast';t.textContent='Скор
 if(!document.getElementById('ginfo-css')){var gs=document.createElement('style');gs.id='ginfo-css';gs.textContent='.gdraw .pn{padding-bottom:calc(28px + env(safe-area-inset-bottom))}.gdraw details.gmap>summary{cursor:pointer;list-style:none;font:700 19px Manrope,sans-serif;color:#2a1a08;padding:12px 6px;border-bottom:1px solid rgba(140,90,30,.28)}.gdraw details.gmap>summary::-webkit-details-marker{display:none}.gdraw details.gmap>summary:after{content:" ▾";color:#a8692a}.gdraw details.gmap[open]>summary:after{content:" ▴"}.gdraw .gpt-h{font:800 12px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a5a20;margin:12px 6px 4px}.gdraw .pn .gst{display:flex;gap:8px;align-items:center;font:600 16px/1.3 Manrope,sans-serif;padding:7px 6px 7px 12px;border:0;color:#2a1a08}.gdraw .pn .gst i{font-style:normal;width:18px;text-align:center;color:#a8692a}.gdraw .pn .gst.lk{color:#8d7d66}.gdraw .pn .gst.cu{background:linear-gradient(90deg,#f6c768,#e8b257);border-radius:10px;font-weight:800}.gdraw .pn .gst.cu i{color:#2a1a08}.gdraw .pn .gst.op{color:#8a5a20;font-weight:800}.gdraw details.gauth>summary{list-style:none;cursor:pointer;display:block}.gdraw details.gauth>summary::-webkit-details-marker{display:none}.gdraw .gauth-t{font:500 15px/1.45 Manrope,sans-serif;color:#4a3214;margin:12px 6px 4px}.gdraw .pn a.gsub{margin-top:8px;border:1.5px solid #d98a2b;border-radius:999px;background:#fff6e2;color:#2a1a08;font:700 16px Manrope,sans-serif;text-align:center;padding:11px}.gdraw .pn .gdon{margin-top:14px;border:0;border-radius:999px;background:linear-gradient(#f6c768,#d98a2b);color:#2a1a08;font:700 17px Manrope,sans-serif;text-align:center;padding:13px}.gdraw .pn a.ginfo{margin-top:10px;border-bottom:0;border-top:1px solid rgba(140,90,30,.28);padding-top:16px;font-weight:500;font-size:16px;color:#7a5a30}';(document.head||document.documentElement).appendChild(gs)}document.body.append(n,d,t);if(window.GOpening){var hint=document.createElement('p');hint.textContent='Ты снова в начале. Твой основной путь сохранен. Карта вернет к нему.';d.querySelector('.pn').prepend(hint);var map=n.querySelector('a[href^="map.html"]');map.lastChild.textContent='Мой путь';map.title='Вернуться к сохраненному пути';}
 function toast(){t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)}
 document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href');
+/* Сохраняем источник перехода: возврат из сквозного меню должен открыть то же меню. */
+if(d.contains(a)&&h&&h.charAt(0)!=='#'){try{sessionStorage.setItem('alch_menu_return',location.pathname+location.search)}catch(_){}}
+/* Если шаг открыт непосредственно с карты, стрелка вернет на карту. */
+if((document.body.dataset.page==='map'||(location.pathname.split('/').pop()||'')==='map.html')&&a.matches('.node,.cont,.start,[data-step]')){try{sessionStorage.setItem('alch_map_return','1')}catch(_){}}
 if(a.hasAttribute('data-menu')){e.preventDefault();d.classList.add('open');return}
 if(h=='#ask'){e.preventDefault();if(ASK){location.href=ASK;return}d.classList.remove('open');t.textContent='Связь с автором появится совсем скоро';toast();setTimeout(function(){t.textContent='Скоро откроется'},1700);return}
 if(h=='#donate'){e.preventDefault();if(DONATE){window.open(DONATE,'_blank','noopener');return}d.classList.remove('open');t.textContent='Ссылка для поддержки появится совсем скоро';toast();setTimeout(function(){t.textContent='Скоро откроется'},1700);return}
 if(h=='#soon'){e.preventDefault();d.classList.remove('open');toast()}});
 d.querySelector('.sh').onclick=function(){d.classList.remove('open')};
+/* Ссылка возврата #menu раскрывает сквозное меню после возврата со страницы шага. */
+if(location.hash==='#menu')d.classList.add('open');
 window.gToast=toast;})();
 
 /* ===== ЕДИНЫЙ КАРКАС ПУТИ: порядок шагов, верхняя панель, цвет по пути ===== */
@@ -59,7 +65,12 @@ function P(){try{return JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}
 function ok(){if(window.GOpening&&i===1)return false;var u=i>=0?GFLOW[i].u:'';return !!(u&&window.GRoute&&(GRoute.status(u)==='done'||GRoute.reading(u)||GRoute.ready(u,P())))}
 function nxt(){var n=flowNext();return n&&window.GOpening?GOpening.url(n):n}
 setInterval(function(){fw.classList.toggle('off',!nxt()||!ok())},500);
-b.onclick=function(){if(b.dataset.cardWait==='1')return;if(window.GRoute&&GRoute.justAdvanced&&GRoute.justAdvanced())return;if(window.gBack&&window.gBack())return;if(i>0)location.href=window.GOpening?GOpening.url(GFLOW[i-1].u):GFLOW[i-1].u;else history.back()};
+b.onclick=function(){if(b.dataset.cardWait==='1')return;if(window.GRoute&&GRoute.justAdvanced&&GRoute.justAdvanced())return;
+/* Вход через сквозное меню: возвращаемся к исходному экрану и снова раскрываем меню. */
+var menuEntry=new URLSearchParams(location.search).get('menu')==='1';if(menuEntry){var backTo='';try{backTo=sessionStorage.getItem('alch_menu_return')||'';sessionStorage.removeItem('alch_menu_return')}catch(_){}if(backTo){location.href=backTo+'#menu';return}}
+/* Вход с карты: возвращаем на карту, не на соседний этап маршрута. */
+var fromMap=false;try{fromMap=sessionStorage.getItem('alch_map_return')==='1';if(fromMap)sessionStorage.removeItem('alch_map_return')}catch(_){}if(fromMap){location.href='map.html?v=back-map-20261212';return}
+if(window.gBack&&window.gBack())return;if(i>0){location.href=window.GOpening?GOpening.url(GFLOW[i-1].u):GFLOW[i-1].u;return}location.href='map.html?v=back-map-20261212'};
 fw.onclick=function(){var n=nxt();if(!n)return;if(!ok()){if(window.gToast){var tt=document.querySelector('.gtoast');if(tt){tt.textContent='Сначала заверши этот шаг';gToast();setTimeout(function(){tt.textContent='Скоро откроется'},1700)}}return}var menuEntry=new URLSearchParams(location.search).get('menu')==='1';if(window.GRoute&&GRoute.status(GFLOW[i].u)!=='done'&&!GRoute.complete())return;if(window.GRoute&&GRoute.markAdvance)GRoute.markAdvance();if(menuEntry&&n!=='tasks.html')n+=n.indexOf('?')>=0?'&menu=1':'?menu=1';location.href=n}})();
 /* Крестик закрытия на справочных страницах (дневник, герой, информация): вернуться туда, откуда открыли */
 (function(){var pg=document.body&&document.body.dataset.page;if(['diary','info'].indexOf(pg)<0)return;
