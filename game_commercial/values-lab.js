@@ -48,7 +48,7 @@ let state=load();
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.version===5)return saved;return {version:5,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:saved&&Array.isArray(saved.history)?saved.history:[]};}catch(e){return {version:5,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:[]};}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
-function btn(txt,fn,cls){const b=node('button',cls||'vl-primary',txt);b.type='button';b.addEventListener('click',fn);return b;}
+function btn(txt,fn,cls){const b=node('button',cls||'vl-primary',txt);b.type='button';b.style.touchAction='manipulation';b.onclick=function(event){if(event){event.preventDefault();event.stopPropagation();}fn();};return b;}
 function panel(){const p=node('section','vl-panel');app.append(p);return p;}
 function reset(){state={version:5,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:state.history||[]};save();}
 function renderIntro(){
@@ -64,7 +64,7 @@ function renderIntro(){
  points.forEach(([h,t])=>{const d=node('div','vl-principle');d.append(node('strong','',h),node('p','',t));p.append(d);});
  p.append(node('p','','В конце ты увидишь возможную цепочку: желаемый результат → ценности в разных сферах → внутреннее правило → стратегия → точка остановки. Это карта для самопроверки, а не диагноз.'));
  p.append(node('div','vl-caution','Отвечай про свою нынешнюю жизнь, а не про идеальный образ себя. Ни одна ценность не считается лучше другой. Если предложенная версия тебе не подходит, ее можно не принимать.'));
- p.append(btn(state.goal?'Продолжить исследование':'Начать исследование',()=>{if(MAIN_ROUTE){state.step='sphere';save();renderSphere();}else if(!state.goal){state.step='sphere';save();renderSphere();}else renderNext();}));
+ p.append(btn(state.goal?'Продолжить исследование':'Начать исследование',()=>{state.step='sphere';save();renderSphere();}));
  if(!MAIN_ROUTE&&(state.goal||state.answers.length))p.append(btn('Начать заново',()=>{if(confirm('Сбросить текущий проход? Завершенные исследования останутся в истории.')){reset();renderSphere();}},'vl-secondary'));
  if(!MAIN_ROUTE&&state.history.length){const ar=node('div','vl-archive');ar.append(node('h2','','Предыдущие исследования'));state.history.slice().reverse().forEach(x=>ar.append(node('p','vl-muted',new Date(x.date).toLocaleDateString('ru-RU')+' · '+x.goal)));p.append(ar);}
 }
