@@ -405,7 +405,8 @@
     t.progress=steps.filter(item=>stOf(item.x,item.i)==='done').length;
     const seen=steps.some(item=>item.i<position);
     t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
-    t.url=steps.length?mapEntryUrl(steps[0].x.u):'map.html';
+    const firstVisible=steps.find(item=>item.x.t&&!item.x.sub&&friendly(item.x.t));
+    t.url=mapEntryUrl((firstVisible||steps[0]||{}).x?.u||'map.html');
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
