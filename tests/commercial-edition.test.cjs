@@ -7,11 +7,12 @@ const root=path.resolve(__dirname,'../game_commercial');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const flow=read('flow.js');
 const steps=[...flow.matchAll(/\{u:'([^']+)',pt:'([^']+)',t:'([^']+)'\}/g)].map(m=>({url:m[1],point:m[2],title:m[3]}));
-assert.equal(steps.length,35,'commercial route must contain exactly 35 steps');
+assert.equal(steps.length,26,'commercial route must contain exactly 26 steps');
+assert.deepEqual(steps.map(x=>x.url),["index.html","form.html","elder.html","hero.html","choose.html","bridge.html","slot.html?id=km","breath.html?at=p0&v=breath1","cutscene.html","scene.html?k=pa","wheel8.html","scene.html?k=pa_test","wheel-test.html","slot.html?id=dialog","slot.html?id=bg16","betray.html","slot.html?id=im","values-main.html","benefit-main.html","slot.html?id=pa_end","slot.html?id=pb_intro","wish.html","reactor.html","slot.html?id=retest","slot.html?id=compare","slot.html?id=end"],'commercial route must retain the approved 26-step sequence');
 assert.deepEqual([...new Set(steps.map(x=>x.point))],['0','А','Б','С','Финал']);
 for(const s of steps)assert.ok(fs.existsSync(path.join(root,s.url.split('?')[0])),s.url+' must resolve to a file');
-for(const required of ['slot.html?id=dialog','slot.html?id=bg16','ego.html','betray.html','slot.html?id=im','swipe.html','wheel8.html','values.html','slot.html?id=vsort','slot.html?id=evidence','slot.html?id=sort','slot.html?id=eraser','slot.html?id=lab_d','wish.html','slot.html?id=leverage','slot.html?id=builder','reactor.html'])assert.ok(steps.some(x=>x.url===required),'missing core step '+required);
-for(const removed of ['slot.html?id=mechanism','slot.html?id=km','slot.html?id=arch_b','slot.html?id=fs','wheel-test.html','slot.html?id=ct','slot.html?id=pi','slot.html?id=rs','slot.html?id=sv'])assert.ok(!steps.some(x=>x.url===removed),'extended module must not be mandatory: '+removed);
+for(const required of ['slot.html?id=dialog','slot.html?id=bg16','betray.html','slot.html?id=im','wheel8.html','wheel-test.html','values-main.html','benefit-main.html','slot.html?id=pa_end','slot.html?id=pb_intro','wish.html','reactor.html','slot.html?id=retest','slot.html?id=compare','slot.html?id=end'])assert.ok(steps.some(x=>x.url===required),'missing core step '+required);
+for(const removed of ['slot.html?id=mechanism','slot.html?id=arch_b','slot.html?id=fs','slot.html?id=ct','slot.html?id=pi','slot.html?id=rs','slot.html?id=sv','slot.html?id=three_mirrors','slot.html?id=vsort'])assert.ok(!steps.some(x=>x.url===removed),'extended module must not be mandatory: '+removed);
 
 class MemoryStorage{
  constructor(){this.data=new Map()}
@@ -113,4 +114,4 @@ assert.equal(manifest.start_url,'./map.html');
  assert.equal(scoreCtx.window.result.mixed,true,'a tie is represented internally as a tie');
  assert.deepEqual([...scoreCtx.window.result.leads],['act','obs']);
 
-console.log('Commercial edition checks passed: 35 route entries, all route files resolve, localStorage namespace isolation, PWA cache namespace.');
+console.log('Commercial edition checks passed: 26 route entries, all route files resolve, localStorage namespace isolation, PWA cache namespace.');
