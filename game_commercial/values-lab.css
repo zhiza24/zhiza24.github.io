@@ -70,3 +70,22 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
  #valuesApp .vl-result p,#valuesApp .vl-context {font-size:19px!important;line-height:1.75!important}
  #valuesApp .vl-caution {font-size:17px!important}
 }
+
+
+/* Readability pass: larger text across the values research, including its definitions and choices. */
+.vl-intro{font-size:19px!important;line-height:1.75!important}
+.vl-panel p{font-size:18px!important;line-height:1.75!important}
+.vl-muted{font-size:16px!important}
+.vl-context{font-size:21px!important;line-height:1.75!important}
+.vl-result p{font-size:21px!important;line-height:1.75!important}
+.vl-caution{font-size:18px!important;line-height:1.75!important}
+.vl-option{font-size:18px!important;line-height:1.6!important}
+.vl-goal-input{font-size:18px!important;line-height:1.7!important}
+.vl-rank-head{font-size:19px!important;line-height:1.7!important}
+.vl-rank-head span{font-size:17px!important}
+@media(max-width:520px){
+ .vl-intro,.vl-panel p{font-size:18px!important}
+ .vl-context,.vl-result p{font-size:20px!important}
+ .vl-option{font-size:17px!important}
+ .vl-caution{font-size:18px!important}
+}
