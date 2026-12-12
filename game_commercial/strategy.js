@@ -183,16 +183,16 @@ function build(P){
  if(p1){
   obst.push({t:'Привычная реакция',x:p1.parts[1][1]+'.'});
   if(P.lab&&P.lab.ownCorrection){
-   obst.push({t:'Твоя формулировка гипотезы',x:'«'+P.lab.ownCorrection+'».'});
-   obst.push({t:'Исходное правило для проверки',x:'«'+p1.parts[2][1]+'» — это исходная версия, а не установленный факт.'});
+   obst.push({t:'Твоя версия происходящего',x:'«'+P.lab.ownCorrection+'».'});
+   obst.push({t:'Правило, которое может стоять за этим',x:'«'+p1.parts[2][1]+'» Это одна из возможных версий. Проверь, совпадает ли она с твоим опытом.'});
   }else{
-   obst.push({t:'Предварительная гипотеза для проверки',x:'«'+p1.parts[2][1]+'». Это версия для сверки с конкретными эпизодами, а не установленный факт.'});
+   obst.push({t:'Возможное объяснение',x:'«'+p1.parts[2][1]+'». Проверь, встречается ли это в реальных ситуациях.'});
   }
   var gain=String(p1.parts[3][1]||'').replace(/[.!?]+$/,'').trim();
   if(gain)gain=gain.charAt(0).toLowerCase()+gain.slice(1);
-  if(gain)obst.push({t:'Возможная защитная функция',x:'Возможно, этот способ помогает сохранить '+gain+'. Проверь, совпадает ли это с твоим опытом.'});
+  if(gain)obst.push({t:'Что этот способ может сохранять',x:'Возможно, этот способ помогает сохранить '+gain+'. Проверь, совпадает ли это с твоим опытом.'});
  }
- if(p2)obst.push({t:'Еще одна возможная гипотеза',x:'«'+p2.parts[2][1]+'». Ее тоже стоит проверять по конкретным эпизодам, а не принимать как факт.'});
+ if(p2)obst.push({t:'Еще одна версия',x:'«'+p2.parts[2][1]+'». Посмотри, узнаешь ли ты ее в своем опыте.'});
  if(P.betray&&(P.betray.picked||[]).length&&!bwr(P))obst.push({t:'Где ты отодвигаешь собственные интересы',x:gx('ты {отмечал|отмечала} это в колесе. В разборе дня трекера это можно отмечать одним касанием.',f)});
  /* ресурсы */
  var res=[];
@@ -236,7 +236,7 @@ function practRec(P){
  var imResource=imRows.filter(function(x){return x.kind==='resource'&&x.answered>=3&&x.score>0}).sort(function(a,b){return b.score/b.max-a.score/a.max});
  if(imResource.length){
   var ir=imResource[0],mapPractice={autonomy:'myzone',connection:'contact',curiosity:'create',support:'keepgood',boundaries:'mydecision'},practice=mapPractice[ir.id];
-  if(practice)add(practice,'В лаборатории внутреннего механизма ресурс «'+ir.name+'» отмечен в '+ir.answered+' ответах. Можно использовать его как опору и проверить, подходит ли эта практика.');
+  if(practice)add(practice,'Ты несколько раз отмечал эту тему как то, что помогает тебе. Можно попробовать опереться на нее и посмотреть, подходит ли практика.');
  }
  if(bp&&bp.positive&&!(bp.backgroundState&&bp.backgroundState.version===2)){
   if(bp.unstableJoy)add('keepgood','Радость есть, но после хорошего быстро возвращается нехватка. Закрепим хорошее.');
@@ -260,7 +260,7 @@ function practRec(P){
   ['resource','protective'].forEach(function(kind){
    if(kind==='protective'&&!contextSupportsExperiment)return;
    var g=bg16.groups[kind],id=g&&g.leaders&&g.leaders[0],f=id&&familyById[id],practice=id&&practiceByFamily[id];
-   if(f&&practice)add(practice,'В ситуациях теста сигнал «'+f.title+'» повторился в '+f.sphereCount+' сферах. Это необязательная практика для проверки, подходит ли она тебе.');
+   if(f&&practice)add(practice,'В разных сферах жизни ты не раз выбирал похожую реакцию «'+f.title+'». Можно попробовать эту практику и посмотреть, подходит ли она тебе.');
   });
  }
  if(bp&&bp.unstableJoy)add('keepgood','После хороших событий быстро возвращается ощущение нехватки.');
@@ -283,8 +283,8 @@ function testsLayer(P,f){
  var im=P.innerMechanism&&P.innerMechanism.result,imRows=im&&im.total===60&&Array.isArray(im.families)?im.families:[];
  var imResources=imRows.filter(function(x){return x.kind==='resource'&&x.answered>=3&&x.score>0}).sort(function(a,b){return b.score/b.max-a.score/a.max});
  var imProtective=imRows.filter(function(x){return x.kind==='protective'&&x.answered>=3&&x.score>0}).sort(function(a,b){return b.score/b.max-a.score/a.max});
- if(imResources.length){var ir=imResources[0];res.push({t:'Ресурс внутреннего механизма · '+ir.name,x:'Тема отмечена в '+ir.answered+' ответах лаборатории. Это предварительный сигнал самоотчета, который можно использовать как опору; он не является оценкой или типом личности.'})}
- if(imProtective.length){var ip=imProtective[0],note='Тема «'+ip.name+'» отмечена в '+ip.answered+' ответах лаборатории. Это предварительный сигнал самоотчета, а не объяснение причин. Сверь его с конкретными эпизодами и тем, что происходило вокруг.';if(im.episodes&&String(im.episodes.external||'').trim())note+=' В описанном эпизоде отмечены внешние обстоятельства: учитывай их отдельно и не своди ситуацию только к внутренней реакции.';obst.push({t:'Что стоит проверить · '+ip.name,x:note})}
+ if(imResources.length){var ir=imResources[0];res.push({t:'Твоя опора · '+ir.name,x:'Эта тема несколько раз встречалась в твоих ответах. Возможно, она может стать для тебя опорой. Проверь это на практике.'})}
+ if(imProtective.length){var ip=imProtective[0],note='Похоже, эта тема тебе знакома. Она не объясняет причины твоих поступков сама по себе. Сравни ее с конкретными эпизодами и тем, что происходило вокруг.';if(im.episodes&&String(im.episodes.external||'').trim())note+=' В описанном эпизоде отмечены внешние обстоятельства: учитывай их отдельно и не своди ситуацию только к внутренней реакции.';obst.push({t:'Что стоит проверить · '+ip.name,x:note})}
  if(bp&&bp.status!=='insufficient'&&F){
   (bp.resources||[]).slice(0,2).forEach(function(s){if(F[s])res.push({t:F[s].t,x:gx(F[s].x,f)})});
   if(!bp.positive)(bp.vulnerabilities||[]).slice(0,2).forEach(function(s){if(F[s])obst.push({t:F[s].t,x:gx(F[s].g,f)})});
@@ -293,8 +293,8 @@ function testsLayer(P,f){
  if(bg16&&bg16.version>=2){
   var fm={};(bg16.families||[]).forEach(function(x){fm[x.id]=x});
   var rg=bg16.groups&&bg16.groups.resource,pg=bg16.groups&&bg16.groups.protective;
-  (rg&&rg.leaders||[]).slice(0,2).forEach(function(id){var x=fm[id];if(x)res.push({t:x.title,x:x.description+' Повторилось в '+x.sphereCount+' сферах.'})});
-  (pg&&pg.leaders||[]).slice(0,2).forEach(function(id){var x=fm[id];if(x){var note=x.description+' Это предварительный сигнал, который стоит сверить с реальными эпизодами.';var context=bg16.followup&&bg16.followup.protectiveContext;if(context)note+=' Контекстная сверка: '+context+'.';obst.push({t:x.title,x:note})}});
+  (rg&&rg.leaders||[]).slice(0,2).forEach(function(id){var x=fm[id];if(x)res.push({t:x.title,x:x.description+' Эта тема встречалась в разных сферах твоей жизни.'})});
+  (pg&&pg.leaders||[]).slice(0,2).forEach(function(id){var x=fm[id];if(x){var note=x.description+' Похоже, эта реакция повторяется. Проверь, узнаешь ли ты ее в реальных эпизодах.';var context=bg16.followup&&bg16.followup.protectiveContext;if(context)note+=' При этом важно учитывать и то, что происходило вокруг: '+context+'.';obst.push({t:x.title,x:note})}});
  }
  /* Межмодульные различители из каталога 19 состояний. Они показываются как вопросы для проверки,
     но не превращаются в дополнительную ежедневную задачу. */
@@ -305,7 +305,7 @@ function testsLayer(P,f){
  if(sm&&Array.isArray(sm.states)){
   var direct=sm.states.filter(function(x){return x.signals&&x.signals.CH&&x.signals.CH.length>=2&&!x.needsDiscriminator.length});
   direct.slice(0,2).forEach(function(x){
-   obst.push({t:'Повторяющаяся тема · '+x.name,x:x.stance+' Это предварительное наблюдение по '+x.signals.CH.length+' ситуационным выборам.'});
+   obst.push({t:'Тема, которая повторяется · '+x.name,x:x.stance+' Похоже, эта тема встречается в разных ситуациях. Посмотри, узнаешь ли ты ее в повседневной жизни.'});
    if(window.GStateEngine&&GStateEngine.interventions){
     var chosen=sm.stateGoals&&sm.stateGoals[x.id],iv=(chosen==='Ослабить'||chosen==='Усилить')?GStateEngine.interventions(x.id,chosen)[0]:null;
     if(iv)actions.push({state:x.name,goal:iv.goal,lever:iv.lever,action:iv.action,time:iv.time,stake:iv.stake,caution:iv.caution||''});
