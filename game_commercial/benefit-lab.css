@@ -234,3 +234,11 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
   .bl-note,.bl-caution{font-size:16px!important}
   .bl-option,.bl-choice,.bl-select-card{font-size:17px!important}
 }
+
+/* Readable result definitions and explanations on mobile. */
+.bl-result-hero p,.bl-result-row p,.bl-discovery-card>p,.bl-next-check p,.bl-signal-block>p,.bl-convergence>p,.bl-route-node>p,.bl-route-card>p,.bl-cost-card p,.bl-reality-card p,.bl-map-hero>p{font-size:16px;line-height:1.75}
+.bl-protection strong{font-size:15px;line-height:1.7}
+.bl-way{font-size:14px!important;line-height:1.7}
+.bl-next-check strong,.bl-evidence strong{font-size:14px}
+.bl-caution,.bl-note{font-size:15px;line-height:1.75}
+@media(max-width:520px){.bl-result-hero p,.bl-result-row p,.bl-discovery-card>p,.bl-next-check p,.bl-signal-block>p,.bl-convergence>p,.bl-route-node>p,.bl-route-card>p,.bl-cost-card p,.bl-reality-card p,.bl-map-hero>p{font-size:16px}.bl-caution,.bl-note{font-size:15px}}
