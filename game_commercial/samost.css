@@ -51,3 +51,25 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#f7f2e9 0,#e9e0d2 58%
 @media(min-width:600px){.samost-shell{padding-left:28px;padding-right:28px}.samost-home,.samost-work{padding:28px}.samost-topics{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .samost-history{margin:18px 0 4px;padding:14px 15px;border:1px solid #e1d8ca;border-radius:14px;background:#f3eee5;color:#746b5f;font-size:12px;line-height:1.55}.samost-history b{display:block;color:#5f6857;font-size:13px;margin-bottom:6px}.samost-history p{margin:4px 0}
+
+/* Практика внутреннего союзника: смысл и действия визуально разделены */
+.ally-purpose{margin:18px 0 14px;padding:20px;border-radius:18px;background:linear-gradient(145deg,#edf0e7,#e4e9dd);border:1px solid #d4ddca}
+.ally-purpose-label,.ally-example-label{font-size:10px;letter-spacing:.16em;font-weight:800;color:#718067}
+.ally-purpose h3{font:500 25px/1.2 Georgia,serif;margin:9px 0 12px;color:#343d30}
+.ally-purpose p,.ally-how p,.ally-example p{font-size:15px;line-height:1.65;color:#5d6256;margin:8px 0}
+.ally-how{padding:15px 18px;margin:0 0 18px;border-left:3px solid #a28c65;background:#f2eee5;border-radius:0 12px 12px 0}
+.ally-how>b{font-size:14px;color:#514b40}
+.ally-how p{margin-bottom:0}
+.ally-example{padding:18px;margin:0 0 24px;border:1px solid #e1d6c4;border-radius:16px;background:#fffaf1}
+.ally-example p{margin:7px 0}
+.ally-example p b{color:#48463d}
+.ally-example .ally-example-note{padding-top:9px;border-top:1px solid #e8dfd1;color:#7b725f;font-size:13px}
+.ally-steps-title{font:500 25px/1.2 Georgia,serif;margin:0 0 12px;color:#3a352d}
+.ally-step{position:relative;margin:12px 0;padding:17px;border-radius:16px;background:#fffdf8;border:1px solid #e0d7c9}
+.ally-step-no{display:inline-block;margin-bottom:9px;padding:5px 9px;border-radius:20px;background:#e8ecdf;color:#65745d;font-size:10px;font-weight:800;letter-spacing:.12em}
+.ally-step .ally-question{margin:0 0 10px;color:#6c6458;font-size:14px;line-height:1.55}
+.ally-step label{font-size:16px;line-height:1.45}
+.ally-step small{font-size:13px;line-height:1.6;color:#756d61}
+.ally-step textarea{font-size:16px;min-height:96px}
+.ally-choices-step>p{margin:0 0 8px}
+@media(max-width:420px){.ally-purpose{padding:17px}.ally-purpose h3,.ally-steps-title{font-size:23px}.ally-step{padding:14px}}
