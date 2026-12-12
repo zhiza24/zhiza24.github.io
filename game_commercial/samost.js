@@ -27,7 +27,6 @@ function home(){$('samostWork').hidden=true;$('samostHome').hidden=false;renderH
 function exportData(){var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='samost-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
 function clearData(){if(!confirm('Удалить все записи лаборатории Самости с этого устройства? Это действие нельзя отменить. Сначала сохрани копию, если она тебе нужна.'))return;data=blank();localStorage.removeItem(KEY);renderHome();home()}
 $('samostTopics').addEventListener('click',function(e){var b=e.target.closest('[data-topic]');if(b)openTopic(+b.dataset.topic)});
-$('samostStart').onclick=function(){var i=visibleTopics.findIndex(function(t){return !data.completed[t.id]});openTopic(i<0?0:i)};
 $('samostHomeBtn').onclick=home;
 $('samostSave').onclick=function(){saveTopic(true)};
 $('samostSkip').onclick=function(){home()};
