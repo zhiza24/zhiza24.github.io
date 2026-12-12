@@ -9,14 +9,21 @@ function load(){var P={};try{P=JSON.parse(localStorage.getItem(K))||{}}catch(e){
  return P}
 function save(P){
  if(window.GProfile)P=GProfile.migrate(P);
+ var serialized=JSON.stringify(P);
  try{
-  localStorage.setItem(K,JSON.stringify(P));
+  localStorage.setItem(K,serialized);
  }catch(e){
   if(e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014)){
-   if(!window.GBenefitSaveInProgress){try{if(window.alert)alert('Не удалось сохранить данные: память браузера переполнена. Экспортируй профиль в настройках и освободи место.');}catch(ignore){}}
-   if(window.console&&console.warn)console.warn('QuotaExceededError on profile save',e);
-  }
-  throw e;
+   /* Old automatic snapshots are expendable; keep the current profile and retry once. */
+   try{localStorage.removeItem('alch_v5_profile_backups')}catch(ignore){}
+   try{localStorage.removeItem('alch_v5_profile_backup_at')}catch(ignore){}
+   try{localStorage.setItem(K,serialized);e=null}catch(retryError){e=retryError}
+   if(e){
+    if(!window.GBenefitSaveInProgress){try{if(window.alert)alert('Не удалось сохранить данные. Освободи место в памяти браузера и повтори попытку.');}catch(ignore){}}
+    if(window.console&&console.warn)console.warn('QuotaExceededError on profile save after clearing old backups',e);
+    throw e;
+   }
+  }else{throw e}
  }
  /* The primary profile save must not depend on optional backup capacity. */
  try{autoBackup()}catch(e){}
