@@ -257,3 +257,14 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
  .benefit-work .bl-result-panel .bl-caution,
  .benefit-work .bl-result-panel .bl-note {font-size:17px!important}
 }
+
+
+/* Step 3: readable need-selection cards ("Что даст тебе этот результат?"). */
+.benefit-work .bl-select-grid .bl-select-card strong{font-size:18px!important;line-height:1.5!important}
+.benefit-work .bl-select-grid .bl-select-card span{font-size:16px!important;line-height:1.65!important}
+.benefit-work .bl-select-grid .bl-select-card{font-size:18px!important;line-height:1.65!important;padding:16px 17px;min-height:84px}
+@media(max-width:520px){
+ .benefit-work .bl-select-grid .bl-select-card strong{font-size:18px!important}
+ .benefit-work .bl-select-grid .bl-select-card span{font-size:16px!important}
+ .benefit-work .bl-select-grid .bl-select-card{padding:15px;min-height:78px}
+}
