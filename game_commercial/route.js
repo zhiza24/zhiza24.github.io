@@ -27,6 +27,8 @@ function ready(u,p){
  if(u==='form.html')return !!(p.name&&window.GPassport&&GPassport.parse(p.birth)&&['m','f'].includes(p.gender)&&p.points);
  if((p.flow||{}).completed&&p.flow.completed[u])return true;
  if(u==='bridge.html')return !!(p.pocherk&&p.pocherk.doneAt);
+ if(u==='values-main.html')return !!(p.researchLedger&&p.researchLedger.rows&&p.researchLedger.rows.valuesMain);
+ if(u==='benefit-main.html')return !!(p.researchLedger&&p.researchLedger.rows&&p.researchLedger.rows.benefitMain);
  if(u==='choose.html')return !!p.mapStyle;
  if(u==='ego.html')return !!p.ego;
  if(u==='betray.html')return !!(p.betray&&(p.betray.done||p.betray.skipped));
@@ -56,8 +58,12 @@ function ready(u,p){
    Visited pages, legacy last/max and query strings never unlock a step. */
 function state(p){
  p=p||load();const flow=window.GFLOW||[],f=p.flow||{},done=f.completed||{};
- let at=1,candidate=index(f.current);
- if(f.version>=2&&candidate>=1&&(candidate===1||done[flow[candidate-1].u]))at=candidate;
+ /* A stale current pointer must not erase a later, confirmed checkpoint.
+    Prefer the furthest cursor whose preceding route step is completed. */
+ let at=1;
+ const candidates=[index(f.current),index(f.last)].filter(i=>i>=1);
+ const valid=candidates.filter(i=>i===1||!!done[flow[i-1].u]);
+ if(valid.length)at=Math.max.apply(null,valid);
  while(at<flow.length-1&&done[flow[at].u])at++;
  const finished=at===flow.length-1&&!!done[flow[at].u];
  return {index:at,url:flow[at]?flow[at].u:'form.html',finished};
@@ -123,6 +129,7 @@ function snapshot(u,p){
   'slot.html?id=fractal':['fractal'], 'slot.html?id=leverage':['fractal'],
   'slot.html?id=guard':['guard'], 'reactor.html':['reactor','tracker'], 'slot.html?id=retest':['retest'],
   'slot.html?id=compare':['wheel','retest','betray'], 'slot.html?id=end':['pathFinal','reactor','retest','arts','cycleBaseline','cycleHistory','trackerHistory'],
+  'values-main.html':['researchLedger'], 'benefit-main.html':['researchLedger'],
   'slot.html?id=km':['kmTest'], 'slot.html?id=fs':['firstSet'], 'slot.html?id=bg16':['backgroundProfile'], 'slot.html?id=mechanism':['innerMechanism'], 'slot.html?id=im':['im'], 'slot.html?id=three_mirrors':['threeMirrors'], 'slot.html?id=lab_d':['desireLab'], 'wish.html':['tracker','wishMod'], 'slot.html?id=pi':['interact'],
   'slot.html?id=rs':['respTest'], 'slot.html?id=ct':['ctTest'], 'slot.html?id=sv':['selfWorth'], 'slot.html?id=vsort':['valuesCore','reactorIn']};
  const arch={'ego.html':'ego','slot.html?id=arch_b':'archB','slot.html?id=arch_v':'archV','slot.html?id=arch_p':'archP','slot.html?id=arch_d':'archD'}[u],ar=arch&&p[arch];
