@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><script src="flow.js?v=m10"></script><script src="theme.js?v=dk2"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=m9"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=sw2"></script><script src="gender.js?v=2"></script>
+<head><script src="flow.js?v=m11"></script><script src="theme.js?v=dk2"></script><script src="sound.js?v=7"></script><script>try{if(localStorage.getItem('alch_v5_author_seen_v2'))document.documentElement.classList.add('aseen')}catch(e){}</script><script src="opening.js?v=opening2"></script><script src="route.js?v=m10"></script><script src="profile-layer.js?v=art1"></script><script src="route-gate.js?v=sw3"></script><script src="gender.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c10">
@@ -390,10 +390,11 @@
   const position=lastIndex>=0?lastIndex:Math.max(1,Math.min(Number(saved.max)||1,flow.length-1));
   const stOf=(x,i)=>{const st=GRoute.status(x.u,profile);return st==='done'||i<position?'done':i===position?'current':st};
   function territory(step){
-    if(step.pt==='0')return 1;if(step.pt==='А')return 2;
+    if(step.pt==='0')return 1;
     if(step.u==='slot.html?id=dialog'||step.u==='slot.html?id=bg16')return 3;
     if(step.u==='betray.html')return 4;
-    if(step.u==='slot.html?id=im'||step.u==='slot.html?id=pa_end')return 5;
+    if(step.u==='slot.html?id=im'||step.u==='values-main.html'||step.u==='benefit-main.html'||step.u==='slot.html?id=pa_end')return 5;
+    if(step.pt==='А')return 2;
     if(step.pt==='Б')return 6;if(step.pt==='С')return 7;return 8;
   }
   const currentId=flow[position]?territory(flow[position]):1;
@@ -404,7 +405,7 @@
     t.progress=steps.filter(item=>stOf(item.x,item.i)==='done').length;
     const seen=steps.some(item=>item.i<position);
     t.status=t.progress===t.total?'done':id===currentId?'current':seen?'available':'locked';
-    t.url='tasks.html#block-'+encodeURIComponent(steps[0]?.x.pt||'0');
+    t.url=steps.length?mapEntryUrl(steps[0].x.u):'map.html';
     if(t.reactor){t.total=28;t.progress=window.GTrackDay?GTrackDay(profile).filled:0;}
     const node=document.querySelector('.node[data-id="'+id+'"]');
     node.classList.remove('current','done','available','locked');node.classList.add(t.status);
@@ -448,6 +449,7 @@
   }
   const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Закрыта"};
   const overlay=document.getElementById("overlay");
+  function mapEntryUrl(url){return url+(url.indexOf('?')>=0?'&':'?')+'map=1';}
   const title=document.getElementById("detailTitle");
   const kicker=document.getElementById("detailKicker");
   const description=document.getElementById("detailDescription");
@@ -477,21 +479,21 @@
       }
     }
     const button=document.getElementById("continue");
-    button.textContent=t.status==="locked"?"Территория закрыта":t.status!=="current"?"Смотреть результаты":"Продолжить путь";
-    button.disabled=t.status==="locked";
-    button.style.opacity=button.disabled?".55":"1";
-    button.style.cursor=button.disabled?"not-allowed":"pointer";
-    note.textContent=t.status==="locked"?"Продолжай путь по текущей территории.":"Здесь сохраняется твой путь. К прежним результатам можно возвращаться в дневнике.";
+    button.textContent=t.status==="current"?"Продолжить путь":"Открыть начало главы";
+    button.disabled=false;
+    button.style.opacity="1";
+    button.style.cursor="pointer";
+    note.textContent=t.status==="current"?"Продолжай с того места, где остановился. Любую подглаву можно открыть отдельно.":"Откроется начало выбранной главы. Просмотр не меняет отметки прохождения и общий прогресс.";
     overlay.classList.add("show");
     document.getElementById("close").focus();
   }
   function close(){overlay.classList.remove("show")}
-  document.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{const id=Number(node.dataset.id),t=territories[id];if(id===6){location.href="wish.html?sky=1";return}if(t&&t.status==="current"){location.href=nextUrl;return}openTerritory(id)}));
+  document.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>openTerritory(Number(node.dataset.id))));
   document.getElementById("close").addEventListener("click",close);
   document.getElementById("closeSecondary").addEventListener("click",close);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(t.status==='locked')return;location.href=t.status==='current'?nextUrl:t.url});
+  document.getElementById("continue").addEventListener("click",()=>{const t=territories[selected];if(!t)return;location.href=t.status==='current'?nextUrl:t.url});
 
   /* ===== шаги пути: данные только из маршрута (GFLOW) и прогресса профиля ===== */
   const LOCK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="2.2" y="5.4" width="7.6" height="5" rx="1.2"/><path d="M4 5.4V4a2 2 0 0 1 4 0v1.4"/></svg>';
@@ -530,9 +532,9 @@
   function stepLi(o){
     const li=document.createElement('li');li.className=o.st==='done'?'done':o.st==='current'?'cur':'lock';
     const ic=o.st==='done'?'\u2713':o.st==='current'?'\u25C6':LOCK,ss=o.st==='done'?'пройдено':o.st==='current'?'сейчас':'закрыто';
-    const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+ss+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
-    if(o.st==='locked'){li.innerHTML=inner;li.querySelector('.nm').textContent=o.t;return li;}
-    const a=document.createElement('a');a.href=o.st==='done'?GRoute.reviewUrl(o.x.u):o.st==='current'?nextUrl:o.x.u;a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
+    const state=o.st==='locked'?'впереди':ss;
+    const inner='<span class="ic">'+ic+'</span><span class="nm"></span><span class="ss">'+state+(o.x.u==='reactor.html'?' · 28 дней':'')+'</span>';
+    const a=document.createElement('a');a.href=mapEntryUrl(o.x.u);a.setAttribute('aria-label','Открыть начало шага: '+o.t);a.innerHTML=inner;a.querySelector('.nm').textContent=o.t;li.append(a);return li;
   }
   function stepsOf(id){const ul=document.createElement('ul');ul.className='steps';items.filter(o=>o.terr===id).forEach(o=>ul.append(stepLi(o)));return ul;}
   function terrSummary(id){const a=items.filter(o=>o.terr===id),d=a.filter(o=>o.st==='done').length;return d+' из '+a.length;}
