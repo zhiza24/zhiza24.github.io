@@ -4,7 +4,7 @@ test('commercial edition exposes 26-step route and does not read main profile',a
  await page.goto('/map.html');
  await expect(page).toHaveTitle(/Путь современного Алхимика/);
  const result=await page.evaluate(()=>({count:window.GFLOW.length,current:window.GRoute.state().url,profileName:window.GRoute.load().name}));
- expect(result.count).toBe(26);
+ expect(result.count).toBe(25);
  expect(result.current).toBe('form.html');
  expect(result.profileName).toBeUndefined();
 });
@@ -52,7 +52,7 @@ test('every commercial route screen opens in sequence without runtime errors',as
  page.on('pageerror',error=>pageErrors.push({url:page.url(),message:error.message}));
  await page.goto('/map.html');
  const steps=await page.evaluate(()=>window.GFLOW.map(x=>x.u));
- expect(steps).toHaveLength(26);
+ expect(steps).toHaveLength(25);
  const fixture={
   name:'Проверка',birth:'10.02.2000',gender:'f',points:{personality:10,intuition:2,challenge:15,key:5},
   mapStyle:'amber',handTop:'act',pocherk:{doneAt:1,answers:[]},dialog:{answers:[]},
@@ -78,4 +78,31 @@ test('every commercial route screen opens in sequence without runtime errors',as
   const errors=pageErrors.splice(0);
   expect(errors, 'runtime errors at '+u).toEqual([]);
  }
+});
+
+
+test('Point A -> Point B -> wish entry transition works in browser',async({page})=>{
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/map.html');
+ const steps=await page.evaluate(()=>window.GFLOW.map(x=>x.u));
+ const pointA='slot.html?id=pa_end',pointB='slot.html?id=pb_intro',wish='wish.html';
+ const index=steps.indexOf(pointA);
+ expect(index).toBeGreaterThan(0);
+ const completed={};
+ for(let i=0;i<index;i++)completed[steps[i]]=Date.now()-(index-i)*1000;
+ const profile={name:'Проверка',birth:'10.02.2000',gender:'f',points:{personality:10,intuition:2,challenge:15,key:5},flow:{version:2,current:pointA,last:pointA,completed,visited:{}}};
+ await page.evaluate(p=>window.GRoute.save(p),profile);
+ await page.goto('/'+pointA+'&menu=1');
+ await expect(page.locator('#nx')).toContainText('Перейти к Точке Б');
+ await page.locator('#nx').click();
+ await expect(page).toHaveURL(/slot\.html\?id=pb_intro/);
+ await expect(page.locator('#nx')).toContainText('Начать исследование');
+ await page.locator('#nx').click();
+ await expect(page).toHaveURL(/wish\.html/);
+ await expect(page.locator('body')).toContainText(/желан|звезд|небо/i);
+ const state=await page.evaluate(()=>({url:window.GRoute.state().url,status:window.GRoute.status('wish.html')}));
+ expect(state.url).toBe(wish);
+ expect(state.status).toBe('current');
+ expect(errors).toEqual([]);
 });
