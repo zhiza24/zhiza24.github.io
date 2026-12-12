@@ -162,7 +162,7 @@ Runner.prototype.raw=function(it,c){if(preview||!window.GProfile||!this.o.module
 function resultScreen(box,skin,html,part,save){
  var k=SKIN[skin];save();
  var resultSteps={a:'ego.html',b:'slot.html?id=arch_b',v:'slot.html?id=arch_v',p:'slot.html?id=arch_p',d:'slot.html?id=arch_d'};
- var resultTitles={a:'Первые наблюдения',b:'Привычные стратегии',v:'Сверка наблюдений',p:'Точка переключения',d:'Выбор состояния'};
+ var resultTitles={a:'Первые наблюдения',b:'Привычные стратегии',v:'Что повторяется',p:'Момент выбора',d:'Какое состояние выбрать'};
  var resultPoints={a:'Точка 0',b:'Точка 0',v:'Точка А',p:'Точка Б',d:'Точка С'};
 box.innerHTML=html+(preview?'<p class="ar-ctx">Просмотр: ответы не сохраняются в твой путь.</p>':'')+'<button class="'+k.go+'" id="arNext">'+(retakeMode?'Дальше: Задания':preview&&part==='d'?'Закончить просмотр':preview?'Дальше':({a:'Дальше: Эхо',b:'Дальше: Первые настройки',v:'Дальше: итог Точки А',p:'Дальше: основание установки'})[part]||'Дальше')+'</button>';box.querySelector('#arNext').onclick=function(){go(part)};
  if(window.GResultCard){
@@ -181,12 +181,12 @@ function partA(box,skin,hooks){var items=[{kind:'intro',key:'a'},{kind:'one',id:
  items.push({kind:'multi',id:'A11',h:D.A11.h,t:D.A11.t,hint:D.A11.hint,o:D.A11.o,shuffle:true});
  items.push({kind:'one',id:'A12',h:D.A12.h,t:D.A12.t,o:D.A12.o,ctx:function(ans){var picked=Array.isArray(ans.A11)?ans.A11:[];if(picked.indexOf('0')>=0)return 'Ты отметил'+g('','а')+' разные чувства в разных историях. Как часто все же повторяется какое-то одно из них?';var c=a12Code(ans);if(!c)return '';var m=picked.filter(function(x){return x!=='0'}).length;return (m?'Речь о чувстве: «':'Если вспоминать самое частое в твоих ответах: «')+g(D.phrase[c])+'»'}});
  new Runner({box:box,skin:skin,items:items,module:'ego',onStep:hooks&&hooks.step,done:function(ans){var r=scoreA(ans),c=r.cand[0],lead=c&&r.scores[c]>=3&&r.skips<5?c:null;
-  var res={v:2,line:'A',top:'Предварительные сигналы собраны',lead:lead,period:ans.S1&&ans.S1!=='skip'?ans.S1:null,answers:ans,scores:r.scores,sit:r.sit,a11:r.a11,R:r.R,Rcode:r.Rcode,cand:r.cand,skips:r.skips,at:Date.now()};
-  var html='<div class="'+SKIN[skin].l+'">Первый слой собран</div><div class="'+SKIN[skin].q+'">Продолжим наблюдение</div><p style="line-height:1.55">Ответы сохранены. Сначала посмотрим на привычные реакции, затем проверим возможные повторяющиеся состояния на конкретных примерах.</p>'+(res.period==='P3'?'<p>'+h(D.ui.stress)+'</p>':'')+'<div class="'+SKIN[skin].l+'">Черный кристалл у Героя · запись в Дневнике</div>';
-  resultScreen(box,skin,html,'a',function(){store('a',res,{answers:ans},'Линия А: предварительные ответы собраны',function(P){if(window.GArts)GArts.grantInto(P,'black_crystal');else{P.arts=P.arts||[];if(P.arts.indexOf('Черный кристалл')<0)P.arts.push('Черный кристалл')}
+  var res={v:2,line:'A',top:'Первые наблюдения собраны',lead:lead,period:ans.S1&&ans.S1!=='skip'?ans.S1:null,answers:ans,scores:r.scores,sit:r.sit,a11:r.a11,R:r.R,Rcode:r.Rcode,cand:r.cand,skips:r.skips,at:Date.now()};
+  var html='<div class="'+SKIN[skin].l+'">Первые ответы собраны</div><div class="'+SKIN[skin].q+'">Продолжим наблюдение</div><p style="line-height:1.55">Ответы сохранены. Сначала посмотрим на привычные реакции, затем проверим возможные повторяющиеся состояния на конкретных примерах.</p>'+(res.period==='P3'?'<p>'+h(D.ui.stress)+'</p>':'')+'<div class="'+SKIN[skin].l+'">Черный кристалл у Героя · запись в Дневнике</div>';
+  resultScreen(box,skin,html,'a',function(){store('a',res,{answers:ans},'Первые ответы собраны',function(P){if(window.GArts)GArts.grantInto(P,'black_crystal');else{P.arts=P.arts||[];if(P.arts.indexOf('Черный кристалл')<0)P.arts.push('Черный кристалл')}
    try{var p=window.GP?GP():null;if(p){p.done[3]=1;p.log.push({s:3,t:'Фоновое состояние',r:res.top,d:new Date().toLocaleDateString('ru')});P.path=p}}catch(e){}})})}}).start()}
 function wheelComparison(wheel){
- if(!wheel||!Array.isArray(wheel.sectors))return '<section class="ar-compare"><h3>Рядом с результатом Круга тени и опоры</h3><p>В профиле пока нет завершенного результата Круга тени и опоры. Это исследование сохранится отдельно.</p></section>';
+ if(!wheel||!Array.isArray(wheel.sectors))return '<section class="ar-compare"><h3>Рядом с результатом Круга тени и опоры</h3><p>Ты еще не проходил Круг тени и опоры. Его результат появится здесь после прохождения.</p></section>';
  var marked=[];
  wheel.sectors.forEach(function(sec){(sec.forms||[]).forEach(function(form){
   if((form.answered||0)<2)return;
@@ -229,7 +229,7 @@ function partB(box){
  new Runner({box:box,skin:'slot',items:items,module:'archB',done:function(ans){
   var r=scoreB(ans),lead=r.status==='leading'?r.cand[0]:null;
   var res={v:5,line:'B',top:'Привычные реакции собраны',lead:lead,leaders:r.leaders,answers:ans,scores:r.scores,count:r.count,hits:r.hits,availability:r.availability,rates:r.rates,cand:r.cand,answered:r.answered,coded:r.coded,status:r.status,wheelSnapshot:wheel?JSON.parse(JSON.stringify(wheel)):null,at:Date.now()};
-  var html='<span class="tag">Точка 0</span><span class="tag">Эхо</span><div class="al">Привычные реакции собраны</div><div class="aq">Продолжим наблюдение</div><p>Дальше посмотрим, как эти ответы соотносятся с тем, что происходит в твоей жизни. Отдельный ответ или повторяющийся ход еще не объясняет весь внутренний сценарий.</p>';
+  var html='<span class="tag">Точка 0</span><span class="tag">Эхо</span><div class="al">Привычные реакции собраны</div><div class="aq">Продолжим наблюдение</div><p>Дальше посмотрим, как эти ответы соотносятся с тем, что происходит в твоей жизни. Отдельный ответ или повторяющаяся реакция еще не объясняет всего, что происходит внутри.</p>';
   resultScreen(box,'slot',html,'b',function(){store('b',res,{answers:ans},'Линия Б: привычные реакции собраны')})
  }}).start()
 }
