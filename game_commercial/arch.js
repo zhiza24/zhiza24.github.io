@@ -162,7 +162,7 @@ Runner.prototype.raw=function(it,c){if(preview||!window.GProfile||!this.o.module
 function resultScreen(box,skin,html,part,save){
  var k=SKIN[skin];save();
  var resultSteps={a:'ego.html',b:'slot.html?id=arch_b',v:'slot.html?id=arch_v',p:'slot.html?id=arch_p',d:'slot.html?id=arch_d'};
- var resultTitles={a:'Первые наблюдения',b:'Привычные стратегии',v:'Что повторяется',p:'Момент выбора',d:'Какое состояние выбрать'};
+ var resultTitles={a:'Первые наблюдения',b:'Привычные способы действия',v:'Что повторяется',p:'Момент выбора',d:'Какое состояние выбрать'};
  var resultPoints={a:'Точка 0',b:'Точка 0',v:'Точка А',p:'Точка Б',d:'Точка С'};
 box.innerHTML=html+(preview?'<p class="ar-ctx">Просмотр: ответы не сохраняются в твой путь.</p>':'')+'<button class="'+k.go+'" id="arNext">'+(retakeMode?'Дальше: Задания':preview&&part==='d'?'Закончить просмотр':preview?'Дальше':({a:'Дальше: Эхо',b:'Дальше: Первые настройки',v:'Дальше: итог Точки А',p:'Дальше: основание установки'})[part]||'Дальше')+'</button>';box.querySelector('#arNext').onclick=function(){go(part)};
  if(window.GResultCard){
