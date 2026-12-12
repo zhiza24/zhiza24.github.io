@@ -335,51 +335,37 @@ var FLD='width:100%;box-sizing:border-box;background:#20170e;color:#f4ecdf;borde
 function fld(id,ph,v,rows){return rows?'<textarea id="'+id+'" rows="'+rows+'" placeholder="'+GEsc(ph)+'" style="'+FLD+'">'+GEsc(v||'')+'</textarea>':'<input id="'+id+'" placeholder="'+GEsc(ph)+'" value="'+GEsc(v||'')+'" style="'+FLD+'">'}
 function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
 function wishText(P){var D=(P.tracker||{}).declared;if(D&&D.text)return D.text;var W=P.wishMod||{},id=W.declaredId||W.chosenId;var w=(W.wishes||[]).filter(function(x){return x.id===id})[0];return w?(w.text||w.t||''):''}
-/* Точка А: персональная сводка по реально сохраненным исследованиям. */
+/* Точка А: короткое пояснение ценностей и возможных вторичных выгод. */
 (function(){
  function escA(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
- function cleanA(v){return Array.isArray(v)?v.filter(Boolean).join(', '):String(v==null?'':v)}
- function cardA(title,body){return '<section class="pt" style="margin:14px 0"><h2>'+escA(title)+'</h2><p>'+escA(body)+'</p></section>'}
+ function cardA(title,body){return '<section class="pt" style="margin:14px 0"><h2>'+escA(title)+'</h2><p>'+body+'</p></section>'}
  function summaryA(P){
-  var rows=P.researchLedger&&P.researchLedger.rows||{},out=[],v=rows.valuesMain,b=rows.benefitMain,w=rows.realityWheel||rows.lifeWheel;
-  if(w){
-   var raw=w.raw||{},wheel=raw.wheelTest||raw.wheel||P.wheelTest||P.wheel||{},spheres=wheel.spheres||[],averages=wheel.averages||[];
-   var low=[];
-   spheres.forEach(function(s,i){var n=Number(s.average);if(!isFinite(n)&&typeof averages[i]==='number')n=averages[i];if(isFinite(n))low.push({name:s.name||('Сфера '+(i+1)),value:n})});
-   low.sort(function(a,b){return a.value-b.value});
-   if(low.length)out.push(cardA('Где сейчас нужнее внимание','По твоим оценкам ниже всего: '+low.slice(0,3).map(function(x){return x.name+' — '+x.value.toFixed(1)+' из 10'}).join('; ')+'. Это не оценка тебя, а твой собственный срез ситуации.'));
-  }
+  var rows=P.researchLedger&&P.researchLedger.rows||{},out=[],v=rows.valuesMain,b=rows.benefitMain;
   if(v){
-   var vr=v.result||{},goal=vr.goalName||vr.goal||((v.raw||{}).goal)||'',inner=vr.innerNames||((vr.inner||[]).map(function(x){return x.name||x.value}).filter(Boolean).join(', ')),conflict=vr.conflict||'';
-   var txt=[];
-   if(goal)txt.push('В выбранной сфере ты обозначил(а): '+goal+'.');
-   if(inner)txt.push('В других сферах чаще проявлялись ориентиры: '+inner+'.');
-   if(conflict)txt.push(cleanA(conflict));
-   out.push(cardA('Что для тебя важно',txt.join(' ')||'Ты завершил(а) исследование ценностей. В сохраненном результате пока нет короткого текстового вывода.'));
+   var raw=v.raw||{},r=v.result||{},goal=r.goalName||'',inner=r.innerNames||'',conflict=r.conflict||'';
+   var parts=[];
+   if(goal)parts.push('В выбранной сфере для тебя важны: <b>'+escA(goal)+'</b>.');
+   if(inner)parts.push('В других сферах чаще повторялись ориентиры: <b>'+escA(inner)+'</b>.');
+   if(conflict)parts.push(escA(conflict));
+   if(!parts.length&&raw.goal)parts.push('Ты обозначил(а) важное для себя направление: <b>'+escA(raw.goal)+'</b>.');
+   out.push(cardA('Твои ценности',parts.join(' ')||'Исследование ценностей сохранено, но краткий вывод по ответам пока недоступен.'));
   }
   if(b){
-   var br=b.result||{},needs=br.needs||[],signals=br.signals||{},top=Object.keys(signals).sort(function(x,y){return signals[y]-signals[x]})[0],names={certainty:'определенность',predictability:'предсказуемость',preserve_order:'привычный порядок',self_reliance:'самостоятельность',flexibility:'свобода маневра',preserve_role:'привычная роль',approval:'одобрение окружающих',perfection:'высокая планка готовности',avoid_conflict:'избегание напряженных разговоров',withdraw:'отступление при резкой реакции',identity_continuity:'привычное представление о себе',wait_for_capacity:'ожидание подходящего ресурса',all_or_nothing:'подход «все или ничего»'};
-   var txt=[];
-   if(needs.length)txt.push('Важные для тебя потребности: '+cleanA(needs)+'.');
-   if(top)txt.push('В ответах чаще проявлялась тема: '+(names[top]||top)+'.');
-   var ans=(b.raw||{}).answers||[],act=ans.find(function(x){return x.id==='behavior'}),real=ans.find(function(x){return x.id==='reality'});
-   if(act)txt.push(act.signal==='real_action'?'Ты вспомнил(а) конкретное действие в сторону цели.':'Пока между намерением и действием остается пауза.');
-   if(real)txt.push(real.signal==='external_limits'?'Ты отметил(а), что на ситуацию влияют внешние ограничения.':'В этом исследовании внешние ограничения не были отмечены.');
-   out.push(cardA('Что может удерживать от перемен',txt.join(' ')||br.summary||'Ты завершил(а) исследование вторичных выгод. Подробные ответы сохранены.'));
+   var rawB=b.raw||{},rB=b.result||{},needs=rB.needs||[],goal=rawB.goal||'';
+   var body=[];
+   if(goal)body.push('Ты исследовал(а), что стоит за желанием: <b>'+escA(goal)+'</b>.');
+   if(needs.length)body.push('Среди важных опор ты выделил(а): <b>'+escA(needs.join(', '))+'</b>.');
+   body.push('Это возможные потребности, которые важно учитывать при переменах. Они могут объяснять, почему привычный способ действий сохраняется, но сами по себе не доказывают, что трудности тебе выгодны. Реальные ограничения и обстоятельства тоже имеют значение.');
+   out.push(cardA('Вторичные выгоды',body.join(' ')));
   }
-  var bg=rows.background,bt=bg&&(bg.result||{}),bgName=bt&&(bt.name||bt.title||bt.leading||bt.summary);
-  if(bgName)out.push(cardA('Какое состояние чаще влияет на решения',cleanA(bgName)));
-  var betr=rows.selfBetrayal,bs=betr&&(betr.result||{}),betrText=bs&&(bs.summary||bs.conclusion||bs.title);
-  if(betrText)out.push(cardA('Где теряется опора на себя',cleanA(betrText)));
-  if(!out.length)out.push(cardA('Твои первые наблюдения','Сохраненные результаты пока не удалось собрать в короткую сводку. Проверь, что исследования завершены и сохранены.'));
+  if(!out.length)out.push(cardA('Точка А','Чтобы увидеть эту часть карты, заверши и сохрани исследования ценностей и вторичных выгод.'));
   return out.join('');
  }
  R.pa_end=function(){
   var P=GPro.load()||{};
-  return '<span class="tag">Точка А</span><h1>Где ты сейчас</h1>'+
-   '<p>Это не общий портрет и не оценка. Здесь собраны выводы из твоих ответов в предыдущих исследованиях.</p>'+
+  return '<span class="tag">Точка А</span><h1>Что для тебя важно</h1>'+
+   '<p>Два ориентира перед следующим этапом: твои ценности и потребности, которые важно учитывать, когда ты меняешь привычный ход событий.</p>'+
    summaryA(P)+
-   '<section class="pt"><h2>Отправная точка</h2><p>Посмотри, что из этого точнее всего описывает твою нынешнюю ситуацию. Эти наблюдения понадобятся дальше, когда будешь выбирать, куда двигаться.</p></section>'+
    '<button class="next" id="nx">Перейти к Точке Б</button>';
  };
  R.pa_end_go=function(){
@@ -405,7 +391,7 @@ function wishText(P){var D=(P.tracker||{}).declared;if(D&&D.text)return D.text;v
    }
   };
  };
-})(); 
+})();
 /* Точка Б: итог в конце, после возвращения к желанию и Стража */
 (function(){var B=R.pb_end;R.pb_end=function(){var P=GPro.load(),w=wishText(P);
  return B().replace('<h1>Твое главное противоречие</h1>','<h1>Итог Точки Б: карта противоречий</h1><p>Ты '+GG('исследовал','исследовала')+' повторяющуюся схему и ее возможные основания, '+GG('уточнил','уточнила')+' желание, '+GG('выбрал','выбрала')+' ориентиры и точку влияния. Вот что из этого сложилось.</p>'+(w?'<div class="pt">Подтвержденное желание: '+GEsc(w)+'</div>':'')+'<div id="mapB"></div><h2>Главное противоречие</h2>')};
