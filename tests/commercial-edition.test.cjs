@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'../game_commercial');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const flow=read('flow.js');
-const steps=[...flow.matchAll(/\{u:'([^']+)',pt:'([^']+)',t:'([^']+)'\}/g)].map(m=>({url:m[1],point:m[2],title:m[3]}));
+const steps=[...flow.matchAll(/\{u:'([^']+)',pt:'([^']+)',t:'([^']+)'[^}]*\}/g)].map(m=>({url:m[1],point:m[2],title:m[3]}));
 assert.equal(steps.length,26,'commercial route must contain exactly 26 steps');
 assert.deepEqual(steps.map(x=>x.url),["index.html","form.html","elder.html","hero.html","choose.html","bridge.html","slot.html?id=km","breath.html?at=p0&v=breath1","cutscene.html","scene.html?k=pa","wheel8.html","scene.html?k=pa_test","wheel-test.html","slot.html?id=dialog","slot.html?id=bg16","betray.html","slot.html?id=im","values-main.html","benefit-main.html","slot.html?id=pa_end","slot.html?id=pb_intro","wish.html","reactor.html","slot.html?id=retest","slot.html?id=compare","slot.html?id=end"],'commercial route must retain the approved 26-step sequence');
 assert.deepEqual([...new Set(steps.map(x=>x.point))],['0','А','Б','С','Финал']);
