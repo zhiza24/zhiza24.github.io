@@ -73,3 +73,6 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#f7f2e9 0,#e9e0d2 58%
 .ally-step textarea{font-size:16px;min-height:96px}
 .ally-choices-step>p{margin:0 0 8px}
 @media(max-width:420px){.ally-purpose{padding:17px}.ally-purpose h3,.ally-steps-title{font-size:23px}.ally-step{padding:14px}}
+
+/* Кнопка отдельной практики отключена; правило также скрывает ее из старой разметки */
+#samostQuick{display:none!important}
