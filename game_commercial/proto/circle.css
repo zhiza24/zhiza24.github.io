@@ -799,3 +799,8 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-section-label{margin:18px 2px 8px;padding:0 2px;color:#edcf91;font:600 17px Georgia,serif}
 .planner-section-main{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
 .planner-section-main span{color:#d8b875;font:600 12px Manrope;font-variant-numeric:tabular-nums}
+
+/* Planner add confirmation */
+.planner-add-choices button.selected{border-color:#b7e8a8;background:linear-gradient(110deg,#317d43,#205b32);color:#fff;box-shadow:0 0 0 2px rgba(115,220,125,.2),0 0 18px rgba(65,190,90,.28)}
+.planner-add-confirm{display:block;width:100%;min-height:48px;margin-top:10px;padding:11px 14px;border:1px solid #d9b66f;border-radius:12px;background:linear-gradient(110deg,#e9bd69,#bd8231);color:#281a0b;font:800 14px Manrope,sans-serif}
+.planner-add-confirm:disabled{opacity:.38;filter:saturate(.35)}
