@@ -669,3 +669,30 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-check.is-done{background:#258348!important;border-color:#55c878!important;color:#fff!important;box-shadow:0 0 0 3px rgba(62,190,105,.18),0 0 13px rgba(62,190,105,.38)}
 .planner-order{width:28px;height:28px;min-width:28px;border:1px solid #947647!important;border-radius:8px!important;background:#302313!important;color:#ffe0a0!important;font-size:17px;font-weight:900}
 .planner-actions{gap:4px}
+
+
+/* Planner readability: make every time label equally bright and enlarge text */
+.planner-time,.planner-time span{color:#ffe5a5!important;font-size:17px!important;font-weight:900!important;text-shadow:0 0 12px rgba(246,199,104,.32)}
+.planner-time-select{color:#fff4d5!important;background:#382710!important;border:1.5px solid #d5aa5a!important;font-size:15px!important;min-height:42px!important;width:88px!important}
+.planner-main strong{font-size:18px!important;line-height:1.4!important;color:#fff5df!important}
+.planner-main>small{font-size:13px!important;color:#e4d0aa!important;line-height:1.35!important}
+.planner-row{padding:13px 12px!important;gap:12px!important}
+.planner-check{font-size:0!important;color:transparent!important;background:#21180f!important;border:2px solid #8d9a83!important}
+.planner-check.is-done{background:#24a653!important;border:2px solid #75ed98!important;box-shadow:0 0 0 4px rgba(64,210,112,.22),0 0 20px rgba(64,210,112,.62)!important}
+.planner-row.done{opacity:1!important}
+.planner-summary span{font-size:14px!important;padding:7px 12px!important}
+.planner-date b{font-size:18px!important;color:#fff0ce!important}
+.planner-head .mute{font-size:16px!important;color:#e0cba5!important}
+.planner-unassigned p,.planner-add p{font-size:15px!important;color:#d8c39e!important}
+.planner-goal-pick b{font-size:16px!important;color:#fff0d3!important}
+.planner-goal-pick small{font-size:13px!important;color:#d4bd94!important}
+.planner-empty{font-size:16px!important;color:#e2cda7!important}
+.planner-time-select option{background:#21170c;color:#fff0c6}
+@media(max-width:650px){
+ .planner-row{grid-template-columns:88px minmax(0,1fr) auto!important;padding:12px 9px!important;gap:8px!important}
+ .planner-time-select{width:84px!important;font-size:14px!important}
+ .planner-main strong{font-size:17px!important}
+ .planner-main>small{font-size:12.5px!important}
+ .planner-check{width:34px!important;height:34px!important;min-width:34px!important}
+ .planner-actions button{min-width:30px;min-height:32px}
+}
