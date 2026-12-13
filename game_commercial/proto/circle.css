@@ -745,10 +745,10 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
   color:#ffe1a0;font:700 12px Manrope,sans-serif;letter-spacing:.02em;
 }
 .planner-check.is-completing{
-  background:#32c96b!important;border-color:#8cffae!important;color:#fff!important;
-  box-shadow:0 0 0 5px rgba(65,220,115,.28),0 0 24px rgba(65,220,115,.9)!important;
+  background:#20c65a!important;border-color:#a1ffb8!important;color:#fff!important;
+  box-shadow:0 0 0 5px rgba(65,220,115,.38),0 0 28px rgba(54,235,112,1)!important;
   transform:scale(1.16);
-  animation:plannerCheckPulse .42s ease-out;
+  animation:plannerCheckPulse .7s ease-out;
 }
 .planner-row.is-completing{
   border-color:rgba(83,224,126,.85)!important;
