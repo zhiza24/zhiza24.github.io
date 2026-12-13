@@ -155,7 +155,7 @@ function mount(box){
  }
  function result(){
   stage='result';var r=saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});
-  var html='<span class="tag">Точка 0 · Результат</span><div class="bg16-kicker">Твоя карта привычных состояний</div><h1>Твое ведущее фоновое состояние</h1>'+
+  var html='<span class="tag">Точка 0 · Результат</span><div class="bg16-kicker">Карта фоновых состояний</div><h1>Твое ведущее фоновое состояние</h1>'+
    '<div class="bg16-card"><b>Что удалось заметить</b><p>Твои первые мысли в разных жизненных ситуациях помогают увидеть, к каким внутренним состояниям ты чаще возвращаешься.</p>'+(r.coverage.answered<12?'<p><b>Картина пока неполная.</b> Если захочешь, ответь еще на несколько ситуаций — так наблюдение станет точнее.</p>':'')+'<p class="bg16-muted">Это повод присмотреться к себе, а не окончательный вывод о тебе.</p></div>'+
    topHtml(r)+groupResult(r,'protective','Главное, что показали ответы')+stratHtml(r)+deepHtml(r)+
    groupResult(r,'resource','Твой ресурс');
