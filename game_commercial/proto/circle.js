@@ -460,7 +460,7 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
  function practiceHtml(){
   var p=spRead(),list=spResult(p),d=spStore(p),records=d.records,counts={};
   records.forEach(function(r){counts[r.stateId]=(counts[r.stateId]||0)+1});
-  var html='<div class="sp-intro"><span class="sp-kicker">ПРАКТИКА ФОНОВЫХ СОСТОЯНИЙ</span><h3>От привычной реакции к новому выбору</h3><p>Список собран по результатам твоего исследования: сверху состояние с наибольшим результатом. Выбирай небольшое действие и отмечай его после выполнения. Каждая отметка понемногу заполняет золотую часть шкалы.</p><p class="sp-muted">Порядок состояний остается таким, каким его показал тест. Шкала отражает выполненные действия, а не измеряет твое состояние. Пропуски не обнуляют движение.</p></div>';
+  var html='<div class="sp-intro"><span class="sp-kicker">РАБОТА С РЕЗУЛЬТАТОМ ИССЛЕДОВАНИЯ</span><h3>От привычной реакции к новому выбору</h3><p>Список собран по результатам твоего исследования: сверху состояние с наибольшим результатом. Выбирай небольшое действие и отмечай его после выполнения. Каждая отметка понемногу заполняет золотую часть шкалы.</p><p class="sp-muted">Порядок состояний остается таким, каким его показал тест. Шкала отражает выполненные действия, а не измеряет твое состояние. Пропуски не обнуляют движение.</p></div>';
   if(!list.some(function(x){return x.present})){
    html+='<div class="sp-empty"><b>Результат исследования пока не найден</b><p class="sp-muted">Сначала сохрани результат исследования «Ведущее фоновое состояние». После этого здесь появится твой список.</p></div>';
   }else{
@@ -481,10 +481,10 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
    o+='<div class="like-menu">';
    o+='<button class="like-menu-btn" data-open-practice="praise"><span>Похвалить себя</span><small>'+((D.pr||[]).length?D.pr.length+' отметки сегодня':'Практика признания своих действий')+'</small><b>›</b></button>';
    o+='<button class="like-menu-btn" data-open-practice="entries"><span>Что мне нравится</span><small>'+recs.length+' записей</small><b>›</b></button>';
-   o+='<button class="like-menu-btn" data-open-practice="states"><span>Практика состояний</span><small>От привычной реакции к новому выбору</small><b>›</b></button>';
+   o+='<button class="like-menu-btn" data-open-practice="states"><span>Проработка ведущего фонового состояния</span><small>От привычной реакции к новому выбору</small><b>›</b></button>';
    o+='</div>';
   }else{
-   var title=section==='praise'?'Похвалить себя':section==='entries'?'Что мне нравится':'Практика состояний';
+   var title=section==='praise'?'Похвалить себя':section==='entries'?'Что мне нравится' :'Проработка ведущего фонового состояния';
    o+='<button class="like-back" data-practice-back="1">‹ Все практики</button><h3 class="like-practice-title">'+title+'</h3>';
    if(section==='praise'){
     o+='<p class="mute" style="text-align:center;margin:0 0 12px">Выбери то, что сегодня про тебя правда.</p><button class="capsule" data-qpr="1">'+((D.pr||[]).length?'Открыть похвалу · '+D.pr.length+' отмечено':'Начать практику')+'</button>';
