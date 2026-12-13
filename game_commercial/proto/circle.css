@@ -804,3 +804,15 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-add-choices button.selected{border-color:#b7e8a8;background:linear-gradient(110deg,#317d43,#205b32);color:#fff;box-shadow:0 0 0 2px rgba(115,220,125,.2),0 0 18px rgba(65,190,90,.28)}
 .planner-add-confirm{display:block;width:100%;min-height:48px;margin-top:10px;padding:11px 14px;border:1px solid #d9b66f;border-radius:12px;background:linear-gradient(110deg,#e9bd69,#bd8231);color:#281a0b;font:800 14px Manrope,sans-serif}
 .planner-add-confirm:disabled{opacity:.38;filter:saturate(.35)}
+
+
+/* Planner add: compact category selector + one primary action */
+.planner-add-kind{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.planner-add-kind>span{color:#d8c39e;font-size:13px}
+.planner-add-choices{display:flex;gap:6px;margin:0}
+.planner-add-choices button{min-height:36px;padding:7px 13px;border:1px solid #80663d;border-radius:10px;background:#2a2116;color:#d9c9ad;font:600 13px Manrope}
+.planner-add-choices button:last-child{border-color:#80663d;background:#2a2116;color:#d9c9ad}
+.planner-add-choices button.selected{border-color:#d7b36c;background:#4a3820;color:#ffe6b1;box-shadow:0 0 0 1px rgba(215,179,108,.18)}
+.planner-add-choices button:disabled{opacity:.38}
+.planner-add-submit{display:block;width:100%;min-height:49px;margin-top:12px;padding:12px 16px;border:1px solid #d9b66f;border-radius:12px;background:linear-gradient(110deg,#e9bd69,#bd8231);color:#281a0b;font:800 15px Manrope,sans-serif}
+@media(max-width:380px){.planner-add-kind{align-items:flex-start;flex-direction:column;gap:7px}}
