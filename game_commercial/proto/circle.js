@@ -494,8 +494,8 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
     if(!recs.length)o+='<p class="mute" style="text-align:center;padding:12px 4px">Здесь появятся твои действия. Каждое можно будет открыть и исправить.</p>';
     recs.slice().reverse().forEach(function(r){var editing=editId===r.id;
      var isTracked=r.tracker!==false,trackHour=r.trackerHour!=null?+r.trackerHour:+r.h;
-     o+='<div class="likerec"><div class="likerec-top"><span class="likerec-mark">✦</span><div class="likerec-text">'+(editing?'<textarea data-edittext="'+esc(String(r.id))+'" rows="2">'+esc(r.text)+'</textarea>':'<span>'+esc(r.text)+'</span>')+'</div><small>'+hh(r.h!=null?r.h:N)+'</small></div>';
-     o+='<div class="likerec-status">'+(isTracked?'В трекере':'Не в трекере')+'</div>';
+     o+='<div class="likerec"><div class="likerec-status">'+(isTracked?'В трекере':'Не в трекере')+'</div>';
+     o+='<div class="likerec-top"><span class="likerec-mark">✦</span><div class="likerec-text">'+(editing?'<textarea data-edittext="'+esc(String(r.id))+'" rows="2">'+esc(r.text)+'</textarea>':'<span>'+esc(r.text)+'</span>')+'</div><small>'+hh(r.h!=null?r.h:N)+'</small></div>';
      o+=editing?'<div class="likerec-actions"><button class="ghost" data-closeedit="1">Закрыть</button><button class="capsule" data-savelike="'+esc(String(r.id))+'">Сохранить</button></div>':'<div class="likerec-actions"><button class="ghost" data-editlike="'+esc(String(r.id))+'">Исправить</button><button class="ghost" data-like-track="'+esc(String(r.id))+'" data-track-hour="'+trackHour+'">'+(isTracked?'Убрать из трекера':'Добавить в трекер')+'</button><button class="ghost danger" data-dellike="'+esc(String(r.id))+'">Удалить</button></div>';
      o+='</div>'});
     o+='</div><p class="mute lhint" style="margin-top:12px">'+(lkd?'Золотая отметка этого часа уже есть на круге.':'После добавления записи текущий час отметится золотом на круге.')+'</p>';
