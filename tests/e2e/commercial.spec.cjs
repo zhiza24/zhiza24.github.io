@@ -106,3 +106,27 @@ test('Point A -> Point B -> wish entry transition works in browser',async({page}
  expect(state.status).toBe('current');
  expect(errors).toEqual([]);
 });
+
+
+test('daily and weekly planner opens, adds a main action and stays inside a mobile viewport',async({page})=>{
+ await page.setViewportSize({width:375,height:812});
+ await page.goto('/proto-circle.html?planner-check=1');
+ await expect(page.locator('[data-plan]')).toBeVisible();
+ await page.locator('[data-plan]').click();
+ await expect(page.locator('.planner-shell')).toBeVisible();
+ await expect(page.locator('.planner-tabs [data-pmode="day"]')).toHaveClass(/on/);
+ await expect(page.locator('.planner-row').first()).toBeVisible();
+ await page.locator('#planner-main-input').fill('Проверочное главное действие');
+ await page.locator('[data-padd-main]').click();
+ await expect(page.locator('.planner-row.main')).toContainText('Проверочное главное действие');
+ await page.locator('.planner-row.main [data-ptime]').selectOption('11');
+ await expect(page.locator('.planner-row.main .planner-time')).toHaveText('11:00');
+ await page.locator('[data-pmode="week"]').click();
+ await expect(page.locator('.planner-day')).toHaveCount(7);
+ const size=await page.evaluate(()=>({width:innerWidth,document:document.documentElement.scrollWidth}));
+ expect(size.document).toBeLessThanOrEqual(size.width+1);
+ await page.locator('.planner-day').first().click();
+ await expect(page.locator('.planner-date')).toBeVisible();
+ await page.locator('.planner-close .sx').click();
+ await expect(page.locator('.planner-shell')).toHaveCount(0);
+});
