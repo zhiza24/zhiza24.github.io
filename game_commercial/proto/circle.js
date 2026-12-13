@@ -304,7 +304,7 @@ function plannerSheet(){
   out.sort(function(a,b){var ai=order.indexOf(a.uid),bi=order.indexOf(b.uid);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;if(ai!==bi)return ai-bi}if(a.h==null&&b.h!=null)return 1;if(a.h!=null&&b.h==null)return -1;if(a.h!=null&&b.h!=null&&a.h!==b.h)return a.h-b.h;return 0});
   return out
  }
- function timeSelect(uid,h){var o='<select data-ptime=\"'+uid+'\"><option value=\"-1\"'+(h==null?' selected':'')+'>Без времени</option>';for(var i=0;i<24;i++)o+='<option value=\"'+i+'\"'+(h===i?' selected':'')+'>'+hh(i)+'</option>';return o+'</select>'}
+ function timeSelect(uid,h,blank){var o='<select data-ptime=\"'+uid+'\">'+(blank?'<option value=\"-1\"'+(h==null?' selected':'')+'>Без времени</option>':'');for(var i=0;i<24;i++)o+='<option value=\"'+i+'\"'+(h===i?' selected':'')+'>'+hh(i)+'</option>';return o+'</select>'}
  function goals(){var w=weekNo(),A=S.plannerAssignments||[];return (S.wishes||[]).map(function(x,i){return {i:i,name:x.t||('Желание '+(i+1)),title:(x.steps||[])[w-1]||'',week:w,done:!!(x.done||{})[w]}}).filter(function(x){return x.title&&!x.done&&!A.some(function(a){return a.wish===x.i&&a.week===w})})}
  function assign(wi,date){var w=weekNo(),x=S.wishes[wi],title=x&&x.steps[w-1];if(!title)return;S.plannerAssignments=S.plannerAssignments||[];S.plannerAssignments.push({id:'goal-'+Date.now()+'-'+wi,wish:wi,title:title,date:date,week:w,time:null,done:false});pendingWish=null;save();render();draw();toast('Шаг добавлен в план')}
  function draw(){
@@ -320,7 +320,7 @@ function plannerSheet(){
     var cls=x.cat==='main'?'main':x.cat==='like'?'like':x.cat==='habit'||x.cat==='asc'?'habit':x.cat==='goal'?'goal':x.cat==='praise'?'praise':'ordinary';
     o+='<article class="planner-row '+cls+(x.done?' done':'')+'"><div class="planner-time">'+(x.h==null?'—':hh(x.h))+'</div><div class="planner-main"><strong>'+esc(x.title||'Без названия')+'</strong><small>'+(x.cat==='main'?'Главное действие':x.cat==='like'?'Для себя':x.cat==='goal'?'Шаг к желанию':x.cat==='habit'?'Привычка':x.cat==='asc'?'Аскеза':x.cat==='praise'?'Похвала себе':'Обычное дело')+'</small>';
     if(x.kind==='custom'&&editing===x.uid)o+='<div class="planner-edit"><input data-pedit="'+x.uid+'" value="'+esc(x.title)+'"><button data-psave="'+x.uid+'">Сохранить</button></div>';
-    if(!x.locked&&(x.h!=null||x.kind==='custom'||x.kind==='goal'))o+='<label class="planner-time-edit">Время '+timeSelect(x.uid,x.h)+'</label>';
+    if(!x.locked&&(x.h!=null||x.kind==='custom'||x.kind==='goal'))o+='<label class="planner-time-edit">Время '+timeSelect(x.uid,x.h,x.kind==='custom'||x.kind==='goal')+'</label>';
     o+='</div><div class="planner-actions">';
     if(x.kind!=='like')o+='<button data-pdone="'+x.uid+'" aria-label="Отметить">'+(x.done?'✓':'○')+'</button>';
     if(i>0)o+='<button data-porder="'+x.uid+'" data-dir="-1" aria-label="Выше">↑</button>';
