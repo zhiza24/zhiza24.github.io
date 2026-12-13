@@ -488,7 +488,9 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
    o+='</div>'});
   o+='</div><p class="mute lhint" style="margin-top:12px">'+(lkd?'Золотая отметка этого часа уже есть на круге.':'После добавления записи текущий час отметится золотом на круге.')+'</p></div></details>';
   o+='<details class="like-block"><summary><span>Практика состояний</span><small>От привычной реакции к новому выбору</small></summary><div class="like-block-body">'+practiceHtml()+'</div></details></div>';
+  var openedBlocks=[].map.call(bg.querySelectorAll('details.like-block[open]'),function(el){return el.querySelector('summary span')&&el.querySelector('summary span').textContent});
   bg.querySelector('#qs').innerHTML=o;
+  if(openedBlocks.length)[].forEach.call(bg.querySelectorAll('details.like-block'),function(el){var label=el.querySelector('summary span');el.open=!!(label&&openedBlocks.indexOf(label.textContent)>=0)});
  }
  draw();
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
