@@ -449,7 +449,7 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
  function spRead(){try{return root.GProfile&&root.GProfile.load?root.GProfile.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')}catch(e){return {}}}
  function spWrite(p){try{if(root.GProfile&&root.GProfile.save)root.GProfile.save(p);else localStorage.setItem('alch_v5_profile',JSON.stringify(p));return true}catch(e){return false}}
  function spResult(p){
-  var b=p.backgroundProfile&&p.backgroundProfile.backgroundState||{},g=b.groups&&b.groups.protective||{},fs=Array.isArray(g.families)?g.families:[],by={};
+  var bp=p.backgroundProfile||{},mod=p.modules&&p.modules.backgroundProfile&&p.modules.backgroundProfile.result||{},b=bp.backgroundState||mod.backgroundState||(bp.groups?bp:null)||(mod.groups?mod:null)||{},g=b.groups&&b.groups.protective||{},fs=Array.isArray(g.families)?g.families:[],by={};
   fs.forEach(function(f){if(f&&SP[f.id])by[f.id]=f});
   return Object.keys(SP).map(function(id,i){var f=by[id]||{};return {id:id,title:SP[id].title,points:Number(f.points||f.weight||0),spheres:Number(f.sphereCount||f.chapterCount||0),present:!!by[id],order:i}})
    .sort(function(a,b){return b.points-a.points||a.order-b.order});
