@@ -318,7 +318,7 @@ function plannerSheet(){
     var cls=x.cat==='main'?'main':x.cat==='like'?'like':x.cat==='habit'||x.cat==='asc'?'habit':x.cat==='goal'?'goal':x.cat==='praise'?'praise':'ordinary';
     o+='<article class="planner-row '+cls+(x.done?' done':'')+'" data-puid="'+esc(x.uid)+'"><div class="planner-time">'+(!x.locked&&['base','ordinary','custom','goal'].indexOf(x.kind)>=0?timeSelect(x.uid,x.h):'<span>'+(x.h==null?'—':hh(x.h))+'</span>')+'</div><div class="planner-main"><strong>'+esc(x.title||'Без названия')+'</strong><small>'+(x.kind==='goal'&&x.assignment.main?'Главное действие · шаг к желанию':x.cat==='main'?'Главное действие':x.cat==='like'?'Для себя':x.cat==='goal'?'Шаг к желанию':x.cat==='habit'?'Привычка':x.cat==='asc'?'Аскеза':x.cat==='praise'?'Похвала себе':'Обычное дело')+'</small>';
     if(x.kind==='custom'&&editing===x.uid)o+='<div class="planner-edit"><input data-pedit="'+x.uid+'" value="'+esc(x.title)+'"><button data-psave="'+x.uid+'">Сохранить</button></div>';
-    o+='</div><div class="planner-actions"><button class="planner-grip" type="button" aria-label="Переместить строку" title="Зажми и перетащи"><svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="6" cy="5" r="1.5"/><circle cx="14" cy="5" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="14" cy="19" r="1.5"/></svg></button>';
+    o+='</div><div class="planner-actions"><button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="-1" aria-label="Переместить выше" title="Выше">↑</button><button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="1" aria-label="Переместить ниже" title="Ниже">↓</button>';
     if(x.kind!=='praise')o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Выполнено':'Отметить выполненным')+'">'+'</button>';
     if(x.kind==='ordinary')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать на этот день">×</button>';if(x.kind==='goal')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать из дня">×</button>';if(x.kind==='goal')o+='<button data-pgoal-main="'+x.uid+'">'+(x.assignment.main?'Убрать важность':'Сделать главным')+'</button>';if(x.kind==='custom')o+='<button data-pedit-open="'+x.uid+'" aria-label="Изменить">✎</button><button class="del" data-pdel="'+x.uid+'" aria-label="Удалить">×</button>';
     o+='</div></article>';
@@ -341,51 +341,6 @@ function plannerSheet(){
  }
  var bg=sheet('<div class="planner-sheet"><div class="planner-close"><button class="pxx sx" aria-label="Закрыть план">×</button></div><div id="planner-content"></div></div>');
  bg.querySelector('.sheet').classList.add('planner-shell');draw();
- var dragRow=null,dragMoved=false,dragTouchId=null;
- function movePlannerRow(x,y){
-  if(!dragRow||!bg.isConnected)return;
-  var target=document.elementFromPoint(x,y),row=target&&target.closest('.planner-row');
-  if(!row||row===dragRow||!bg.contains(row))return;
-  var rect=row.getBoundingClientRect(),after=y>rect.top+rect.height/2;
-  if(after){if(row.nextElementSibling!==dragRow){row.parentNode.insertBefore(dragRow,row.nextSibling);dragMoved=true}}
-  else if(row!==dragRow.nextElementSibling){row.parentNode.insertBefore(dragRow,row);dragMoved=true}
- }
- function startPlannerDrag(row){if(!row)return;dragRow=row;dragMoved=false;row.classList.add('planner-dragging');}
- function finishPlannerDrag(){
-  if(!dragRow)return;
-  dragRow.classList.remove('planner-dragging');
-  if(dragMoved){
-   var D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});
-   D.plannerOrder=[].map.call(bg.querySelectorAll('.planner-row[data-puid]'),function(r){return r.dataset.puid});
-   save();toast('Порядок сохранен');
-  }
-  dragRow=null;dragMoved=false;dragTouchId=null;
- }
- // Native touch handling is used on phones; it prevents text selection and follows the finger.
- bg.addEventListener('touchstart',function(e){
-  var grip=e.target.closest('.planner-grip');if(!grip||!e.changedTouches.length)return;
-  var row=grip.closest('.planner-row');if(!row)return;
-  e.preventDefault();dragTouchId=e.changedTouches[0].identifier;startPlannerDrag(row);
- },{passive:false});
- document.addEventListener('touchmove',function(e){
-  if(!dragRow||dragTouchId==null)return;
-  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===dragTouchId){e.preventDefault();movePlannerRow(t.clientX,t.clientY);break}}
- },{passive:false});
- document.addEventListener('touchend',function(e){
-  if(dragTouchId==null)return;
-  for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===dragTouchId){finishPlannerDrag();break}
- },{passive:false});
- document.addEventListener('touchcancel',finishPlannerDrag);
- // Mouse / trackpad fallback.
- bg.addEventListener('pointerdown',function(e){
-  if(e.pointerType==='touch')return;
-  var grip=e.target.closest('.planner-grip');if(!grip)return;
-  var row=grip.closest('.planner-row');if(!row)return;
-  e.preventDefault();startPlannerDrag(row);
- });
- document.addEventListener('pointermove',function(e){if(dragRow&&e.pointerType!=='touch')movePlannerRow(e.clientX,e.clientY)});
- document.addEventListener('pointerup',function(e){if(e.pointerType!=='touch'&&dragTouchId==null)finishPlannerDrag()});
- document.addEventListener('pointercancel',function(e){if(e.pointerType!=='touch')finishPlannerDrag()});
  bg.addEventListener('change',function(e){var t=e.target;if(t.dataset.ptime==null)return;var uid=t.dataset.ptime,h=+t.value;if(h<0)h=null;var items=itemsFor(selected),x=items.find(function(q){return q.uid===uid}),D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});if(!x)return;D.plannerTimes=D.plannerTimes||{};
   if(x.kind==='ordinary'){var P=planOf(selected),old=Object.keys(P).map(Number).find(function(n){return 'ordinary:'+P[n].id+':'+n===uid}),p=P[old];if(old==null||!p)return;if(h==null){D.plannerTimes[uid]=-1}else{delete D.plannerTimes[uid];if(p.rep!=null){var r=(S.reps||[])[p.rep];if(r)r.h=h}else{D.plan=D.plan||{};delete D.plan[old];D.plan[h]={id:p.id}}}}
   else if(x.kind==='base'){D.plannerTimes[uid]=h==null?-1:h}
