@@ -282,7 +282,7 @@ function baseCard(){var B=S.base,o='<div class="card"><h2>Мой распоря�
 function tplMini(t){var o='<svg viewBox="0 0 60 60" width="110">';for(var h=0;h<24;h++)o+='<path d="'+arc(22,h,h+1,1.5,30)+'" fill="none" stroke="'+(t[h]?COL[icon(t[h]).k]:'#33271a')+'" stroke-width="10"/>';return o+'</svg>'}
 function heroChoose(){heroPre();return '<section class="card hero-choice"><h2>Выбери своего спутника</h2><p class="mute">Он будет рядом с тобой все 28 дней. Выбери того, с кем хочется пройти этот путь.</p><div class="hero-choice-list">'+HEROES.map(function(k){return '<button class="hero-choice-item'+(k===hero()?' on':'')+'" data-hero-start="'+k+'"><img src="proto/hero/'+k+'3.webp?v=68" alt="Персонаж"><span>'+(k===hero()?'Выбран':'Выбрать')+'</span></button>'}).join('')+'</div><div class="hero-choice-preview">'+manHtml({e:5,m:7},1)+'</div><button class="capsule" data-hero-confirm="1">Продолжить с ним</button></section>'}
 function plannerSheet(){
- var selected=TODAY,mode='day',pendingWish=null,editing=null;
+ var selected=TODAY,mode='day',pendingWish=null,editing=null,view='active';
  function baseRows(k){
   var B=S.base||{},b=B[wkend(k)?'we':'wd']||B.wd||{},D=S.days[k]||{},out=[];
   function add(type,title,h,i){var id='base:'+type+':'+i;if((D.plannerHide||{})[id]||Object.prototype.hasOwnProperty.call(D.h||{},h))return;out.push({uid:id,kind:'base',type:type,title:title,h:+h,cat:'ordinary',done:!!((D.plannerDone||{})[id]),index:i})}
@@ -309,23 +309,24 @@ function plannerSheet(){
   var body=bg.querySelector('#planner-content'),o='';
   o+='<header class="planner-head"><div><small class="kick">ТВОЯ ЖИЗНЬ · ТВОЙ РИТМ</small><h3>Мой план</h3><p class="mute">'+(mode==='day'?esc(dayLabel(selected)):'Семь дней рядом — вся картина недели')+'</p></div><div class="planner-tabs"><button class="'+(mode==='day'?'on':'')+'" data-pmode="day">День</button><button class="'+(mode==='week'?'on':'')+'" data-pmode="week">Неделя</button></div></header>';
   if(mode==='day'){
-   var items=itemsFor(selected),g=goals();
+   var items=itemsFor(selected),g=goals(),doneItems=items.filter(function(x){return x.done}),shownItems=view==='done'?doneItems:items.filter(function(x){return !x.done});
    o+='<div class="planner-date"><button data-pdate="-1">‹</button><b>'+esc(dayLabel(selected))+'</b><button data-pdate="1" '+(selected>=TODAY?'disabled':'')+'>›</button><button class="planner-today" data-ptoday="1">Сегодня</button></div>';
    if(pendingWish!=null)o+='<div class="planner-pending">Выбери день, куда поставить шаг к желанию. <button data-pcancel="1">Отмена</button></div>';
-   o+='<div class="planner-summary"><span>'+items.length+' дел</span><span class="planner-done-count">'+items.filter(function(x){return x.done}).length+' выполнено</span><span class="planner-left-count">'+items.filter(function(x){return !x.done}).length+' осталось</span></div><div class="planner-list">';
-   if(!items.length)o+='<div class="planner-empty">Пока здесь свободно. Добавь главное действие или заполни день в разделах трекера.</div>';
-   items.forEach(function(x,i){
+   o+='<button class="planner-done-toggle'+(view==='done'?' open':'')+'" type="button" data-pview="'+(view==='done'?'active':'done')+'"><span>Сделано</span><b>'+doneItems.length+'</b><i>'+(view==='done'?'Закрыть ▲':'Посмотреть ▼')+'</i></button>';
+   o+='<div class="planner-summary"><span>'+(view==='done'?'Выполнено: '+doneItems.length:'Осталось: '+shownItems.length)+'</span></div><div class="planner-list">';
+   if(!shownItems.length)o+='<div class="planner-empty">'+(view==='done'?'Пока ничего не отмечено как сделанное.':'План на этот день свободен. Все дела выполнены или пока не добавлены.')+'</div>';
+   shownItems.forEach(function(x,i){
     var cls=x.cat==='main'?'main':x.cat==='like'?'like':x.cat==='habit'||x.cat==='asc'?'habit':x.cat==='goal'?'goal':x.cat==='praise'?'praise':'ordinary';
     o+='<article class="planner-row '+cls+(x.done?' done':'')+'" data-puid="'+esc(x.uid)+'"><div class="planner-time">'+(!x.locked&&['base','ordinary','custom','goal'].indexOf(x.kind)>=0?timeSelect(x.uid,x.h):'<span>'+(x.h==null?'—':hh(x.h))+'</span>')+'</div><div class="planner-main"><strong>'+esc(x.title||'Без названия')+'</strong><small>'+(x.kind==='goal'&&x.assignment.main?'Главное действие · шаг к желанию':x.cat==='main'?'Главное действие':x.cat==='like'?'Для себя':x.cat==='goal'?'Шаг к желанию':x.cat==='habit'?'Привычка':x.cat==='asc'?'Аскеза':x.cat==='praise'?'Похвала себе':'Обычное дело')+'</small>';
     if(x.kind==='custom'&&editing===x.uid)o+='<div class="planner-edit"><input data-pedit="'+x.uid+'" value="'+esc(x.title)+'"><button data-psave="'+x.uid+'">Сохранить</button></div>';
     o+='</div><div class="planner-actions"><button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="-1" aria-label="Переместить выше" title="Выше">↑</button><button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="1" aria-label="Переместить ниже" title="Ниже">↓</button>';
-    if(x.kind!=='praise')o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Выполнено':'Отметить выполненным')+'">'+'</button>';
+    if(x.kind!=='praise'&&!x.locked)o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Выполнено':'Отметить выполненным')+'">'+'</button>';
     if(x.kind==='ordinary')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать на этот день">×</button>';if(x.kind==='goal')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать из дня">×</button>';if(x.kind==='goal')o+='<button data-pgoal-main="'+x.uid+'">'+(x.assignment.main?'Убрать важность':'Сделать главным')+'</button>';if(x.kind==='custom')o+='<button data-pedit-open="'+x.uid+'" aria-label="Изменить">✎</button><button class="del" data-pdel="'+x.uid+'" aria-label="Удалить">×</button>';
     o+='</div></article>';
    });
    o+='</div>';
-   if(g.length){o+='<section class="planner-unassigned"><h4>Шаги к желаниям · еще без дня</h4><p>Добавь нужный шаг в этот день.</p>';g.forEach(function(x){o+='<div class="planner-goal-pick"><div><b>'+esc(x.title)+'</b><small>'+esc(x.name)+'</small></div><button data-passign="'+x.i+'">Добавить на этот день</button></div>'});o+='</section>'}
-   var hasMain=items.some(function(x){return x.cat==='main'});if(!hasMain)o+='<section class="planner-add"><h4>Главное действие дня</h4><p>Одно действие, которое действительно двигает тебя к другой жизни.</p><div class="planner-addrow"><input id="planner-main-input" placeholder="Что сегодня самое важное?" maxlength="120"><button data-padd-main="1">＋</button></div></section>';else o+='<section class="planner-add"><h4>Главное действие выбрано</h4><p>Оно уже выделено красным в расписании. При необходимости измени его там.</p></section>';
+   if(view==='active'&&g.length){o+='<section class="planner-unassigned"><h4>Шаги к желаниям · еще без дня</h4><p>Добавь нужный шаг в этот день.</p>';g.forEach(function(x){o+='<div class="planner-goal-pick"><div><b>'+esc(x.title)+'</b><small>'+esc(x.name)+'</small></div><button data-passign="'+x.i+'">Добавить на этот день</button></div>'});o+='</section>'}
+   if(view==='active'){var hasMain=items.some(function(x){return x.cat==='main'});if(!hasMain)o+='<section class="planner-add"><h4>Главное действие дня</h4><p>Одно действие, которое действительно двигает тебя к другой жизни.</p><div class="planner-addrow"><input id="planner-main-input" placeholder="Что сегодня самое важное?" maxlength="120"><button data-padd-main="1">＋</button></div></section>';else o+='<section class="planner-add"><h4>Главное действие выбрано</h4><p>Оно уже выделено красным в расписании. При необходимости измени его там.</p></section>'; }
   }else{
    var ref=selected.split('-').map(Number),refDate=new Date(ref[0],ref[1]-1,ref[2]),start=shift(selected,-((refDate.getDay()+6)%7));
    o+='<div class="planner-week">';
@@ -348,9 +349,10 @@ function plannerSheet(){
   save();render();draw();
  });
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.pmode){mode=d.pmode;pendingWish=null;draw();return}
-  if(d.pdate){selected=shift(selected,+d.pdate);draw();return}
-  if(d.ptoday){selected=TODAY;draw();return}
+  if(d.pmode){mode=d.pmode;pendingWish=null;view='active';draw();return}
+  if(d.pview){view=d.pview;draw();return}
+  if(d.pdate){selected=shift(selected,+d.pdate);view='active';draw();return}
+  if(d.ptoday){selected=TODAY;view='active';draw();return}
   if(d.pcancel){pendingWish=null;draw();return}
   if(d.pickday){if(pendingWish!=null){assign(pendingWish,d.pickday);mode='week';draw();return}selected=d.pickday;mode='day';draw();return}
   if(d.passign!=null){assign(+d.passign,selected);return}
