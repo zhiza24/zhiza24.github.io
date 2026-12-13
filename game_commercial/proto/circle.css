@@ -535,7 +535,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .plan-launch button svg{filter:drop-shadow(0 0 5px rgba(246,199,104,.35))}
 .sheet-bg:has(.planner-shell){align-items:stretch;background:#120c07}
 .sheet.planner-shell{width:100%;max-width:none;height:100dvh;max-height:100dvh;padding:0;border:0;border-radius:0;overflow:auto;background:linear-gradient(160deg,#241a10,#120c07);animation:none}
-.planner-sheet{max-width:1180px;margin:0 auto;padding:22px 16px 44px;min-height:100%;position:relative}
+.planner-sheet{max-width:1180px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px max(44px,env(safe-area-inset-bottom));min-height:100%;position:relative}
 .planner-close{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;height:0}
 .planner-close .pxx{position:relative;top:0;right:0;width:42px;height:42px;border:1px solid #b58c4a;border-radius:50%;background:#21170c;color:#f6c768;font-size:25px;box-shadow:0 4px 16px #0008}
 .planner-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:12px 52px 14px 0;border-bottom:1px solid #4a3822}
@@ -597,7 +597,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-preview small{color:#c9a65a;font-size:10px}
 .planner-open{display:block;margin-top:10px;color:#f0c97a;font-size:10px;font-weight:800}
 @media(max-width:650px){
- .planner-sheet{padding:18px 12px 36px}
+ .planner-sheet{padding:max(18px,env(safe-area-inset-top)) 12px max(36px,env(safe-area-inset-bottom))}
  .planner-head{align-items:flex-start;flex-direction:column;gap:10px;padding-right:48px}
  .planner-head h3{font-size:26px}
  .planner-tabs{width:100%}.planner-tabs button{flex:1}
