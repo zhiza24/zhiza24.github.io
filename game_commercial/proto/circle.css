@@ -839,3 +839,21 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
  .planner-order-stack .planner-order{width:32px!important;height:27px!important;min-width:32px!important;min-height:27px!important}
  .planner-action-side .del{width:32px!important;height:27px!important;min-width:32px!important;min-height:27px!important}
 }
+
+
+/* Keep editable task titles on one fixed line; long titles are clipped */
+.planner-title-line{
+ display:flex!important;align-items:center!important;gap:7px!important;
+ width:100%!important;min-width:0!important;height:34px!important;
+ max-height:34px!important;overflow:hidden!important;
+}
+.planner-title-line strong{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;
+ width:0!important;max-width:100%!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ line-height:1.3!important;
+}
+.planner-title-pencil{
+ flex:0 0 32px!important;width:32px!important;height:32px!important;
+ min-width:32px!important;max-width:32px!important;margin:0!important;
+}
