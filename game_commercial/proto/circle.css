@@ -705,3 +705,10 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-actions{gap:6px!important}
 .planner-order{display:none!important}
 @media(max-width:650px){.planner-grip{width:36px!important;height:38px!important;min-width:36px!important}}
+
+/* Reliable mobile drag handle: never select the dots or row text while dragging */
+.planner-grip,.planner-grip *,.planner-row.planner-dragging,.planner-row.planner-dragging *{
+ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
+}
+.planner-grip{touch-action:none!important; -webkit-tap-highlight-color:transparent}
+.planner-row.planner-dragging{position:relative;z-index:4;pointer-events:none;outline:2px solid rgba(246,199,104,.65)}
