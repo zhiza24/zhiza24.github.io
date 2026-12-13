@@ -520,6 +520,9 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .likerec-status{margin:5px 0 0 26px;color:#c8a96b;font-size:11px;letter-spacing:.02em}
 .likerec-actions{justify-content:flex-start;flex-wrap:wrap}
 .likerec-actions button{flex:1 1 auto}
+.likerec-actions [data-like-track]{flex:1 0 100%;order:2;border-color:rgba(246,199,104,.48);color:#f3d28b;background:rgba(246,199,104,.08)}
+.likerec-actions [data-editlike]{order:1}
+.likerec-actions [data-dellike]{order:3}
 
 /* Habits editor: two primary sections, unlimited independent habit calendars */
 .rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
