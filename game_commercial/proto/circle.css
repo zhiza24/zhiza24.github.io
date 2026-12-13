@@ -734,3 +734,29 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
   color:#f3d28d;font:700 11px Manrope,sans-serif;white-space:nowrap;cursor:pointer
 }
 .planner-row.praise .planner-main strong{color:#f0d18b}
+
+
+/* Planner practice entry and visible completion feedback */
+.planner-main .planner-praise-btn{
+  display:inline-flex;align-items:center;justify-content:center;margin-top:9px;
+  min-height:38px;padding:8px 15px;border-radius:999px;
+  border:1px solid rgba(221,180,97,.8);
+  background:linear-gradient(120deg,rgba(192,145,58,.22),rgba(112,76,28,.18));
+  color:#ffe1a0;font:700 12px Manrope,sans-serif;letter-spacing:.02em;
+}
+.planner-check.is-completing{
+  background:#32c96b!important;border-color:#8cffae!important;color:#fff!important;
+  box-shadow:0 0 0 5px rgba(65,220,115,.28),0 0 24px rgba(65,220,115,.9)!important;
+  transform:scale(1.16);
+  animation:plannerCheckPulse .42s ease-out;
+}
+.planner-row.is-completing{
+  border-color:rgba(83,224,126,.85)!important;
+  box-shadow:0 0 18px rgba(52,203,104,.24)!important;
+  transition:box-shadow .2s ease,border-color .2s ease;
+}
+@keyframes plannerCheckPulse{
+  0%{transform:scale(1)}
+  45%{transform:scale(1.28)}
+  100%{transform:scale(1.08)}
+}
