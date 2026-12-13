@@ -702,3 +702,12 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-order{display:inline-flex!important;align-items:center;justify-content:center;width:30px!important;height:32px!important;min-width:30px!important;padding:0!important;border:1px solid #80643b!important;border-radius:8px!important;background:#302313!important;color:#e9c77f!important;font-size:20px!important;line-height:1!important;font-weight:600!important;cursor:pointer}
 .planner-order:active{background:#60451f!important;transform:scale(.96)}
 @media(max-width:650px){.planner-order{width:30px!important;height:34px!important;min-width:30px!important;font-size:21px!important}}
+
+
+/* Planner: switch between current and completed items without leaving the day */
+.planner-done-toggle{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;margin:10px 0 7px;padding:10px 14px;border:1px solid #477b52;border-radius:12px;background:linear-gradient(110deg,rgba(38,112,65,.24),rgba(25,54,32,.5));color:#d9f2dc;text-align:left;font:800 15px Manrope,sans-serif;cursor:pointer}
+.planner-done-toggle b{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 7px;border-radius:99px;background:#258348;color:#fff;font-size:13px}
+.planner-done-toggle i{margin-left:auto;color:#a9c9ad;font:700 11px Manrope,sans-serif;font-style:normal}
+.planner-done-toggle.open{border-color:#70ad7b;background:linear-gradient(110deg,rgba(38,112,65,.36),rgba(25,54,32,.7));box-shadow:0 0 12px rgba(62,190,105,.12)}
+.planner-summary{margin:6px 0 9px}
+.planner-summary span{font-size:12px!important;padding:5px 9px!important}
