@@ -334,7 +334,7 @@ function likeSheet(){
    '<div class="lrow"><textarea class="ltx" data-lt="1" rows="3" maxlength="500" placeholder="Напиши, что приятного ты выбираешь для себя...">'+esc(D.lt[N]||'')+'</textarea></div>'+
    '<button class="lok'+(liked?' on':'')+'" data-lok="1" style="width:100%;margin-top:12px">'+(liked?'Час отмечен на круге':'Отметить этот час для себя')+'</button>'+
    '<p class="mute lhint">'+(liked?'Этот час отмечен как время для себя.':'Запись сохранится автоматически. Нажми кнопку, чтобы отметить час на круге.')+'</p>'+
-   '<button class="ic qi" data-qpr="1" style="width:100%;margin-top:12px"><b>'+ico('star',28)+'</b>Похвала себе</button></div>';
+   '<button class="ic qi" data-qpr="1" style="width:100%;margin-top:12px"><b>'+ico('star',28)+'</b>Похвалить себя</button></div>';
   bg.querySelector('#qs').innerHTML=o;
  }
  draw();
