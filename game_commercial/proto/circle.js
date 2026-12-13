@@ -333,7 +333,7 @@ function likeSheet(){
    '<p class="mute" style="text-align:center">Что ты делаешь для себя из того, что тебе нравится?</p>'+
    '<div class="lrow"><textarea class="ltx" data-lt="1" rows="3" maxlength="500" placeholder="Напиши, что приятного ты выбираешь для себя...">'+esc(D.lt[N]||'')+'</textarea></div>'+
    '<button class="lok'+(liked?' on':'')+'" data-lok="1" style="width:100%;margin-top:12px">'+(liked?'Добавлено на трекер':'Добавить на трекер')+'</button>'+
-   '<p class="mute lhint">'+(liked?'Запись сохранена, час добавлен на трекер.':'Запись сохранится автоматически. Нажми кнопку, чтобы добавить этот час на трекер.')+'</p>'+
+   '<p class="mute lhint">'+(liked?'Запись сохранена, час добавлен на трекер.':'Запись сохранится автоматически. Нажми кнопку, чтобы добавить этот час на трекер.')+'</p>';
   bg.querySelector('#qs').innerHTML=o;
  }
  draw();
