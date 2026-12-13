@@ -505,7 +505,7 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
  }
  draw();
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.openPractice){section=d.openPractice;draw();return}
+  if(d.openPractice){if(d.openPractice==='praise'){bg.remove();praiseSheet(cur===TODAY?TODAY:cur,function(){likeSheet()});return}section=d.openPractice;draw();return}
   if(d.practiceBack){section='like';draw();return}
   if(d.likeTab){section=d.likeTab;draw();return}
   if(d.spDone!=null){
