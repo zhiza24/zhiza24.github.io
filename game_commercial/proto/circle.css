@@ -628,3 +628,5 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 .planner-state{color:#8f7d5f!important;font-size:10px!important;letter-spacing:.02em}
 .planner-row.done .planner-state{color:#d8bc7d!important}
+
+.planner-actions button[data-pgoal-main]{width:auto;min-width:86px;padding:0 8px;font-size:10px;white-space:nowrap}
