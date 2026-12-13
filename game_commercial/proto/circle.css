@@ -711,3 +711,26 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-done-toggle.open{border-color:#70ad7b;background:linear-gradient(110deg,rgba(38,112,65,.36),rgba(25,54,32,.7));box-shadow:0 0 12px rgba(62,190,105,.12)}
 .planner-summary{margin:6px 0 9px}
 .planner-summary span{font-size:12px!important;padding:5px 9px!important}
+
+
+/* Brighter green confirmation when the completed list is open */
+.planner-done-toggle.open{
+  color:#f0fff1;
+  border-color:#79d88d;
+  background:linear-gradient(110deg,rgba(40,150,76,.72),rgba(24,105,55,.88));
+  box-shadow:0 0 0 1px rgba(120,224,145,.24),0 0 18px rgba(54,190,91,.42),inset 0 1px 0 rgba(255,255,255,.12);
+  animation:plannerDoneGlow 1.25s ease-out 1;
+}
+.planner-done-toggle.open b{background:#d8ffe0;color:#176b36}
+.planner-done-toggle.open i{color:#e0ffe5}
+@keyframes plannerDoneGlow{
+  0%{box-shadow:0 0 0 0 rgba(80,220,115,.68),0 0 0 rgba(54,190,91,0)}
+  55%{box-shadow:0 0 0 5px rgba(80,220,115,0),0 0 24px rgba(54,190,91,.58)}
+  100%{box-shadow:0 0 0 1px rgba(120,224,145,.24),0 0 18px rgba(54,190,91,.42)}
+}
+.planner-praise-btn{
+  min-height:34px;padding:7px 10px;border:1px solid rgba(198,154,69,.55);border-radius:9px;
+  background:linear-gradient(120deg,rgba(190,143,54,.2),rgba(125,87,31,.12));
+  color:#f3d28d;font:700 11px Manrope,sans-serif;white-space:nowrap;cursor:pointer
+}
+.planner-row.praise .planner-main strong{color:#f0d18b}
