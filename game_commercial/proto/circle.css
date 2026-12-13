@@ -760,3 +760,15 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
   45%{transform:scale(1.28)}
   100%{transform:scale(1.08)}
 }
+
+/* Practice completed: invite the player to confirm it in the planner */
+.planner-check.is-practice-ready{
+  background:rgba(50,201,107,.18)!important;
+  border-color:#62e58b!important;
+  box-shadow:0 0 0 3px rgba(65,220,115,.16),0 0 15px rgba(65,220,115,.62)!important;
+  animation:plannerPracticeReady 1.15s ease-in-out infinite;
+}
+@keyframes plannerPracticeReady{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(65,220,115,.12),0 0 9px rgba(65,220,115,.35)}
+  50%{transform:scale(1.13);box-shadow:0 0 0 5px rgba(65,220,115,.24),0 0 20px rgba(65,220,115,.8)}
+}
