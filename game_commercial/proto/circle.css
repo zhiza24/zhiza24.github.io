@@ -514,15 +514,13 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .likerec-text{flex:1;min-width:0;color:#f3e6c8;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .likerec-top>small{flex:none;color:#a99572;font-size:11px;padding-top:3px}
 .likerec-text textarea{width:100%;box-sizing:border-box;min-height:54px;padding:8px 9px;border:1px solid #8c6d3a;border-radius:10px;background:#120d08;color:#f4ead8;font:600 14px/1.45 Manrope;resize:vertical}
-.likerec-actions{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0 26px}
-.likerec-actions button{min-height:32px;padding:6px 11px;font-size:12px}
+.likerec-actions{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr) minmax(0,.8fr);gap:5px;margin:7px 0 0 26px;align-items:stretch}
+.likerec-actions button{min-width:0;min-height:29px;padding:4px 5px;font-size:10px;line-height:1.15;white-space:normal}
 .likerec-actions .capsule{margin:0}
-.likerec-status{margin:5px 0 0 26px;color:#c8a96b;font-size:11px;letter-spacing:.02em}
-.likerec-actions{justify-content:flex-start;flex-wrap:wrap}
-.likerec-actions button{flex:1 1 auto}
-.likerec-actions [data-like-track]{flex:1 0 100%;order:2;border-color:rgba(246,199,104,.48);color:#f3d28b;background:rgba(246,199,104,.08)}
-.likerec-actions [data-editlike]{order:1}
-.likerec-actions [data-dellike]{order:3}
+.likerec-actions [data-editlike]{grid-column:1;grid-row:1}
+.likerec-actions [data-like-track]{grid-column:2;grid-row:1;border-color:rgba(246,199,104,.48);color:#f3d28b;background:rgba(246,199,104,.08)}
+.likerec-actions [data-dellike]{grid-column:3;grid-row:1}
+@media(max-width:360px){.likerec-actions{margin-left:26px;gap:4px}.likerec-actions button{font-size:9px;padding:4px 3px;letter-spacing:-.02em}}
 
 /* Habits editor: two primary sections, unlimited independent habit calendars */
 .rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
