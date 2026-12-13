@@ -432,28 +432,80 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},
   if(d.pr!=null){var p=D.plan[+d.pr];if(!p.rem){icsRem(+d.pr,p.id);p.rem=1}else p.rem=0;save();draw();return}
   if(d.plike){var i=D.like.indexOf(N);if(i>=0)D.like.splice(i,1);else D.like.push(N);save();render();draw();return}
   if(d.pst){bg.remove();stateSheet(N);return}})}
-function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null;D.likerecs=D.likerecs||[];
+function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section='like';D.likerecs=D.likerecs||[];
  // Перенос старых текстовых отметок в новый список без потери текста.
  if(D.lt){Object.keys(D.lt).forEach(function(h){if(D.lt[h])D.likerecs.push({id:'legacy-'+cur+'-'+h,text:D.lt[h],h:+h})});D.lt={};save()}
  if(cur!==TODAY&&D.likerecs.length)N=+D.likerecs[D.likerecs.length-1].h||12;
  var bg=sheet('<div id="qs"></div>');bg.querySelector('.sheet').classList.add('psheet');
- function draw(){var recs=D.likerecs||[],lkd=D.like.indexOf(N)>=0;
-  var o='<div class="ptop"><h3 class="nowh">ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</h3><p class="mute" style="text-align:center;margin:0 0 12px">Записывай каждое действие отдельно. Можно добавлять сколько угодно.</p>';
-  o+='<div class="lrow"><textarea class="ltx" data-newtext="1" rows="2" placeholder="Что ты сейчас делаешь для себя с удовольствием?"></textarea><button class="lok" data-addlike="1" aria-label="Добавить запись"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div><p class="mute lhint">Нажми золотую галочку, чтобы сохранить действие. Оно появится в списке и отметится золотом на круге.</p>';
-  o+='<div class="likerecs"><div class="lbl">ТВОИ ЗАПИСИ · '+recs.length+'</div>';
-  if(!recs.length)o+='<p class="mute" style="text-align:center;padding:12px 4px">Здесь появятся твои действия. Каждое можно будет открыть и исправить.</p>';
-  recs.slice().reverse().forEach(function(r){var editing=editId===r.id;
-   o+='<div class="likerec"><div class="likerec-top"><span class="likerec-mark">✦</span><div class="likerec-text">'+(editing?'<textarea data-edittext="'+esc(String(r.id))+'" rows="2">'+esc(r.text)+'</textarea>':'<span>'+esc(r.text)+'</span>')+'</div><small>'+hh(r.h||N)+'</small></div>';
-   o+=editing?'<div class="likerec-actions"><button class="ghost" data-closeedit="1">Закрыть</button><button class="capsule" data-savelike="'+esc(String(r.id))+'">Сохранить</button></div>':'<div class="likerec-actions"><button class="ghost" data-editlike="'+esc(String(r.id))+'">Исправить</button><button class="ghost danger" data-dellike="'+esc(String(r.id))+'">Удалить</button></div>';
-   o+='</div>'});
-  o+='</div>';
-  var lkd=D.like.indexOf(N)>=0;
-  o+='<p class="mute lhint" style="margin-top:12px">'+(lkd?'Золотая отметка этого часа уже есть на круге.':'После добавления записи текущий час отметится золотом на круге.')+'</p>';
-  o+='<div class="icons4"><button class="ic qi'+((D.pr||[]).length?' used':'')+'" data-qpr="1"><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b>Похвала себе'+((D.pr||[]).length?'<small class="tms">'+D.pr.length+' сегодня</small>':'')+'</button></div>';
-  bg.querySelector('#qs').innerHTML=o}
+ var SP={
+  NT:{title:'Самообесценивание',to:'Самоценность и принятие себя',actions:['Отдели факт от вывода о себе: запиши, что произошло, без оценки себя','Вспомни один свой результат и признай собственный вклад','Сделай небольшой шаг, не пытаясь никому доказать свою ценность','Прими добрые слова без оправданий и обесценивания']},
+  RZ:{title:'Разочарование',to:'Доверие к жизни и новым возможностям',actions:['Выбери один небольшой шаг к тому, чего тебе хочется','Заметь, что сегодня получилось, даже если результат небольшой','Уточни ожидания вместо того, чтобы заранее ждать неудачи','Разреши себе порадоваться тому хорошему, что уже произошло']},
+  ZH:{title:'Обида и бессилие',to:'Авторство и право выбирать',actions:['Сделай для себя одно небольшое дело, не откладывая его ради чужих задач','Сформулируй и прямо озвучь одну конкретную просьбу','Определи, что в этой ситуации зависит от тебя, и выбери один шаг','Откажись от лишнего обязательства или предложи другой вариант','Назови свою потребность прямо, не дожидаясь, пока другой догадается']},
+  SR:{title:'Тревога и страх',to:'Безопасность и внутренняя опора',actions:['Отдели то, что происходит сейчас, от того, чего ты опасаешься','Назови три факта, которые известны тебе в этой ситуации','Сделай один безопасный шаг, не дожидаясь полной ясности','Выдели время на восстановление и верни внимание к настоящему']},
+  ZS:{title:'Потребность заслуживать',to:'Самопринятие и право быть собой',actions:['Выбери одно небольшое дело потому, что этого хочешь ты','Откажись от небольшой просьбы, на которую у тебя нет сил','Отдохни немного без попытки сначала заслужить отдых','Прими благодарность или похвалу, не уменьшая свой вклад']},
+  TI:{title:'Контроль',to:'Доверие, отпускание и отдых',actions:['Оставь другому человеку возможность сделать что-то своим способом','Не перепроверяй то, что уже проверено и завершено','Спокойно скажи, что для тебя важно, без давления и требований','Передай кому-то небольшую задачу и не вмешивайся в процесс','Выдели время, когда не нужно ничего решать и контролировать','Оставь одну несрочную мелочь на потом и спокойно отдохни']}
+ };
+ function spRead(){try{return root.GProfile&&root.GProfile.load?root.GProfile.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')}catch(e){return {}}}
+ function spWrite(p){try{if(root.GProfile&&root.GProfile.save)root.GProfile.save(p);else localStorage.setItem('alch_v5_profile',JSON.stringify(p));return true}catch(e){return false}}
+ function spResult(p){
+  var b=p.backgroundProfile&&p.backgroundProfile.backgroundState||{},g=b.groups&&b.groups.protective||{},fs=Array.isArray(g.families)?g.families:[],by={};
+  fs.forEach(function(f){if(f&&SP[f.id])by[f.id]=f});
+  return Object.keys(SP).map(function(id,i){var f=by[id]||{};return {id:id,title:SP[id].title,points:Number(f.points||f.weight||0),spheres:Number(f.sphereCount||f.chapterCount||0),present:!!by[id],order:i}})
+   .sort(function(a,b){return b.points-a.points||a.order-b.order});
+ }
+ function spStore(p){p.backgroundProfile=p.backgroundProfile||{};p.backgroundProfile.statePractice=p.backgroundProfile.statePractice||{version:1,records:[]};var d=p.backgroundProfile.statePractice;if(!Array.isArray(d.records))d.records=[];return d}
+ function spToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function spEsc(s){return esc(s)}
+ function practiceHtml(){
+  var p=spRead(),list=spResult(p),d=spStore(p),records=d.records,counts={};
+  records.forEach(function(r){counts[r.stateId]=(counts[r.stateId]||0)+1});
+  var html='<div class="sp-intro"><span class="sp-kicker">ПРАКТИКА ФОНОВЫХ СОСТОЯНИЙ</span><h3>От привычной реакции к новому выбору</h3><p>Список собран по результатам твоего исследования: сверху состояние с наибольшим результатом. Выбирай небольшое действие и отмечай его после выполнения. Каждая отметка понемногу заполняет золотую часть шкалы.</p><p class="sp-muted">Порядок состояний остается таким, каким его показал тест. Шкала отражает выполненные действия, а не измеряет твое состояние. Пропуски не обнуляют движение.</p></div>';
+  if(!list.some(function(x){return x.present})){
+   html+='<div class="sp-empty"><b>Результат исследования пока не найден</b><p class="sp-muted">Сначала сохрани результат исследования «Ведущее фоновое состояние». После этого здесь появится твой список.</p></div>';
+  }else{
+   list.forEach(function(x,i){
+    var st=SP[x.id],n=counts[x.id]||0,progress=Math.min(100,n*5),history=records.filter(function(r){return r.stateId===x.id}).slice(-5).reverse();
+    var actions=st.actions.map(function(a,j){return '<div class="sp-action"><span>'+spEsc(a)+'</span><button type="button" data-sp-done="'+x.id+'" data-sp-action="'+j+'">Сделано</button></div>'}).join('');
+    var hist=history.length?'<div class="sp-history"><b class="sp-muted">Последние действия</b><ul>'+history.map(function(r){return '<li>'+spEsc(r.text)+' · '+spEsc(new Date(r.at).toLocaleDateString('ru-RU'))+'</li>'}).join('')+'</ul></div>':'';
+    html+='<details class="sp-card" data-sp-card="'+x.id+'" '+(i===0?'open':'')+'><summary><span class="sp-rank">'+(i+1)+' · '+(x.points?x.points+' баллов':'пока без баллов')+(x.spheres?' · '+x.spheres+' сфер':'')+'</span><span class="sp-name">'+spEsc(st.title)+'</span><span class="sp-meta">Выполнено действий: '+n+'</span></summary><div class="sp-body"><div class="sp-direction"><b>Направление: '+spEsc(st.to)+'</b></div><div class="sp-meter-labels"><span>Привычная реакция</span><span>Новое направление</span></div><div class="sp-meter sp-meter2" data-sp-meter="'+x.id+'"><div class="sp-meter-old" style="width:'+(100-progress)+'%"></div><div class="sp-meter-new" style="width:'+progress+'%"></div></div><div class="sp-meter-nums"><span>'+(100-progress)+'%</span><span>'+progress+'%</span></div><div class="sp-meter-note">Каждое выполненное действие добавляет 5% к золотой части. Можно возвращаться к действиям и повторять их в жизни.</div><h3>Что можно сделать</h3><div class="sp-actions">'+actions+'<div class="sp-action sp-own"><input type="text" maxlength="160" placeholder="Или впиши свое действие" data-sp-own-input="'+x.id+'"><button type="button" data-sp-done="'+x.id+'" data-sp-action="own">Сделано</button></div></div>'+hist+'</div></details>';
+   });
+   html+='<div class="sp-intro"><b>Всего выполнено действий: '+records.length+'</b><p class="sp-muted">Сегодня: '+records.filter(function(r){return r.day===spToday()}).length+'. История хранится на этом устройстве.</p></div>';
+  }
+  return html;
+ }
+ function draw(){
+  var recs=D.likerecs||[],lkd=D.like.indexOf(N)>=0;
+  var o='<div class="ptop"><h3 class="nowh">ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</h3><div class="like-tabs"><button type="button" data-like-tab="like" '+(section==='like'?'class="on"':'')+'>Что нравится</button><button type="button" data-like-tab="practice" '+(section==='practice'?'class="on"':'')+'>Практика состояний</button></div>';
+  if(section==='like'){
+   o+='<p class="mute" style="text-align:center;margin:0 0 12px">Записывай каждое действие отдельно. Можно добавлять сколько угодно.</p>';
+   o+='<div class="lrow"><textarea class="ltx" data-newtext="1" rows="2" placeholder="Что ты сейчас делаешь для себя с удовольствием?"></textarea><button class="lok" data-addlike="1" aria-label="Добавить запись"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div><p class="mute lhint">Нажми золотую галочку, чтобы сохранить действие. Оно появится в списке и отметится золотом на круге.</p>';
+   o+='<div class="likerecs"><div class="lbl">ТВОИ ЗАПИСИ · '+recs.length+'</div>';
+   if(!recs.length)o+='<p class="mute" style="text-align:center;padding:12px 4px">Здесь появятся твои действия. Каждое можно будет открыть и исправить.</p>';
+   recs.slice().reverse().forEach(function(r){var editing=editId===r.id;
+    o+='<div class="likerec"><div class="likerec-top"><span class="likerec-mark">✦</span><div class="likerec-text">'+(editing?'<textarea data-edittext="'+esc(String(r.id))+'" rows="2">'+esc(r.text)+'</textarea>':'<span>'+esc(r.text)+'</span>')+'</div><small>'+hh(r.h||N)+'</small></div>';
+    o+=editing?'<div class="likerec-actions"><button class="ghost" data-closeedit="1">Закрыть</button><button class="capsule" data-savelike="'+esc(String(r.id))+'">Сохранить</button></div>':'<div class="likerec-actions"><button class="ghost" data-editlike="'+esc(String(r.id))+'">Исправить</button><button class="ghost danger" data-dellike="'+esc(String(r.id))+'">Удалить</button></div>';
+    o+='</div>'});
+   o+='</div><p class="mute lhint" style="margin-top:12px">'+(lkd?'Золотая отметка этого часа уже есть на круге.':'После добавления записи текущий час отметится золотом на круге.')+'</p><div class="icons4"><button class="ic qi'+((D.pr||[]).length?' used':'')+'" data-qpr="1"><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b>Похвала себе'+((D.pr||[]).length?'<small class="tms">'+D.pr.length+' сегодня</small>':'')+'</button></div>';
+  }else{o+=practiceHtml()}
+  bg.querySelector('#qs').innerHTML=o;
+ }
  draw();
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.pxx){bg.remove();return}
+  if(d.likeTab){section=d.likeTab;draw();return}
+  if(d.spDone!=null){
+   var id=d.spDone,st=SP[id],own=d.spAction==='own',index=own?'own':Number(d.spAction),text;
+   if(!st)return;
+   if(own){var inp=bg.querySelector('[data-sp-own-input="'+id+'"]');text=inp&&inp.value.trim();if(!text){if(inp){inp.focus();inp.classList.add('sp-need');setTimeout(function(){inp.classList.remove('sp-need')},1200)}return}}
+   else{if(!st.actions[index])return;text=st.actions[index]}
+   var opened=[].map.call(bg.querySelectorAll('details.sp-card[open]'),function(el){return el.dataset.spCard});if(opened.indexOf(id)<0)opened.push(id);
+   var p=spRead(),store=spStore(p);store.records.push({id:'sp_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),stateId:id,actionId:index,text:text,at:Date.now(),day:spToday()});
+   if(store.records.length>1500)store.records=store.records.slice(-1500);store.updatedAt=Date.now();
+   if(!spWrite(p)){toast('Не удалось сохранить. Повтори');return}
+   draw();
+   [].forEach.call(bg.querySelectorAll('details.sp-card'),function(el){if(opened.indexOf(el.dataset.spCard)>=0)el.open=true});
+   var mt=bg.querySelector('[data-sp-meter="'+id+'"]');if(mt){mt.classList.add('sp-pulse');setTimeout(function(){mt.classList.remove('sp-pulse')},1200);var tip=document.createElement('div');tip.className='sp-plus';tip.textContent='+5% к новому направлению';mt.parentNode.insertBefore(tip,mt);setTimeout(function(){tip.remove()},1800)}
+   toast('Действие сохранено');return;
+  }
   if(d.qpr){bg.remove();praiseSheet();return}
   if(d.addlike!=null){var inp=bg.querySelector('[data-newtext]'),v=inp.value.trim();if(!v){toast('Сначала напиши действие');inp.focus();return}
    var id='like-'+Date.now()+'-'+D.likerecs.length;D.likerecs.push({id:id,text:v,h:N});D.like=D.like||[];if(D.like.indexOf(N)<0)D.like.push(N);editId=null;save();render();draw();toast('Запись сохранена и отмечена на круге');return}
