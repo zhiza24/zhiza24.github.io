@@ -244,8 +244,8 @@ function dayTab(){var D=day(cur),w=weekNo(),hs=Object.keys(day(TODAY).st).map(Nu
  var o='<div class="card big">'+stBtn()+'<div class="daynav"><button data-nav="-1">‹</button><div>'+dayLabel(cur)+'<small>'+(cur===TODAY?'СЕГОДНЯ':'')+'</small></div><button data-nav="1"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>›</button></div>'+wbars()+ring();
  o+='<button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button><button class="capsule q2" data-qs="1">'+ico('heart',18,'currentColor',2.2)+' ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</button>'+(cur===TODAY?'<button class="capsule q2 q3" data-gls="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg> МОИ ЦЕЛИ</button>':'')+'<p class="hint">Обычные дела, то, что наполняет, и шаги к желаниям</p></div>';
 
- if(cur===TODAY){o+='<div class="rounds"><button class="rb'+(pr?' on':'')+'" data-praise="1"><b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b><span>Похвала себе</span><small>'+(pr?pr+' сегодня':'выбрать')+'</small></button><button class="rb'+(S.open==='steps'?' act':'')+(sd?' on':'')+'" data-open="steps"><b>'+ico('move',30)+'</b><span>Шаги недели</span><small>'+sd+' из '+S.wishes.length+'</small></button></div>';
-  if(S.open==='steps')o+='<div class="card"><h2>Неделя '+w+' из 12</h2>'+S.wishes.map(function(x,i){var d=!!x.done[w];return '<button class="tick'+(d?' on':'')+'" data-ws="'+i+'"><i></i><span><em class="who">'+esc(x.id||x.t)+'</em>'+esc(x.steps[w-1]||'')+'</span></button>'}).join('')+'<div class="lbl">Привычки</div>'+S.habits.map(function(h,i){var d=!!h.on[TODAY],st=streak(h);return '<button class="tick'+(d?' on':'')+'" data-hb="'+i+'" data-k="'+TODAY+'"><i></i><span>'+esc(h.t)+(st?'<small>'+st+'</small>':'')+'</span></button>'}).join('')+'</div>'}
+ if(cur===TODAY){o+='<div class="rounds"><button class="rb" data-habits="1"><b>'+ico('heart',30)+'</b><span>Привычки и аскезы</span><small>'+S.habits.length+' привычек</small></button><button class="rb'+(S.open==='steps'?' act':'')+(sd?' on':'')+'" data-open="steps"><b>'+ico('move',30)+'</b><span>Шаги недели</span><small>'+sd+' из '+S.wishes.length+'</small></button></div>';
+  if(S.open==='steps')o+='<div class="card"><h2>Неделя '+w+' из 12</h2>'+S.wishes.map(function(x,i){var d=!!x.done[w];return '<button class="tick'+(d?' on':'')+'" data-ws="'+i+'"><i></i><span><em class="who">'+esc(x.id||x.t)+'</em>'+esc(x.steps[w-1]||'')+'</span></button>'}).join('')+'</div>'}
  o+='<button class="ghost more" data-more="1">'+(S.more?'Свернуть':'Графики дня и недели')+'</button>';
  if(S.more){o+='<div class="card">'+strip()+'<details class="lg" open><summary>Что означают цвета</summary>'+legend()+'</details></div>'+graph()+wgraph()+donut()+habits();
   o+='<div class="card"><h2>Само отметится на круге</h2><p class="mute">В игре это будет происходить без нажатий. Здесь кнопки, чтобы посмотреть, как это выглядит.</p><div class="row2"><button class="ghost" data-auto="grat">Благодарность</button><button class="ghost" data-auto="pract">Практика</button><button class="ghost" data-auto="goal">Шаг к цели</button><button class="ghost" data-auto="habit">Привычка</button></div></div>'}
@@ -371,18 +371,28 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null;D.likere
   else if(b.dataset.st){bg.remove();stateSheet(h);return}
   else return;
   save();bg.remove();render()})}
-function habitSheet(){S.asc=S.asc||{t:'',on:{},from:TODAY,len:40};
+function habitSheet(){S.asc=S.asc||{t:'',on:{},from:TODAY,len:40};var editing=-1;
  var bg=sheet('<div id="hbs"></div>');
  function cubes(on,from,n,tag){var c='',k,i,dn=0;for(i=0;i<n;i++){k=shift(from,i);if(on[k])dn++;c+='<button class="cube'+(on[k]?' on':'')+(k===TODAY?' today':'')+(k>TODAY?' fut':'')+'" '+tag+' data-k="'+k+'">'+(i+1)+'</button>'}return [c,dn]}
- function draw(){var o='<h3>Привычки и аскеза</h3><p class="mute" style="text-align:center">Один квадратик на день: сделал, и он закрашен.</p>';
-  for(var i=0;i<3;i++){var h=S.habits[i];o+='<div class="hbk"><input class="hbn" data-hn="'+i+'" placeholder="Привычка '+(i+1)+'" value="'+esc(h?h.t:'')+'">';if(h){var r=cubes(h.on,S.start,28,'data-hc="'+i+'"');o+='<div class="cubes">'+r[0]+'</div><small class="hbc">'+r[1]+' из 28</small>'}o+='</div>'}
+ function draw(){var o='<h3>Привычки и аскезы</h3><p class="mute" style="text-align:center">Отмечай каждый день, когда выполняешь привычку. У каждой — свой календарь на 28 дней.</p>';
+  S.habits.forEach(function(h,i){var from=h.from||S.start,r=cubes(h.on||{},from,28,'data-hc="'+i+'"');o+='<div class="hbk"><div class="habit-edit-head"><b>'+esc(h.t)+'</b><span><button class="hact" data-hedit="'+i+'">Изменить</button><button class="hact del" data-hdel="'+i+'">Удалить</button></span></div>';
+   if(editing===i)o+='<div class="habit-edit"><input class="hbn" data-edit-habit="'+i+'" value="'+esc(h.t)+'" maxlength="80"><div class="row2"><button class="capsule" data-hsave="'+i+'">Сохранить</button><button class="ghost" data-hcancel="1">Отмена</button></div></div>';
+   o+='<div class="cubes">'+r[0]+'</div><small class="hbc">'+r[1]+' из 28 · '+dayLabel(from)+' — '+dayLabel(shift(from,27))+'</small></div>'});
+  o+='<div class="hbk"><div class="lbl">Новая привычка</div><input class="hbn" data-new-habit="1" placeholder="Например, приседать" maxlength="80"><button class="capsule" data-hadd="1">＋ Добавить привычку</button></div>';
   var A=S.asc;o+='<div class="hbk asc"><div class="lbl">Аскеза · 40 дней</div><input class="hbn" data-an="1" placeholder="От чего отказываюсь или что держу" value="'+esc(A.t)+'">';if(A.t){var r2=cubes(A.on,A.from,40,'data-ac="1"');o+='<div class="cubes">'+r2[0]+'</div><small class="hbc">'+r2[1]+' из 40</small>'}o+='</div>';
   bg.querySelector('#hbs').innerHTML=o}
  draw();
- bg.addEventListener('change',function(e){var t=e.target,v=t.value.trim();if(t.dataset.hn!=null){var i=+t.dataset.hn;if(S.habits[i]){if(v)S.habits[i].t=v;else S.habits.splice(i,1)}else if(v)S.habits.push({t:v,on:{}})}else if(t.dataset.an){if(v&&!S.asc.t){S.asc.from=TODAY;S.asc.on={}}S.asc.t=v}else return;save();render();draw()});
- bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;if(!d.k||d.k>TODAY)return;
+ bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.hedit!=null){editing=+d.hedit;draw();var inp=bg.querySelector('[data-edit-habit="'+editing+'"]');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}return}
+  if(d.hcancel){editing=-1;draw();return}
+  if(d.hsave!=null){var i=+d.hsave,inp=bg.querySelector('[data-edit-habit="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название привычки');return}S.habits[i].t=v;editing=-1;save();render();draw();toast('Привычка обновлена');return}
+  if(d.hdel!=null){var i=+d.hdel;if(!confirm('Удалить привычку вместе с ее отметками?'))return;S.habits.splice(i,1);editing=-1;save();render();draw();return}
+  if(d.hadd){var inp=bg.querySelector('[data-new-habit]'),v=inp.value.trim();if(!v){toast('Сначала напиши привычку');inp.focus();return}S.habits.push({t:v,on:{},from:TODAY});save();render();draw();toast('Новая привычка добавлена');return}
+  if(!d.k||d.k>TODAY)return;
   var on=d.hc!=null?S.habits[+d.hc].on:d.ac?S.asc.on:null;if(!on)return;
-  if(on[d.k])delete on[d.k];else{on[d.k]=1;if(d.k===TODAY){if(d.hc!=null)day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Еще один квадратик в копилку')}}save();render();draw()})}
+  if(on[d.k])delete on[d.k];else{on[d.k]=1;if(d.k===TODAY){if(d.hc!=null)day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Отметка сохранена')}}save();render();draw()});
+ bg.addEventListener('change',function(e){var t=e.target,v=t.value.trim();if(t.dataset.an){if(v&&!S.asc.t){S.asc.from=TODAY;S.asc.on={}}S.asc.t=v;save();render();draw()}});
+}
 function praiseSheet(){var D=day(TODAY),sel=(D.pr||[]).slice();
  var o='<h3>Похвалить себя</h3><p class="mute">Выбери все, что сегодня про тебя правда. Можно много.</p><div class="pchips">'+PRAISE.map(function(x,i){return '<button class="pc'+(sel.indexOf(x)>=0?' on':'')+'" data-p="'+i+'">'+esc(x)+'</button>'}).join('')+'</div><button class="capsule" data-pok="1">Готово</button>';
  var bg=sheet(o);bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
@@ -424,7 +434,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t.closest('.she
 document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))return;var t=e.target.closest('button,[data-h],[data-center],[data-qw]');if(!t)return;var D=day(cur),ds=t.dataset;
  if(ds.heroStart){S.hero=ds.heroStart;save();render();return}if(ds.heroConfirm){S.heroChosen=1;save();render();return}if(ds.tab==='help'){helpSheet();return}if(ds.stb){eqSheet();return}if(ds.tab){S.tab=ds.tab;save();render();scrollTo(0,0);return}
  if(ds.go){cur=ds.go;render();return}
- if(ds.qs){likeSheet();return}
+ if(ds.habits){habitSheet();return}if(ds.qs){likeSheet();return}
  if(ds.center){if(cur===TODAY)planSheet();else hourSheet(12);return}
  if(ds.h!=null){hourSheet(+ds.h);return}
  if(ds.nav){var n=shift(cur,+ds.nav);if(n<=TODAY){cur=n;render()}return}
