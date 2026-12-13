@@ -148,6 +148,7 @@ function demo(){var tpl={};[0,1,2,3,4,5,6,23].forEach(function(h){tpl[h]='sleep'
    {t:'Свое дело, которое радует',id:'Я человек, которому платят за любимое дело',g:'Первые 3 оплаты от клиентов',done:{},steps:['Описать, что предлагаю','Назвать цену','Рассказать трем знакомым','Сделать страницу','Первый пост','Найти первого клиента','Собрать отзыв','Второй клиент','Поднять цену','Третий клиент','Второй отзыв','Посчитать доход']}],
   wheel0:{health:4,money:3,work:5,relationships:4,family:7,friends:5,growth:6,rest:3},wheel1:{health:6,money:4,work:5,relationships:5,family:7,friends:6,growth:7,rest:5}}}
 var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.days||!S.wishes||!S.base)S=GAME?fresh():demo();
+if(!Array.isArray(S.ascetics)){S.ascetics=[];if(S.asc&&S.asc.t)S.ascetics.push({id:'legacy-asc',t:S.asc.t,on:S.asc.on||{},from:S.asc.from||TODAY});delete S.asc;}
 function gP(){try{return window.GPro?GPro.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')}catch(e){return {}}}
 function fresh(){var d=demo();return {base:d.base,tpl:d.tpl,tplW:d.tplW,useTpl:true,days:{},sleepQ:{},tab:'day',start:TODAY,habits:[],quantum:'',firstWords:'',wishes:[],seeded:1,game:1}}
 function blank12(){return ['','','','','','','','','','','','']}
@@ -296,7 +297,7 @@ function plannerSheet(){
   var D=S.days[k]||{},out=baseRows(k),P=planOf(k);
   Object.keys(P).forEach(function(hs){var h=+hs,p=P[hs],uid='ordinary:'+p.id+':'+h;if(Object.prototype.hasOwnProperty.call(D.h||{},h))return;out.push({uid:uid,kind:'ordinary',title:icon(p.id).t,id:p.id,h:h,cat:'ordinary',rep:p.rep,done:!!((D.plannerDone||{})[uid])})});Object.keys(D.h||{}).forEach(function(hs){var h=+hs,id=D.h[hs];if(!id)return;out.push({uid:'actual:'+h,kind:'actual',title:icon(id).t,h:h,cat:'ordinary',done:true,locked:true})});
   (D.likerecs||[]).forEach(function(x){var uid='like:'+x.id;out.push({uid:uid,kind:'like',title:x.text,h:x.h,cat:'like',done:!!((D.plannerDone||{})[uid])})});(D.like||[]).forEach(function(h){if(!(D.likerecs||[]).some(function(x){return +x.h===+h})){var uid='like-hour:'+h;out.push({uid:uid,kind:'like',title:'Час для себя',h:+h,cat:'like',done:!!((D.plannerDone||{})[uid])})}});
-  (S.habits||[]).forEach(function(x,i){var f=x.from||S.start;if(k>=f&&k<=shift(f,27))out.push({uid:'habit:'+i,kind:'habit',title:x.t,h:null,cat:'habit',habit:i,done:!!(x.on||{})[k]})});var A=S.asc||{};if(A.t&&A.from&&k>=A.from&&k<=shift(A.from,39))out.push({uid:'asc',kind:'asc',title:A.t,h:null,cat:'asc',done:!!(A.on||{})[k]});var praiseList=D.pr||[],praiseUid='praise:'+k;out.push({uid:praiseUid,kind:'praise',title:'Похвалить себя',h:(D.plannerTimes||{})[praiseUid]!=null?((D.plannerTimes||{})[praiseUid]<0?null:(D.plannerTimes||{})[praiseUid]):((D.prh||[]).length?D.prh[D.prh.length-1]:9),cat:'praise',done:!!((D.plannerDone||{})[praiseUid]),locked:false});
+  (S.habits||[]).forEach(function(x,i){var f=x.from||S.start;if(k>=f&&k<=shift(f,27))out.push({uid:'habit:'+i,kind:'habit',title:x.t,h:null,cat:'habit',habit:i,done:!!(x.on||{})[k]})});(S.ascetics||[]).forEach(function(A){var f=A.from||S.start;if(A.t&&k>=f&&k<=shift(f,27))out.push({uid:'asc:'+A.id,kind:'asc',title:A.t,h:null,cat:'asc',ascId:A.id,done:!!(A.on||{})[k]})});var praiseList=D.pr||[],praiseUid='praise:'+k;out.push({uid:praiseUid,kind:'praise',title:'Похвалить себя',h:(D.plannerTimes||{})[praiseUid]!=null?((D.plannerTimes||{})[praiseUid]<0?null:(D.plannerTimes||{})[praiseUid]):((D.prh||[]).length?D.prh[D.prh.length-1]:9),cat:'praise',done:!!((D.plannerDone||{})[praiseUid]),locked:false});
   (S.plannerItems||[]).filter(function(x){return x.date===k}).forEach(function(x){out.push({uid:x.id,kind:'custom',title:x.title,h:x.time==null?null:+x.time,cat:x.type||'main',custom:x,done:!!x.done})});
   (S.plannerAssignments||[]).filter(function(x){return x.date===k}).forEach(function(x){out.push({uid:x.id,kind:'goal',title:x.title,h:x.time==null?null:+x.time,cat:x.main?'main':'goal',assignment:x,wish:x.wish,done:!!x.done})});
   var times=D.plannerTimes||{},ord=D.plannerOrder||[];out.forEach(function(x){if(times[x.uid]!=null)x.h=(+times[x.uid]<0?null:+times[x.uid])});out.sort(function(a,b){var ai=ord.indexOf(a.uid),bi=ord.indexOf(b.uid);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}if(a.h==null&&b.h!=null)return 1;if(a.h!=null&&b.h==null)return -1;if(a.h!=null&&b.h!=null&&a.h!==b.h)return a.h-b.h;return 0});
@@ -370,13 +371,13 @@ function plannerSheet(){
   if(d.paddKind){if(d.paddKind==='main'&&itemsFor(selected).filter(function(x){return x.cat==='main'}).length>=7){toast('Уже выбрано 7 главных дел. Освободи место, чтобы добавить еще одно.');return}addRole=d.paddKind;bg.querySelectorAll('[data-padd-kind]').forEach(function(q){var on=q.dataset.paddKind===addRole;q.classList.toggle('selected',on);q.setAttribute('aria-pressed',on?'true':'false')});return}if(d.paddAdd!=null){var inp=bg.querySelector('#planner-task-input'),v=inp?inp.value.trim():'';if(!v){toast('Сначала напиши дело');if(inp)inp.focus();return}var role=addRole;if(role==='main'&&itemsFor(selected).filter(function(x){return x.cat==='main'}).length>=7){toast('Уже выбрано 7 главных дел. Освободи место, чтобы добавить еще одно.');return}S.plannerItems=S.plannerItems||[];S.plannerItems.push({id:(role==='main'?'main-':'task-')+Date.now(),date:selected,title:v,type:role==='main'?'main':'task',time:null,done:false});addRole='task';addText=false;save();render();draw();toast(role==='main'?'Добавлено в главные дела':'Добавлено в обычные дела');return}
   if(d.pdone){var x=itemsFor(selected).find(function(q){return q.uid===d.pdone});if(!x)return;var row=b.closest('.planner-row'),wasDone=!!x.done;
    if(!wasDone){b.classList.add('is-completing');if(row)row.classList.add('is-completing');b.disabled=true;setTimeout(function(){
-    if(x.kind==='habit'){var hb=S.habits[x.habit];hb.on=hb.on||{};hb.on[selected]=1}else if(x.kind==='asc'){S.asc=S.asc||{t:'',on:{}};S.asc.on=S.asc.on||{};S.asc.on[selected]=1}
+    if(x.kind==='habit'){var hb=S.habits[x.habit];hb.on=hb.on||{};hb.on[selected]=1}else if(x.kind==='asc'){var ax=(S.ascetics||[]).find(function(a){return a.id===x.ascId});if(ax){ax.on=ax.on||{};ax.on[selected]=1}}
     else if(x.kind==='goal'){x.assignment.done=true;S.wishes[x.wish].done[x.assignment.week]=1}
     else if(x.kind==='custom'){x.custom.done=true}else{var D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});D.plannerDone=D.plannerDone||{};D.plannerDone[x.uid]=1;if(x.kind==='praise'&&D.plannerReady)delete D.plannerReady[x.uid]}
     save();render();draw();
    },850);return;
    }
-   if(x.kind==='habit'){var hb=S.habits[x.habit];hb.on=hb.on||{};delete hb.on[selected]}else if(x.kind==='asc'){S.asc=S.asc||{t:'',on:{}};S.asc.on=S.asc.on||{};delete S.asc.on[selected]}
+   if(x.kind==='habit'){var hb=S.habits[x.habit];hb.on=hb.on||{};delete hb.on[selected]}else if(x.kind==='asc'){var ax=(S.ascetics||[]).find(function(a){return a.id===x.ascId});if(ax&&ax.on)delete ax.on[selected]}
    else if(x.kind==='goal'){x.assignment.done=false;S.wishes[x.wish].done[x.assignment.week]=0}
    else if(x.kind==='custom'){x.custom.done=false}else{var D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});D.plannerDone=D.plannerDone||{};delete D.plannerDone[x.uid]}
    save();render();draw();return}
@@ -551,27 +552,34 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
   else if(b.dataset.st){bg.remove();stateSheet(h);return}
   else return;
   save();bg.remove();render()})}
-function habitSheet(){S.asc=S.asc||{t:'',on:{},from:TODAY,len:40};var editing=-1;
+function habitSheet(){S.ascetics=S.ascetics||[];var editingHabit=-1,editingAsc=-1;
  var bg=sheet('<div id="hbs"></div>');
  function cubes(on,from,n,tag){var c='',k,i,dn=0;for(i=0;i<n;i++){k=shift(from,i);if(on[k])dn++;c+='<button class="cube'+(on[k]?' on':'')+(k===TODAY?' today':'')+(k>TODAY?' fut':'')+'" '+tag+' data-k="'+k+'">'+(i+1)+'</button>'}return [c,dn]}
- function draw(){var o='<h3>Привычки и аскезы</h3><p class="mute" style="text-align:center">Отмечай каждый день, когда выполняешь привычку. У каждой — свой календарь на 28 дней.</p>';
+ function draw(){var o='<h3>Привычки и аскезы</h3><p class="mute" style="text-align:center">У каждой привычки и аскезы свой календарь на 28 дней. Отмечай дни и возвращайся к своему ритму.</p>';
   S.habits.forEach(function(h,i){var from=h.from||S.start,r=cubes(h.on||{},from,28,'data-hc="'+i+'"');o+='<div class="hbk"><div class="habit-edit-head"><b>'+esc(h.t)+'</b><span><button class="hact" data-hedit="'+i+'">Изменить</button><button class="hact del" data-hdel="'+i+'">Удалить</button></span></div>';
-   if(editing===i)o+='<div class="habit-edit"><input class="hbn" data-edit-habit="'+i+'" value="'+esc(h.t)+'" maxlength="80"><div class="row2"><button class="capsule" data-hsave="'+i+'">Сохранить</button><button class="ghost" data-hcancel="1">Отмена</button></div></div>';
+   if(editingHabit===i)o+='<div class="habit-edit"><input class="hbn" data-edit-habit="'+i+'" value="'+esc(h.t)+'" maxlength="80"><div class="row2"><button class="capsule" data-hsave="'+i+'">Сохранить</button><button class="ghost" data-hcancel="1">Отмена</button></div></div>';
    o+='<div class="cubes">'+r[0]+'</div><small class="hbc">'+r[1]+' из 28 · '+dayLabel(from)+' — '+dayLabel(shift(from,27))+'</small></div>'});
   o+='<div class="hbk"><div class="lbl">Новая привычка</div><input class="hbn" data-new-habit="1" placeholder="Например, приседать" maxlength="80"><button class="capsule" data-hadd="1">＋ Добавить привычку</button></div>';
-  var A=S.asc;o+='<div class="hbk asc"><div class="lbl">Аскеза · 40 дней</div><input class="hbn" data-an="1" placeholder="От чего отказываюсь или что держу" value="'+esc(A.t)+'">';if(A.t){var r2=cubes(A.on,A.from,40,'data-ac="1"');o+='<div class="cubes">'+r2[0]+'</div><small class="hbc">'+r2[1]+' из 40</small>'}o+='</div>';
+  S.ascetics.forEach(function(a,i){var from=a.from||TODAY,r=cubes(a.on||{},from,28,'data-ac="'+i+'"');o+='<div class="hbk asc"><div class="habit-edit-head"><b>'+esc(a.t)+'</b><span><button class="hact" data-aedit="'+i+'">Изменить</button><button class="hact del" data-adel="'+i+'">Удалить</button></span></div>';
+   if(editingAsc===i)o+='<div class="habit-edit"><input class="hbn" data-edit-asc="'+i+'" value="'+esc(a.t)+'" maxlength="80"><div class="row2"><button class="capsule" data-asave="'+i+'">Сохранить</button><button class="ghost" data-acancel="1">Отмена</button></div></div>';
+   o+='<div class="cubes">'+r[0]+'</div><small class="hbc">'+r[1]+' из 28 · '+dayLabel(from)+' — '+dayLabel(shift(from,27))+'</small></div>'});
+  o+='<div class="hbk asc"><div class="lbl">Новая аскеза</div><input class="hbn" data-new-asc="1" placeholder="От чего отказываюсь или что выбираю" maxlength="80"><button class="capsule" data-aadd="1">＋ Добавить аскезу</button></div>';
   bg.querySelector('#hbs').innerHTML=o}
  draw();
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.hedit!=null){editing=+d.hedit;draw();var inp=bg.querySelector('[data-edit-habit="'+editing+'"]');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}return}
-  if(d.hcancel){editing=-1;draw();return}
-  if(d.hsave!=null){var i=+d.hsave,inp=bg.querySelector('[data-edit-habit="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название привычки');return}S.habits[i].t=v;editing=-1;save();render();draw();toast('Привычка обновлена');return}
-  if(d.hdel!=null){var i=+d.hdel;if(!confirm('Удалить привычку вместе с ее отметками?'))return;S.habits.splice(i,1);editing=-1;save();render();draw();return}
+  if(d.hedit!=null){editingHabit=+d.hedit;editingAsc=-1;draw();var inp=bg.querySelector('[data-edit-habit="'+editingHabit+'"]');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}return}
+  if(d.hcancel){editingHabit=-1;draw();return}
+  if(d.hsave!=null){var i=+d.hsave,inp=bg.querySelector('[data-edit-habit="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название привычки');return}S.habits[i].t=v;editingHabit=-1;save();render();draw();toast('Привычка обновлена');return}
+  if(d.hdel!=null){var i=+d.hdel;if(!confirm('Удалить привычку вместе с ее отметками?'))return;S.habits.splice(i,1);editingHabit=-1;save();render();draw();return}
   if(d.hadd){var inp=bg.querySelector('[data-new-habit]'),v=inp.value.trim();if(!v){toast('Сначала напиши привычку');inp.focus();return}S.habits.push({t:v,on:{},from:TODAY});save();render();draw();toast('Новая привычка добавлена');return}
+  if(d.aedit!=null){editingAsc=+d.aedit;editingHabit=-1;draw();var inp=bg.querySelector('[data-edit-asc="'+editingAsc+'"]');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}return}
+  if(d.acancel){editingAsc=-1;draw();return}
+  if(d.asave!=null){var i=+d.asave,inp=bg.querySelector('[data-edit-asc="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название аскезы');return}S.ascetics[i].t=v;editingAsc=-1;save();render();draw();toast('Аскеза обновлена');return}
+  if(d.adel!=null){var i=+d.adel;if(!confirm('Удалить аскезу вместе с ее отметками?'))return;S.ascetics.splice(i,1);editingAsc=-1;save();render();draw();return}
+  if(d.aadd){var inp=bg.querySelector('[data-new-asc]'),v=inp.value.trim();if(!v){toast('Сначала напиши аскезу');inp.focus();return}S.ascetics.push({id:'asc-'+Date.now(),t:v,on:{},from:TODAY});save();render();draw();toast('Новая аскеза добавлена на 28 дней');return}
   if(!d.k||d.k>TODAY)return;
-  var on=d.hc!=null?S.habits[+d.hc].on:d.ac?S.asc.on:null;if(!on)return;
+  var on=d.hc!=null?S.habits[+d.hc].on:d.ac!=null?S.ascetics[+d.ac].on:null;if(!on)return;
   if(on[d.k])delete on[d.k];else{on[d.k]=1;if(d.k===TODAY){if(d.hc!=null)day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Отметка сохранена')}}save();render();draw()});
- bg.addEventListener('change',function(e){var t=e.target,v=t.value.trim();if(t.dataset.an){if(v&&!S.asc.t){S.asc.from=TODAY;S.asc.on={}}S.asc.t=v;save();render();draw()}});
 }
 function praiseSheet(date,onDone){var praiseDate=date||TODAY,D=day(praiseDate),sel=(D.pr||[]).slice();
  var o='<h3>Похвалить себя</h3><p class="mute">Выбери все, что сегодня про тебя правда. Можно много.</p><div class="pchips">'+PRAISE.map(function(x,i){return '<button class="pc'+(sel.indexOf(x)>=0?' on':'')+'" data-p="'+i+'">'+esc(x)+'</button>'}).join('')+'</div><button class="capsule" data-pok="1">Подтвердить выполнение</button>';
