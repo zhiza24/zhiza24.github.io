@@ -824,3 +824,18 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-add-choices button{flex:1;min-height:48px;font-size:14px}
 .planner-add-choices button.selected{border-color:#b7e8a8!important;background:linear-gradient(110deg,#317d43,#205b32)!important;color:#fff!important;box-shadow:0 0 2px rgba(115,220,125,.2),0 0 18px rgba(65,190,90,.28)!important}
 .planner-add-submit{margin-top:10px}
+
+
+/* Planner row controls: vertical move arrows and close above completion */
+.planner-actions{display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:nowrap!important}
+.planner-order-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.planner-order-stack .planner-order{display:flex!important;width:31px!important;height:27px!important;min-width:31px!important;min-height:27px!important}
+.planner-action-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.planner-action-side .del{order:0;width:31px!important;height:27px!important;min-width:31px!important;min-height:27px!important;line-height:1!important}
+.planner-action-side .planner-check{order:1;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}
+@media(max-width:650px){
+ .planner-actions{gap:6px!important}
+ .planner-order-stack{gap:4px}
+ .planner-order-stack .planner-order{width:32px!important;height:27px!important;min-width:32px!important;min-height:27px!important}
+ .planner-action-side .del{width:32px!important;height:27px!important;min-width:32px!important;min-height:27px!important}
+}
