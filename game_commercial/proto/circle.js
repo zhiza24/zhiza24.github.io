@@ -299,7 +299,7 @@ function plannerSheet(){
   (S.habits||[]).forEach(function(x,i){var f=x.from||S.start;if(k>=f&&k<=shift(f,27))out.push({uid:'habit:'+i,kind:'habit',title:x.t,h:null,cat:'habit',habit:i,done:!!(x.on||{})[k]})});var A=S.asc||{};if(A.t&&A.from&&k>=A.from&&k<=shift(A.from,39))out.push({uid:'asc',kind:'asc',title:A.t,h:null,cat:'asc',done:!!(A.on||{})[k]});if((D.pr||[]).length)out.push({uid:'praise:'+k,kind:'praise',title:'Похвала себе: '+D.pr.join(' · '),h:(D.prh||[]).length?D.prh[D.prh.length-1]:null,cat:'praise',done:true,locked:true});
   (S.plannerItems||[]).filter(function(x){return x.date===k}).forEach(function(x){out.push({uid:x.id,kind:'custom',title:x.title,h:x.time==null?null:+x.time,cat:x.type||'main',custom:x,done:!!x.done})});
   (S.plannerAssignments||[]).filter(function(x){return x.date===k}).forEach(function(x){out.push({uid:x.id,kind:'goal',title:x.title,h:x.time==null?null:+x.time,cat:x.main?'main':'goal',assignment:x,wish:x.wish,done:!!x.done})});
-  var times=D.plannerTimes||{},ord=D.plannerOrder||[];out.forEach(function(x){if(times[x.uid]!=null)x.h=(+times[x.uid]<0?null:+times[x.uid])});out.sort(function(a,b){if(a.h==null&&b.h!=null)return 1;if(a.h!=null&&b.h==null)return -1;if(a.h!=null&&b.h!=null&&a.h!==b.h)return a.h-b.h;var ai=ord.indexOf(a.uid),bi=ord.indexOf(b.uid);if(ai<0&&bi>=0)return 1;if(bi<0&&ai>=0)return -1;return ai-bi});
+  var times=D.plannerTimes||{},ord=D.plannerOrder||[];out.forEach(function(x){if(times[x.uid]!=null)x.h=(+times[x.uid]<0?null:+times[x.uid])});out.sort(function(a,b){var ai=ord.indexOf(a.uid),bi=ord.indexOf(b.uid);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}if(a.h==null&&b.h!=null)return 1;if(a.h!=null&&b.h==null)return -1;if(a.h!=null&&b.h!=null&&a.h!==b.h)return a.h-b.h;return 0});
   return out
  }
  function timeSelect(uid,h){var o='<select class="planner-time-select" data-ptime="'+uid+'" aria-label="Время"><option value="-1"'+(h==null?' selected':'')+'>Без времени</option>';for(var i=0;i<24;i++)o+='<option value="'+i+'"'+(h===i?' selected':'')+'>'+hh(i)+'</option>';return o+'</select>'}
@@ -316,11 +316,11 @@ function plannerSheet(){
    if(!items.length)o+='<div class="planner-empty">Пока здесь свободно. Добавь главное действие или заполни день в разделах трекера.</div>';
    items.forEach(function(x,i){
     var cls=x.cat==='main'?'main':x.cat==='like'?'like':x.cat==='habit'||x.cat==='asc'?'habit':x.cat==='goal'?'goal':x.cat==='praise'?'praise':'ordinary';
-    o+='<article class="planner-row '+cls+(x.done?' done':'')+'"><div class="planner-time">'+(!x.locked&&['base','ordinary','custom','goal'].indexOf(x.kind)>=0?timeSelect(x.uid,x.h):'<span>'+(x.h==null?'—':hh(x.h))+'</span>')+'</div><div class="planner-main"><strong>'+esc(x.title||'Без названия')+'</strong><small>'+(x.kind==='goal'&&x.assignment.main?'Главное действие · шаг к желанию':x.cat==='main'?'Главное действие':x.cat==='like'?'Для себя':x.cat==='goal'?'Шаг к желанию':x.cat==='habit'?'Привычка':x.cat==='asc'?'Аскеза':x.cat==='praise'?'Похвала себе':'Обычное дело')+'</small>';
+    o+='<article class="planner-row '+cls+(x.done?' done':'')+'" data-puid="'+esc(x.uid)+'"><div class="planner-time">'+(!x.locked&&['base','ordinary','custom','goal'].indexOf(x.kind)>=0?timeSelect(x.uid,x.h):'<span>'+(x.h==null?'—':hh(x.h))+'</span>')+'</div><div class="planner-main"><strong>'+esc(x.title||'Без названия')+'</strong><small>'+(x.kind==='goal'&&x.assignment.main?'Главное действие · шаг к желанию':x.cat==='main'?'Главное действие':x.cat==='like'?'Для себя':x.cat==='goal'?'Шаг к желанию':x.cat==='habit'?'Привычка':x.cat==='asc'?'Аскеза':x.cat==='praise'?'Похвала себе':'Обычное дело')+'</small>';
     if(x.kind==='custom'&&editing===x.uid)o+='<div class="planner-edit"><input data-pedit="'+x.uid+'" value="'+esc(x.title)+'"><button data-psave="'+x.uid+'">Сохранить</button></div>';
-    o+='</div><div class="planner-actions">';
+    o+='</div><div class="planner-actions"><button class="planner-grip" type="button" aria-label="Переместить строку" title="Зажми и перетащи"><svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="6" cy="5" r="1.5"/><circle cx="14" cy="5" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="14" cy="19" r="1.5"/></svg></button>';
     if(x.kind!=='praise')o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Выполнено':'Отметить выполненным')+'">'+'</button>';
-    if(i>0&&items[i-1].h===x.h)o+='<button class="planner-order" data-porder="'+x.uid+'" data-dir="-1" aria-label="Поднять выше">↑</button>';if(i<items.length-1&&items[i+1].h===x.h)o+='<button class="planner-order" data-porder="'+x.uid+'" data-dir="1" aria-label="Опустить ниже">↓</button>';if(x.kind==='ordinary')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать на этот день">×</button>';if(x.kind==='goal')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать из дня">×</button>';if(x.kind==='goal')o+='<button data-pgoal-main="'+x.uid+'">'+(x.assignment.main?'Убрать важность':'Сделать главным')+'</button>';if(x.kind==='custom')o+='<button data-pedit-open="'+x.uid+'" aria-label="Изменить">✎</button><button class="del" data-pdel="'+x.uid+'" aria-label="Удалить">×</button>';
+    if(x.kind==='ordinary')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать на этот день">×</button>';if(x.kind==='goal')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать из дня">×</button>';if(x.kind==='goal')o+='<button data-pgoal-main="'+x.uid+'">'+(x.assignment.main?'Убрать важность':'Сделать главным')+'</button>';if(x.kind==='custom')o+='<button data-pedit-open="'+x.uid+'" aria-label="Изменить">✎</button><button class="del" data-pdel="'+x.uid+'" aria-label="Удалить">×</button>';
     o+='</div></article>';
    });
    o+='</div>';
@@ -341,6 +341,32 @@ function plannerSheet(){
  }
  var bg=sheet('<div class="planner-sheet"><div class="planner-close"><button class="pxx sx" aria-label="Закрыть план">×</button></div><div id="planner-content"></div></div>');
  bg.querySelector('.sheet').classList.add('planner-shell');draw();
+ var dragRow=null,dragMoved=false;
+ bg.addEventListener('pointerdown',function(e){
+  var grip=e.target.closest('.planner-grip');if(!grip)return;
+  var row=grip.closest('.planner-row');if(!row)return;
+  e.preventDefault();dragRow=row;dragMoved=false;row.classList.add('planner-dragging');
+ });
+ document.addEventListener('pointermove',function(e){
+  if(!dragRow||!bg.isConnected)return;
+  var target=document.elementFromPoint(e.clientX,e.clientY),row=target&&target.closest('.planner-row');
+  if(!row||row===dragRow||!bg.contains(row))return;
+  var rect=row.getBoundingClientRect(),after=e.clientY>rect.top+rect.height/2;
+  if(after){if(row.nextElementSibling!==dragRow){row.parentNode.insertBefore(dragRow,row.nextSibling);dragMoved=true}}
+  else if(row!==dragRow.nextElementSibling){row.parentNode.insertBefore(dragRow,row);dragMoved=true}
+ },{passive:true});
+ function finishPlannerDrag(){
+  if(!dragRow)return;
+  dragRow.classList.remove('planner-dragging');
+  if(dragMoved){
+   var D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});
+   D.plannerOrder=[].map.call(bg.querySelectorAll('.planner-row[data-puid]'),function(r){return r.dataset.puid});
+   save();toast('Порядок сохранен');
+  }
+  dragRow=null;dragMoved=false;
+ }
+ document.addEventListener('pointerup',finishPlannerDrag);
+ document.addEventListener('pointercancel',finishPlannerDrag);
  bg.addEventListener('change',function(e){var t=e.target;if(t.dataset.ptime==null)return;var uid=t.dataset.ptime,h=+t.value;if(h<0)h=null;var items=itemsFor(selected),x=items.find(function(q){return q.uid===uid}),D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});if(!x)return;D.plannerTimes=D.plannerTimes||{};
   if(x.kind==='ordinary'){var P=planOf(selected),old=Object.keys(P).map(Number).find(function(n){return 'ordinary:'+P[n].id+':'+n===uid}),p=P[old];if(old==null||!p)return;if(h==null){D.plannerTimes[uid]=-1}else{delete D.plannerTimes[uid];if(p.rep!=null){var r=(S.reps||[])[p.rep];if(r)r.h=h}else{D.plan=D.plan||{};delete D.plan[old];D.plan[h]={id:p.id}}}}
   else if(x.kind==='base'){D.plannerTimes[uid]=h==null?-1:h}
