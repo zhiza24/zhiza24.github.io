@@ -630,3 +630,27 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-row.done .planner-state{color:#d8bc7d!important}
 
 .planner-actions button[data-pgoal-main]{width:auto;min-width:86px;padding:0 8px;font-size:10px;white-space:nowrap}
+
+
+/* Planner refinement: one editable time control, chronological order, compact rows */
+.planner-row{grid-template-columns:92px minmax(0,1fr) auto;gap:10px;padding:9px 12px;border-radius:11px}
+.planner-time{display:flex;align-items:center;justify-content:flex-start;text-align:left}
+.planner-time-select{width:82px;max-width:100%;padding:6px 4px;border:1px solid #59452a;border-radius:8px;background:#120d08;color:#f0d79a;font:800 12px Manrope;text-align:center}
+.planner-main>small{letter-spacing:0;font-size:10px}
+.planner-actions{gap:5px}
+.planner-actions button{width:32px;height:32px}
+.planner-time-edit{display:none!important}
+@media(max-width:650px){
+ .planner-row{grid-template-columns:82px minmax(0,1fr) auto;gap:7px;padding:9px 8px}
+ .planner-actions{grid-column:auto;border:0;padding:0;flex-wrap:nowrap}
+ .planner-actions button{width:30px;height:30px}
+ .planner-time-select{width:78px;font-size:11px}
+ .planner-week{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 12px;scroll-snap-type:x mandatory}
+ .planner-day{display:block;flex:0 0 132px;min-height:150px;padding:10px;scroll-snap-align:start}
+ .planner-daytop{display:flex;flex-direction:row;align-items:center;gap:8px}
+ .planner-daytop em{font-size:22px}
+ .planner-count{margin:7px 0;font-size:10px}
+ .planner-preview{display:grid;gap:5px}
+ .planner-open{margin-top:8px}
+}
+@media(min-width:651px){.planner-row{grid-template-columns:100px minmax(0,1fr) auto}}
