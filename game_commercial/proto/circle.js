@@ -242,7 +242,7 @@ function todayCard(){if(cur!==TODAY)return '';var v=S.sleepQ[TODAY],w=weekNo(),o
  return o+'</div>'}
 function dayTab(){var D=day(cur),w=weekNo(),hs=Object.keys(day(TODAY).st).map(Number).sort(function(a,b){return a-b}),ls=hs.length?day(TODAY).st[hs[hs.length-1]]:null,pr=(day(TODAY).pr||[]).length,sd=S.wishes.filter(function(x){return x.done[w]}).length;
  var o='<div class="card big">'+stBtn()+'<div class="daynav"><button data-nav="-1">‹</button><div>'+dayLabel(cur)+'<small>'+(cur===TODAY?'СЕГОДНЯ':'')+'</small></div><button data-nav="1"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>›</button></div>'+wbars()+ring();
- o+='<button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button>'+(cur===TODAY?'<button class="capsule q2" data-qs="1">'+ico('heart',18,'currentColor',2.2)+' ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</button><button class="capsule q2 q3" data-gls="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg> МОИ ЦЕЛИ</button>':'')+'<p class="hint">Обычные дела, то, что наполняет, и шаги к желаниям</p></div>';
+ o+='<button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button><button class="capsule q2" data-qs="1">'+ico('heart',18,'currentColor',2.2)+' ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</button>'+(cur===TODAY?'<button class="capsule q2 q3" data-gls="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg> МОИ ЦЕЛИ</button>':'')+'<p class="hint">Обычные дела, то, что наполняет, и шаги к желаниям</p></div>';
 
  if(cur===TODAY){o+='<div class="rounds"><button class="rb'+(pr?' on':'')+'" data-praise="1"><b><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></b><span>Похвала себе</span><small>'+(pr?pr+' сегодня':'выбрать')+'</small></button><button class="rb'+(S.open==='steps'?' act':'')+(sd?' on':'')+'" data-open="steps"><b>'+ico('move',30)+'</b><span>Шаги недели</span><small>'+sd+' из '+S.wishes.length+'</small></button></div>';
   if(S.open==='steps')o+='<div class="card"><h2>Неделя '+w+' из 12</h2>'+S.wishes.map(function(x,i){var d=!!x.done[w];return '<button class="tick'+(d?' on':'')+'" data-ws="'+i+'"><i></i><span><em class="who">'+esc(x.id||x.t)+'</em>'+esc(x.steps[w-1]||'')+'</span></button>'}).join('')+'<div class="lbl">Привычки</div>'+S.habits.map(function(h,i){var d=!!h.on[TODAY],st=streak(h);return '<button class="tick'+(d?' on':'')+'" data-hb="'+i+'" data-k="'+TODAY+'"><i></i><span>'+esc(h.t)+(st?'<small>'+st+'</small>':'')+'</span></button>'}).join('')+'</div>'}
@@ -323,9 +323,10 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},
   if(d.pr!=null){var p=D.plan[+d.pr];if(!p.rem){icsRem(+d.pr,p.id);p.rem=1}else p.rem=0;save();draw();return}
   if(d.plike){var i=D.like.indexOf(N);if(i>=0)D.like.splice(i,1);else D.like.push(N);save();render();draw();return}
   if(d.pst){bg.remove();stateSheet(N);return}})}
-function likeSheet(){var D=day(TODAY),N=nowH(),editId=null;D.likerecs=D.likerecs||[];
- // Перенос старой одиночной записи в новый список без потери текста.
- if(D.lt&&D.lt[N]&&!D.likerecs.length){D.likerecs.push({id:'legacy-'+TODAY+'-'+N,text:D.lt[N],h:N});delete D.lt[N];save()}
+function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null;D.likerecs=D.likerecs||[];
+ // Перенос старых текстовых отметок в новый список без потери текста.
+ if(D.lt){Object.keys(D.lt).forEach(function(h){if(D.lt[h])D.likerecs.push({id:'legacy-'+cur+'-'+h,text:D.lt[h],h:+h})});D.lt={};save()}
+ if(cur!==TODAY&&D.likerecs.length)N=+D.likerecs[D.likerecs.length-1].h||12;
  var bg=sheet('<div id="qs"></div>');bg.querySelector('.sheet').classList.add('psheet');
  function draw(){var recs=D.likerecs||[],lkd=D.like.indexOf(N)>=0;
   var o='<div class="ptop"><h3 class="nowh">ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</h3><p class="mute" style="text-align:center;margin:0 0 12px">Записывай каждое действие отдельно. Можно добавлять сколько угодно.</p>';
