@@ -318,7 +318,7 @@ function plannerSheet(){
    if(!items.length)o+='<div class="planner-empty">Пока здесь свободно. Добавь главное действие или заполни день в разделах трекера.</div>';
    items.forEach(function(x,i){
     var cls=x.cat==='main'?'main':x.cat==='like'?'like':x.cat==='habit'||x.cat==='asc'?'habit':x.cat==='goal'?'goal':x.cat==='praise'?'praise':'ordinary';
-    o+='<article class="planner-row '+cls+(x.done?' done':'')+'"><div class="planner-time">'+(x.h==null?'—':hh(x.h))+'</div><div class="planner-main"><strong>'+esc(x.title||'Без названия')+'</strong><small>'+(x.cat==='main'?'Главное действие':x.cat==='like'?'Для себя':x.cat==='goal'?'Шаг к желанию':x.cat==='habit'?'Привычка':x.cat==='asc'?'Аскеза':x.cat==='praise'?'Похвала себе':'Обычное дело')+'</small>';
+    o+='<article class="planner-row '+cls+(x.done?' done':'')+'"><div class="planner-time">'+(x.h==null?'—':hh(x.h))+'</div><div class="planner-main"><strong>'+esc(x.title||'Без названия')+'</strong><small>'+(x.kind==='goal'&&x.assignment.main?'Главное действие · шаг к желанию':x.cat==='main'?'Главное действие':x.cat==='like'?'Для себя':x.cat==='goal'?'Шаг к желанию':x.cat==='habit'?'Привычка':x.cat==='asc'?'Аскеза':x.cat==='praise'?'Похвала себе':'Обычное дело')+'</small>';
     if(x.kind==='custom'&&editing===x.uid)o+='<div class="planner-edit"><input data-pedit="'+x.uid+'" value="'+esc(x.title)+'"><button data-psave="'+x.uid+'">Сохранить</button></div>';
     if(!x.locked&&(x.h!=null||x.kind==='custom'||x.kind==='goal'))o+='<label class="planner-time-edit">Время '+timeSelect(x.uid,x.h,x.kind==='custom'||x.kind==='goal')+'</label>';
     o+='</div><div class="planner-actions">';
@@ -330,7 +330,7 @@ function plannerSheet(){
    });
    o+='</div>';
    if(g.length){o+='<section class="planner-unassigned"><h4>Шаги к желаниям · еще без дня</h4><p>Добавь нужный шаг в этот день.</p>';g.forEach(function(x){o+='<div class="planner-goal-pick"><div><b>'+esc(x.title)+'</b><small>'+esc(x.name)+'</small></div><button data-passign="'+x.i+'">Добавить на этот день</button></div>'});o+='</section>'}
-   o+='<section class="planner-add"><h4>Главное действие дня</h4><p>Одно действие, которое действительно двигает тебя к другой жизни.</p><div class="planner-addrow"><input id="planner-main-input" placeholder="Что сегодня самое важное?" maxlength="120"><button data-padd-main="1">＋</button></div></section>';
+   var hasMain=items.some(function(x){return x.cat==='main'});if(!hasMain)o+='<section class="planner-add"><h4>Главное действие дня</h4><p>Одно действие, которое действительно двигает тебя к другой жизни.</p><div class="planner-addrow"><input id="planner-main-input" placeholder="Что сегодня самое важное?" maxlength="120"><button data-padd-main="1">＋</button></div></section>';else o+='<section class="planner-add"><h4>Главное действие выбрано</h4><p>Оно уже выделено красным в расписании. При необходимости измени его там.</p></section>';
   }else{
    var ref=selected.split('-').map(Number),refDate=new Date(ref[0],ref[1]-1,ref[2]),start=shift(selected,-((refDate.getDay()+6)%7));
    o+='<div class="planner-week">';
@@ -360,7 +360,7 @@ function plannerSheet(){
   if(d.pickday){if(pendingWish!=null){assign(pendingWish,d.pickday);mode='week';draw();return}selected=d.pickday;mode='day';draw();return}
   if(d.passign!=null){assign(+d.passign,selected);return}
   if(d.pickgoal!=null){pendingWish=+d.pickgoal;draw();return}
-  if(d.paddMain){var inp=bg.querySelector('#planner-main-input'),v=inp.value.trim();if(!v){toast('Напиши главное действие');inp.focus();return}S.plannerItems=S.plannerItems||[];if(S.plannerItems.some(function(x){return x.date===selected&&x.type==='main'&&!x.done})){toast('На этот день уже есть незавершенное главное действие');return}S.plannerItems.push({id:'main-'+Date.now(),date:selected,title:v,type:'main',time:null,done:false});save();render();draw();toast('Главное действие добавлено');return}
+  if(d.paddMain){var inp=bg.querySelector('#planner-main-input'),v=inp.value.trim();if(!v){toast('Напиши главное действие');inp.focus();return}S.plannerItems=S.plannerItems||[];if(S.plannerItems.some(function(x){return x.date===selected&&x.type==='main'})||(S.plannerAssignments||[]).some(function(x){return x.date===selected&&x.main})){toast('Главное действие на этот день уже выбрано');return}S.plannerItems.push({id:'main-'+Date.now(),date:selected,title:v,type:'main',time:null,done:false});save();render();draw();toast('Главное действие добавлено');return}
   if(d.pdone){var x=itemsFor(selected).find(function(q){return q.uid===d.pdone});if(!x)return;if(x.kind==='habit'){var hb=S.habits[x.habit];hb.on=hb.on||{};if(hb.on[selected])delete hb.on[selected];else hb.on[selected]=1}else if(x.kind==='asc'){S.asc=S.asc||{t:'',on:{}};S.asc.on=S.asc.on||{};if(S.asc.on[selected])delete S.asc.on[selected];else S.asc.on[selected]=1}
    else if(x.kind==='goal'){x.assignment.done=!x.assignment.done;S.wishes[x.wish].done[x.assignment.week]=x.assignment.done?1:0}
    else if(x.kind==='custom'){x.custom.done=!x.custom.done}else{var D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});D.plannerDone=D.plannerDone||{};D.plannerDone[x.uid]=!D.plannerDone[x.uid]}
