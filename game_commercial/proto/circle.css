@@ -783,3 +783,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-title-edit button{width:36px;height:36px;min-width:36px;border:1px solid #8c7044;border-radius:9px;background:#302313;color:#f6c768;font-size:19px}
 .planner-title-edit button[data-psave]{background:#245b35;border-color:#63b879;color:#eaffed}
 @media(max-width:650px){.planner-title-pencil{width:32px;height:32px;min-width:32px}.planner-title-edit input{font-size:16px!important;transform:none}}
+
+
+/* iOS Safari: keep planner text fields at the no-auto-zoom size */
+.planner-addrow input,.planner-edit input,.planner-title-edit input{font-size:16px!important;line-height:1.35!important;-webkit-text-size-adjust:100%}
