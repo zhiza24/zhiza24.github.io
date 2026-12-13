@@ -304,7 +304,7 @@ function plannerSheet(){
   out.sort(function(a,b){var ai=order.indexOf(a.uid),bi=order.indexOf(b.uid);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;if(ai!==bi)return ai-bi}if(a.h==null&&b.h!=null)return 1;if(a.h!=null&&b.h==null)return -1;if(a.h!=null&&b.h!=null&&a.h!==b.h)return a.h-b.h;return 0});
   return out
  }
- function timeSelect(uid,h){var o='<select data-ptime=\"'+uid+'\"><option value=\"-1\"'+(h==null?' selected':'')+'>Без времени</option>';for(var i=0;i<24;i++)o+='<option value=\"'+i+'\"'+(h===i?' selected':'')+'>'+hh(i)+'</option>';return o+'</select>}
+ function timeSelect(uid,h){var o='<select data-ptime=\"'+uid+'\"><option value=\"-1\"'+(h==null?' selected':'')+'>Без времени</option>';for(var i=0;i<24;i++)o+='<option value=\"'+i+'\"'+(h===i?' selected':'')+'>'+hh(i)+'</option>';return o+'</select>'}
  function goals(){var w=weekNo(),A=S.plannerAssignments||[];return (S.wishes||[]).map(function(x,i){return {i:i,name:x.t||('Желание '+(i+1)),title:(x.steps||[])[w-1]||'',week:w,done:!!(x.done||{})[w]}}).filter(function(x){return x.title&&!x.done&&!A.some(function(a){return a.wish===x.i&&a.week===w})})}
  function assign(wi,date){var w=weekNo(),x=S.wishes[wi],title=x&&x.steps[w-1];if(!title)return;S.plannerAssignments=S.plannerAssignments||[];S.plannerAssignments.push({id:'goal-'+Date.now()+'-'+wi,wish:wi,title:title,date:date,week:w,time:null,done:false});pendingWish=null;save();render();draw();toast('Шаг добавлен в план')}
  function draw(){
