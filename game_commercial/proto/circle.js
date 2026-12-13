@@ -321,8 +321,12 @@ function plannerSheet(){
     if(x.kind==='custom'&&editing===x.uid)o+='<div class="planner-edit"><input data-pedit="'+x.uid+'" value="'+esc(x.title)+'"><button data-psave="'+x.uid+'">Сохранить</button></div>';
     o+='</div><div class="planner-actions">';
     if(view==='active'&&!x.done)o+='<button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="-1" aria-label="Переместить выше" title="Выше">↑</button><button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="1" aria-label="Переместить ниже" title="Ниже">↓</button>';
-    if(x.kind==='praise')o+='<button class="planner-praise-btn" data-ppraise="1">'+(x.done?'Изменить':'Похвалить себя')+'</button>';else if(!x.locked)o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Выполнено':'Отметить выполненным')+'">'+'</button>';
-    if(x.kind==='ordinary')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать на этот день">×</button>';if(x.kind==='goal')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать из дня">×</button>';if(x.kind==='goal')o+='<button data-pgoal-main="'+x.uid+'">'+(x.assignment.main?'Убрать важность':'Сделать главным')+'</button>';if(x.kind==='custom')o+='<button data-pedit-open="'+x.uid+'" aria-label="Изменить">✎</button><button class="del" data-pdel="'+x.uid+'" aria-label="Удалить">×</button>';
+    if(x.kind==='praise'){if(view==='active')o+='<button class="planner-praise-btn" data-ppraise="1">'+(x.done?'Изменить':'Похвалить себя')+'</button>'}
+    else if(!x.locked)o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Вернуть в предстоящие':'Отметить выполненным')+'" title="'+(x.done?'Вернуть в предстоящие':'Отметить выполненным')+'">'+'</button>';
+    if(view==='active'&&x.kind==='ordinary'&&['wake','sleep','food','care'].indexOf(x.id)<0)o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать на этот день">×</button>';
+    if(view==='active'&&x.kind==='goal')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать из дня">×</button>';
+    if(view==='active'&&x.kind==='goal')o+='<button data-pgoal-main="'+x.uid+'">'+(x.assignment.main?'Убрать важность':'Сделать главным')+'</button>';
+    if(view==='active'&&x.kind==='custom')o+='<button data-pedit-open="'+x.uid+'" aria-label="Изменить">✎</button><button class="del" data-pdel="'+x.uid+'" aria-label="Удалить">×</button>';
     o+='</div></article>';
    });
    o+='</div>';
