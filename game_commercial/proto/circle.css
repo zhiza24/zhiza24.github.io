@@ -579,7 +579,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-goal-pick small{display:block;color:#9f8c6b;font-size:11px}
 .planner-goal-pick button,.planner-edit button{padding:8px 11px;border:1px solid #8c6d3a;border-radius:999px;background:#2a2010;color:#f6c768;font:700 11px Manrope}
 .planner-addrow{display:flex;gap:8px}
-.planner-addrow input,.planner-edit input{flex:1;min-width:0;padding:11px 12px;border:1px solid #80663d;border-radius:12px;background:#120d08;color:#f4ead8;font:600 14px Manrope}
+.planner-addrow input,.planner-edit input{flex:1;min-width:0;padding:11px 12px;border:1px solid #80663d;border-radius:12px;background:#120d08;color:#f4ead8;font:600 16px Manrope;font-size:16px;}
 .planner-addrow button{width:48px;border:0;border-radius:12px;background:linear-gradient(110deg,#f6c768,#d98a2b);color:#2a1a08;font-size:25px}
 .planner-edit{display:flex;gap:6px;margin-top:7px}
 .planner-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px}
