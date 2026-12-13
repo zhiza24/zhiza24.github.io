@@ -620,3 +620,8 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
  .planner-main strong{font-size:16px}
  .planner-actions button{width:34px;height:34px}
 }
+
+.planner-shell>.pxx{display:none}
+.planner-row.praise{border-left-color:#E6BD62;background:linear-gradient(90deg,rgba(230,189,98,.16),#1a140d 38%)}
+.planner-pending{margin:12px 0;padding:11px 13px;border:1px solid #b99050;border-radius:13px;background:rgba(246,199,104,.08);color:#f0d79a;font-size:13px}
+.planner-pending button{float:right;border:0;background:none;color:#f6c768;font-weight:800}
