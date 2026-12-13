@@ -445,7 +445,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 .lrow{display:flex;gap:8px;align-items:stretch;margin:4px 0 2px}
 .lrow .ltx{flex:1;margin:0!important;min-height:56px}
-.lok{flex:0 0 58px;border:0;border-radius:16px;background:linear-gradient(180deg,#f6c768,#d98a2b);color:#2a1a08;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(217,138,43,.35);opacity:.8}
+.lok{flex:0 0 58px;width:58px;min-width:58px;min-height:56px;align-self:stretch;box-sizing:border-box;padding:0;border:0;border-radius:16px;background:linear-gradient(180deg,#f6c768,#d98a2b);color:#2a1a08;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(217,138,43,.35);opacity:.8}
 .lok.on{opacity:1;box-shadow:0 0 0 2px #fff3c8,0 0 22px rgba(246,199,104,.75)}
 .lhint{text-align:center;font-size:13.5px;margin:6px 0 4px}
 .llib{text-align:center;margin:14px 0 8px!important;letter-spacing:.08em}
