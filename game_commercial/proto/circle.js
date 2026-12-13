@@ -343,7 +343,7 @@ function plannerSheet(){
  bg.querySelector('.sheet').classList.add('planner-shell');draw();
  bg.addEventListener('change',function(e){var t=e.target;if(t.dataset.ptime==null)return;var uid=t.dataset.ptime,h=+t.value;if(h<0)h=null;var items=itemsFor(selected),x=items.find(function(q){return q.uid===uid}),D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});if(!x)return;D.plannerTimes=D.plannerTimes||{};
   if(x.kind==='ordinary'){var P=planOf(selected),old=Object.keys(P).map(Number).find(function(n){return 'ordinary:'+P[n].id+':'+n===uid}),p=P[old];if(old==null||!p)return;if(h==null){D.plannerTimes[uid]=-1}else{delete D.plannerTimes[uid];if(p.rep!=null){var r=(S.reps||[])[p.rep];if(r)r.h=h}else{D.plan=D.plan||{};delete D.plan[old];D.plan[h]={id:p.id}}}}
-  else if(x.kind==='base'){if(h==null){D.plannerTimes[uid]=-1}else{delete D.plannerTimes[uid];var b=S.base[wkend(selected)?'we':'wd'];if(x.type==='wake'||x.type==='sleep')b[x.type]=h;else{var a=S.base[x.type]||[];a[x.index]=h}}}
+  else if(x.kind==='base'){D.plannerTimes[uid]=h==null?-1:h}
   else if(x.kind==='custom')x.custom.time=h;else if(x.kind==='goal')x.assignment.time=h;
   save();render();draw();
  });
