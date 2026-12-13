@@ -296,7 +296,7 @@ function plannerSheet(){
   var D=S.days[k]||{},out=baseRows(k),P=planOf(k);
   Object.keys(P).forEach(function(hs){var h=+hs,p=P[hs],uid='ordinary:'+p.id+':'+h;if(Object.prototype.hasOwnProperty.call(D.h||{},h))return;out.push({uid:uid,kind:'ordinary',title:icon(p.id).t,id:p.id,h:h,cat:'ordinary',rep:p.rep,done:!!((D.plannerDone||{})[uid])})});Object.keys(D.h||{}).forEach(function(hs){var h=+hs,id=D.h[hs];if(!id)return;out.push({uid:'actual:'+h,kind:'actual',title:icon(id).t,h:h,cat:'ordinary',done:true,locked:true})});
   (D.likerecs||[]).forEach(function(x){var uid='like:'+x.id;out.push({uid:uid,kind:'like',title:x.text,h:x.h,cat:'like',done:!!((D.plannerDone||{})[uid])})});(D.like||[]).forEach(function(h){if(!(D.likerecs||[]).some(function(x){return +x.h===+h})){var uid='like-hour:'+h;out.push({uid:uid,kind:'like',title:'Час для себя',h:+h,cat:'like',done:!!((D.plannerDone||{})[uid])})}});
-  (S.habits||[]).forEach(function(x,i){var f=x.from||S.start;if(k>=f&&k<=shift(f,27))out.push({uid:'habit:'+i,kind:'habit',title:x.t,h:null,cat:'habit',habit:i,done:!!(x.on||{})[k]})});var A=S.asc||{};if(A.t&&A.from&&k>=A.from&&k<=shift(A.from,39))out.push({uid:'asc',kind:'asc',title:A.t,h:null,cat:'asc',done:!!(A.on||{})[k]});if((D.pr||[]).length)out.push({uid:'praise:'+k,kind:'praise',title:'Похвала себе: '+D.pr.join(' · '),h:(D.prh||[]).length?D.prh[D.prh.length-1]:null,cat:'praise',done:true,locked:true});
+  (S.habits||[]).forEach(function(x,i){var f=x.from||S.start;if(k>=f&&k<=shift(f,27))out.push({uid:'habit:'+i,kind:'habit',title:x.t,h:null,cat:'habit',habit:i,done:!!(x.on||{})[k]})});var A=S.asc||{};if(A.t&&A.from&&k>=A.from&&k<=shift(A.from,39))out.push({uid:'asc',kind:'asc',title:A.t,h:null,cat:'asc',done:!!(A.on||{})[k]});var praiseList=D.pr||[];out.push({uid:'praise:'+k,kind:'praise',title:praiseList.length?'Похвала себе: '+praiseList.join(' · '):'Похвалить себя',h:(D.prh||[]).length?D.prh[D.prh.length-1]:null,cat:'praise',done:!!praiseList.length,locked:true});
   (S.plannerItems||[]).filter(function(x){return x.date===k}).forEach(function(x){out.push({uid:x.id,kind:'custom',title:x.title,h:x.time==null?null:+x.time,cat:x.type||'main',custom:x,done:!!x.done})});
   (S.plannerAssignments||[]).filter(function(x){return x.date===k}).forEach(function(x){out.push({uid:x.id,kind:'goal',title:x.title,h:x.time==null?null:+x.time,cat:x.main?'main':'goal',assignment:x,wish:x.wish,done:!!x.done})});
   var times=D.plannerTimes||{},ord=D.plannerOrder||[];out.forEach(function(x){if(times[x.uid]!=null)x.h=(+times[x.uid]<0?null:+times[x.uid])});out.sort(function(a,b){var ai=ord.indexOf(a.uid),bi=ord.indexOf(b.uid);if(ai>=0||bi>=0){if(ai<0)return 1;if(bi<0)return -1;return ai-bi}if(a.h==null&&b.h!=null)return 1;if(a.h!=null&&b.h==null)return -1;if(a.h!=null&&b.h!=null&&a.h!==b.h)return a.h-b.h;return 0});
@@ -321,7 +321,7 @@ function plannerSheet(){
     if(x.kind==='custom'&&editing===x.uid)o+='<div class="planner-edit"><input data-pedit="'+x.uid+'" value="'+esc(x.title)+'"><button data-psave="'+x.uid+'">Сохранить</button></div>';
     o+='</div><div class="planner-actions">';
     if(view==='active'&&!x.done)o+='<button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="-1" aria-label="Переместить выше" title="Выше">↑</button><button class="planner-order" type="button" data-porder="'+esc(x.uid)+'" data-dir="1" aria-label="Переместить ниже" title="Ниже">↓</button>';
-    if(x.kind!=='praise'&&!x.locked)o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Выполнено':'Отметить выполненным')+'">'+'</button>';
+    if(x.kind==='praise')o+='<button class="planner-praise-btn" data-ppraise="1">'+(x.done?'Изменить':'Похвалить себя')+'</button>';else if(!x.locked)o+='<button class="planner-check'+(x.done?' is-done':'')+'" data-pdone="'+x.uid+'" aria-label="'+(x.done?'Выполнено':'Отметить выполненным')+'">'+'</button>';
     if(x.kind==='ordinary')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать на этот день">×</button>';if(x.kind==='goal')o+='<button class="del" data-premove="'+x.uid+'" aria-label="Убрать из дня">×</button>';if(x.kind==='goal')o+='<button data-pgoal-main="'+x.uid+'">'+(x.assignment.main?'Убрать важность':'Сделать главным')+'</button>';if(x.kind==='custom')o+='<button data-pedit-open="'+x.uid+'" aria-label="Изменить">✎</button><button class="del" data-pdel="'+x.uid+'" aria-label="Удалить">×</button>';
     o+='</div></article>';
    });
@@ -352,6 +352,7 @@ function plannerSheet(){
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.pmode){mode=d.pmode;pendingWish=null;view='active';draw();return}
   if(d.pview){view=d.pview;draw();return}
+  if(d.ppraise){praiseSheet(selected,draw);return}
   if(d.pdate){selected=shift(selected,+d.pdate);view='active';draw();return}
   if(d.ptoday){selected=TODAY;view='active';draw();return}
   if(d.pcancel){pendingWish=null;draw();return}
@@ -484,11 +485,11 @@ function habitSheet(){S.asc=S.asc||{t:'',on:{},from:TODAY,len:40};var editing=-1
   if(on[d.k])delete on[d.k];else{on[d.k]=1;if(d.k===TODAY){if(d.hc!=null)day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Отметка сохранена')}}save();render();draw()});
  bg.addEventListener('change',function(e){var t=e.target,v=t.value.trim();if(t.dataset.an){if(v&&!S.asc.t){S.asc.from=TODAY;S.asc.on={}}S.asc.t=v;save();render();draw()}});
 }
-function praiseSheet(){var D=day(TODAY),sel=(D.pr||[]).slice();
+function praiseSheet(date,onDone){var praiseDate=date||TODAY,D=day(praiseDate),sel=(D.pr||[]).slice();
  var o='<h3>Похвалить себя</h3><p class="mute">Выбери все, что сегодня про тебя правда. Можно много.</p><div class="pchips">'+PRAISE.map(function(x,i){return '<button class="pc'+(sel.indexOf(x)>=0?' on':'')+'" data-p="'+i+'">'+esc(x)+'</button>'}).join('')+'</div><button class="capsule" data-pok="1">Готово</button>';
  var bg=sheet(o);bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.p!=null){var x=PRAISE[+b.dataset.p],i=sel.indexOf(x);if(i>=0)sel.splice(i,1);else sel.push(x);b.classList.toggle('on');return}
-  if(b.dataset.pok){var add=sel.length>(D.pr||[]).length;D.pr=sel;D.prh=D.prh||[];if(sel.length&&D.prh.indexOf(nowH())<0)D.prh.push(nowH());if(!sel.length)D.prh=[];save();bg.remove();cur=TODAY;render();if(sel.length)toast(add?'Это правда про тебя. Звездочка на круге':'Сохранено')}})}
+  if(b.dataset.pok){var add=sel.length>(D.pr||[]).length,prHour=praiseDate===TODAY?nowH():12;D.pr=sel;D.prh=D.prh||[];if(sel.length&&D.prh.indexOf(prHour)<0)D.prh.push(prHour);if(!sel.length)D.prh=[];save();bg.remove();render();if(typeof onDone==='function')onDone();if(sel.length)toast(add?'Это правда про тебя. Звездочка на круге':'Сохранено')}})}
 function lastW(k){for(var j=1;j<120;j++){var d=S.days[shift(k,-j)];if(d&&d.w)return d.w}return null}
 function fw(v){return v.toFixed(1).replace('.',',')}
 function wdiff(k,v){var p=lastW(k);if(p==null)return 'Первый замер';var d=Math.round((v-p)*10)/10;return d===0?'Как в прошлый раз':(d>0?'+':'−')+fw(Math.abs(d))+' кг к прошлому замеру'}
