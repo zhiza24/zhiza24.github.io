@@ -654,3 +654,18 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
  .planner-open{margin-top:8px}
 }
 @media(min-width:651px){.planner-row{grid-template-columns:100px minmax(0,1fr) auto}}
+
+
+/* Planner clarity pass: completion signal, brighter labels and vertical ordering */
+.planner-summary{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.planner-summary span{color:#f2dfba;background:#302313;border:1px solid #80643b;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
+.planner-summary .planner-done-count{color:#b8efc3;border-color:#477b52;background:#173321}
+.planner-summary .planner-left-count{color:#ffe0a0;border-color:#8a6932;background:#392a13}
+.planner-time{color:#ffe5a5;font-size:15px;font-weight:900;text-shadow:0 0 10px rgba(246,199,104,.22)}
+.planner-time-select{color:#fff0c6!important;border-color:#a98243!important;background:#261b0e!important;font-size:13px!important;font-weight:900!important}
+.planner-main strong{color:#fff0d3!important;font-size:14px}
+.planner-main small{color:#d5c09b!important;font-size:11px!important;font-weight:700}
+.planner-check{width:31px;height:31px;min-width:31px;border:2px solid #9b845f!important;border-radius:50%!important;background:#21180f!important;color:#fff!important;font-size:18px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.planner-check.is-done{background:#258348!important;border-color:#55c878!important;color:#fff!important;box-shadow:0 0 0 3px rgba(62,190,105,.18),0 0 13px rgba(62,190,105,.38)}
+.planner-order{width:28px;height:28px;min-width:28px;border:1px solid #947647!important;border-radius:8px!important;background:#302313!important;color:#ffe0a0!important;font-size:17px;font-weight:900}
+.planner-actions{gap:4px}
