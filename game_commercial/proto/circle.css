@@ -787,3 +787,11 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 /* iOS Safari: keep planner text fields at the no-auto-zoom size */
 .planner-addrow input,.planner-edit input,.planner-title-edit input{font-size:16px!important;line-height:1.35!important;-webkit-text-size-adjust:100%}
+
+/* Единое добавление дела: сначала обычные, затем главные приоритеты */
+.planner-add-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.planner-add-choices button{min-height:48px;padding:10px 12px;border:1px solid #80663d;border-radius:12px;background:#2a2116;color:#f3e4c8;font:600 14px Manrope}
+.planner-add-choices button:last-child{border-color:#b98b45;background:linear-gradient(110deg,#e9bd69,#bd8231);color:#281a0b}
+.planner-add-choices button:disabled{opacity:.42;filter:saturate(.4)}
+.planner-main-count{margin-top:10px;color:#d8c39e;font-size:13px;text-align:right}
+.planner-main-count b{color:#f0ce8c;font-variant-numeric:tabular-nums}
