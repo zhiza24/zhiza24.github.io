@@ -697,18 +697,8 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
  .planner-actions button{min-width:30px;min-height:32px}
 }
 
-/* Touch-friendly drag ordering in the daily plan */
-.planner-grip{width:34px!important;height:38px!important;min-width:34px!important;padding:5px!important;border:1px solid #80643b!important;border-radius:9px!important;background:#302313!important;color:#e9c77f!important;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;flex:none}
-.planner-grip svg{width:18px;height:24px;fill:currentColor}
-.planner-grip:active{cursor:grabbing}
-.planner-row.planner-dragging{opacity:.48;border:1.5px dashed #f6c768;box-shadow:0 0 20px rgba(246,199,104,.22);transform:scale(.99)}
-.planner-actions{gap:6px!important}
-.planner-order{display:none!important}
-@media(max-width:650px){.planner-grip{width:36px!important;height:38px!important;min-width:36px!important}}
-
-/* Reliable mobile drag handle: never select the dots or row text while dragging */
-.planner-grip,.planner-grip *,.planner-row.planner-dragging,.planner-row.planner-dragging *{
- -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
-}
-.planner-grip{touch-action:none!important; -webkit-tap-highlight-color:transparent}
-.planner-row.planner-dragging{position:relative;z-index:4;pointer-events:none;outline:2px solid rgba(246,199,104,.65)}
+/* Simple tap controls for moving planner rows up and down */
+.planner-actions{gap:5px!important;align-items:center}
+.planner-order{display:inline-flex!important;align-items:center;justify-content:center;width:30px!important;height:32px!important;min-width:30px!important;padding:0!important;border:1px solid #80643b!important;border-radius:8px!important;background:#302313!important;color:#e9c77f!important;font-size:20px!important;line-height:1!important;font-weight:600!important;cursor:pointer}
+.planner-order:active{background:#60451f!important;transform:scale(.96)}
+@media(max-width:650px){.planner-order{width:30px!important;height:34px!important;min-width:30px!important;font-size:21px!important}}
