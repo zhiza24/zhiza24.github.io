@@ -371,7 +371,7 @@ function plannerSheet(){
     else if(x.kind==='goal'){x.assignment.done=true;S.wishes[x.wish].done[x.assignment.week]=1}
     else if(x.kind==='custom'){x.custom.done=true}else{var D=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});D.plannerDone=D.plannerDone||{};D.plannerDone[x.uid]=1;if(x.kind==='praise'&&D.plannerReady)delete D.plannerReady[x.uid]}
     save();render();draw();
-   },420);return;
+   },850);return;
    }
    if(x.kind==='habit'){var hb=S.habits[x.habit];hb.on=hb.on||{};delete hb.on[selected]}else if(x.kind==='asc'){S.asc=S.asc||{t:'',on:{}};S.asc.on=S.asc.on||{};delete S.asc.on[selected]}
    else if(x.kind==='goal'){x.assignment.done=false;S.wishes[x.wish].done[x.assignment.week]=0}
