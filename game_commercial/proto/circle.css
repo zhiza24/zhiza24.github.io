@@ -816,3 +816,11 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-add-choices button:disabled{opacity:.38}
 .planner-add-submit{display:block;width:100%;min-height:49px;margin-top:12px;padding:12px 16px;border:1px solid #d9b66f;border-radius:12px;background:linear-gradient(110deg,#e9bd69,#bd8231);color:#281a0b;font:800 15px Manrope,sans-serif}
 @media(max-width:380px){.planner-add-kind{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* Planner add interaction: category choices while empty, one confirm after typing */
+.planner-add-kind[hidden],.planner-add-submit[hidden]{display:none!important}
+.planner-add-kind{justify-content:center}
+.planner-add-choices{display:flex;gap:10px;width:100%;margin:0}
+.planner-add-choices button{flex:1;min-height:48px;font-size:14px}
+.planner-add-choices button.selected{border-color:#b7e8a8!important;background:linear-gradient(110deg,#317d43,#205b32)!important;color:#fff!important;box-shadow:0 0 2px rgba(115,220,125,.2),0 0 18px rgba(65,190,90,.28)!important}
+.planner-add-submit{margin-top:10px}
