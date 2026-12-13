@@ -517,3 +517,13 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .likerec-actions{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0 26px}
 .likerec-actions button{min-height:32px;padding:6px 11px;font-size:12px}
 .likerec-actions .capsule{margin:0}
+
+/* Habits editor: two primary sections, unlimited independent habit calendars */
+.rounds{grid-template-columns:repeat(2,minmax(0,1fr))}
+.habit-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;color:#f0dcb4;font-size:16px}
+.habit-edit-head span{display:flex;gap:6px;flex-shrink:0}
+.hact{border:1px solid rgba(246,199,104,.35);border-radius:9px;background:rgba(0,0,0,.18);color:#e8cb8f;padding:6px 9px;font:600 12px Manrope,sans-serif}
+.hact.del{color:#c9a58b;border-color:rgba(201,165,139,.25)}
+.habit-edit{margin:8px 0 12px}
+.habit-edit .row2{gap:8px}
+.habit-edit .capsule,.hbk>[data-hadd]{margin-top:4px}
