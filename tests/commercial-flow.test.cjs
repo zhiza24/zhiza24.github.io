@@ -192,3 +192,6 @@ assert.match(wishSource,/id="editQuantum"/,'the quantum wish has its own pencil 
 assert.match(wishSource,/pick\.length!==3/,'exactly three target wishes are required before continuing');
 
 assert.match(read('wish.css'),/body\[data-ws="center"\] \.wsc\{[\s\S]*?bottom:calc\(112px \+ env\(safe-area-inset-bottom\)\)/,'quantum wish and final review keep their controls above the persistent bottom navigation');
+
+const skyTransitionCss=read('wish.css');
+assert.ok(skyTransitionCss.includes('body[data-ws="sky"] .wsc.sky-sc') && skyTransitionCss.includes('bottom:calc(112px + env(safe-area-inset-bottom))'),'three selected wishes screen keeps the quantum-wish transition button above persistent navigation');

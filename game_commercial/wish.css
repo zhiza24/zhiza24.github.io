@@ -179,3 +179,14 @@ body[data-ws="center"] .wsc{
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
 }
+
+
+/* Экран трех уже сформулированных желаний: кнопка перехода в квантовое желание выше нижней навигации и кнопок героя. */
+body[data-ws="sky"] .wsc.sky-sc{
+  bottom:calc(112px + env(safe-area-inset-bottom));
+  padding-bottom:18px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
