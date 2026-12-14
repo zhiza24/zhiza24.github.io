@@ -58,3 +58,49 @@ h1,h2,h3,.quote,.rank b,.switch-steps b{font-family:'Cormorant Garamond',Georgia
 
 /* Shared navigation clearance */
 .journey{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+
+
+/* Единая типографика игры: Manrope для интерфейса, Cormorant только для крупных заголовков. */
+body,button,.primary,.text-btn,.lead,.note,.footnote,.data-card p,.data-card .meta,
+.route-node,.route-node strong,.route-node p,.question-card,.question-card span,
+.question-card p,.switch-steps strong,.switch-steps small,.choose-card p,.choice,
+.pill,.topline,.bottomline,.empty,.formula-card .meta,.formula-card p,.formula-card small,
+.signal>b,.personal-prompt,.samost-question {
+  font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+h1,h2,.quote {font-family:"Cormorant Garamond",Georgia,serif}
+h3,.data-card h3,.switch-steps b,.rank b,.signal>b,.samost-question,.formula-card p {
+  font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+h1{font-size:clamp(32px,7vw,38px);line-height:1.12;font-weight:700}
+h2{font-size:clamp(25px,5.6vw,31px);line-height:1.2;font-weight:700}
+h3,.data-card h3{font-size:19px;line-height:1.35;font-weight:700}
+.lead{font-size:16px;line-height:1.6}
+.data-card p,.route-node p,.question-card p{font-size:15px;line-height:1.55}
+.formula-card p{font-size:17px;line-height:1.55;font-weight:600}
+.signal>b{font-size:16px;line-height:1.4;font-weight:700}
+.samost-question{font-size:16px;line-height:1.55;font-weight:600}
+
+/* Экран не перемещается целиком: шапка и нижняя панель стабильны,
+   прокручивается только содержимое текущего шага. */
+html,body{height:100%;min-height:0;overflow:hidden}
+body{overscroll-behavior:none}
+.journey{
+  height:100vh;height:100svh;min-height:0;
+  overflow:hidden;box-sizing:border-box;
+  padding-bottom:calc(94px + env(safe-area-inset-bottom));
+}
+.scene{
+  flex:1 1 auto;min-height:0;overflow-y:auto;
+  overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+  padding:clamp(18px,4vh,34px) 0 24px;
+  scrollbar-width:thin;scrollbar-color:rgba(214,174,103,.45) transparent;
+}
+.scene.active{display:block}
+.bottomline{flex:0 0 auto}
+@media(max-height:700px){
+  .scene{padding-top:16px;padding-bottom:18px}
+  .sigil{width:112px;height:112px;margin-bottom:18px}
+  h1{font-size:32px}
+  h2{font-size:25px}
+}

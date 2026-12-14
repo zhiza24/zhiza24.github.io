@@ -131,7 +131,7 @@ function show(n){
  $('progressFill').style.width=((index+1)*20)+'%';
  $('backBtn').style.visibility=index===0?'hidden':'visible';
  $('skipBtn').style.visibility=index===4?'hidden':'visible';
- window.scrollTo(0,0);
+ var active=document.querySelector('.scene.active');if(active)active.scrollTop=0;
 }
 document.querySelectorAll('.next').forEach(function(b){b.onclick=function(){show(index+1)}});
 $('backBtn').onclick=function(){show(index-1)};
