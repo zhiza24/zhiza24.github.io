@@ -103,8 +103,8 @@ new Function(ui);
 assert.ok(ui.includes("function topStatesHtml(r)"), 'three leading states must render as percentage sliders');
 assert.ok(ui.includes("bg16-scorehead") && ui.includes("bg16-scoretrack") && ui.includes("'+pct+'%</strong>"),
   'each leading state must show its percentage and slider');
-assert.ok(ui.includes("topStatesHtml(r)+groupResult(r,'protective','Главное, что показали ответы')"),
-  'percentage sliders must appear before the detailed interpretation');
+assert.ok(ui.includes("topStatesHtml(r)+fullStateMapHtml(r)+groupResult(r,'protective','Главное, что показали ответы')"),
+  'top three sliders and complete map must appear before the detailed interpretation');
 assert.ok(!ui.includes("topHtml(r)"), 'remove the old relative bars without percentages');
 assert.ok(ui.includes("function fullStateMapHtml(r)"), 'full map must rank every protective and resource state');
 assert.ok(ui.includes("ordered('protective')") && ui.includes("ordered('resource')"),
