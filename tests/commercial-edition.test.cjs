@@ -13,6 +13,7 @@ assert.deepEqual([...new Set(steps.map(x=>x.point))],['0','А','Б','С','Фин
 const wishSource=read('wish.js');
 assert.ok(wishSource.includes("location.href='after-sky.html'"),'confirmed quantum wish must open the post-sky map');
 assert.ok(!wishSource.includes("location.href='wish-fulfillment.html'"),'wish flow must not point to the missing legacy page');
+assert.ok(wishSource.includes("id=\"goPath\""),'saved wish map must expose a recovery path to the post-sky map');
 for(const s of steps)assert.ok(fs.existsSync(path.join(root,s.url.split('?')[0])),s.url+' must resolve to a file');
 for(const required of ['slot.html?id=dialog','slot.html?id=bg16','betray.html','wheel8.html','wheel-test.html','values-main.html','benefit-main.html','slot.html?id=pa_end','slot.html?id=pb_intro','wish.html','reactor.html','slot.html?id=retest','slot.html?id=compare','slot.html?id=end'])assert.ok(steps.some(x=>x.url===required),'missing core step '+required);
 for(const removed of ['slot.html?id=mechanism','slot.html?id=arch_b','slot.html?id=fs','slot.html?id=ct','slot.html?id=pi','slot.html?id=rs','slot.html?id=sv','slot.html?id=three_mirrors','slot.html?id=vsort'])assert.ok(!steps.some(x=>x.url===removed),'extended module must not be mandatory: '+removed);

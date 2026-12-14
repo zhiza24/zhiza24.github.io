@@ -776,6 +776,7 @@ function mapView(){
     (big&&(big.text||big.raw)?'<p class="wish-echo">«'+esc(big.text||big.raw)+'»</p>':'')+
     '<div class="composer">'+
       (dirs.length?'<p class="mute">Звезды пути: '+dirs.map(function(d){return esc(d.text||d)}).join(' · ')+'</p>':'')+
+      (window.GRoute&&!window.GReview&&!window.__wSky?'<button class="go" id="goPath">Продолжить путь</button>':'')+
       (window.__wSky?'<button class="go" id="toTr">Вернуться в трекер</button>':'')+
       '<button class="go" id="go3">Выбрать следующие три</button>'+
       '<button type="button" class="quiet" id="goMore">Зажечь еще звезду</button>'+
@@ -784,6 +785,7 @@ function mapView(){
     'sky-sc'
   );
   var tt=document.getElementById('toTr');if(tt)tt.onclick=function(){location.href='reactor.html'};
+  var gp=document.getElementById('goPath');if(gp)gp.onclick=function(){P=ensure();P.wishMod.scene='map';save(P);if(window.GRoute&&GRoute.complete)GRoute.complete('wish.html',P);location.href='after-sky.html'};
   document.getElementById('go3').onclick=function(){setScene('pick3')};
   document.getElementById('goC').onclick=function(){setScene('center')};
   var gm=document.getElementById('goMore');if(gm)gm.onclick=function(){setScene('sky')};
