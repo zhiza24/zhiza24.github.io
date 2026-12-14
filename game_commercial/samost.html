@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="nav.css?v=samost1">
 <link rel="stylesheet" href="samost.css?v=9">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/hero_icon.webp"><meta name="apple-mobile-web-app-capable" content="yes"></head>
-<body data-page="samost">
+<body data-page="samost" data-modal="1">
 <main class="samost-shell" id="samostApp">
-  <header class="samost-head">
-    <a class="samost-back" href="map.html">← К карте пути</a>
+  <header class="samost-head">\n    <button class="samost-close" id="samostClose" type="button" aria-label="Закрыть">×</button>
+    
     <div class="samost-mark">ЛИЧНАЯ ЛАБОРАТОРИЯ</div>
     <h1>Самость: знакомство с собой</h1>
     <p class="samost-lead">Здесь два простых ориентира: помнить о собственной ценности и замечать, что тебе действительно нравится. Без оценок, требований и необходимости становиться кем-то другим.</p>
@@ -41,6 +41,6 @@
 </main>
 <script src="flow.js?v=m10"></script>
 <script src="nav.js?v=m26"></script>
-<script src="samost.js?v=26"></script>
-<script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script></body>
+<script src="samost.js?v=27"></script>
+<script>document.getElementById("samostClose").addEventListener("click",function(){if(window.parent!==window)window.parent.postMessage({type:"alch-samost-close"},"*");else if(history.length>1)history.back();else location.href="tasks.html"});</script>\n<script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script></body>
 </html>
