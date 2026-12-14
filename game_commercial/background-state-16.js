@@ -44,6 +44,7 @@ function mount(box){
  function saveResult(r){
   r.completedAt=Date.now();r.at=r.completedAt;
   if(preview){saved=r;root.GBackgroundState16PreviewResult=r;return}
+  if(retake){var rp=root.GProfile?GProfile.load():(G.load?G.load():{}),rb=rp.backgroundProfile&&typeof rp.backgroundProfile==='object'?rp.backgroundProfile:{};rb.backgroundStateRetakes=arr(rb.backgroundStateRetakes);rb.backgroundStateRetakes.push(r);if(rb.backgroundStateRetakes.length>5)rb.backgroundStateRetakes.shift();delete rb.backgroundStateDraft16;rp.backgroundProfile=rb;if(root.GProfile)GProfile.save(rp);else localStorage.setItem('alch_v5_profile',JSON.stringify(rp));P=rp;bp=rb;saved=r;return}
   var p=root.GProfile?GProfile.load():(G.load?G.load():{}),b=p.backgroundProfile&&typeof p.backgroundProfile==='object'?p.backgroundProfile:{};
   if(b.backgroundState){b.backgroundStateHistory=arr(b.backgroundStateHistory);b.backgroundStateHistory.push(b.backgroundState);if(b.backgroundStateHistory.length>5)b.backgroundStateHistory.shift()}
   try{var pl=(r.groups&&r.groups.protective&&r.groups.protective.leaders||[])[0];if(pl&&D.PROFILES[pl]&&!(p.ego&&p.ego.v===2))p.ego={top:D.PROFILES[pl].title,src:'bg16',at:Date.now()}}catch(e){}
