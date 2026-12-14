@@ -1,0 +1,40 @@
+/* Независимая широкая компоновка модального окна «Самость».
+   Отдельный URL не позволяет старому CSS из Service Worker вернуть ширину 720px. */
+html,body[data-page="samost"][data-modal="1"]{width:100%;min-width:0}
+body[data-page="samost"][data-modal="1"] .samost-shell{
+  box-sizing:border-box;
+  width:100%;
+  max-width:1120px;
+  min-width:0;
+  margin:0 auto;
+}
+body[data-page="samost"][data-modal="1"] .samost-home,
+body[data-page="samost"][data-modal="1"] .samost-work{
+  width:100%;
+  max-width:none;
+}
+body[data-page="samost"][data-modal="1"] .samost-lead,
+body[data-page="samost"][data-modal="1"] .samost-intro{
+  max-width:1000px;
+}
+body[data-page="samost"][data-modal="1"] .samost-close{
+  right:18px;
+}
+@media(min-width:761px){
+  body[data-page="samost"][data-modal="1"] .samost-shell{
+    margin:18px auto;
+    min-height:calc(100dvh - 36px);
+    max-height:calc(100dvh - 36px);
+    border-radius:22px;
+    box-shadow:0 18px 70px #0005;
+  }
+}
+@media(max-width:760px){
+  body[data-page="samost"][data-modal="1"] .samost-shell{
+    max-width:none;
+    border-radius:0;
+  }
+  body[data-page="samost"][data-modal="1"] .samost-close{
+    right:14px;
+  }
+}
