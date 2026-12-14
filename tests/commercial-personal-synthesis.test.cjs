@@ -34,7 +34,7 @@ assert.equal(synthesis.categories.benefits.repeated[0].branchCount,2);
 assert.equal(synthesis.categories.benefits.externalLimits,true);
 assert.ok(synthesis.crossChecks.some(x=>x.label==='Фон и реакции'));
 assert.ok(synthesis.crossChecks.some(x=>x.label==='Ценности и потребности'));
-assert.ok(synthesis.crossChecks.some(x=>x.label==='Внешние обстоятельства'));
+assert.ok(!synthesis.crossChecks.some(x=>x.label==='Внешние обстоятельства'));
 assert.match(synthesis.note,/не диагноз/);
 
 ledger.recordLab('benefitMain',
