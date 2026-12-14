@@ -59,6 +59,27 @@ function analyze(P){P=P||(function(){try{return JSON.parse(localStorage.getItem(
  R.priority=sp.filter(function(s){return s.attitude==='improve'&&s.term==='month'}).map(function(s){return s.id});R.updatedAt=Date.now();return R}
 function fm(s){var f=window.GG?GG('',1):'';return s.replace(/\{а\}/g,f?'а':'')}
 function reflect(P,sphereId){return fm(reflect0(P,sphereId))}
-function reflect0(P,sphereId){var S=signals(P).filter(function(x){return x.sphere===sphereId});for(var i=0;i<S.length;i++)if(REF_OPT[S[i].text])return REF_OPT[S[i].text];var ORD=['guilt','eval','crit','bound','doubt','change','recog','avoid','drain'],c={},base=0,ob=0,te=0;S.forEach(function(x){x.tags.forEach(function(t){if(ORD.indexOf(t)>=0)c[t]=(c[t]||0)+1;else if(t==='base')base++;else if(t==='obst')ob++;else if(t==='tens')te++})});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]||ORD.indexOf(a)-ORD.indexOf(b)})[0];var B=[];S.forEach(function(x){var t=REF_POS[x.opt];if(x.tags.indexOf('base')>=0&&t&&B.indexOf(t)<0)B.push(t)});var bt=B.slice(0,2).join(' и ');var hard=k?((REF_SPH[sphereId]&&REF_SPH[sphereId][k])||REF_TAG[k]):ob?REF_TAG.obst:te?REF_TAG.tens:'';if(hard&&B.length)return 'Здесь у тебя уже есть опора: '+bt+'. '+hard.replace(/^В этой сфере /,'А еще в этой сфере ').replace(/^В деньгах /,'А еще в деньгах ');if(hard)return hard;if(B.length)return 'Здесь у тебя уже есть опора: '+bt+'. Запомни ее, она пригодится и в других сферах.';if(S.some(function(x){return x.text==='Сейчас я не в отношениях'}))return REF_TAG.single;return S.length?REF_TAG.empty:''}
+function reflect0(P,sphereId){
+ var S=signals(P).filter(function(x){return x.sphere===sphereId});
+ if(!S.length)return '';
+ for(var i=0;i<S.length;i++)if(REF_OPT[S[i].text])return REF_OPT[S[i].text];
+ var ORD=['guilt','eval','crit','bound','doubt','change','recog','avoid','drain'],c={},last={},base=0,ob=0,te=0;
+ S.forEach(function(x,i){x.tags.forEach(function(t){if(ORD.indexOf(t)>=0){c[t]=(c[t]||0)+1;last[t]=i}else if(t==='base')base++;else if(t==='obst')ob++;else if(t==='tens')te++})});
+ /* При равной выраженности учитываем более поздний ответ этой сферы, а не постоянный приоритет меток. */
+ var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(last[b]||0)-(last[a]||0)||ORD.indexOf(a)-ORD.indexOf(b)})[0];
+ var B=[];S.forEach(function(x){var t=REF_POS[x.opt];if(x.tags.indexOf('base')>=0&&t&&B.indexOf(t)<0)B.push(t)});
+ var bt=B.slice(0,2).join(' и ');
+ var evidence=null;
+ if(k){for(var j=S.length-1;j>=0;j--)if(S[j].tags.indexOf(k)>=0){evidence=S[j];break}}
+ if(!evidence)evidence=S[S.length-1];
+ /* В отражении называем конкретный ответ, на котором основан вывод. */
+ var anchor=evidence?'В твоем ответе — «'+evidence.text+'». ':'';
+ var hard=k?((REF_SPH[sphereId]&&REF_SPH[sphereId][k])||REF_TAG[k]):ob?REF_TAG.obst:te?REF_TAG.tens:'';
+ if(hard&&B.length)return anchor+'Здесь у тебя уже есть опора: '+bt+'. '+hard.replace(/^В этой сфере /,'А еще в этой сфере ').replace(/^В деньгах /,'А еще в деньгах ');
+ if(hard)return anchor+hard;
+ if(B.length)return anchor+'Здесь у тебя уже есть опора: '+bt+'. Запомни ее, она пригодится и в других сферах.';
+ if(S.some(function(x){return x.text==='Сейчас я не в отношениях'}))return REF_TAG.single;
+ return REF_TAG.empty;
+}
 window.GTags={TAGS:TAGS,MAP:M,HINT:HINT,fm:fm,addAdapter:function(f){adapters.push(f)},signals:signals,analyze:analyze,reflect:reflect,tagsOf:tagsOf};
 })();
