@@ -63,7 +63,7 @@ function renderIntro(){
  ];
  points.forEach(([h,t])=>{const d=node('div','vl-principle');d.append(node('strong','',h),node('p','',t));p.append(d);});
  p.append(node('p','','В конце ты увидишь возможную цепочку: желаемый результат → ценности в разных сферах → внутреннее правило → стратегия → точка остановки. Это карта для самопроверки, а не диагноз.'));
- p.append(node('div','vl-caution','Отвечай про свою нынешнюю жизнь, а не про идеальный образ себя. Ни одна ценность не считается лучше другой. Если предложенная версия тебе не подходит, ее можно не принимать.'));
+ p.append(node('div','vl-caution','Все выводы будут основаны на твоих ответах.'));
  p.append(btn(state.goal?'Продолжить исследование':'Начать исследование',()=>{state.step='sphere';save();renderSphere();}));
  if(!MAIN_ROUTE&&(state.goal||state.answers.length))p.append(btn('Начать заново',()=>{if(confirm('Сбросить текущий проход? Завершенные исследования останутся в истории.')){reset();renderSphere();}},'vl-secondary'));
  if(!MAIN_ROUTE&&state.history.length){const ar=node('div','vl-archive');ar.append(node('h2','','Предыдущие исследования'));state.history.slice().reverse().forEach(x=>ar.append(node('p','vl-muted',new Date(x.date).toLocaleDateString('ru-RU')+' · '+x.goal)));p.append(ar);}
@@ -99,7 +99,7 @@ function renderQuestion(title,question,sub,choices,onPick,progress){
  screen.append(node('div','vl-kicker',title.toUpperCase()));
  if(progress!==undefined){const m=node('div','vl-meter'),f=node('i');f.style.width=progress+'%';m.append(f);screen.append(m);}
  screen.append(node('h2','vl-question',question));if(sub)screen.append(node('p','vl-context',sub));
- const opts=node('div','vl-options');choices.forEach((c,i)=>opts.append(btn(c,()=>onPick(i),'vl-option')));screen.append(opts);app.append(screen);
+ const opts=node('div','vl-options');choices.forEach((c,i)=>opts.append(btn(c,()=>onPick(i),'vl-option')));screen.append(opts);const questionNode=screen.querySelector('.vl-question');if(questionNode)questionNode.id='activeQuestion';app.append(screen);requestAnimationFrame(()=>{const q=document.getElementById('activeQuestion');if(q)q.scrollIntoView({block:'start',behavior:'auto'});});
 }
 
 const VALUE_NAMES={
