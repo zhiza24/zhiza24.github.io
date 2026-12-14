@@ -1,7 +1,7 @@
 /* Оболочка кэшируется при установке. Картинки и прочие тяжелые файлы — по мере просмотра, stale-while-revalidate.
    Смена версии больше не скачивает заново всю папку img/. localStorage не затрагивается. */
 'use strict';
-const CACHE='alch-commercial-shell-2026-12-14-6758aff';;;
+const CACHE='alch-commercial-shell-2026-12-14-fc5f353';;;
 const RUNTIME='alch-commercial-runtime';
 const ASSETS=["./proto-circle.html","./proto/circle.css","./proto/circle-guide-164.css","./proto/circle.js","./proto/circle-guide-164.js","./state-reflection.html","./state-reflection.css","./state-reflection.js","./wish-fulfillment.html","./wish-fulfillment.css","./wish-fulfillment.js","./after-sky.html","./after-sky.css","./after-sky.js","./mini-track.js","./mini-track.css","./wow.js","./self-thread.js","./arcana.js","./arch-copy-updates.js","./arch-data.js","./arch.js","./background-state-engine.js","./background-state.js","./background-state-16-data.js","./background-state-16-engine.js","./background-state-16.js","./background-state-practice.js","./betray.html","./betraywheel.js","./birth-preview.html","./book.css","./book.js","./bquote.js","./breath.html","./bridge.html","./choose.html","./cover_v1.html","./crystal.html","./cutscene.html","./diary-book.js","./diary.html","./research-ledger.js","./personal-synthesis.js","./values-main.html","./benefit-main.html","./ego.html","./elder.html","./engine.js","./favicon.svg","./fin.html","./flow.js","./form.html","./g.css","./gender.js","./hero-sum.js","./hero.html","./hero.js","./herocard.html","./heromap.js","./hold.css","./hold.html","./hold.js","./index.html","./info.html","./inner-mirror-data.js","./inner-mirror.js","./three-mirrors.js","./inner-mechanism-data.js","./inner-mechanism.js","./lanterns.html","./learning-data.js","./learning-engine.js","./learning.css","./learning.html","./manifest.webmanifest","./map.html","./maps.js","./mirrors-data.js","./mirrors.css","./mirrors.js","./nature.js","./nav.css","./nav.js","./offline.html","./opening.js","./pattern-map-engine.js","./pattern-map-lab.css","./pattern-map-lab.html","./passport-data.js","./passport-ui.js","./passport.css","./passport.js","./path.html","./pocherk-data.js","./pocherk.css","./pocherk.js","./point-b-data.js","./practice-engine.js","./profile-layer.js","./personal-synthesis.js","./reactor.html","./reactor-core.js","./goal-path-engine.js","./capacity-engine.js","./workshop-engine.js","./res.html","./result-card.js","./part1.js","./route-gate.js","./route.js","./samost.css","./samost.html","./samost.js","./scene.html","./scroll.css","./scroll.js","./sim-engine.js","./slot.html","./sound.js","./stage.html","./stages.js","./state-engine.js","./state-model-data.js","./strategy.js","./sum.html","./sun-btn.css","./support.js","./swipe.html","./t/style.css","./tasks.css","./tasks.html","./tasks.js","./tasks-benefit.js","./benefit-lab.html","./benefit-lab.css","./benefit-lab.js","./tests-data.js","./tests-ld.js","./tests.js","./texts.js","./texts_fr.js","./theme.js","./themes_v1_1.json","./tochka-book.js","./track28.css","./track28.js","./tracker-app.css","./tracker-analytics.js","./triangle.js","./upd.js","./values-atlas.js","./values.html","./wheel-test-data.js","./wheel-test.html","./wheel-test.js","./wheel-a.js","./wheel.html","./wheel8.html","./labs/razbor.html","./wish-track.html","./wish.css","./wish.html","./wish.js"];
 const CORE=["./proto/circle-guide-164.css","./proto/circle-guide-164.js","./proto-circle.html","./proto/circle.css","./proto/circle.js","./index.html","./map.html","./form.html","./elder.html","./offline.html","./manifest.webmanifest","./favicon.svg","./sun-btn.css","./t/style.css","./g.css","./theme.js","./sound.js","./flow.js","./opening.js","./route.js","./route-gate.js","./profile-layer.js","./upd.js","./engine.js","./gender.js","./maps.js","./nav.js","./nav.css","./passport.js","./passport-data.js","./texts.js","./texts_fr.js"];
@@ -21,19 +21,9 @@ self.addEventListener('message',event=>{
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
-  /* Preserve the last working offline shell while installing a new version.
-     A failed network fetch must never replace a usable cached entry with an empty shell. */
-  const oldShells=(await caches.keys()).filter(k=>k!==CACHE&&k.startsWith('alch-commercial-shell-'));
   for(let i=0;i<CORE.length;i+=8){
    await Promise.all(CORE.slice(i,i+8).map(async path=>{
-    try{
-     const url=new URL(path,self.registration.scope);
-     const response=await fetch(url.href,{cache:'reload'});
-     if(response.ok){await cache.put(url.href,response.clone());return}
-    }catch(e){}
-    for(const oldName of oldShells){
-     try{const previous=await caches.open(oldName);const saved=await previous.match(new URL(path,self.registration.scope).href);if(saved){await cache.put(new URL(path,self.registration.scope).href,saved.clone());break}}catch(e){}
-    }
+    try{const url=new URL(path,self.registration.scope);const response=await fetch(url.href,{cache:'reload'});if(response.ok)await cache.put(url.href,response.clone())}catch(e){}
    }));
   }
   await self.skipWaiting();
@@ -85,14 +75,6 @@ self.addEventListener('fetch',event=>{
    if(cached){if(net==='slow')netP.catch(()=>{});return clean(cached)}
    const net2=net==='slow'?await netP:net;
    if(net2&&net2.ok)return net2;
-   /* If the game is opened at its folder URL (with or without ?v=...),
-      the cached index.html is the real entry screen. A trailing-slash
-      navigation request does not match the index.html cache key. */
-   const scopePath=new URL(self.registration.scope).pathname;
-   if(url.pathname===scopePath||url.pathname===scopePath.replace(/\/$/,'')){
-    const entry=await cache.match(new URL('./index.html',self.registration.scope).href);
-    if(entry)return clean(entry);
-   }
    return (await cache.match(new URL('./offline.html',self.registration.scope).href))||net2||fetch(req);
   })());
   return;
