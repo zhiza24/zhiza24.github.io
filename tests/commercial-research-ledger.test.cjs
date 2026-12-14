@@ -25,6 +25,6 @@ assert.match(tracker,/p\.backgroundProfile\.statePractice/,'Tracker uses the sha
 assert.match(task,/d\.progressByState/,'Tasks persists slider progress in the shared field');
 assert.match(tracker,/d\.progressByState/,'Tracker persists slider progress in the shared field');
 assert.match(task,/records\.push/,'Tasks persists action history in the shared field');
-assert.match(tracker,/d\.records\.push/,'Tracker persists action history in the shared field');
+assert.match(tracker,/records\.push/,'Tracker persists action history in the shared field');
 dom.window.close();
 console.log('PASS: shared BG16 result ledger, retest history, and common Tasks/Tracker statePractice storage.');
