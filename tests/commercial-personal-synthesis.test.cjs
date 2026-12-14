@@ -5,7 +5,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 let profile={flow:{completed:{}},backgroundProfile:{backgroundState:{version:6,completedAt:10,groups:{protective:{leaders:['S2']},resource:{leaders:['R1']}},families:[{id:'S2',title:'Ожидание оценки',points:12},{id:'R1',title:'Внутренняя опора',points:8}]}}};
 const window={GProfile:{load:()=>profile,save:p=>{profile=p}}};
-const context={window,Date,JSON,Object,Array,String,Number,Math,RegExp};
+const context={window,GProfile:window.GProfile,Date,JSON,Object,Array,String,Number,Math,RegExp};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(root,'game_commercial/personal-synthesis.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(root,'game_commercial/research-ledger.js'),'utf8'),context);
