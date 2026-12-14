@@ -898,3 +898,5 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .guide-control b{display:block;color:#f6d99a;font:800 12px Manrope,sans-serif;letter-spacing:.035em}
 .guide-control small{display:block;margin-top:3px;color:#d2c09f;font:500 12.5px/1.4 Manrope,sans-serif}
 .guide-note{line-height:1.45}
+
+.guide-arrow i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:4px;border:1px solid #f6c768;border-radius:50%;color:#241809;background:#f6c768;font:800 11px Manrope,sans-serif;font-style:normal}
