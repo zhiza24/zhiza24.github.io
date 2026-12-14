@@ -27,6 +27,9 @@ var P=read(),B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{},R=P.
 function resourceById(id){return RESOURCES.filter(function(x){return x.id===id})[0]||RESOURCES[0]}
 function render(){
  P=read();B=P.backgroundProfile&&P.backgroundProfile.backgroundState||{};R=P.backgroundProfile&&P.backgroundProfile.stateReflection||{};leads=getLeads(P);
+ var shared=P.backgroundProfile&&P.backgroundProfile.statePractice||{},existingSource=shared.source,sourceFamilies=B.groups&&B.groups.protective&&Array.isArray(B.groups.protective.families)?B.groups.protective.families.filter(function(x){return x&&STATES[x.id]}):[];
+ if(!existingSource&&sourceFamilies.length){var sourceTotal=sourceFamilies.reduce(function(n,x){return n+Math.max(0,Number(x.points||x.weight||0))},0);shared.version=shared.version||1;shared.records=Array.isArray(shared.records)?shared.records:[];shared.progressByState=shared.progressByState||{};shared.source={version:1,completedAt:B.completedAt||B.at||null,totalPoints:sourceTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(x,i){var pts=Number(x.points||x.weight||0);return {id:x.id,title:STATES[x.id].title,points:pts,percent:sourceTotal?Math.round(pts/sourceTotal*100):0,rank:i+1}})};P.backgroundProfile.statePractice=shared;save(P);}
+
  var title=STATES[current].title,profile=STATES[current],stored=R.byState&&R.byState[current]||{},selected=stored.resource||profile.resource;
  var leadLine=leads.length?'<div class="sw-leads">'+leads.map(function(id){return '<span>'+esc(tx(STATES[id].title))+'</span>'}).join('')+'</div>':'';
  var sp=P.backgroundProfile&&P.backgroundProfile.statePractice||{},source=sp.source||{},srcStates=Array.isArray(source.states)?source.states:[],topStates=srcStates.filter(function(x){return x.rank>0&&x.rank<=3}).sort(function(a,b){return a.rank-b.rank});
