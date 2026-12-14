@@ -282,3 +282,6 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .bl-question-mode h1{scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
 .bl-option,.bl-primary{width:100%;min-height:64px;padding:16px 20px;font-size:17px!important;line-height:1.6!important}
 .bl-primary{font-weight:800}
+
+/* Introductory explanation: left-aligned for comfortable reading. */
+.benefit-work .bl-intro{text-align:left!important;margin-left:0;margin-right:0}
