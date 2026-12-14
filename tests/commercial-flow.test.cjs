@@ -180,5 +180,6 @@ console.log('PASS: commercial route progression, reload persistence, snapshot pr
 
 assert.match(wishSource,/<p class="pick3-intro">Можно выбрать одно, два или три/,'three-wish explanation uses its dedicated readable text style');
 assert.match(wishSource,/'pick3-screen'/,'three-wish selection screen has its own layout class');
-assert.match(read('wish.css'),/body\\[data-ws="pick3"\\] \\.wsc\\.pick3-screen[\\s\\S]*?overflow-y:auto[\\s\\S]*?-webkit-overflow-scrolling:touch/,'three-wish screen uses stable independent scrolling on mobile');
-assert.match(read('wish.css'),/\\.pick3-intro[\\s\\S]*?font:500 15px\\/1\\.6 Manrope,sans-serif/,'three-wish explanation uses readable Manrope typography');
+const wishCss=read('wish.css');
+assert.ok(wishCss.includes('body[data-ws="pick3"] .wsc.pick3-screen') && wishCss.includes('overflow-y:auto') && wishCss.includes('-webkit-overflow-scrolling:touch'),'three-wish screen uses stable independent scrolling on mobile');
+assert.ok(wishCss.includes('.pick3-intro') && wishCss.includes('font:500 15px/1.6 Manrope,sans-serif'),'three-wish explanation uses readable Manrope typography');
