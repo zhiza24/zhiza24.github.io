@@ -9,11 +9,12 @@
     var ls=w.localStorage,proto=w.Storage&&w.Storage.prototype;
     if(!ls||!proto)return;
     var nativeGet=proto.getItem,nativeSet=proto.setItem,nativeKey=proto.key;
-    var marker='alch_commercial_legacy_migration_v1';
+    var marker='alch_commercial_legacy_migration_v2';
     if(nativeGet.call(ls,marker))return;
-    var oldPrefix='alch_v5_',newPrefix='alch_commercial_';
+    /* Never import alch_v5_*: those keys belong to the separate main game.
+       Only migrate the two explicitly shared standalone tools. */
     var special={'alch_samost':'alch_commercial_samost','alch_pattern_map_v1':'alch_commercial_pattern_map_v1'};
-    function target(k){return k.indexOf(oldPrefix)===0?newPrefix+k.slice(oldPrefix.length):(special[k]||null)}
+    function target(k){return special[k]||null}
     function merge(oldValue,newValue){
       if(Array.isArray(oldValue)||Array.isArray(newValue)){
         if(!Array.isArray(newValue)||newValue.length===0)return oldValue;
