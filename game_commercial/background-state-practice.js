@@ -33,13 +33,11 @@ function init(){
 var card=null;
 [].forEach.call(host.querySelectorAll('#reflection .task-card'),function(c){var h=c.querySelector('h3');if(h&&h.textContent.trim()==='Ведущее фоновое состояние')card=c});
 if(!card)return;
-var a=card.querySelector('a');if(!a)return;
-a.textContent='Открыть практику';a.href='#background-practice';a.classList.add('primary');a.style.cssText='display:inline-flex!important;background:linear-gradient(90deg,#f6c768,#d98a2b)!important;color:#291a08!important;border:0!important;opacity:1!important;pointer-events:auto!important;position:relative;z-index:2';
-var original=document.createElement('div');original.id='sp-original';while(host.firstChild)original.appendChild(host.firstChild);
-var pane=document.createElement('section');pane.id='sp-state-pane';pane.hidden=true;host.append(original,pane);
+var a=card.querySelector('a');if(a)a.remove();
+var pane=document.createElement('section');pane.id='sp-state-pane';pane.hidden=false;card.append(pane);
 function render(){
 var p=read(),d=stateData(p),res=result(p),cnt={},seeded=false,migrate=d.progressSeedVersion!==3;d.records.forEach(function(r){cnt[r.stateId]=(cnt[r.stateId]||0)+1});res.forEach(function(x){var base=Math.max(0,Math.min(100,Number(x.percent)||0)),count=cnt[x.id]||0,oldSeed=Math.min(100,100-base+count*5),newSeed=Math.max(0,base-count*5);if(d.progressByState[x.id]==null){d.progressByState[x.id]=newSeed;seeded=true}else if(migrate&&Number(d.progressByState[x.id])===oldSeed){d.progressByState[x.id]=newSeed;seeded=true}});if(migrate){d.progressSeedVersion=3;seeded=true}if(seeded)save(p);
-var html='<button type="button" class="sp-back" id="sp-back">← Назад к заданиям</button><div class="sp-intro"><b>РАБОТА С РЕЗУЛЬТАТОМ ИССЛЕДОВАНИЯ</b><h2>От привычной реакции к новому выбору</h2><p>Шесть состояний расположены по результатам теста. Внутри карточек показаны промежуточные проявления из твоих ответов. Отмечай выполненные действия и двигай бегунок. Пропуски не обнуляют движение.</p><p>Данные общие с проработкой в трекере.</p></div>';
+var html='<div class="sp-intro"><b>РАБОТА С РЕЗУЛЬТАТОМ ИССЛЕДОВАНИЯ</b><h2>От привычной реакции к новому выбору</h2><p>Шесть состояний расположены по результатам теста. Внутри карточек показаны промежуточные проявления из твоих ответов. Отмечай выполненные действия и двигай бегунок. Пропуски не обнуляют движение.</p><p>Данные общие с проработкой в трекере.</p></div>';
 if(!res.some(function(x){return x.present})){html+='<div class="sp-intro">Результат исследования пока не найден. Сначала пройди исследование фоновых состояний.</div>';}else{
 var leaders=res.filter(function(x){return x.rank>0&&x.rank<=3}).sort(function(a,b){return a.rank-b.rank});
 if(!leaders.length)leaders=res.filter(function(x){return x.present}).slice(0,3);
@@ -54,12 +52,9 @@ if(hist.length)html+='<div class="sp-history"><b>Последние действ
 html+='</div></details>'});}
 pane.innerHTML=html;
 }
-function show(){original.hidden=true;pane.hidden=false;render();window.scrollTo(0,0)}
-a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();show()});
- /* Единая проработка доступна из трекера по прямой ссылке на этот же экран. */
- if(location.hash==='#background-practice'){var back=pane.querySelector('#sp-back');if(new URLSearchParams(location.search).get('from')==='tracker'&&back)back.textContent='← Назад к трекеру';show();}
+/* Та же карта показывается прямо в блоке заданий и доступна из трекера. */
+render();
 pane.addEventListener('click',function(e){
-if(e.target.id==='sp-back'){if(new URLSearchParams(location.search).get('from')==='tracker'){location.href='reactor.html';return}pane.hidden=true;original.hidden=false;window.scrollTo(0,0);return}
 var b=e.target.closest('[data-done]');if(!b)return;
 var id=b.dataset.done,idx=b.dataset.index,st=STATES[id],txt;var opened=[].map.call(pane.querySelectorAll('details.sp-card[open]'),function(x){return x.dataset.card});if(opened.indexOf(id)<0)opened.push(id);
 if(idx==='own'){var inp=pane.querySelector('[data-own="'+id+'"]');txt=inp&&inp.value.trim();if(!txt){if(inp)inp.focus();return}}else txt=st.actions[Number(idx)];
