@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-let profile={flow:{completed:{}},backgroundProfile:{backgroundState:{version:6,completedAt:10,groups:{protective:{leaders:['S2']},resource:{leaders:['R1']}},families:[{id:'S2',title:'Ожидание оценки',points:12},{id:'R1',title:'Внутренняя опора',points:8}]}}};
+let profile={flow:{completed:{}},interact:{axes:{'Логика / Этика':{label:'Логика',status:'pole1',answered:8}}},backgroundProfile:{backgroundState:{version:6,completedAt:10,groups:{protective:{leaders:['S2']},resource:{leaders:['R1']}},families:[{id:'S2',title:'Ожидание оценки',points:12},{id:'R1',title:'Внутренняя опора',points:8}]}}};
 const window={GProfile:{load:()=>profile,save:p=>{profile=p}}};
 const context={window,GProfile:window.GProfile,Date,JSON,Object,Array,String,Number,Math,RegExp};
 vm.createContext(context);
