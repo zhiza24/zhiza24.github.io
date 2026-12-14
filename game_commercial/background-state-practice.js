@@ -35,7 +35,7 @@ if(!title)return;
 [].forEach.call(host.querySelectorAll('#reflection .task-card'),function(c){var h=c.querySelector('h3');if(h&&h.textContent.trim()==='Ведущее фоновое состояние')card=c});
 if(!card)return;
 var a=card.querySelector('a');if(!a)return;
-a.textContent='Открыть карту действий';a.href='#background-practice';a.classList.add('primary');a.style.cssText='display:inline-flex!important;background:linear-gradient(90deg,#f6c768,#d98a2b)!important;color:#291a08!important;border:0!important;opacity:1!important;pointer-events:auto!important;position:relative;z-index:2';
+a.textContent='Открыть практику';a.href='#background-practice';a.classList.add('primary');a.style.cssText='display:inline-flex!important;background:linear-gradient(90deg,#f6c768,#d98a2b)!important;color:#291a08!important;border:0!important;opacity:1!important;pointer-events:auto!important;position:relative;z-index:2';
 var original=document.createElement('div');original.id='sp-original';while(title.nextSibling)original.appendChild(title.nextSibling);
 var pane=document.createElement('section');pane.id='sp-state-pane';pane.hidden=true;title.after(original,pane);
 function render(){
