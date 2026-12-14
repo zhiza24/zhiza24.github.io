@@ -3,7 +3,15 @@
 function arr(x){return Array.isArray(x)?x:[]} function obj(x){return x&&typeof x==='object'?x:{}}
 function topFamilies(group,families){var ids=arr(group&&group.leaders),all=arr(families),out=[];ids.slice(0,3).forEach(function(id){var f=all.filter(function(x){return x&&x.id===id})[0];if(f)out.push({id:id,name:f.title||f.name||id,points:Number(f.points||0)})});return out}
 function build(P){
- P=obj(P);var rows=obj(obj(P.researchLedger).rows),bp=obj(P.backgroundProfile),bg=obj(bp.backgroundState);
+ P=obj(P);
+ /* Для разбора используем именно снимки, попавшие в реестр. Личные желания
+    и данные трекера сюда намеренно не переносятся. */
+ var ledgerRows=obj(obj(P.researchLedger).rows),evidenceProfile={};
+ try{evidenceProfile=JSON.parse(JSON.stringify(P))}catch(e){evidenceProfile={researchLedger:P.researchLedger||{}}}
+ var fieldSources={childhood:['kmTest'],lifeWheel:['wheel'],realityWheel:['wheelTest'],choiceDialog:['dialog'],firstSettings:['firstSet'],profileInteraction:['interact'],responsibility:['respTest'],criticalThinking:['ctTest'],selfWorth:['selfWorth'],threeOrienters:['valuesCore'],background:['backgroundProfile'],selfBetrayal:['betray','betrayWheel'],innerMirror:['im','innerMechanism'],threeMirrors:['threeMirrors','mirror_exercise'],finalRetest:['retest']};
+ Object.keys(fieldSources).forEach(function(id){var row=ledgerRows[id],profile=row&&row.raw&&row.raw.profile;if(!profile)return;fieldSources[id].forEach(function(k){if(profile[k]!==undefined)evidenceProfile[k]=profile[k]})});
+ P=evidenceProfile;
+ var rows=ledgerRows,bp=obj(P.backgroundProfile),bg=obj(bp.backgroundState);
  var protective=topFamilies(obj(obj(bg.groups).protective),bg.families),resources=topFamilies(obj(obj(bg.groups).resource),bg.families);
  var interact=obj(P.interact),axes=obj(interact.axes),axisRows=Object.keys(axes).map(function(k){var a=obj(axes[k]);return {name:k,label:a.label||a.status||'Пока не определено',status:a.status||'unknown',answered:Number(a.answered||0),directional:Number(a.directionalAnswers||0),contextual:Number(a.contextualAnswers||0)}});
  var fs=obj(P.firstSet),outcome=obj(fs.outcome),leading=arr(fs.leading||fs.lead||outcome.leading);
