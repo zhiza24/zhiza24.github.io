@@ -31,9 +31,9 @@ function render(){
  if(!existingSource&&sourceFamilies.length){var sourceTotal=sourceFamilies.reduce(function(n,x){return n+Math.max(0,Number(x.points||x.weight||0))},0);shared.version=shared.version||1;shared.records=Array.isArray(shared.records)?shared.records:[];shared.progressByState=shared.progressByState||{};shared.source={version:1,completedAt:B.completedAt||B.at||null,totalPoints:sourceTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(x,i){var pts=Number(x.points||x.weight||0);return {id:x.id,title:STATES[x.id].title,points:pts,percent:sourceTotal?Math.round(pts/sourceTotal*100):0,rank:i+1}})};P.backgroundProfile.statePractice=shared;save(P);}
  var progressStore=P.backgroundProfile&&P.backgroundProfile.statePractice||{},progressRecords=Array.isArray(progressStore.records)?progressStore.records:[],progressSeeded=false;
  progressStore.progressByState=progressStore.progressByState||{};
- var migrateProgress=progressStore.progressSeedVersion!==2;
- (progressStore.source&&progressStore.source.states||[]).forEach(function(x){var count=progressRecords.filter(function(r){return r.stateId===x.id}).length,base=Math.max(0,Math.min(100,Number(x.percent)||0));if(progressStore.progressByState[x.id]==null){progressStore.progressByState[x.id]=count?Math.min(100,count*5):base;progressSeeded=true}else if(migrateProgress&&!count&&Number(progressStore.progressByState[x.id])===100-base){progressStore.progressByState[x.id]=base;progressSeeded=true}});
- if(migrateProgress){progressStore.progressSeedVersion=2;progressSeeded=true;}
+ var migrateProgress=progressStore.progressSeedVersion!==3;
+ (progressStore.source&&progressStore.source.states||[]).forEach(function(x){var count=progressRecords.filter(function(r){return r.stateId===x.id}).length,base=Math.max(0,Math.min(100,Number(x.percent)||0)),oldSeed=Math.min(100,100-base+count*5),newSeed=Math.max(0,base-count*5);if(progressStore.progressByState[x.id]==null){progressStore.progressByState[x.id]=newSeed;progressSeeded=true}else if(migrateProgress&&Number(progressStore.progressByState[x.id])===oldSeed){progressStore.progressByState[x.id]=newSeed;progressSeeded=true}});
+ if(migrateProgress){progressStore.progressSeedVersion=3;progressSeeded=true;}
  if(progressSeeded){P.backgroundProfile.statePractice=progressStore;save(P);}
 
  var title=STATES[current].title,profile=STATES[current],stored=R.byState&&R.byState[current]||{},selected=stored.resource||profile.resource;
@@ -59,7 +59,7 @@ function render(){
  $('stateContent').querySelectorAll('[data-state]').forEach(function(b){b.onclick=function(){persistCurrent();current=b.dataset.state;P=read();P.backgroundProfile=P.backgroundProfile||{};P.backgroundProfile.stateReflection=P.backgroundProfile.stateReflection||{};P.backgroundProfile.stateReflection.selectedState=current;save(P);render()}});
  var sharedRange=$('swPracticeRange');
  if(sharedRange){
-  sharedRange.oninput=function(){var v=Number(this.value),old=$('stateContent').querySelector('[data-sw-old]'),nw=$('stateContent').querySelector('[data-sw-new]');if(old)old.textContent=(100-v)+'%';if(nw)nw.textContent=v+'%'};
+  sharedRange.oninput=function(){var v=Number(this.value),old=$('stateContent').querySelector('[data-sw-old]'),nw=$('stateContent').querySelector('[data-sw-new]');if(old)old.textContent=v+'%';if(nw)nw.textContent=(100-v)+'%'};
   sharedRange.onchange=function(){var p=read();p.backgroundProfile=p.backgroundProfile||{};p.backgroundProfile.statePractice=p.backgroundProfile.statePractice||{version:1,records:[],progressByState:{}};p.backgroundProfile.statePractice.progressByState=p.backgroundProfile.statePractice.progressByState||{};p.backgroundProfile.statePractice.progressByState[current]=Math.max(0,Math.min(100,Number(this.value)||0));p.backgroundProfile.statePractice.updatedAt=Date.now();save(p);P=p;};
  }
  $('resourceState').onchange=function(){var r=resourceById(this.value);$('resourcePrompt').textContent=r.prompt};
