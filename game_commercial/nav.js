@@ -148,17 +148,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 
-/* Закрытие вкладки «Задания»: возвращает на точный игровой шаг, с которого открыли меню. */
+/* Закрытие вкладки «Задания»: возврат к исходному игровому экрану. */
 (function(){
  if(!document.body||document.body.dataset.page!=='tasks')return;
  function install(){
-  var raw=null;try{raw=sessionStorage.getItem('alch_menu_return')}catch(e){}
+  var raw=null;
+  try{raw=sessionStorage.getItem('alch_menu_return')}catch(e){}
+  /* Referrer — резервный источник, если переход был сделан старой версией меню. */
+  if(!raw){try{raw=document.referrer||null}catch(e){}}
   if(!raw)return;
-  var target;try{target=new URL(raw,location.href);if(target.origin!==location.origin||target.pathname===location.pathname)return}catch(e){return}
-  var h=document.querySelector('#tasks h1');if(!h||document.getElementById('gTasksClose'))return;
-  h.style.position='relative';h.style.paddingRight='58px';
-  var b=document.createElement('button');b.id='gTasksClose';b.type='button';b.textContent='×';b.setAttribute('aria-label','Закрыть задания');b.title='Вернуться к игре';
-  b.style.cssText='position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1.5px solid #d98a2b;background:linear-gradient(#f6c768,#d98a2b);color:#2a1a08;font:800 27px/1 Manrope,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:8;display:flex;align-items:center;justify-content:center';
+  var target;
+  try{
+   target=new URL(raw,location.href);
+   if(target.origin!==location.origin||target.pathname===location.pathname)return;
+  }catch(e){return}
+  var h=document.querySelector('#tasks h1')||document.querySelector('#tasks h2');
+  if(!h||document.getElementById('gTasksClose'))return;
+  h.style.position='relative';
+  h.style.paddingRight='58px';
+  var b=document.createElement('button');
+  b.id='gTasksClose';b.type='button';b.textContent='×';
+  b.setAttribute('aria-label','Закрыть задания');b.title='Вернуться к игре';
+  b.style.cssText='position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1.5px solid #d98a2b;background:linear-gradient(#f6c768,#d98a2b);color:#2a1a08;font:800 27px/1 Manrope,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:20;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible';
   b.addEventListener('click',function(){
    try{sessionStorage.removeItem('alch_menu_return')}catch(e){}
    location.replace(target.href);
@@ -166,6 +177,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   h.appendChild(b);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
- var observer=null;
- if(window.MutationObserver){observer=new MutationObserver(function(){if(!document.getElementById('gTasksClose'))install();});observer.observe(document.getElementById('tasks')||document.body,{childList:true,subtree:true});}
+ if(window.MutationObserver){
+  var root=document.getElementById('tasks')||document.body;
+  new MutationObserver(function(){if(!document.getElementById('gTasksClose'))install()}).observe(root,{childList:true,subtree:true});
+ }
+ setTimeout(install,250);setTimeout(install,900);
 })();
