@@ -883,3 +883,6 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .guide-item:last-of-type{border-bottom:0}
 .guide-item p{margin:3px 0 0;color:#c9b895;font-size:13.5px;line-height:1.45}
 .guide-note{margin:12px 0 0;padding-top:10px;border-top:1px solid #493820}
+
+.guide-markers circle{fill:#f6c768;stroke:#fff0c8;stroke-width:2;filter:drop-shadow(0 1px 4px #000)}
+.guide-markers text{fill:#241809;font:800 12px Manrope,system-ui,sans-serif;text-anchor:middle}
