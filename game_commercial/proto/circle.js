@@ -637,7 +637,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t.closest('.she
  document.addEventListener('pointermove',function(e){if(act)upd(e)});
  document.addEventListener('pointerup',function(e){if(!act)return;var a=act;act=null;var q=a.t.closest('.eq'),h=+q.dataset.eqh,D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(x,y){return x-y}),b=D.st[h]||(hs.length?Object.assign({},D.st[hs[hs.length-1]]):{e:5,m:5,f:5,z:5});b[a.k]=a.v;D.st[h]=b;save();render()});})();
 document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))return;var t=e.target.closest('button,[data-h],[data-center],[data-qw]');if(!t)return;var D=day(cur),ds=t.dataset;
- if(ds.plan){plannerSheet();return}if(ds.heroStart){S.hero=ds.heroStart;save();render();return}if(ds.heroConfirm){S.heroChosen=1;save();render();return}if(ds.tab==='help'){helpSheet();return}if(ds.stb){eqSheet();return}if(ds.tab){S.tab=ds.tab;save();render();scrollTo(0,0);return}
+ if(ds.plan){plannerSheet();return}if(ds.heroStart){S.hero=ds.heroStart;save();render();return}if(ds.heroConfirm){S.heroChosen=1;save();render();return}if(ds.stb){eqSheet();return}if(ds.tab){S.tab=ds.tab;save();render();scrollTo(0,0);return}
  if(ds.go){cur=ds.go;render();return}
  if(ds.habits){habitSheet();return}if(ds.qs){likeSheet();return}
  if(ds.center){if(cur===TODAY)planSheet();else hourSheet(12);return}
