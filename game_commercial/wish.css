@@ -117,7 +117,7 @@ body[data-ws=center] #wstars,body[data-ws=compare] #wstars,body[data-ws=pick3] #
 .wish-error{z-index:200;background:#0c0804}
 
 
-/* Экран выбора трех желаний: стабильная прокрутка и читаемая типографика на iPhone. */
+/* Экран выбора трех желаний: стабильная прокрутка, читаемая типографика и учет safe-area на iPhone. */
 body[data-ws="pick3"] .wsc.pick3-screen{
   justify-content:flex-start;
   align-items:center;
