@@ -11,7 +11,8 @@ assert.equal(steps.length,26,'commercial route must contain exactly 26 steps inc
 assert.deepEqual(steps.map(x=>x.url),["index.html","form.html","elder.html","hero.html","choose.html","bridge.html","slot.html?id=km","breath.html?at=p0&v=breath1","cutscene.html","scene.html?k=pa","wheel8.html","scene.html?k=pa_test","wheel-test.html","slot.html?id=dialog","slot.html?id=bg16","betray.html","values-main.html","benefit-main.html","slot.html?id=pa_end","slot.html?id=pb_intro","wish.html","after-sky.html","reactor.html","slot.html?id=retest","slot.html?id=compare","slot.html?id=end"],'commercial route must retain the approved sequence with the post-sky map');
 assert.deepEqual([...new Set(steps.map(x=>x.point))],['0','А','Б','С','Финал']);
 const wishSource=read('wish.js');
-assert.ok(wishSource.includes("location.href='after-sky.html'"),'confirmed quantum wish must open the post-sky map');
+assert.ok(wishSource.includes("location.href='reactor.html'"),'confirmed quantum wish must go straight to the 28-day tracker');
+assert.ok(wishSource.includes("GRoute.complete('after-sky.html',P)"),'the skipped post-sky map checkpoint must be completed before the tracker opens');
 assert.ok(!wishSource.includes("location.href='wish-fulfillment.html'"),'wish flow must not point to the missing legacy page');
 assert.ok(wishSource.includes("id=\"goPath\""),'saved wish map must expose a recovery path to the post-sky map');
 for(const s of steps)assert.ok(fs.existsSync(path.join(root,s.url.split('?')[0])),s.url+' must resolve to a file');
