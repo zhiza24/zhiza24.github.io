@@ -113,3 +113,9 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
  #valuesApp .vl-caution,#valuesApp .vl-panel p,
  #valuesApp .vl-intro {font-size:19px!important;line-height:1.75!important}
 }
+
+/* Единая геометрия вопросов и стабильное положение нового вопроса. */
+.vl-screen{min-height:0;justify-content:flex-start;padding:14px 0 30px}
+.vl-question{scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
+.vl-option,.vl-primary{width:100%;min-height:64px;padding:16px 20px;font:600 17px/1.6 Manrope,Arial,sans-serif}
+.vl-primary{font-weight:800}
