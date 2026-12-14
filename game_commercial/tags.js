@@ -69,15 +69,10 @@ function reflect0(P,sphereId){
  var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]||(last[b]||0)-(last[a]||0)||ORD.indexOf(a)-ORD.indexOf(b)})[0];
  var B=[];S.forEach(function(x){var t=REF_POS[x.opt];if(x.tags.indexOf('base')>=0&&t&&B.indexOf(t)<0)B.push(t)});
  var bt=B.slice(0,2).join(' и ');
- var evidence=null;
- if(k){for(var j=S.length-1;j>=0;j--)if(S[j].tags.indexOf(k)>=0){evidence=S[j];break}}
- if(!evidence)evidence=S[S.length-1];
- /* В отражении называем конкретный ответ, на котором основан вывод. */
- var anchor=evidence?'В твоем ответе — «'+evidence.text+'». ':'';
  var hard=k?((REF_SPH[sphereId]&&REF_SPH[sphereId][k])||REF_TAG[k]):ob?REF_TAG.obst:te?REF_TAG.tens:'';
- if(hard&&B.length)return anchor+'Здесь у тебя уже есть опора: '+bt+'. '+hard.replace(/^В этой сфере /,'А еще в этой сфере ').replace(/^В деньгах /,'А еще в деньгах ');
- if(hard)return anchor+hard;
- if(B.length)return anchor+'Здесь у тебя уже есть опора: '+bt+'. Запомни ее, она пригодится и в других сферах.';
+ if(hard&&B.length)return 'Здесь у тебя уже есть опора: '+bt+'. '+hard.replace(/^В этой сфере /,'А еще в этой сфере ').replace(/^В деньгах /,'А еще в деньгах ');
+ if(hard)return hard;
+ if(B.length)return 'Здесь у тебя уже есть опора: '+bt+'. Запомни ее, она пригодится и в других сферах.';
  if(S.some(function(x){return x.text==='Сейчас я не в отношениях'}))return REF_TAG.single;
  return REF_TAG.empty;
 }
