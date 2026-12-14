@@ -73,10 +73,10 @@ h1{margin:0;text-align:center;font:700 clamp(22px,3.6vh,30px)/1 var(--d);letter-
 .gen{gap:10px!important}.flr{flex:none;filter:drop-shadow(0 0 4px rgba(255,200,110,.5))}
 .born{letter-spacing:.08em!important}
 
-/* gform-layout-3: reserve the fixed top tools row and balance the form inside the frame. */
-.scr{top:0!important;padding-top:calc(66px + env(safe-area-inset-top))!important;}
+/* Reserve a clear zone below the dynamically injected top toolbar. */
+.scr{top:0!important;padding-top:calc(80px + env(safe-area-inset-top))!important;}
 .board{justify-content:flex-start!important;gap:clamp(7px,1.15vh,11px);}
-.board>h1{margin-top:0!important;position:relative;z-index:2;}
+.board>h1{margin:0!important;position:relative;z-index:2;flex:none;}
 .grp{flex:none;}
 .gen,.note{flex:none;}
 .go{flex:none!important;margin-top:auto!important;margin-bottom:clamp(4px,1vh,10px)!important;}
@@ -92,7 +92,7 @@ body.kb .scr:after{content:"";display:block;flex:none;height:var(--kbpad,24px)}
 body.kb .scr{flex-direction:column}
 </style></head><body data-page="form">
 <div class="scr"><div class="board">
-<h1 style="margin-top:clamp(10px,2.4vh,26px)">ИНИЦИАЦИЯ АЛХИМИКА</h1><div class="orn"></div>
+<h1>ИНИЦИАЦИЯ АЛХИМИКА</h1><div class="orn"></div>
 <div class="grp"><label class="lab" for="nm">Введи свое имя<small>или как к тебе обращаться</small></label>
 <div class="bar"><input id="nm" autocomplete="name" placeholder="Имя"></div></div>
 <div class="grp"><label class="lab" for="bd">Дата рождения</label>
