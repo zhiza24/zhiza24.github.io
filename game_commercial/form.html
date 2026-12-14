@@ -11,8 +11,8 @@
 <style>
 :root{--g:#c9a46a;--g2:#f0d9a8;--line:#7a5a3a;--ink:#f4ecdf;--d:"Cormorant Garamond",serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#100e0c;color:var(--ink);font-family:Manrope,sans-serif}
-.scr{position:fixed;left:0;right:0;top:0;bottom:calc(78px + env(safe-area-inset-bottom));padding:calc(10px + env(safe-area-inset-top)) 10px 10px;display:flex}
-.board{flex:1;display:flex;flex-direction:column;border-radius:22px;padding:12px 14px 12px;background:radial-gradient(ellipse at 50% 40%,#2c2119,#15100c 75%);border:2px solid #8a6438;box-shadow:inset 0 0 0 5px #1a130d,inset 0 0 0 6px #6b4c2c,0 0 0 1px #3a2a1a,inset 0 0 40px rgba(0,0,0,.7);min-height:0}
+.scr{position:fixed;left:0;right:0;top:0;bottom:calc(78px + env(safe-area-inset-bottom));padding:calc(10px + env(safe-area-inset-top)) 10px 10px;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.board{flex:0 0 auto;min-height:100%;display:flex;flex-direction:column;border-radius:22px;padding:12px 14px 12px;background:radial-gradient(ellipse at 50% 40%,#2c2119,#15100c 75%);border:2px solid #8a6438;box-shadow:inset 0 0 0 5px #1a130d,inset 0 0 0 6px #6b4c2c,0 0 0 1px #3a2a1a,inset 0 0 40px rgba(0,0,0,.7);min-height:0}
 h1{margin:0;text-align:center;font:700 clamp(22px,3.6vh,30px)/1 var(--d);letter-spacing:.06em;color:var(--g2);text-shadow:0 0 12px rgba(230,180,100,.35)}
 .orn{height:10px;margin:4px auto 0;width:70%;background:linear-gradient(90deg,transparent,#8a6438,transparent) center/100% 1px no-repeat;position:relative}
 .orn:after{content:"";position:absolute;left:50%;top:1px;width:8px;height:8px;background:#c9a46a;transform:translateX(-50%) rotate(45deg)}
@@ -98,16 +98,27 @@ body.kb .scr{flex-direction:column}
 <script>
 var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
 var nm=document.getElementById('nm'),bd=document.getElementById('bd'),er=document.getElementById('er');
-nm.value=P.name||'';bd.value=P.birth||'';
-// Inputs are a draft. Only the original birth button saves personal data.
-document.querySelectorAll('.md').forEach(function(b){if(P.gender==b.dataset.g)b.classList.add('on');b.onclick=function(){document.querySelectorAll('.md').forEach(function(x){x.classList.remove('on')});b.classList.add('on');P.gender=b.dataset.g}});
+nm.value=P.name||'';
 function parse(v){return GPassport.parse(v)}
+// Не показываем в поле старую некорректную дату и никогда не подменяем ею сохраненные данные.
+bd.value=P.birth&&parse(P.birth)?P.birth:'';
+// Поля остаются черновиком до успешной проверки и нажатия «Рождение героя».
+document.querySelectorAll('.md').forEach(function(b){if(P.gender==b.dataset.g)b.classList.add('on');b.onclick=function(){document.querySelectorAll('.md').forEach(function(x){x.classList.remove('on')});b.classList.add('on');P.gender=b.dataset.g}});
 bd.onfocus=bd.onclick=function(){bd.select()};
 nm.onfocus=nm.onclick=function(){nm.select()};
-bd.oninput=function(){var v=bd.value.replace(/\D/g,'').slice(0,8),o=v.slice(0,2);if(v.length>2)o+='.'+v.slice(2,4);if(v.length>4)o+='.'+v.slice(4);bd.value=o};
+bd.oninput=function(){
+ var v=bd.value.replace(/\D/g,'').slice(0,8);
+ if(v.length>=2){var d=Number(v.slice(0,2));if(d<1||d>31){bd.value='';er.textContent='День должен быть от 01 до 31. Введи дату заново.';return}}
+ if(v.length>=4){var m=Number(v.slice(2,4));if(m<1||m>12){bd.value=v.slice(0,2);er.textContent='Месяц должен быть от 01 до 12.';return}}
+ var o=v.slice(0,2);if(v.length>2)o+='.'+v.slice(2,4);if(v.length>4)o+='.'+v.slice(4);bd.value=o;er.textContent='';
+};
+bd.onblur=function(){if(bd.value&&!parse(bd.value))er.textContent='Такой даты в календаре нет. Проверь день, месяц и год.'};
 var sheet=document.getElementById('sheet');sheet.onclick=function(e){if(e.target==sheet)sheet.classList.remove('on')};
 document.getElementById('next').onclick=function(){
- P.name=nm.value.trim();P.birth=bd.value;var m=!P.name?'Напиши, как к тебе обращаться.':!parse(P.birth)?'Проверь дату рождения.':!P.gender?'Выбери: М или Ж.':'';er.textContent=m;if(m)return;
+ var birthDraft=bd.value.trim(),parsedBirth=parse(birthDraft);
+ var m=!nm.value.trim()?'Напиши, как к тебе обращаться.':!parsedBirth?'Проверь дату рождения. Введи реальную дату в формате ДД.ММ.ГГГГ.':!P.gender?'Выбери: М или Ж.':'';
+ er.textContent=m;if(m){if(!parsedBirth)bd.focus();return}
+ P.name=nm.value.trim();P.birth=birthDraft;
  var layers=GPassport.calculate(P.birth);P.points=[layers.positions.A,layers.positions.C,layers.positions.E,layers.positions.G];
  if(window.GOpening)GOpening.saveIdentity(P);
  var fresh=GPassport.load();['name','birth','gender','points'].forEach(function(k){fresh[k]=P[k]});GPassport.ensure(fresh);GPro.save(fresh);
