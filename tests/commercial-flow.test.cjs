@@ -201,5 +201,5 @@ assert.ok(read('wish.css').includes('.pick-option') && read('wish.css').includes
 
 assert.match(wishSource,/function pick3View[\s\S]*?setScene\('center'\)/,'three selected target wishes go straight to the quantum wish without a second target review');
 assert.match(wishSource,/function reviewView\([\s\S]*?centerView\(\)/,'legacy review state redirects to the single final review instead of repeating target editing');
-assert.match(wishSource,/function centerView\([\s\S]*?Твои желания[\s\S]*?id="editQuantum"[\s\S]*?id="confirmAll"[\s\S]*?writeDirections\(P\);writeDeclared\(P\);save\(P\)[\s\S]*?location\.href='reactor\.html'/,'the single final review lets the player edit the three targets and quantum wish, then saves all four and opens the tracker');
+assert.match(wishSource,/function centerView\([\s\S]*?Твое квантовое желание[\s\S]*?id="editQuantum"[\s\S]*?id="confirmAll"[\s\S]*?writeDirections\(P\);writeDeclared\(P\);save\(P\)[\s\S]*?location\.href='reactor\.html'/,'the single final review lets the player edit the three targets and quantum wish, then saves all four and opens the tracker');
 assert.match(wishSource,/review:reviewView/,'old saved review state remains safely supported by redirecting to the unified review');
