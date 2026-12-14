@@ -48,7 +48,8 @@ assert.match(map,/step\.u==='values-main\.html'.*step\.u==='benefit-main\.html'.
 assert.match(map,/const hasRouteProgress=checkpoint\.index>1/,'map must prefer saved route progress over passport completeness');
 assert.match(tasks,/research:'Сохраненное исследование'/,'completed research steps must have readable review data');
 assert.match(nav,/menu=1/,'every available menu level must open its actual game screen directly');
-assert.doesNotMatch(nav,/reviewUrl\(x\.u\)|L\('tasks\.html','Задания'/,'the cross-menu must not route levels through review cards or task placeholders');
+assert.doesNotMatch(nav,/reviewUrl\(x\.u\)/,'the cross-menu must not route levels through review cards');
+assert.match(nav,/L\('tasks\.html','Задания','tasks'\)/,'the cross-menu must open the real Tasks screen directly');
 assert.match(nav,/status\(u\)==='done'\|\|GRoute\.reading/,'completed levels must remain playable from the cross-menu');
 assert.match(gate,/const menuEntry=q\.get\('menu'\)==='1'/,'route gate must recognize direct game-menu entry');
 assert.match(gate,/status==='done'&&!menuEntry/,'completed steps opened from menu must not be redirected to review placeholders');
