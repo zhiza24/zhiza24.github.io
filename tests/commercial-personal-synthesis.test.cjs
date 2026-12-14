@@ -43,6 +43,8 @@ ledger.recordLab('benefitMain',
 assert.equal(profile.researchLedger.rows.benefitMain.history.length,1,'repeated research keeps the previous raw/result snapshot');
 assert.equal(profile.personalSynthesis.categories.benefits.repeated.length,0,'one current context does not become a repeated protective pattern');
 
+const insufficientOnly=window.GPersonalSynthesis.build({interact:{axes:{'Логика / Этика':{label:'Пока мало ответов',status:'insufficient',answered:2}}}});
+assert.equal(insufficientOnly.categories.profile.status,'insufficient','an unfinished axis is not treated as a detected profile');
 const interaction=fs.readFileSync(path.join(root,'game_commercial/tests.js'),'utf8');
 assert.match(interaction,/contextualAnswers:contextual/,'Profile Interaction stores valid non-pole choices');
 assert.match(interaction,/directionalAnswers:p1\+p2/,'Profile Interaction separates pole choices from contextual choices');
