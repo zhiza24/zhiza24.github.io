@@ -90,3 +90,58 @@ h.style.position='relative';h.style.paddingRight='56px';h.appendChild(b);
 b.onclick=function(){var r=document.referrer;try{if(r&&new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&history.length>1){history.back();return}}catch(e){}
 var u='tasks.html';try{if(window.GRoute&&GRoute.resume){var x=GRoute.resume();if(typeof x==='string'&&x)u=x;else if(x&&x.u)u=x.u}}catch(e){}location.href=u}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,600)})();
+
+
+/* ===== Надежная история для верхних стрелок: только навигация, без отмены данных ===== */
+(function(){
+ var bar=document.querySelector('.gtop');if(!bar)return;
+ var buttons=bar.querySelectorAll('button');if(buttons.length<2)return;
+ var back=buttons[0],forward=buttons[1],KEY='alch_page_history_v1',PENDING='alch_page_history_pending_v1';
+ function url(){return location.pathname+location.search+location.hash}
+ function read(){try{var x=JSON.parse(sessionStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.items)&&typeof x.index==='number')return x}catch(e){}return null}
+ function write(x){try{sessionStorage.setItem(KEY,JSON.stringify(x))}catch(e){}}
+ function sameOrigin(u){try{return new URL(u,location.href).origin===location.origin}catch(e){return false}}
+ function sync(){var x=read(),i=x?x.index:0,n=x?x.items.length:1;var canB=!!x&&i>0,canF=!!x&&i<n-1;
+  back.classList.toggle('off',!canB);forward.classList.toggle('off',!canF);
+  back.disabled=!canB;forward.disabled=!canF;
+  back.setAttribute('aria-disabled',canB?'false':'true');forward.setAttribute('aria-disabled',canF?'false':'true');
+  back.title=canB?'Шаг назад':'Нет предыдущей страницы';forward.title=canF?'Шаг вперед':'Нет следующей страницы';
+ }
+ function locate(x,preferred){var u=url(),found=-1;
+  if(preferred>=0&&preferred<x.items.length&&x.items[preferred]===u)return preferred;
+  for(var d=1;d<=x.items.length;d++){var a=preferred-d,b=preferred+d;if(a>=0&&x.items[a]===u)return a;if(b<x.items.length&&x.items[b]===u)return b}
+  for(var j=x.items.length-1;j>=0;j--)if(x.items[j]===u){found=j;break}return found;
+ }
+ var x=read(),current=url(),pending=null;try{pending=sessionStorage.getItem(PENDING)}catch(e){}
+ if(!x){x={items:[current],index:0};write(x)}
+ else if(pending&&pending===current){x.items=x.items.slice(0,x.index+1);x.items.push(current);x.index=x.items.length-1;write(x)}
+ else{
+  var found=locate(x,x.index);
+  if(found>=0)x.index=found;
+  else{var ref=false;try{ref=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+   if(ref){x.items=x.items.slice(0,x.index+1);x.items.push(current);x.index=x.items.length-1}
+   else{x={items:[current],index:0}}
+   write(x)
+  }
+ }
+ try{sessionStorage.removeItem(PENDING)}catch(e){}
+ sync();
+ document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||e.defaultPrevented)return;
+  if(a.target&&a.target!=='_self'||a.hasAttribute('download'))return;
+  var raw=a.getAttribute('href');if(!raw||raw.charAt(0)==='#'||raw.indexOf('javascript:')===0)return;
+  var dest;try{dest=new URL(raw,location.href)}catch(_){return}
+  if(dest.origin!==location.origin)return;
+  var target=dest.pathname+dest.search+dest.hash;if(target===url())return;
+  try{sessionStorage.setItem(PENDING,target)}catch(_){}
+ },true);
+ window.addEventListener('beforeunload',function(){
+  try{if(!sessionStorage.getItem(PENDING)){var ref=document.referrer;if(ref&&new URL(ref).origin===location.origin)sessionStorage.setItem(PENDING,'__programmatic__')}}catch(e){}
+ });
+ window.addEventListener('pageshow',function(){
+  var z=read();if(!z)return;var p=locate(z,z.index);if(p>=0){z.index=p;write(z)}sync();
+ });
+ window.addEventListener('popstate',function(){var z=read();if(z){var p=locate(z,z.index);if(p>=0){z.index=p;write(z)}}sync()});
+ back.onclick=function(){var z=read();if(z&&z.index>0)history.back()};
+ forward.onclick=function(){var z=read();if(z&&z.index<z.items.length-1)history.forward()};
+})();
