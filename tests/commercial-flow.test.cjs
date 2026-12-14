@@ -185,7 +185,7 @@ assert.ok(wishCss.includes('body[data-ws="pick3"] .wsc.pick3-screen') && wishCss
 assert.ok(wishCss.includes('.pick3-intro') && wishCss.includes('font:500 15px/1.6 Manrope,sans-serif'),'three-wish explanation uses readable Manrope typography');
 
 const inviteLayoutCss=read('wish.css');
-assert.ok(inviteLayoutCss.includes('body[data-ws="invite"] .wsc') && inviteLayoutCss.includes('bottom:calc(78px + env(safe-area-inset-bottom))'),'Point B night screen keeps its actions above the persistent navigation');
+assert.ok(inviteLayoutCss.includes('body[data-ws="invite"] .wsc') && inviteLayoutCss.includes('bottom:calc(112px + env(safe-area-inset-bottom))'),'Point B night screen keeps its actions above the persistent navigation');
 
 assert.match(wishSource,/choice-edit" data-edit=/,'each of the three target wishes has its own pencil edit control');
 assert.match(wishSource,/id="editQuantum"/,'the quantum wish has its own pencil edit control');

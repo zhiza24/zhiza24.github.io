@@ -146,9 +146,9 @@ body[data-ws="pick3"] .pick3-intro{
 }
 
 
-/* Точка Б — «Скоро наступит ночь»: не размещаем действия поверх сквозной навигации. */
+/* Точка Б — резервируем высоту навигации вместе с выступающей кнопкой героя. */
 body[data-ws="invite"] .wsc{
-  bottom:calc(78px + env(safe-area-inset-bottom));
+  bottom:calc(112px + env(safe-area-inset-bottom));
   padding-bottom:18px;
   overflow-x:hidden;
   overflow-y:auto;
@@ -170,9 +170,9 @@ body[data-ws="invite"] .wsc{
 .wpop .panel input.field{display:block;width:100%;margin:10px 0 14px;background:rgba(12,8,4,.45);border:1px solid #9e783a;border-radius:10px;padding:12px;color:#f4ecdf;font:500 16px Manrope,sans-serif;box-sizing:border-box}
 
 
-/* Экран квантового желания и итоговый выбор: действия не заходят под нижнюю навигацию и кнопки героя. */
+/* Квантовое желание и итоговый выбор: учитываем выступающую кнопку героя над нижней навигацией. */
 body[data-ws="center"] .wsc{
-  bottom:calc(78px + env(safe-area-inset-bottom));
+  bottom:calc(112px + env(safe-area-inset-bottom));
   padding-bottom:18px;
   overflow-x:hidden;
   overflow-y:auto;
