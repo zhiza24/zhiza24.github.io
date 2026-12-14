@@ -765,7 +765,6 @@ function centerView(){
       P.wishMod.confirmed=(P.wishMod.pick||P.wishMod.confirmed||[]).slice(0,3);
       writeDirections(P);writeDeclared(P);save(P);
       P.wishMod.scene='map';save(P);
-      if(!window.GReview&&!window.GRetake&&window.GResearchLedger&&window.GRoute){var ws=GRoute.status('wish.html',P);if(ws==='current'||ws==='done'){GResearchLedger.captureStep('wish.html',P);save(P)}}
       if(window.GRoute&&GRoute.complete){
         GRoute.complete('wish.html',P);
         GRoute.complete('after-sky.html',P);
