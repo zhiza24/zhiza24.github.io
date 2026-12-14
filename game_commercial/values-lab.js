@@ -53,10 +53,7 @@ function panel(){const p=node('section','vl-panel');app.append(p);return p;}
 function reset(){state={version:5,step:'sphere',goalSphere:0,goal:'',answers:[],otherSphere:null,collapse:null,belief:null,strategy:null,protection:null,history:state.history||[]};save();}
 function renderIntro(){
  document.body.classList.remove('vl-question-mode');app.innerHTML='';
- const closeRow=node('div','vl-intro-close-row');
- closeRow.append(btn('×',function(){if(history.length>1)history.back();else location.href='tasks.html';},'vl-intro-close'));
- app.append(closeRow);
- app.append(node('h1','','Хочу одно, а выбираю другое'));
+ app.append(node('h1','','Почему мои желания и выбор не совпадают?'));
  app.append(node('p','vl-intro','Иногда цель по-настоящему важна, но решения снова уводят в сторону. Это не обязательно значит, что ты недостаточно хочешь результата. Возможно, одновременно важны и другие вещи: безопасность, свобода, близость, признание или привычный уклад. Это исследование поможет увидеть, как они влияют на твой выбор.'));
  const p=panel();
  const points=[
