@@ -1,0 +1,191 @@
+/* Liquid gold drop: mercury-like, glossy, breathing. One shared control for start, map and elder buttons. Pure CSS. */
+.sun-btn{
+  --sun-size:132px;
+  position:relative;
+  width:var(--sun-size);
+  height:var(--sun-size);
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  cursor:pointer;
+  appearance:none;
+  -webkit-appearance:none;
+  -webkit-tap-highlight-color:transparent;
+  isolation:isolate;
+  flex:none;
+  display:inline-block;
+  line-height:0;
+  overflow:visible;
+  color:inherit;
+  text-decoration:none;
+}
+.sun-btn:focus-visible{outline:3px solid #ffe7b0;outline-offset:4px}
+
+/* Warm glow behind the drop */
+.sun-btn__halo{
+  position:absolute;inset:-70%;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle closest-side,rgba(255,226,140,.6) 0%,rgba(255,176,60,.34) 28%,rgba(220,120,24,.14) 52%,transparent 76%);
+  animation:sun-breathe 5s ease-in-out infinite;
+}
+/* Old sun parts are not used by the drop */
+.sun-btn__rays,.sun-btn__rays--fine,.sun-btn__sparks,.sun-btn__tex{display:none!important}
+.sun-btn__corona{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  border-radius:58% 42% 55% 45%/48% 56% 44% 52%;
+  background:transparent;
+  box-shadow:0 0 18px 2px rgba(255,214,110,.55),0 0 46px 8px rgba(255,160,40,.32);
+  animation:sun-morph 7s ease-in-out infinite,sun-corona 5s ease-in-out infinite;
+}
+/* The drop: organic shape, metal reflections slide inside it */
+.sun-btn__core{
+  position:absolute;inset:0;z-index:3;overflow:hidden;
+  border-radius:58% 42% 55% 45%/48% 56% 44% 52%;
+  transform:translateZ(0);
+  background:
+    radial-gradient(circle at 34% 26%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 20%),
+    radial-gradient(circle at 50% 52%,rgba(0,0,0,0) 46%,rgba(92,44,4,.62) 100%),
+    #d9962a;
+  box-shadow:inset 0 0 0 1px rgba(255,244,200,.65),inset 0 -12px 18px rgba(120,56,0,.45),inset 0 8px 14px rgba(255,250,224,.4);
+  animation:sun-morph 7s ease-in-out infinite;
+}
+/* Rotating mirror bands = liquid metal swirl */
+.sun-btn__plasma{
+  position:absolute;inset:-30%;pointer-events:none;
+  background:conic-gradient(from 0deg at 36% 40%,#8a5410,#ffeaa0 8%,#d79a2c 17%,#fffbe2 25%,#a8680f 36%,#f6cf64 48%,#fff4c4 58%,#9a5f12 70%,#ffe08a 82%,#8a5410);
+  mix-blend-mode:overlay;opacity:1;
+  animation:sun-spin 14s linear infinite;
+  will-change:transform;
+}
+/* Second reflection drifting the other way */
+.sun-btn__core:before{
+  content:"";position:absolute;inset:-20%;pointer-events:none;z-index:2;
+  background:conic-gradient(from 120deg,transparent 0 10%,rgba(255,255,255,.55) 16%,transparent 24% 56%,rgba(255,244,190,.5) 64%,transparent 72%);
+  animation:sun-spin 22s linear infinite reverse;
+  will-change:transform;
+}
+.sun-btn__core:after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;
+  box-shadow:inset 0 0 0 1.4px rgba(255,246,206,.8),inset 0 0 14px 2px rgba(255,226,140,.3);
+}
+/* Glossy highlight */
+.sun-btn__hot{
+  position:absolute;left:20%;top:13%;width:36%;height:24%;z-index:4;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,#fff 0%,rgba(255,252,236,.75) 32%,transparent 72%);
+  filter:blur(calc(var(--sun-size) * .014));
+  animation:sun-hot 5s ease-in-out infinite;
+}
+/* Touch flash */
+.sun-btn__burst{
+  position:absolute;inset:-18%;border-radius:50%;pointer-events:none;z-index:5;
+  background:radial-gradient(circle,rgba(255,252,240,.95) 0%,rgba(255,236,170,.55) 32%,rgba(255,196,80,.18) 58%,transparent 72%);
+  opacity:0;transform:scale(.72);
+}
+.sun-btn__label{
+  position:relative;z-index:7;display:flex;align-items:center;justify-content:center;
+  width:100%;height:100%;color:#4a1c06;
+  font:800 calc(var(--sun-size) * .4)/1 Manrope,sans-serif;
+  text-shadow:0 0 3px rgba(255,248,220,.95),0 1px 1px rgba(80,30,0,.35);
+  pointer-events:none;
+}
+.sun-btn__cap{
+  position:absolute;left:50%;top:100%;transform:translateX(-50%);
+  margin-top:7px;z-index:8;
+  font:800 15px/1 Manrope,Arial,sans-serif;letter-spacing:.2em;padding-left:.2em;
+  color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8);
+  white-space:nowrap;pointer-events:none
+}
+@keyframes sun-spin{to{transform:rotate(360deg)}}
+@keyframes sun-morph{
+  0%,100%{border-radius:58% 42% 55% 45%/48% 56% 44% 52%}
+  25%{border-radius:46% 54% 42% 58%/56% 44% 58% 42%}
+  50%{border-radius:52% 48% 60% 40%/42% 58% 46% 54%}
+  75%{border-radius:42% 58% 48% 52%/54% 46% 54% 46%}
+}
+@keyframes sun-breathe{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes sun-corona{0%,100%{opacity:.8}50%{opacity:1}}
+@keyframes sun-hot{0%,100%{opacity:.8;transform:translate(0,0) scale(1)}50%{opacity:1;transform:translate(6%,4%) scale(1.08)}}
+@keyframes sun-burst{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes sun-flash-halo{0%{opacity:.8;transform:scale(1)}35%{opacity:1;transform:scale(1.22)}100%{opacity:.7;transform:scale(1.08)}}
+.sun-btn:active .sun-btn__burst,.sun-btn.go .sun-btn__burst{animation:sun-burst .7s ease-out forwards}
+.sun-btn:active .sun-btn__halo,.sun-btn.go .sun-btn__halo{animation:sun-flash-halo .85s ease-out forwards}
+.sun-btn:active .sun-btn__core,.sun-btn.go .sun-btn__core{filter:brightness(1.3);transition:filter .18s ease}
+.sun-btn.go .sun-btn__plasma{animation-duration:3s}
+@media (prefers-reduced-motion:reduce){
+  .sun-btn__halo,.sun-btn__corona,.sun-btn__core,.sun-btn__plasma,.sun-btn__core:before,.sun-btn__hot{animation:none!important}
+  .sun-btn__halo{opacity:.9;transform:none}
+  .sun-btn:active .sun-btn__burst,.sun-btn.go .sun-btn__burst{animation:none;opacity:.55;transform:scale(1.1)}
+  .sun-btn:active .sun-btn__halo,.sun-btn.go .sun-btn__halo{animation:none;opacity:1}
+}
+
+/* Override the old .core disc so only the living sun shows */
+button.core.sun-btn{
+  width:var(--sun-size)!important;height:var(--sun-size)!important;
+  background:transparent!important;box-shadow:none!important;
+  animation:none!important;border:none!important;filter:none!important;
+  transform:none!important;
+}
+button.core.sun-btn:before,
+button.core.sun-btn:after{display:none!important;content:none!important;animation:none!important}
+button.core.sun-btn>.halo,
+button.core.sun-btn>.ring,
+button.core.sun-btn>.ring.r2,
+button.core.sun-btn>.wave{display:none!important}
+button.core.sun-btn.go,
+button.core.sun-btn.go:hover,
+button.core.sun-btn:hover,
+button.core.sun-btn:active{
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  animation:none!important;
+}
+
+.pkw .sun-btn,
+.sun-btn--sm{--sun-size:64px}
+
+/* 27.11: matte gold sphere (her reference) replaces the drop everywhere */
+.sun-btn__corona,.sun-btn__core,.sun-btn__core:before,.sun-btn__core:after,.sun-btn__hot{border-radius:50%!important;animation:none!important}
+.sun-btn__plasma,.sun-btn__core:before{display:none!important}
+.sun-btn__core{
+  background:
+    radial-gradient(ellipse 34% 26% at 42% 24%,rgba(255,250,214,.95) 0,rgba(255,236,160,.55) 45%,transparent 100%),
+    radial-gradient(ellipse 70% 22% at 50% 50%,rgba(110,62,10,.55) 0,transparent 100%),
+    radial-gradient(ellipse 60% 26% at 50% 82%,rgba(255,226,140,.5) 0,transparent 100%),
+    radial-gradient(circle at 46% 40%,#e9b544 0,#cf9026 48%,#a56a14 78%,#7a4a0c 100%)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,236,170,.35),inset 0 -10px 22px rgba(90,48,4,.45)!important;
+}
+.sun-btn__core:after{box-shadow:inset 0 0 calc(var(--sun-size)*.08) rgba(70,36,2,.35)!important}
+.sun-btn__hot{left:24%;top:10%;width:38%;height:26%;opacity:.55;filter:blur(calc(var(--sun-size)*.04))}
+.sun-btn__corona{box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 34px 4px rgba(255,190,80,.28)!important}
+.sun-btn__halo{opacity:.55}
+.sun-btn:active .sun-btn__core{filter:brightness(1.08)}
+/* 27.11: sphere spins — soft gold reflections circle around it */
+.sun-btn__plasma{display:block!important;inset:-25%;mix-blend-mode:soft-light;opacity:.85;
+  background:conic-gradient(from 0deg at 50% 50%,rgba(120,70,10,.7),rgba(255,240,180,.9) 12%,rgba(200,140,40,.5) 25%,rgba(255,250,220,.95) 38%,rgba(130,78,12,.7) 52%,rgba(255,226,140,.8) 68%,rgba(150,92,16,.6) 84%,rgba(120,70,10,.7));
+  animation:sun-spin 9s linear infinite!important}
+.sun-btn__core{animation:sun-ballspin 9s linear infinite!important}
+@keyframes sun-ballspin{to{background-position:0 0}}
+.sun-btn__plasma{filter:blur(calc(var(--sun-size)*.07));opacity:.7}
+.sun-btn__core{clip-path:circle(50% at 50% 50%);-webkit-clip-path:circle(50% at 50% 50%);-webkit-mask-image:-webkit-radial-gradient(white,black)}.sun-btn__plasma{mix-blend-mode:normal!important;filter:none!important;opacity:.32!important;border-radius:50%}
+.sun-btn__plasma{inset:0!important;opacity:1!important;background:radial-gradient(circle at 26% 30%,rgba(255,246,200,.55) 0,rgba(255,246,200,0) 26%),radial-gradient(circle at 74% 70%,rgba(255,232,160,.4) 0,rgba(255,232,160,0) 24%),radial-gradient(circle at 70% 24%,rgba(120,66,8,.28) 0,rgba(120,66,8,0) 22%)!important}
+.sun-btn__plasma,.sun-btn__halo,.sun-btn .halo,.sun-btn .ring,.sun-btn .wave,.sun-btn__hot{display:none!important}.sun-btn,.core.sun-btn{background:transparent!important;box-shadow:none!important;filter:none!important}.sun-btn__corona{box-shadow:0 6px 18px rgba(0,0,0,.4)!important;border-radius:50%!important}
+.sun-btn{isolation:auto!important}.sun-btn:not(.go) .sun-btn__core{transform:none!important}.sun-btn__core{will-change:auto!important;-webkit-mask-image:none!important;clip-path:none!important;-webkit-clip-path:none!important}.sun-btn__corona{animation:none!important;box-shadow:none!important}.core.sun-btn:before,.core.sun-btn:after{display:none!important}
+/* 27.11: шар — готовая вырезанная картинка на прозрачном фоне */
+.sun-btn__core{background:url(img/gold_ball.png) center/100% 100% no-repeat!important;background-image:-webkit-image-set(url(img/gold_ball.webp) 1x)!important;background-image:image-set(url(img/gold_ball.webp) type("image/webp"),url(img/gold_ball.png) type("image/png"))!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;animation:none!important}
+.sun-btn__core:after,.sun-btn__core:before{display:none!important}
+.sun-btn{transition:transform .2s}.sun-btn:active{transform:scale(.96)}
+/* 27.11: при нажатии шар плавно разгорается и вращается, пока звучит вход */
+.sun-btn.go .sun-btn__core{animation:ball-go 3.8s linear forwards!important;filter:none!important}
+@keyframes ball-go{from{transform:rotate(0)}to{transform:rotate(1080deg)}}
+
+/* g12: вращение только transform, без filter и свечения (iOS квадрат) */
+.sun-btn.go .sun-btn__core{z-index:1}
+.sun-btn span:not(.sun-btn__core):not(.sun-btn__label){display:none!important;animation:none!important}
+/* g15: кнопка как сфера дыхания (breath.html .c) */
+.sun-btn__core{background:radial-gradient(#ffe9a8,#e0a940 60%,#a8692a)!important;border-radius:50%!important;box-shadow:0 0 22px 4px rgba(255,207,90,.85),0 0 48px 12px rgba(255,207,90,.45)!important;transition:box-shadow .6s ease}
+.sun-btn.go .sun-btn__core{animation:ball-breath 3.8s ease-in-out forwards!important;box-shadow:0 0 30px 8px rgba(255,214,102,.95),0 0 64px 18px rgba(255,207,90,.55)!important}
+@keyframes ball-breath{from{transform:scale(1)}to{transform:scale(1.3)}}
+.sun-btn__core,.sun-btn.go .sun-btn__core{box-shadow:none!important}
