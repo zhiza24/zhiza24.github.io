@@ -198,3 +198,8 @@ assert.ok(skyTransitionCss.includes('body[data-ws="sky"] .wsc.sky-sc') && skyTra
 
 assert.match(wishSource,/pick3-edit[\s\S]*?editChoiceText\(b\.getAttribute\('data-edit'\),false,function\(\)\{pick3View\(\)\}\)/,'each target wish can be edited on the three-wish selection screen without leaving it');
 assert.ok(read('wish.css').includes('.pick-option') && read('wish.css').includes('.pick3-edit'),'target-wish pencil controls have a dedicated aligned layout');
+
+assert.match(wishSource,/function pick3View[\\s\\S]*?setScene\\('review'\\)/,'three selected target wishes open their own review screen');
+assert.match(wishSource,/function reviewView\\([\\s\\S]*?Три целевых желания[\\s\\S]*?id="addQuantum"[\\s\\S]*?Добавить квантовое желание[\\s\\S]*?editChoiceText\\(b\\.getAttribute\\('data-edit'\\),false,function\\(\\)\\{reviewView\\(\\)\\}\\)/,'target wishes are reviewed and edited before adding the quantum wish');
+assert.match(wishSource,/function centerView\\([\\s\\S]*?Подтвердить квантовое желание[\\s\\S]*?writeDirections\\(P\\);writeDeclared\\(P\\);save\\(P\\)[\\s\\S]*?location\\.href='reactor\\.html'/,'confirming the quantum wish saves all four wishes and opens the tracker directly');
+assert.match(wishSource,/review:reviewView/,'the target-wish review is a distinct screen in the Point B flow');
