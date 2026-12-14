@@ -67,7 +67,7 @@ if(idx==='own'){var inp=pane.querySelector('[data-own="'+id+'"]');txt=inp&&inp.v
 var p=read(),d=stateData(p);d.records.push({id:'sp_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),stateId:id,actionId:idx==='own'?'own':Number(idx),text:txt,at:Date.now(),day:today()});if(d.records.length>1500)d.records=d.records.slice(-1500);d.progressByState[id]=Math.max(0,Number(d.progressByState[id]!=null?d.progressByState[id]:0)-5);d.updatedAt=Date.now();if(!save(p))return;
 render();[].forEach.call(pane.querySelectorAll('details.sp-card'),function(x){if(opened.indexOf(x.dataset.card)>=0)x.open=true});
 });
-pane.addEventListener('input',function(e){var r=e.target.closest('[data-range]');if(!r)return;var id=r.dataset.range,v=Number(r.value),o=pane.querySelector('[data-old="'+id+'"]'),n=pane.querySelector('[data-new="'+id+'"]');if(o)o.textContent=v+'%';if(n)n.textContent=(100-v)+'%'});
+pane.addEventListener('input',function(e){var r=e.target.closest('[data-range]');if(!r)return;var id=r.dataset.range,v=Number(r.value),o=pane.querySelector('[data-old="'+id+'"]'),n=pane.querySelector('[data-new="'+id+'"]');if(o)o.textContent=(100-v)+'%';if(n)n.textContent=v+'%'});
 pane.addEventListener('change',function(e){var r=e.target.closest('[data-range]');if(!r)return;var p=read(),d=stateData(p);d.progressByState[r.dataset.range]=Math.max(0,Math.min(100,Number(r.value)||0));d.updatedAt=Date.now();save(p)});
 }
 css();init();
