@@ -139,7 +139,7 @@ function mount(box){
   var p=D.PROFILES[id];if(!p)return '';
   var f=(saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed})).families.filter(function(x){return x.id===id})[0];
   return '<article class="bg16-result"><span class="bg16-tag">'+(rank||'Наблюдение')+'</span><h2>'+esc(tx(p.title))+'</h2><p class="formula">'+esc(tx(p.formula))+'</p><p>'+esc(tx(p.summary))+'</p>'+
-   subsHtml(id)+'<h3>Что поддерживает это состояние</h3><p>'+esc(tx(p.mechanism))+'</p>'+
+   '<h3>Что поддерживает это состояние</h3><p>'+esc(tx(p.mechanism))+'</p>'+
    '<h3>Как это может проявляться в жизни</h3><ul>'+p.manifestations.map(function(x){return '<li>'+esc(tx(x))+'</li>'}).join('')+'</ul>'+
    '<h3>Чем оно обходится</h3><p>'+esc(tx(p.cost))+'</p>'+
    '<h3>Куда направить внимание</h3><p>'+esc(tx(p.direction))+'</p>'+
@@ -166,17 +166,32 @@ function mount(box){
   top.forEach(function(x){var pct=total?Math.round(Number(x.points||0)/total*100):0;html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
   return html+'</section>';
  }
+ function fullStateMapHtml(r){
+  var byId={};(r.families||[]).forEach(function(f){byId[f.id]=f});
+  function ordered(group){return Object.keys(D.PROFILES).filter(function(id){return D.PROFILES[id].group===group}).sort(function(a,b){
+   var x=byId[a]||{},y=byId[b]||{};
+   return Number(y.points||0)-Number(x.points||0)||Number(y.picks||0)-Number(x.picks||0)||Number((y.spheres||[]).length)-Number((x.spheres||[]).length)||a.localeCompare(b);
+  })}
+  function rows(ids,group,total){
+   if(!ids.length)return '<p class="bg16-muted">Пока нет данных.</p>';
+   return ids.map(function(id,i){
+    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=total?Math.round(pts/total*100):0;
+    var lead=group==='protective'&&i<3;
+    var details=group==='protective'?subsHtml(id):'';
+    return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')+'</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
+   }).join('');
+  }
+  var main=ordered('protective'),resource=ordered('resource');
+  var mainTotal=main.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
+  var resourceTotal=resource.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
+  return '<section class="bg16-card"><h2>Полная карта состояний</h2><p class="bg16-muted">Каждая группа считается отдельно. Процент показывает долю баллов внутри своей группы, а не вероятность и не долю всех ответов.</p><h3 class="bg16-mapc">Основные фоновые состояния</h3>'+rows(main,'protective',mainTotal)+'<h3 class="bg16-mapc">Ресурсные состояния</h3>'+rows(resource,'resource',resourceTotal)+(resourceTotal?'':'<p class="bg16-muted">Ресурсные реакции пока не проявились в ответах. Это не означает, что у тебя нет ресурсов.</p>')+'</section>';
+ }
  function result(){
   stage='result';var r=saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});
   var html='<span class="tag">Точка 0 · Результат</span><div class="bg16-kicker">Карта фоновых состояний</div><h1>Твое ведущее фоновое состояние</h1>'+
    '<div class="bg16-card"><b>Что удалось заметить</b><p>Твои первые мысли в разных жизненных ситуациях помогают увидеть, к каким внутренним состояниям ты чаще возвращаешься.</p>'+(r.coverage.answered<12?'<p><b>Картина пока неполная.</b> Если захочешь, ответь еще на несколько ситуаций — так наблюдение станет точнее.</p>':'')+'<p class="bg16-muted">Это повод присмотреться к себе, а не окончательный вывод о тебе.</p></div>'+
-   topStatesHtml(r)+groupResult(r,'protective','Главное, что показали ответы')+stratHtml(r)+deepHtml(r)+
+   topStatesHtml(r)+fullStateMapHtml(r)+groupResult(r,'protective','Главное, что показали ответы')+stratHtml(r)+deepHtml(r)+
    groupResult(r,'resource','Твой ресурс');
-  html+='<section class="bg16-card"><h2>В каких сферах это заметнее</h2><p class="bg16-muted">В разных обстоятельствах ты можешь реагировать по-разному.</p>';D.SPHERES.forEach(function(sp){var c={};(r.evidence||[]).forEach(function(e){var fm=r.stratTo&&r.stratTo[e.family]||e.family;if(e.sphere===sp&&D.PROFILES[fm]&&D.PROFILES[fm].group==='protective'&&!(r.groups.strategy&&r.groups.strategy.families.some(function(x){return x.id===fm})))c[fm]=(c[fm]||0)+e.points});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]});html+='<div class="bg16-mr'+(k.length?'':' z')+'"><span>'+esc(sp)+'</span><em>'+(k.length?esc(D.PROFILES[k[0]].title):'почти не проявилось')+'</em></div>'});html+='</section>';
-  var familyById={};(r.families||[]).forEach(function(f){familyById[f.id]=f});
-  function stateRows(ids,total,kind){var html='';ids.forEach(function(id,i){var p=D.PROFILES[id],f=familyById[id]||{points:0,subs:{},subsDef:[]},pts=Number(f.points||0),pct=total?Math.round(pts/total*100):0,w=total?Math.round(pts/Math.max.apply(null,ids.map(function(k){return Number((familyById[k]||{}).points||0)}).concat([1]))*100):0,top=kind==='main'&&i<3,sub=kind==='main'?subsHtml(id):'';html+='<div class="bg16-maprow'+(pts?'':' z')+(top?' on':'')+'"><div class="bg16-maphead"><b>'+esc(tx(p.title))+'</b><small>'+pts+' баллов · '+pct+'% от суммы группы'+(top?' · входит в топ-3':'')+'</small></div><i><b style="width:'+w+'%"></b></i>'+sub+'</div>'});return html}
-  var mainIds=Object.keys(D.PROFILES).filter(function(id){return D.PROFILES[id].group==='protective'}).sort(function(a,b){return Number((familyById[b]||{}).points||0)-Number((familyById[a]||{}).points||0)}),resIds=Object.keys(D.PROFILES).filter(function(id){return D.PROFILES[id].group==='resource'}).sort(function(a,b){return Number((familyById[b]||{}).points||0)-Number((familyById[a]||{}).points||0)}),mainTotal=mainIds.reduce(function(s,id){return s+Number((familyById[id]||{}).points||0)},0),resTotal=resIds.reduce(function(s,id){return s+Number((familyById[id]||{}).points||0)},0);
-  html+='<section class="bg16-card"><h2>Полная карта состояний</h2><p class="bg16-muted">Сначала шесть основных состояний в минусе, внутри каждого — промежуточные проявления. Затем отдельная группа ресурсных состояний. Проценты показывают долю баллов внутри своей группы, а не вероятность и не процент ответов анкеты.</p><h3 class="bg16-mapc">Шесть основных состояний</h3>'+stateRows(mainIds,mainTotal,'main')+'<h3 class="bg16-mapc">Ресурсные состояния</h3>'+stateRows(resIds,resTotal,'resource')+'</section>';
   var st=r.style;if(st){var T=D.STYLE_TXT;html+='<section class="bg16-card"><h2>Как ты восстанавливаешь силы</h2><p><b>'+esc(T[st.social].t)+'.</b> '+esc(T[st.social].x)+'</p>'+(st.channel?'<p><b>'+esc(T[st.channel].t)+'.</b> '+esc(T[st.channel].x)+(st.second?' Также тебе подходит: '+esc(T[st.second].t.toLowerCase())+'.':'')+'</p>':'')+'</section>'}
   html+='<section class="bg16-card"><h2>Как пользоваться этой картой</h2><p>Посмотри, в каких ситуациях реакция включается особенно часто. В следующий раз попробуй заметить момент, когда появляется привычный внутренний вывод, и отделить его от того, что действительно произошло.</p><p>Не нужно заставлять себя немедленно реагировать иначе. Сначала важно увидеть повторение, понять, что его запускает, и найти доступный способ поддержать себя.</p><h3>Вопрос для дальнейшего исследования</h3><p>Какие промежуточные проявления чаще всего приводят тебя к этому состоянию и в каких ситуациях это заметнее?</p></section>'+
    '<p class="bg16-muted">Реальная опасность, нехватка денег, нарушение границ и несправедливое отношение не объясняются автоматически внутренним состоянием. Учитывай реальные обстоятельства, а не только собственную реакцию.</p>'+

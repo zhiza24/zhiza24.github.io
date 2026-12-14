@@ -106,6 +106,12 @@ assert.ok(ui.includes("bg16-scorehead") && ui.includes("bg16-scoretrack") && ui.
 assert.ok(ui.includes("topStatesHtml(r)+groupResult(r,'protective','Главное, что показали ответы')"),
   'percentage sliders must appear before the detailed interpretation');
 assert.ok(!ui.includes("topHtml(r)"), 'remove the old relative bars without percentages');
+assert.ok(ui.includes("function fullStateMapHtml(r)"), 'full map must rank every protective and resource state');
+assert.ok(ui.includes("ordered('protective')") && ui.includes("ordered('resource')"),
+  'protective and resource states must be ranked separately');
+assert.ok(ui.includes("width:'+pct+'%'"), 'map bars must use the same percentage as their labels');
+assert.ok(ui.includes("subsHtml(id)"), 'intermediate manifestations must be shown under each protective state');
+
 for (const phrase of [
   'Твое ведущее фоновое состояние',
   'Твой ресурс',
