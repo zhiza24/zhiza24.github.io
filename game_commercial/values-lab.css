@@ -20,7 +20,7 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .vl-context{max-width:620px;margin:-12px auto 24px;text-align:center;color:#cbb995;font-size:13px;line-height:1.6}
 .vl-options{display:grid;grid-template-columns:1fr;gap:12px;width:min(100%,620px);margin:0 auto}
 .vl-option{min-height:64px;padding:17px 22px;border:1px solid rgba(214,174,103,.42);border-radius:15px;background:rgba(10,8,6,.58);color:#f2e4c9;font:600 15px/1.5 Manrope,Arial,sans-serif;text-align:center;cursor:pointer}
-.vl-option:hover{border-color:#e0b65f;background:rgba(240,200,112,.12)}
+
 .vl-option:focus-visible{outline:2px solid #e0b65f;outline-offset:3px}
 .vl-meter{width:min(100%,620px);height:4px;background:#302416;border-radius:99px;margin:0 auto 24px;overflow:hidden}
 .vl-meter i{display:block;height:100%;background:linear-gradient(90deg,#a8692a,#ffe9a8)}
@@ -127,3 +127,11 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .vl-question{scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
 .vl-option,.vl-primary{width:100%;min-height:64px;padding:16px 20px;font-size:17px!important;line-height:1.6!important}
 .vl-primary{font-weight:800}
+
+/* Сенсорное управление: hover только для мыши, выбранное состояние — постоянно. */
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(hover:hover) and (pointer:fine){.vl-option:hover{border-color:#e0b65f;background:rgba(240,200,112,.12)}}
+.vl-option:active{border-color:#e0b65f;background:rgba(240,200,112,.12)}
+/* Убираем визуальную полосу прокрутки, не отключая прокрутку страницы. */
+html{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
