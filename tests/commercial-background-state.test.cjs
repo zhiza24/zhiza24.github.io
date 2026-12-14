@@ -109,7 +109,7 @@ assert.ok(!ui.includes("topHtml(r)"), 'remove the old relative bars without perc
 assert.ok(ui.includes("function fullStateMapHtml(r)"), 'full map must rank every protective and resource state');
 assert.ok(ui.includes("ordered('protective')") && ui.includes("ordered('resource')"),
   'protective and resource states must be ranked separately');
-assert.ok(ui.includes("width:'+pct+'%"></b>'"), 'map bars must use the same percentage as their labels');
+assert.ok(ui.includes(`width:'+pct+'%\"></b>`), 'map bars must use the same percentage as their labels');
 assert.ok(ui.includes("subsHtml(id)"), 'intermediate manifestations must be shown under each protective state');
 
 for (const phrase of [
