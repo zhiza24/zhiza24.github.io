@@ -9,7 +9,7 @@
     var ls=w.localStorage,proto=w.Storage&&w.Storage.prototype;
     if(!ls||!proto)return;
     var nativeGet=proto.getItem,nativeSet=proto.setItem,nativeKey=proto.key;
-    var marker='alch_commercial_legacy_migration_v2';
+    var marker='alch_storage_isolation_migration_v2';
     if(nativeGet.call(ls,marker))return;
     /* Never import alch_v5_*: those keys belong to the separate main game.
        Only migrate the two explicitly shared standalone tools. */
@@ -36,16 +36,7 @@
     for(var i=0;i<n;i++){var k=nativeKey.call(ls,i);if(k&&target(k))keys.push(k)}
     keys.forEach(function(k){
       var dest=target(k),oldRaw=nativeGet.call(ls,k),newRaw=nativeGet.call(ls,dest);
-      if(k==='alch_v5_profile'&&oldRaw){
-        try{
-          var oldProfile=JSON.parse(oldRaw)||{},newProfile=newRaw?JSON.parse(newRaw)||{}:{};
-          var combined=merge(oldProfile,newProfile);
-          nativeSet.call(ls,dest,JSON.stringify(combined));
-          nativeSet.call(ls,'alch_commercial_legacy_profile_backup_v1',oldRaw);
-        }catch(e){if(newRaw===null)nativeSet.call(ls,dest,oldRaw)}
-      }else if(newRaw===null&&oldRaw!==null){
-        nativeSet.call(ls,dest,oldRaw);
-      }
+      if(newRaw===null&&oldRaw!==null)nativeSet.call(ls,dest,oldRaw);
     });
     nativeSet.call(ls,marker,String(Date.now()));
   }catch(e){if(w.console&&console.warn)console.warn('Legacy local profile migration deferred',e)}
