@@ -36,7 +36,7 @@ self.addEventListener('activate',event=>{
   await self.clients.claim();
  })());
 });
-function isHeavy(url){return /\\.(png|jpe?g|gif|webp|svg|avif|ico|mp3|ogg|wav|m4a)$/i.test(url.pathname)}
+function isHeavy(url){return /\.(png|jpe?g|gif|webp|svg|avif|ico|mp3|ogg|wav|m4a)$/i.test(url.pathname)}
 async function swr(req,cacheName,ignoreSearch){
  const cache=await caches.open(cacheName);
  const cached=await cache.match(req,ignoreSearch?{ignoreSearch:true}:undefined);
@@ -55,15 +55,15 @@ async function mediaResp(req,u){
  if(!hit){if(!mediaBusy[key]){mediaBusy[key]=new Promise(r=>setTimeout(r,25000)).then(()=>fetch(key)).then(r=>{if(r.ok&&!r.redirected)return c.put(key,r)}).catch(()=>{}).finally(()=>{delete mediaBusy[key]})}return fetch(req)}
  const blob=await hit.blob();const rg=req.headers.get('range');
  if(!rg)return new Response(blob,{status:200,headers:{'Content-Type':'video/mp4','Content-Length':String(blob.size),'Accept-Ranges':'bytes'}});
- const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[];let a=m[1]?parseInt(m[1]):0;let b=m[2]?parseInt(m[2]):blob.size-1;if(!m[1]&&m[2]){a=blob.size-parseInt(m[2]);b=blob.size-1}b=Math.min(b,blob.size-1);
+ const m=/bytes=(\d*)-(\d*)/.exec(rg)||[];let a=m[1]?parseInt(m[1]):0;let b=m[2]?parseInt(m[2]):blob.size-1;if(!m[1]&&m[2]){a=blob.size-parseInt(m[2]);b=blob.size-1}b=Math.min(b,blob.size-1);
  return new Response(blob.slice(a,b+1),{status:206,headers:{'Content-Type':'video/mp4','Content-Length':String(b-a+1),'Content-Range':'bytes '+a+'-'+b+'/'+blob.size,'Accept-Ranges':'bytes'}});
 }
 self.addEventListener('fetch',event=>{
  const req=event.request;
- if(req.method==='GET'){const mu=new URL(req.url);if(mu.origin===self.location.origin&&/\\/media\\/[^/]+\\.mp4$/i.test(mu.pathname)){event.respondWith(mediaResp(req,mu));return}}
+ if(req.method==='GET'){const mu=new URL(req.url);if(mu.origin===self.location.origin&&/\/media\/[^/]+\.mp4$/i.test(mu.pathname)){event.respondWith(mediaResp(req,mu));return}}
  if(req.method!=='GET'||req.headers.has('range'))return;
  const url=new URL(req.url);
- if(url.origin!==self.location.origin||/\\.(mp4|webm)$/i.test(url.pathname))return;
+ if(url.origin!==self.location.origin||/\.(mp4|webm)$/i.test(url.pathname))return;
  if(req.mode==='navigate'){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
@@ -80,7 +80,7 @@ self.addEventListener('fetch',event=>{
   return;
  }
  if(isHeavy(url)){event.respondWith(swr(req,RUNTIME,true));return}
- if(/\\.(js|css)$/i.test(url.pathname)&&!/sw\\.js$/.test(url.pathname)){event.respondWith((async()=>{const shell=await caches.open(CACHE);const netP=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(async r=>{if(r&&r.ok)await shell.put(req,r.clone());return r}).catch(()=>null);const net=await Promise.race([netP,new Promise(r=>setTimeout(()=>r('slow'),3000))]);if(net&&net!=='slow'&&net.ok)return net;const hit=await shell.match(req,{ignoreSearch:true});if(hit)return hit;const n2=await netP;return n2||fetch(req)})());return}
+ if(/\.(js|css)$/i.test(url.pathname)&&!/sw\.js$/.test(url.pathname)){event.respondWith((async()=>{const shell=await caches.open(CACHE);const netP=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(async r=>{if(r&&r.ok)await shell.put(req,r.clone());return r}).catch(()=>null);const net=await Promise.race([netP,new Promise(r=>setTimeout(()=>r('slow'),3000))]);if(net&&net!=='slow'&&net.ok)return net;const hit=await shell.match(req,{ignoreSearch:true});if(hit)return hit;const n2=await netP;return n2||fetch(req)})());return}
  event.respondWith((async()=>{
   const shell=await caches.open(CACHE);
   const hit=await shell.match(req,{ignoreSearch:true});
