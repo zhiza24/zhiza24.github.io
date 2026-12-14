@@ -171,6 +171,8 @@ assert.match(wishSource,/if\(have>=3\)\{\s*shell\([\s\S]*?Твои желани�
 assert.match(wishSource,/id="chooseSaved"[\s\S]*?setScene\('pick3'\)/,'player can review and choose saved wishes before entering the sky');
 assert.match(wishSource,/id="continueSaved"[\s\S]*?setScene\('sky'\)/,'continuing with saved wishes requires an explicit action');
 assert.match(wishSource,/routeStepSeen/,'first entry to Point B must not reuse an old map scene');
+assert.match(wishSource,/P\.wishMod\.chk=\{i:0,q:0,ans:\{\}\}[\s\S]*?setScene\('check'\)/,'confirming selected wishes must start their individual check questions instead of skipping to the quantum wish');
+
 assert.match(wishSource,/P\.wishMod\.chk=\{i:0,q:0,ans:\{\}\}[\s\S]*?P\.wishMod\.scene='center'[\s\S]*?render\(\)/,'finishing the three-wish confirmation must reset its cursor and render the same next screen');
 assert.match(wishSource,/function dec\(v\)[\s\S]*?C\.ans\[id\]\.decision=v;C\.i\+\+;C\.q=0;save\(P\);checkView\(\)/,'both decision buttons advance through the same confirmation flow');
 

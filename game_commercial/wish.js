@@ -618,8 +618,11 @@ function pick3View(){
     P.wishMod.confirmedAt=now();
     (P.wishMod.wishes||[]).forEach(function(w){if(pick.indexOf(w.id)>=0)w.paused=false});
     P.wishMod.paused=[];
+    /* После выбора звезд запускаем проверку каждого желания, а не перескакиваем
+       сразу к квантовому желанию. Новый выбор начинает проверку с первого вопроса. */
+    P.wishMod.chk={i:0,q:0,ans:{}};
     save(P); writeDirections(P); save(P);
-    setScene('center');
+    setScene('check');
   };
   window.gBack=function(){setScene('compare');return true};
 }

@@ -151,3 +151,23 @@ test('daily and weekly planner opens, adds a main action and stays inside a mobi
  await page.locator('.planner-close .sx').click();
  await expect(page.locator('.planner-shell')).toHaveCount(0);
 });
+
+
+test('confirming three selected wishes opens the first wish-check question',async({page})=>{
+ await page.goto('/');
+ const wishes=[
+  {id:'w1',text:'Желание первое',raw:'Желание первое',cid:'health'},
+  {id:'w2',text:'Желание второе',raw:'Желание второе',cid:'money'},
+  {id:'w3',text:'Желание третье',raw:'Желание третье',cid:'career'}
+ ];
+ const profile={flow:{version:2,current:'wish.html',completed:{},visited:{}},
+  wishMod:{v:2,scene:'pick3',wishes,pick:['w1','w2','w3'],confirmed:[],chk:{i:2,q:3,ans:{old:{}}}}};
+ await page.evaluate(p=>window.GRoute.save(p),profile);
+ await page.goto('/wish.html?pick=1');
+ await expect(page.locator('body')).toHaveAttribute('data-ws','pick3');
+ await page.getByRole('button',{name:'Да, работаю над этим'}).click();
+ await expect(page.locator('body')).toHaveAttribute('data-ws','check');
+ await expect(page.locator('.wsc')).toContainText('Проверка желания 1 из 3');
+ await expect(page.locator('.wsc')).toContainText('Что ты уже');
+ await expect(page.getByRole('button',{name:/Пока только думаю и мечтаю/})).toBeVisible();
+});
