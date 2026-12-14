@@ -191,4 +191,4 @@ assert.match(wishSource,/choice-edit" data-edit=/,'each of the three target wish
 assert.match(wishSource,/id="editQuantum"/,'the quantum wish has its own pencil edit control');
 assert.match(wishSource,/pick\.length!==3/,'exactly three target wishes are required before continuing');
 
-assert.match(read('wish.css'),/body\[data-ws="center"\] \.wsc\{[\s\S]*?bottom:calc\(78px \+ env\(safe-area-inset-bottom\)\)/,'quantum wish and final review keep their controls above the persistent bottom navigation');
+assert.match(read('wish.css'),/body\[data-ws="center"\] \.wsc\{[\s\S]*?bottom:calc\(112px \+ env\(safe-area-inset-bottom\)\)/,'quantum wish and final review keep their controls above the persistent bottom navigation');
