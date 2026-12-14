@@ -54,6 +54,8 @@ pane.innerHTML=html;
 }
 function show(){original.hidden=true;pane.hidden=false;render();window.scrollTo(0,0)}
 a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();show()});
+ /* Единая проработка доступна из трекера по прямой ссылке на этот же экран. */
+ if(location.hash==='#background-practice')show();
 pane.addEventListener('click',function(e){
 if(e.target.id==='sp-back'){pane.hidden=true;original.hidden=false;window.scrollTo(0,0);return}
 var b=e.target.closest('[data-done]');if(!b)return;
