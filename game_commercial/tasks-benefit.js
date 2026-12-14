@@ -61,11 +61,20 @@ document.addEventListener('click',function(e){
  if(document.getElementById('samostModalLayer'))return;
  var layer=document.createElement('div');layer.id='samostModalLayer';
  layer.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(24,20,15,.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px';
- var frame=document.createElement('iframe');frame.title='Самость: знакомство с собой';frame.src='samost.html?modal=1';frame.style.cssText='display:block;width:min(100%,760px);height:min(92dvh,900px);max-height:100dvh;border:0;border-radius:22px;background:#eee6d9;box-shadow:0 18px 70px #0005';
+ var frame=document.createElement('iframe');frame.title='Самость: знакомство с собой';var returnX=window.scrollX,returnY=window.scrollY;
+ frame.src='samost.html?modal=1&v=20261214-2';frame.style.cssText='display:block;width:min(100%,760px);height:min(92dvh,900px);max-height:100dvh;border:0;border-radius:22px;background:#eee6d9;box-shadow:0 18px 70px #0005';
+ layer.dataset.returnX=String(returnX);layer.dataset.returnY=String(returnY);
  layer.appendChild(frame);document.body.appendChild(layer);
+ layer.addEventListener('click',function(ev){if(ev.target===layer)closeSamostLayer();});
 });
+function closeSamostLayer(){
+ var layer=document.getElementById('samostModalLayer');if(!layer)return;
+ var x=Number(layer.dataset.returnX)||0,y=Number(layer.dataset.returnY)||0;
+ layer.remove();requestAnimationFrame(function(){window.scrollTo(x,y);});
+}
 window.addEventListener('message',function(e){
  if(e.origin!==location.origin||!e.data||e.data.type!=='alch-samost-close')return;
- var layer=document.getElementById('samostModalLayer');if(layer)layer.remove();
+ closeSamostLayer();
 });
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSamostLayer();});
 })();

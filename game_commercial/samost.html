@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#e9e0d2">
 <title>Самость: знакомство с собой — Путь современного Алхимика</title>
 <link rel="stylesheet" href="nav.css?v=samost1">
-<link rel="stylesheet" href="samost.css?v=10">
+<link rel="stylesheet" href="samost.css?v=11">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/hero_icon.webp"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body data-page="samost" data-modal="1">
 <main class="samost-shell" id="samostApp">
@@ -41,8 +41,8 @@
 </main>
 <script src="flow.js?v=m10"></script>
 <script src="nav.js?v=m26"></script>
-<script src="samost.js?v=27"></script>
-<script>document.getElementById("samostClose").addEventListener("click",function(){if(window.parent!==window)window.parent.postMessage({type:"alch-samost-close"},"*");else if(history.length>1)history.back();else location.href="tasks.html"});</script>
+<script src="samost.js?v=28"></script>
+<script>document.getElementById("samostClose").addEventListener("click",function(){if(window.parent!==window)window.parent.postMessage({type:"alch-samost-close"},location.origin);else if(history.length>1)history.back();else location.href="tasks.html"});</script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script>
 </body>
 </html>

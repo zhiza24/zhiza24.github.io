@@ -92,3 +92,6 @@ body[data-page="samost"][data-modal="1"] .gnav,
 body[data-page="samost"][data-modal="1"] .gdraw,
 body[data-page="samost"][data-modal="1"] .gtoast{display:none!important}
 @media(min-width:761px){body[data-page="samost"][data-modal="1"] .samost-shell{margin:18px auto;min-height:calc(100dvh - 36px);max-height:calc(100dvh - 36px);border-radius:22px;box-shadow:0 18px 70px #0005}}
+
+/* Удаляем устаревшую верхнюю стрелку возврата из старой версии практики. */
+body[data-page="samost"] .samost-back{display:none!important}
