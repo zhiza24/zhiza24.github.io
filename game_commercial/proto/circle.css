@@ -886,3 +886,15 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 .guide-markers circle{fill:#f6c768;stroke:#fff0c8;stroke-width:2;filter:drop-shadow(0 1px 4px #000)}
 .guide-markers text{fill:#241809;font:800 12px Manrope,system-ui,sans-serif;text-anchor:middle}
+
+
+/* Инструкция: неподвижная схема круга и стрелки к кнопкам */
+.guide-ring,.guide-ring *{pointer-events:none!important}
+.guide-ring svg.guide-static{touch-action:auto;cursor:default}
+.guide-map{display:grid;gap:8px;margin:10px 0 2px}
+.guide-route{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px}
+.guide-arrow{display:flex;align-items:center;justify-content:center;color:#f6c768;font:800 28px/1 Manrope,sans-serif;text-shadow:0 0 10px #f6c76855}
+.guide-control{min-width:0;padding:11px 14px;border:1px solid #9a7945;border-radius:14px;background:linear-gradient(110deg,#382a17,#21170d);box-shadow:inset 0 1px 0 #fff1}
+.guide-control b{display:block;color:#f6d99a;font:800 12px Manrope,sans-serif;letter-spacing:.035em}
+.guide-control small{display:block;margin-top:3px;color:#d2c09f;font:500 12.5px/1.4 Manrope,sans-serif}
+.guide-note{line-height:1.45}
