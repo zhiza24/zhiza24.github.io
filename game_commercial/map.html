@@ -259,7 +259,6 @@
     <svg class="axis-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="apg" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path id="apGlow" d=""/><path id="apDots" d=""/></svg>
     <div class="crown" aria-hidden="true"></div>
     <div class="hero-pin" id="heroPin" hidden style="display:none"><img data-hero-img="portrait" alt="" decoding="async"></div>
-    <div class="next-pointer" id="nextPointer" hidden aria-hidden="true"><span>ПРОДОЛЖИТЬ ИГРУ</span></div>
     <button class="node" data-id="1" aria-label="Открыть Ворота рождения"><span class="num">I</span><span class="name">Ворота рождения</span><span class="state">Текущая</span></button>
     <button class="node" data-id="2" aria-label="Открыть Земля отражений"><span class="num">II</span><span class="name">Земля отражений</span><span class="state">Пройдена</span></button>
     <button class="node" data-id="3" aria-label="Открыть Долина голосов"><span class="num">III</span><span class="name">Долина голосов</span><span class="state">Доступна</span></button>
@@ -433,9 +432,8 @@
   if(window.GHeroApply)GHeroApply();
   const pinImg=pin&&pin.querySelector('img');
   if(pinImg&&!pinImg.getAttribute('src'))pinImg.src=window.GHeroSrc?GHeroSrc('portrait'):'img/hero_m_portrait.webp?v=h3';
-  const pinAt=medalAt[currentId],pointer=document.getElementById('nextPointer');
+  const pinAt=medalAt[currentId];
   if(pin&&pinAt){pin.style.left=pinAt[0]+'%';pin.style.top=pinAt[1]+'%';pin.hidden=false;}
-  if(pointer&&pinAt){pointer.style.left=pinAt[0]+'%';pointer.style.top=pinAt[1]+'%';pointer.hidden=false;}
   const cta=document.getElementById('resume');
   const hasRouteProgress=checkpoint.index>1||checkpoint.finished||Object.keys(saved.completed||{}).length>0;
   const nextUrl=hasRouteProgress?(checkpoint.finished?'tasks.html':checkpoint.url):'form.html';
