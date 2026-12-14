@@ -61,17 +61,26 @@ card.addEventListener('animationend',function(e){if(!e.animationName||e.animatio
 try{var an=card.getAnimations&&card.getAnimations();if(an&&an.length&&an.every(function(a){return a.playState==='finished'}))relCard()}catch(e){}
 setTimeout(relCard,2800)}
 if(!window.GBook){var gbs=document.createElement('script');gbs.src='book.js?v=fx6';document.body.appendChild(gbs)}
-function P(){try{return JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){return{}}}
-function ok(){if(window.GOpening&&i===1)return false;var u=i>=0?GFLOW[i].u:'';return !!(u&&window.GRoute&&(GRoute.status(u)==='done'||GRoute.reading(u)||GRoute.ready(u,P())))}
-function nxt(){var n=flowNext();return n&&window.GOpening?GOpening.url(n):n}
-setInterval(function(){fw.classList.toggle('off',!nxt()||!ok())},500);
-b.onclick=function(){if(b.dataset.cardWait==='1')return;if(window.GRoute&&GRoute.justAdvanced&&GRoute.justAdvanced())return;
-/* Вход через сквозное меню: возвращаемся к исходному экрану и снова раскрываем меню. */
-var menuEntry=new URLSearchParams(location.search).get('menu')==='1';if(menuEntry){var backTo='';try{backTo=sessionStorage.getItem('alch_menu_return')||'';sessionStorage.removeItem('alch_menu_return')}catch(_){}if(backTo){location.href=backTo+'#menu';return}}
-/* Вход с карты: возвращаем на карту, не на соседний этап маршрута. */
-var fromMap=false;try{fromMap=sessionStorage.getItem('alch_map_return')==='1';if(fromMap)sessionStorage.removeItem('alch_map_return')}catch(_){}if(fromMap){location.href='map.html?v=back-map-20261212';return}
-/* Не вызываем конкурирующий gBack: стрелка следует единому маршруту GFLOW. */if(i>0){location.href=window.GOpening?GOpening.url(GFLOW[i-1].u):GFLOW[i-1].u;return}location.href='map.html?v=back-map-20261212'};
-fw.onclick=function(){var n=nxt();if(!n)return;if(!ok()){if(window.gToast){var tt=document.querySelector('.gtoast');if(tt){tt.textContent='Сначала заверши этот шаг';gToast();setTimeout(function(){tt.textContent='Скоро откроется'},1700)}}return}var menuEntry=new URLSearchParams(location.search).get('menu')==='1';if(window.GRoute&&GRoute.status(GFLOW[i].u)!=='done'&&!GRoute.complete())return;if(window.GRoute&&GRoute.markAdvance)GRoute.markAdvance();if(menuEntry&&n!=='tasks.html')n+=n.indexOf('?')>=0?'&menu=1':'?menu=1';location.href=n}})();
+/* Стрелки верхней панели работают как обычная история браузера.
+   Назад/Вперед перемещают между реально открытыми страницами и не трогают данные игры. */
+function sameOriginReferrer(){try{return !!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){return false}}
+function syncHistoryButtons(){
+ var canBack=history.length>1&&sameOriginReferrer();
+ b.classList.toggle('off',!canBack);
+ b.setAttribute('aria-disabled',canBack?'false':'true');
+ /* Наличие будущей записи нельзя надежно прочитать во всех браузерах.
+    Вперед всегда доступна: если записи нет, браузер просто остается на месте. */
+ fw.classList.remove('off');
+ fw.setAttribute('aria-disabled','false');
+}
+b.onclick=function(){
+ if(!sameOriginReferrer()||history.length<=1)return;
+ history.back();
+};
+fw.onclick=function(){history.forward()};
+window.addEventListener('pageshow',syncHistoryButtons);
+syncHistoryButtons();
+})();;
 /* Крестик закрытия на справочных страницах (дневник, герой, информация): вернуться туда, откуда открыли */
 (function(){var pg=document.body&&document.body.dataset.page;if(['diary','info'].indexOf(pg)<0)return;
 function run(){var h=document.querySelector('main h1, h1');if(!h||document.getElementById('gClose'))return;
