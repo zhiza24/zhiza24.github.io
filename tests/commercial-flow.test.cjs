@@ -183,3 +183,6 @@ assert.match(wishSource,/'pick3-screen'/,'three-wish selection screen has its ow
 const wishCss=read('wish.css');
 assert.ok(wishCss.includes('body[data-ws="pick3"] .wsc.pick3-screen') && wishCss.includes('overflow-y:auto') && wishCss.includes('-webkit-overflow-scrolling:touch'),'three-wish screen uses stable independent scrolling on mobile');
 assert.ok(wishCss.includes('.pick3-intro') && wishCss.includes('font:500 15px/1.6 Manrope,sans-serif'),'three-wish explanation uses readable Manrope typography');
+
+const inviteLayoutCss=read('wish.css');
+assert.ok(inviteLayoutCss.includes('body[data-ws="invite"] .wsc') && inviteLayoutCss.includes('bottom:calc(78px + env(safe-area-inset-bottom))'),'Point B night screen keeps its actions above the persistent navigation');

@@ -144,3 +144,14 @@ body[data-ws="pick3"] .pick3-intro{
   text-align:left;
   letter-spacing:0;
 }
+
+
+/* Точка Б — «Скоро наступит ночь»: не размещаем действия поверх сквозной навигации. */
+body[data-ws="invite"] .wsc{
+  bottom:calc(78px + env(safe-area-inset-bottom));
+  padding-bottom:18px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
