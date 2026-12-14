@@ -171,9 +171,9 @@ assert.match(wishSource,/if\(have>=3\)\{\s*shell\([\s\S]*?Твои желани�
 assert.match(wishSource,/id="chooseSaved"[\s\S]*?setScene\('pick3'\)/,'player can review and choose saved wishes before entering the sky');
 assert.match(wishSource,/id="continueSaved"[\s\S]*?setScene\('sky'\)/,'continuing with saved wishes requires an explicit action');
 assert.match(wishSource,/routeStepSeen/,'first entry to Point B must not reuse an old map scene');
-assert.match(wishSource,/P\.wishMod\.chk=\{i:0,q:0,ans:\{\}\}[\s\S]*?setScene\('check'\)/,'confirming selected wishes must start their individual check questions instead of skipping to the quantum wish');
+assert.match(wishSource,/if\(pick\.length!==3\)return;[\s\S]*?setScene\('center'\)/,'choosing three target wishes goes directly to the quantum wish without extra questions');
 
-assert.match(wishSource,/P\.wishMod\.chk=\{i:0,q:0,ans:\{\}\}[\s\S]*?P\.wishMod\.scene='center'[\s\S]*?render\(\)/,'finishing the three-wish confirmation must reset its cursor and render the same next screen');
+assert.match(wishSource,/function editChoiceText[\s\S]*?id="confirmAll"[\s\S]*?GRoute\.complete\('after-sky\.html',P\)[\s\S]*?location\.href='reactor\.html'/,'the final review allows editing all four wishes and confirmation opens the tracker directly');
 assert.match(wishSource,/function dec\(v\)[\s\S]*?C\.ans\[id\]\.decision=v;C\.i\+\+;C\.q=0;save\(P\);checkView\(\)/,'both decision buttons advance through the same confirmation flow');
 
 console.log('PASS: commercial route progression, reload persistence, snapshot provenance, and isolated backup/import/delete.');
@@ -186,3 +186,7 @@ assert.ok(wishCss.includes('.pick3-intro') && wishCss.includes('font:500 15px/1.
 
 const inviteLayoutCss=read('wish.css');
 assert.ok(inviteLayoutCss.includes('body[data-ws="invite"] .wsc') && inviteLayoutCss.includes('bottom:calc(78px + env(safe-area-inset-bottom))'),'Point B night screen keeps its actions above the persistent navigation');
+
+assert.match(wishSource,/choice-edit" data-edit=/,'each of the three target wishes has its own pencil edit control');
+assert.match(wishSource,/id="editQuantum"/,'the quantum wish has its own pencil edit control');
+assert.match(wishSource,/pick\.length!==3/,'exactly three target wishes are required before continuing');

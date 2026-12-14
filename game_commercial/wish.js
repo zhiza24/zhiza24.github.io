@@ -393,7 +393,7 @@ function inviteView(){
       '<button class="go" id="chooseSaved">Выбрать желания</button>'+
       '<button type="button" class="quiet" id="continueSaved">Продолжить с выбранными</button></div>');
     document.getElementById('chooseSaved').onclick=function(){P=ensure();P.wishMod.pick=ranked(P).slice(0,3).map(function(w){return w.id});save(P);setScene('pick3')};
-    document.getElementById('continueSaved').onclick=function(){setScene('sky')};
+    document.getElementById('continueSaved').onclick=function(){P=ensure();P.wishMod.pick=ranked(P).slice(0,3).map(function(w){return w.id});save(P);setScene('pick3')};
     window.gBack=function(){return false};
     return;
   }
@@ -505,8 +505,8 @@ function skyView(){
   if(nx)nx.onclick=function(){
     P=ensure();
     var ids=liveWishes(P).filter(function(w){return !w.done}).slice(0,3).map(function(w){return w.id});
-    P.wishMod.confirmed=ids; P.wishMod.pick=ids.slice(); P.wishMod.confirmedAt=now();
-    save(P); writeDirections(P); setScene('center');
+    P.wishMod.pick=ids.slice();
+    save(P); setScene('pick3');
   };
   window.gBack=function(){P=ensure();if(P.wishMod.editId){P.wishMod.editId=null;save(P);skyView();return true}setScene('invite');return true};
 }
@@ -549,7 +549,7 @@ function compareView(){
 function pick3View(){
   var P=ensure();
   var list=ranked(P);
-  if(list.length<1){
+  if(list.length<3){
     drawStars({onStar:function(w){openWishCard(w.id)}});
     shell(
       '<p class="hint">Чтобы выбрать желания на 28 дней, зажги хотя бы одну звезду.</p>'+
@@ -586,12 +586,12 @@ function pick3View(){
   }).join('');
   shell(
     '<p class="kicker">Звезды моего ближайшего пути</p>'+
-    '<p class="hint">Выбери до трех желаний на 28 дней</p>'+
+    '<p class="hint">Выбери три желания для ближайшего пути</p>'+
     '<div class="glass">'+
       '<p class="pick3-intro">Можно выбрать одно, два или три. Верхние три отмечены как подсказка: совпадение с неудовлетворенными сферами, важность и горизонт «Сейчас». Можно нажать на звезду в небе или на строку. Главное желание в эти три само не входит.</p>'+
       '<div class="plist">'+rows+'</div>'+
       '<p class="mute" id="pcnt">Выбрано: '+pick.length+' из 3</p>'+
-      '<button class="go" id="goYes"'+(pick.length>=1?'':' disabled')+'>Да, работаю над этим</button>'+
+      '<button class="go" id="goYes"'+(pick.length===3?'':' disabled')+'>Продолжить</button>'+
       '<button type="button" class="quiet" id="backCmp">К таблице</button>'+
     '</div>',
     'pick3-screen'
@@ -599,7 +599,7 @@ function pick3View(){
   function sync(){
     document.querySelectorAll('.pick-row').forEach(function(b){b.classList.toggle('on',pick.indexOf(b.getAttribute('data-id'))>=0)});
     var c=document.getElementById('pcnt'); if(c)c.textContent='Выбрано: '+pick.length+' из 3';
-    var y=document.getElementById('goYes'); if(y)y.disabled=pick.length<1;
+    var y=document.getElementById('goYes'); if(y)y.disabled=pick.length!==3;
   }
   paint();
   document.querySelectorAll('.pick-row').forEach(function(b){
@@ -612,18 +612,15 @@ function pick3View(){
   });
   document.getElementById('backCmp').onclick=function(){setScene('compare')};
   document.getElementById('goYes').onclick=function(){
-    if(pick.length<1||pick.length>3)return;
+    if(pick.length!==3)return;
     P=ensure();
     P.wishMod.pick=pick.slice();
     P.wishMod.confirmed=pick.slice();
     P.wishMod.confirmedAt=now();
     (P.wishMod.wishes||[]).forEach(function(w){if(pick.indexOf(w.id)>=0)w.paused=false});
     P.wishMod.paused=[];
-    /* После выбора звезд запускаем проверку каждого желания, а не перескакиваем
-       сразу к квантовому желанию. Новый выбор начинает проверку с первого вопроса. */
-    P.wishMod.chk={i:0,q:0,ans:{}};
-    save(P); writeDirections(P); save(P);
-    setScene('check');
+    save(P);
+    setScene('center');
   };
   window.gBack=function(){setScene('compare');return true};
 }
@@ -691,95 +688,104 @@ function checkView(){
   window.gBack=function(){P=ensure();P.wishMod.chk.q=CHQ.length-1;save(P);checkView();return true};
 }
 
+function editChoiceText(id, isBig){
+  var P=ensure(), w=isBig?P.wishMod.big:wishById(P,id);
+  if(!w)return;
+  var current=isBig?(w.text||w.raw||''):labelOf(w);
+  var overlay=document.createElement('div');overlay.className='wpop';
+  overlay.innerHTML='<div class="panel wpop-in">'+
+    '<p class="hint">'+(isBig?'Квантовое желание':'Целевое желание')+'</p>'+
+    '<label for="wishEditInput" class="mute">Твоя формулировка</label>'+
+    '<input class="field" id="wishEditInput" maxlength="240" value="'+esc(current)+'">'+
+    '<button type="button" class="go" id="wishEditSave">Сохранить</button>'+
+    '<button type="button" class="quiet" id="wishEditCancel">Отмена</button>'+
+    '</div>';
+  document.body.appendChild(overlay);
+  var input=overlay.querySelector('#wishEditInput');
+  function close(){overlay.remove()}
+  overlay.querySelector('#wishEditCancel').onclick=close;
+  overlay.addEventListener('click',function(e){if(e.target===overlay)close()});
+  overlay.querySelector('#wishEditSave').onclick=function(){
+    var value=(input.value||'').trim();if(!value){input.focus();return}
+    P=ensure();
+    if(isBig){
+      P.wishMod.big=P.wishMod.big||{};
+      P.wishMod.big.text=value;P.wishMod.big.raw=value;P.wishMod.big.at=now();P.wishMod.bigDraft=value;
+    }else{
+      var target=wishById(P,id);if(!target)return;
+      target.text=value;target.raw=value;target.form=value;refreshLinks(P,target);
+    }
+    save(P);close();centerView();
+  };
+  input.focus();input.select();
+}
 function centerView(){
-  var P=ensure();
-  var lit=!!(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw));
-  var txt=lit?(P.wishMod.big.text||P.wishMod.big.raw):'';
-  drawStars({pick:(P.wishMod.confirmed||[]), hideCaps:true});
-  var mid=ringCenter();
-  var starBtn=lit
-    ?('<div class="declare-wrap dw-c" style="left:'+mid.x+'px;top:'+mid.y+'px"><button class="declare-btn" id="confirmBtn" type="button"><span class="bigstar">'+starSvg()+'</span><span class="lbl"><small>подтвердить</small></span></button></div><p class="mute hold-hint" style="margin-top:320px;text-align:center">Нажми на звезду, чтобы подтвердить желание.</p>')
-    :'';
-  shell('<div class="wbot">'+
-    '<p class="hint">'+(lit?'Твое квантовое желание':'А теперь загадай квантовое желание')+'</p>'+
-    (lit?'<p class="wish-echo">«'+esc(txt)+'»</p><button type="button" class="quiet" id="editBig">Изменить желание</button>':'<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его, и в центре неба зажжется большая звезда.')+'</p>')+
-    starBtn+
-    (lit?'':'<div class="composer quantum-composer" style="margin-top:80px"><label for="btx">Я хочу...</label><div class="row"><input id="btx" type="text" maxlength="240" placeholder="самое заветное желание" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" enterkeyhint="done"><button class="send" id="ignite" type="button" aria-label="Зажечь">✦</button></div></div>')+'</div>'
-  );
+  var P=ensure(), W=P.wishMod;
+  var lit=!!(W.big&&(W.big.text||W.big.raw));
+  var txt=lit?(W.big.text||W.big.raw):'';
+  var ids=(W.confirmed&&W.confirmed.length?W.confirmed:W.pick)||[];
+  var selected=ids.map(function(id){return wishById(P,id)}).filter(function(w){return w&&!w.done});
+  drawStars({pick:ids,hideCaps:true});
   if(!lit){
-    var inp=document.getElementById('btx');
-    if(!inp)return;
-    inp.value=P.wishMod.bigDraft||'';
-    inp.addEventListener('input',function(){
-      P=ensure(); P.wishMod.bigDraft=inp.value;
-      try{save(P)}catch(err){if(window.console&&console.warn)console.warn('Не удалось сохранить черновик квантового желания',err)}
-    });
+    shell('<div class="wbot">'+
+      '<p class="hint">Квантовое желание</p>'+
+      '<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его.')+'</p>'+
+      '<div class="composer quantum-composer"><label for="btx">Я хочу...</label><div class="row"><input id="btx" type="text" maxlength="240" placeholder="самое заветное желание" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" enterkeyhint="done"><button class="send" id="ignite" type="button" aria-label="Сохранить">✦</button></div></div>'+
+      '</div>','choice-review');
+    var inp=document.getElementById('btx');if(!inp)return;
+    inp.value=W.bigDraft||'';
+    inp.addEventListener('input',function(){P=ensure();P.wishMod.bigDraft=inp.value;try{save(P)}catch(e){}});
     function ignite(e){
       if(e){e.preventDefault();e.stopPropagation()}
-      var t=(inp.value||'').trim();
-      if(!t){inp.focus();return}
-      P=ensure();
-      P.wishMod.bigDraft=t;
-      P.wishMod.big={id:(P.wishMod.big&&P.wishMod.big.id)||uid(),text:t,raw:t,at:now()};
-      try{save(P)}catch(err){
-        P.wishMod.bigDraft=t;
-        if(window.console&&console.error)console.error('Не удалось сохранить квантовое желание',err);
-        if(window.alert)alert('Не удалось сохранить желание. Освободи место в памяти браузера и попробуй еще раз.');
-        return;
-      }
-      try{centerView()}catch(err){
-        if(window.console&&console.error)console.error('Не удалось зажечь большую звезду',err);
-        app.innerHTML='<div class="wsc"><p class="hint">Желание сохранено</p><p class="line">Текст остался в памяти. Попробуй открыть большую звезду еще раз.</p><button type="button" class="go" id="retryBig">Продолжить</button></div>';
-        var retry=document.getElementById('retryBig');if(retry)retry.onclick=function(){centerView()};
-      }
+      var value=(inp.value||'').trim();if(!value){inp.focus();return}
+      P=ensure();P.wishMod.bigDraft=value;
+      P.wishMod.big={id:(P.wishMod.big&&P.wishMod.big.id)||uid(),text:value,raw:value,at:now()};
+      save(P);centerView();
     }
-    var igniteBtn=document.getElementById('ignite');
-    if(igniteBtn)igniteBtn.addEventListener('click',ignite);
-    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ignite(e)}});
-    setTimeout(function(){try{inp.focus()}catch(e){}},250);
-  }else{
-    var confirm=document.getElementById('confirmBtn');
-    if(confirm)confirm.onclick=function(){
-      P=ensure();
-      try{writeDeclared(P);save(P);setScene('accepted')}
-      catch(err){if(window.console&&console.error)console.error('Не удалось подтвердить квантовое желание',err);if(window.alert)alert('Не удалось подтвердить желание. Текст сохранен, попробуй еще раз.')}
-    };
-    var eb=document.getElementById('editBig');
-    if(eb)eb.onclick=function(){P=ensure();P.wishMod.bigDraft=P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw)||'';delete P.wishMod.big;save(P);centerView()};
+    document.getElementById('ignite').onclick=ignite;
+    inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ignite(e)}};
+    window.gBack=function(){setScene('sky');return true};
+    return;
   }
+  var rows=selected.map(function(w,i){
+    return '<div class="choice-item"><span class="choice-number">'+(i+1)+'</span><span class="choice-text">'+esc(labelOf(w))+'</span><button type="button" class="choice-edit" data-edit="'+esc(w.id)+'" aria-label="Изменить желание '+(i+1)+'">✎</button></div>';
+  }).join('');
+  shell('<div class="choice-review">'+
+    '<p class="kicker">Точка Б · твой выбор</p><h2>Твои желания</h2>'+
+    '<div class="choice-list">'+rows+'</div>'+
+    '<div class="choice-item quantum-item"><span class="choice-number">✦</span><span class="choice-text"><small>Квантовое желание</small>'+esc(txt)+'</span><button type="button" class="choice-edit" id="editQuantum" aria-label="Изменить квантовое желание">✎</button></div>'+
+    '<p class="line mute">Проверь формулировки. Если захочешь что-то уточнить, нажми на карандаш.</p>'+
+    '<button class="go" id="confirmAll">Подтвердить выбор</button>'+
+    '</div>','choice-review');
+  document.querySelectorAll('.choice-edit[data-edit]').forEach(function(b){b.onclick=function(){editChoiceText(b.getAttribute('data-edit'),false)}});
+  var eq=document.getElementById('editQuantum');if(eq)eq.onclick=function(){editChoiceText(null,true)};
+  document.getElementById('confirmAll').onclick=function(){
+    P=ensure();
+    P.wishMod.confirmed=selected.map(function(w){return w.id});
+    P.wishMod.pick=P.wishMod.confirmed.slice();
+    P.wishMod.confirmedAt=now();
+    try{
+      writeDirections(P);writeDeclared(P);save(P);
+      P.wishMod.scene='map';save(P);
+      if(window.GReview){location.href='tasks.html';return}
+      if(window.__wSky){location.href='reactor.html';return}
+      if(window.GRoute&&GRoute.complete){
+        GRoute.complete('wish.html',P);
+        GRoute.complete('after-sky.html',P);
+      }
+      location.href='reactor.html';
+    }catch(err){
+      if(window.console&&console.error)console.error('Не удалось сохранить выбор желаний',err);
+      if(window.alert)alert('Не удалось сохранить выбор. Попробуй еще раз.');
+    }
+  };
   window.gBack=function(){setScene('sky');return true};
 }
 function acceptedView(){
-  var P=ensure(), t=(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw))||'';
-  var alreadyCompleted=!!(P.flow&&P.flow.completed&&P.flow.completed['wish.html']);
-  clearStars();
-  shell(
-    '<p class="kicker">Принято</p>'+
-    '<h2>Твое желание принято</h2>'+
-    '<p class="line">Твой запрос принят.</p>'+
-    '<p class="line mute">Следуй импульсам души и наблюдай, как желание проявляется.</p>'+
-    (t?'<div class="track-note">Заветное желание записано отдельной строкой:<br><b>'+esc(t)+'</b></div>':'')+
-    '<button class="go" id="nx">'+(window.__wSky?'Войти в трекер':window.GReview?'Вернуться к заданиям':alreadyCompleted?'Вернуться к звездной карте':'Раскрыть желание')+'</button>'+
-    (window.__wSky?'<button type="button" class="quiet" id="toMap">Вернуться на карту игры</button>':'')+'<button type="button" class="quiet" id="stay">Остаться в небе</button>',
-    'ctr'
-  );
-  var nx=document.getElementById('nx');
-  // На экране подтверждения желания не показываем ссылку на главу книги: отдельный переход здесь не нужен.
-  if(window.GSupport)try{GSupport.after(app.querySelector('.wsc')||app,'step',nx)}catch(e){}
-  nx.onclick=function(){
-    P=ensure();
-    var repeated=!!(P.flow&&P.flow.completed&&P.flow.completed['wish.html']);
-    P.wishMod.scene='map';save(P);
-    if(window.__wSky){location.href='reactor.html';return}
-    if(window.GReview){location.href='tasks.html';return}
-    // Повторный выбор звезд не должен заново запускать уже пройденный экран карты пути.
-    if(repeated){render();return}
-    if(window.GRoute&&GRoute.complete)GRoute.complete('wish.html',P);
-    location.href='after-sky.html';
-  };
-  var tm=document.getElementById('toMap');if(tm)tm.onclick=function(){location.href='map.html'};
-  document.getElementById('stay').onclick=function(){var P2=ensure();P2.wishMod.scene='map';save(P2);setScene('map')};
-  window.gBack=function(){return false};
+  var P=ensure();
+  shell('<p class="kicker">Точка Б</p><h2>Выбор сохранен</h2><button class="go" id="toTracker">Перейти в трекер</button>');
+  document.getElementById('toTracker').onclick=function(){location.href='reactor.html'};
+  window.gBack=function(){setScene('center');return true};
 }
 
 function mapView(){

@@ -155,3 +155,16 @@ body[data-ws="invite"] .wsc{
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
 }
+
+/* Финальный экран Точки Б: три цели и квантовое желание в одном обзоре. */
+.wsc.choice-review{justify-content:flex-start;gap:10px;padding-top:calc(42px + env(safe-area-inset-top));padding-bottom:calc(100px + env(safe-area-inset-bottom));}
+.choice-review h2{margin-bottom:4px}
+.choice-list{width:min(92vw,440px);display:grid;gap:8px}
+.choice-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(201,154,69,.55);border-radius:14px;background:linear-gradient(120deg,rgba(48,32,14,.92),rgba(20,15,10,.9));text-align:left}
+.choice-number{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#f0c870;border:1px solid rgba(201,154,69,.7);font:700 13px Manrope,sans-serif}
+.choice-text{flex:1;min-width:0;color:#f4ecdf;font:600 15px/1.45 Manrope,sans-serif;overflow-wrap:anywhere}
+.choice-text small{display:block;margin-bottom:3px;color:#c9a46a;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.choice-edit{flex:none;width:36px;height:36px;border:1px solid rgba(201,154,69,.6);border-radius:50%;background:rgba(240,200,112,.08);color:#f0c870;font:600 20px Manrope,sans-serif}
+.quantum-item{border-color:#e0a940;background:linear-gradient(120deg,rgba(90,58,18,.45),rgba(20,15,10,.95))}
+.choice-review .line{margin:4px auto;max-width:30em}
+.wpop .panel input.field{display:block;width:100%;margin:10px 0 14px;background:rgba(12,8,4,.45);border:1px solid #9e783a;border-radius:10px;padding:12px;color:#f4ecdf;font:500 16px Manrope,sans-serif;box-sizing:border-box}
