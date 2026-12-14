@@ -871,3 +871,15 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
  flex:0 0 32px!important;width:32px!important;height:32px!important;
  min-width:32px!important;max-width:32px!important;margin:0!important;
 }
+
+
+.guide{margin-top:12px}
+.guide-ring{max-width:390px;margin:4px auto 10px;pointer-events:none}
+.guide-ring svg.ring{touch-action:auto}
+.guide-legend{display:grid;gap:7px;padding:12px 13px;border-radius:14px;background:#17110b;border:1px solid #493820}
+.guide-legend p{margin:0;color:#d9c7a5;font-size:13.5px;line-height:1.45}
+.guide-legend b,.guide-item b{color:#f6c768}
+.guide-item{padding:10px 0;border-bottom:1px solid #493820}
+.guide-item:last-of-type{border-bottom:0}
+.guide-item p{margin:3px 0 0;color:#c9b895;font-size:13.5px;line-height:1.45}
+.guide-note{margin:12px 0 0;padding-top:10px;border-top:1px solid #493820}
