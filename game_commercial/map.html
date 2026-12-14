@@ -51,7 +51,7 @@
   .start:before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.2px dashed rgba(255,230,170,.65);pointer-events:none}
   .cont{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);width:168px;height:48px;border-radius:16px;background:linear-gradient(145deg,#8a5420 0%,#c98a40 40%,#f0c870 70%,#8a5420 100%);display:flex;align-items:center;justify-content:center;font:700 19px "Cormorant Garamond",serif;color:#fff8e0;text-shadow:0 2px 4px #3a1a05;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 2px #5a3410,0 8px 20px rgba(0,0,0,.5),inset 0 2px 6px rgba(255,230,170,.6),inset 0 -3px 6px rgba(0,0,0,.3);animation:p 2.6s infinite}
   .cont:before{content:"";position:absolute;inset:4px;border-radius:12px;border:1px dashed rgba(255,230,170,.6);pointer-events:none}
-  .cont[hidden],#resume{display:none!important}
+  .cont[hidden]{display:none!important}
   .dock a:focus-visible{outline:3px solid #ffe7b0;outline-offset:6px}
   @keyframes p{0%,100%{box-shadow:0 0 6px 2px rgba(255,211,106,.5)}50%{box-shadow:0 0 26px 10px rgba(255,211,106,.85)}}
   .scl{position:fixed;z-index:55;left:50%;top:calc(env(safe-area-inset-top) + 78px);transform:translateX(-50%);width:var(--scroll-w);border:0;padding:0;background:none;cursor:pointer;transition:opacity .3s ease;will-change:opacity;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
@@ -259,7 +259,7 @@
     <svg class="axis-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="apg" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path id="apGlow" d=""/><path id="apDots" d=""/></svg>
     <div class="crown" aria-hidden="true"></div>
     <div class="hero-pin" id="heroPin" hidden style="display:none"><img data-hero-img="portrait" alt="" decoding="async"></div>
-    <div class="next-pointer" id="nextPointer" hidden aria-hidden="true"><span>ДАЛЬШЕ</span></div>
+    <div class="next-pointer" id="nextPointer" hidden aria-hidden="true"><span>ПРОДОЛЖИТЬ ИГРУ</span></div>
     <button class="node" data-id="1" aria-label="Открыть Ворота рождения"><span class="num">I</span><span class="name">Ворота рождения</span><span class="state">Текущая</span></button>
     <button class="node" data-id="2" aria-label="Открыть Земля отражений"><span class="num">II</span><span class="name">Земля отражений</span><span class="state">Пройдена</span></button>
     <button class="node" data-id="3" aria-label="Открыть Долина голосов"><span class="num">III</span><span class="name">Долина голосов</span><span class="state">Доступна</span></button>
@@ -268,7 +268,7 @@
     <button class="node" data-id="6" aria-label="Открыть Небо желаний"><span class="num">VI</span><span class="name">Небо желаний</span><span class="state">Закрыта</span></button>
     <button class="node" data-id="7" aria-label="Открыть Реактор преображения"><span class="num">VII</span><span class="name">Реактор преображения</span><span class="state">Закрыта</span><span class="reactor-meter" hidden aria-label="0 из 21 дней"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
     <button class="node" data-id="8" aria-label="Открыть Земля мастерства"><span class="num">VIII</span><span class="name">Земля мастерства</span><span class="state">Закрыта</span></button>
-    <a class="start sun-btn" id="start" aria-label="Старт" href="form.html"><span class="sun-btn__halo" aria-hidden="true"></span><span class="sun-btn__rays" aria-hidden="true"></span><span class="sun-btn__rays sun-btn__rays--fine" aria-hidden="true"></span><span class="sun-btn__corona" aria-hidden="true"></span><span class="sun-btn__core" aria-hidden="true"><span class="sun-btn__tex"></span><span class="sun-btn__plasma"></span><span class="sun-btn__hot"></span></span><span class="sun-btn__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="sun-btn__burst" aria-hidden="true"></span><span class="sun-btn__label start-lbl" aria-hidden="true">СТАРТ</span></a>
+    <a class="start sun-btn" id="start" aria-label="Старт: начать игру сначала" href="form.html?reset=1"><span class="sun-btn__halo" aria-hidden="true"></span><span class="sun-btn__rays" aria-hidden="true"></span><span class="sun-btn__rays sun-btn__rays--fine" aria-hidden="true"></span><span class="sun-btn__corona" aria-hidden="true"></span><span class="sun-btn__core" aria-hidden="true"><span class="sun-btn__tex"></span><span class="sun-btn__plasma"></span><span class="sun-btn__hot"></span></span><span class="sun-btn__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="sun-btn__burst" aria-hidden="true"></span><span class="sun-btn__label start-lbl" aria-hidden="true">СТАРТ</span></a>
   </div>
   <a class="cont" id="resume" href="form.html" hidden>Продолжить игру</a>
 </div>
@@ -437,35 +437,21 @@
   if(pin&&pinAt){pin.style.left=pinAt[0]+'%';pin.style.top=pinAt[1]+'%';pin.hidden=false;}
   if(pointer&&pinAt){pointer.style.left=pinAt[0]+'%';pointer.style.top=pinAt[1]+'%';pointer.hidden=false;}
   const cta=document.getElementById('resume');
-  const formReady=!!(profile.name&&window.GPassport&&GPassport.parse(profile.birth)&&['m','f'].includes(profile.gender)&&profile.points);
-  const started=position>1||Object.keys(saved.completed||{}).length>0||
-    ['name','birth','points','mapStyle','ego','wheel','wheelTest','mirrors','passport'].some(key=>profile[key]&&(!(Array.isArray(profile[key]))||profile[key].length))||
-    Number(profile.reactor?.day)>0||Object.keys(profile.reactor?.days||{}).length>0;
   const hasRouteProgress=checkpoint.index>1||checkpoint.finished||Object.keys(saved.completed||{}).length>0;
-  cta.hidden=true;
-  // После начала маршрута паспорт больше не может отправить игрока на форму повторно.
-  const nextUrl=hasRouteProgress?(checkpoint.finished?'tasks.html':checkpoint.url):(!formReady?'form.html':checkpoint.url);
-  cta.textContent=!hasRouteProgress&&!formReady?'Ввести имя и дату':checkpoint.finished?'Посмотреть пройденное':'Продолжить игру';
+  const nextUrl=hasRouteProgress?(checkpoint.finished?'tasks.html':checkpoint.url):'form.html';
+  cta.hidden=!hasRouteProgress;
+  cta.textContent=checkpoint.finished?'Посмотреть пройденное':'Продолжить игру';
   cta.href=nextUrl;
-  if(!cta.hidden){
+  if(hasRouteProgress){
     const ms=document.querySelector('.map-screen');ms.appendChild(cta);
   }
+  if(pointer)pointer.hidden=!hasRouteProgress;
   layoutAxis();
   window.addEventListener('resize',layoutAxis);
   const start=document.getElementById('start');
-  const beginning='form.html';
-  if(hasRouteProgress||started&&formReady){
-    start.href=nextUrl;
-    start.setAttribute('aria-label','Продолжить игру');
-    var lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='ПРОДОЛЖИТЬ';
-  }else if(!formReady){
-    start.href='form.html';
-    start.setAttribute('aria-label','Старт');
-    var lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='СТАРТ';
-  }else{
-    start.href='form.html';
-    start.setAttribute('aria-label','Старт');
-  }
+  start.href='form.html?reset=1';
+  start.setAttribute('aria-label','Старт: начать игру сначала');
+  const lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='СТАРТ';
   const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Закрыта"};
   const overlay=document.getElementById("overlay");
   const title=document.getElementById("detailTitle");
