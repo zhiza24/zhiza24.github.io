@@ -307,6 +307,15 @@ return {id:id,name:needNames([id])[0]||id,rows:rows,signals:signals};
 });
 var global={};branches.forEach(function(b){b.signals.forEach(function(s){if(!global[s.key])global[s.key]={key:s.key,count:0,lines:0,info:s.info};global[s.key].count+=s.count;global[s.key].lines+=1})});
 var convergences=Object.keys(global).map(function(k){return global[k]}).filter(function(x){return x.lines>=2}).sort(function(a,b){return b.lines-a.lines||b.count-a.count});
+window.GBenefitAnalysis={version:1,goal:goal,needs:needNames(needs),primaryNeeds:needNames(primary),
+ branches:branches.map(function(b){return {id:b.id,name:b.name,signals:b.signals.map(function(s){return {key:s.key,name:s.info.name,detail:s.info.detail,protection:protectionFor(s.key),count:s.count}})}}),
+ convergences:convergences.map(function(s){return {key:s.key,name:s.info.name,detail:s.info.detail,protection:protectionFor(s.key),branchCount:s.lines,count:s.count}}),
+ contextSpecific:Object.keys(global).map(function(k){return global[k]}).filter(function(x){return x.lines===1}).map(function(s){return {key:s.key,name:s.info.name,branchCount:s.lines}}),
+ externalLimits:(answers.find(function(x){return x.id==='reality'})||{}).signal==='external_limits',
+ reality:answers.find(function(x){return x.id==='reality'})||null,
+ alternative:answers.find(function(x){return x.id==='crossAlternative'})||null,
+ cost:answers.find(function(x){return x.id==='crossCost'})||null,
+ behavior:answers.find(function(x){return x.id==='behavior'})||null};
 var behavior=answers.find(function(x){return x.id==='behavior'}),reality=answers.find(function(x){return x.id==='reality'});
 var alternative=answers.find(function(x){return x.id==='crossAlternative'}),cost=answers.find(function(x){return x.id==='crossCost'});
 var html='<p class="bl-eyebrow">'+(archived?'СОХРАНЕННАЯ КАРТА':'ТВОЯ КАРТА ВНУТРЕННЕЙ СХЕМЫ')+'</p><h1>Что стоит за желанием</h1><p class="bl-intro">'+esc(goal)+'</p><section class="bl-panel bl-result-panel">';
@@ -365,7 +374,7 @@ saveButton.onclick=function(){
    var raw={version:state.v,sphere:state.sphere,sphereName:SPHERES[state.sphere]&&SPHERES[state.sphere][0],goal:state.goal,needs:state.needs.slice(),primary:state.primary.slice(),answers:state.answers.slice()};
    var counts={};
    state.answers.forEach(function(a){var k=a&&a.signal||'unspecified';counts[k]=(counts[k]||0)+1});
-   var result={answersCount:state.answers.length,needs:needNames(state.primary),signals:counts,summary:'Собраны ответы по выбранной цели, значимым потребностям, возможным стратегиям, альтернативному маршруту, цене перемен, фактическому действию и внешним условиям.'};
+   var result={answersCount:state.answers.length,needs:needNames(state.primary),signals:counts,analysis:window.GBenefitAnalysis||null,summary:'Собраны ответы по выбранной цели, значимым потребностям, возможным стратегиям, альтернативному маршруту, цене перемен, фактическому действию и внешним условиям.'};
    if(GResearchLedger.recordLab('benefitMain',raw,result)===false)throw new Error('result-not-recorded');
    saved=true;
    /* Commit this known route step explicitly after its result has been saved.

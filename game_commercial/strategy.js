@@ -157,7 +157,9 @@ function build(P){
  var f=P.gender==='f',wish=wishOf(P)||'твое желание',ck=catOf(wish),C=CAT[ck],L=lead(P);
  var k1=L.lead,k2=(L.queue||[]).filter(function(k){return k!==k1&&FOC[k]})[0]||'deval';
  /* потребность: от желания и ценностей */
- var vals=((P.valuesCore&&P.valuesCore.top3)||(P.values&&P.values.order)||(P.wishMod&&P.wishMod.research&&P.wishMod.research.values)||[]).slice(0,3);
+ var valueRow=P.researchLedger&&P.researchLedger.rows&&P.researchLedger.rows.valuesMain;
+ var modernValues=valueRow&&valueRow.result&&valueRow.result.inner||[];
+ var vals=(modernValues.length?modernValues.map(function(x){return x.name||x.value}).filter(Boolean):(P.valuesCore&&P.valuesCore.top3)||(P.values&&P.values.order)||(P.wishMod&&P.wishMod.research&&P.wishMod.research.values)||[]).slice(0,3);
  var need=C.need;var vn=vals.map(function(v){return VNEED[v]}).filter(Boolean).filter(function(x){return need.indexOf(x)<0}).slice(0,2);
  need=need.charAt(0).toUpperCase()+need.slice(1)+(vn.length?'. Для тебя здесь особенно важны '+vn.join(' и ')+'.':'.');
  /* ресурсы: колесо */
@@ -361,6 +363,13 @@ function insights(P){
  } else if(Array.isArray(w) && w.some(function(x){return x<=3})){
   add('Право на небольшой шаг', 'Есть сферы, где сейчас мало ресурса. Минимальный шаг в такие дни — это уже движение, а не провал.');
  }
+
+ /* Новые конструкторы подключены к персональным подсказкам. */
+ var PC=window.GPersonalSynthesis?GPersonalSynthesis.build(P).categories||{}:{},VC=PC.values,BC=PC.benefits,RC=PC.profile;
+ if(VC&&VC.status==='supported'&&out.length<5){var vr=P.researchLedger.rows.valuesMain,vrRaw=vr&&vr.raw||{},vrResult=vr&&vr.result||{};add('Твои ценностные ориентиры','В выбранной сфере для тебя важен ориентир «'+(vrResult.goalName||vrRaw.goal||'')+'». В других сферах повторялись: '+(vrResult.innerNames||'пока нет устойчивого приоритета')+'. При планировании шага важно не подменять эти ориентиры чужими ожиданиями.')}
+ if(BC&&BC.repeated&&BC.repeated.length&&out.length<5){var br=BC.repeated[0];add('Что может удерживать привычный выбор','В нескольких группах потребностей повторилась тема «'+(br.name||'')+'». Она может помогать сохранять '+(br.protection||'знакомые условия')+'. Это рабочая гипотеза: проверь ее на конкретных эпизодах и не путай с внешними ограничениями.')}else if(BC&&BC.externalLimits&&out.length<5){add('Что важно учитывать в реальности','В исследовании отмечены внешние ограничения. Их нельзя объяснять вторичной выгодой: сначала учитывай реальные условия, ресурсы и обязательства.')}
+ if(RC&&RC.axes&&RC.axes.length&&out.length<5&&RC.axes.some(function(x){return x.status==='contextual'})){add('Твой способ выбирать меняется по ситуации','В части ситуаций ты не сводишь выбор к одному полюсу. Поэтому полезнее подбирать способ действия под контекст, а не пытаться закрепить за собой один тип реакции.')}
+
  return out;
 }
 
