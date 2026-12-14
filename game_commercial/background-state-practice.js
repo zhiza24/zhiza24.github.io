@@ -39,7 +39,7 @@ a.textContent='Практика ниже';a.href='#background-practice';a.classL
 var pane=document.createElement('section');pane.id='sp-state-pane';pane.hidden=false;card.after(pane);
 function render(){
 var p=read(),d=stateData(p),res=result(p),cnt={},seeded=false,migrate=d.progressSeedVersion!==3;d.records.forEach(function(r){cnt[r.stateId]=(cnt[r.stateId]||0)+1});res.forEach(function(x){var base=Math.max(0,Math.min(100,Number(x.percent)||0)),count=cnt[x.id]||0,oldSeed=Math.min(100,100-base+count*5),newSeed=Math.max(0,base-count*5);if(d.progressByState[x.id]==null){d.progressByState[x.id]=newSeed;seeded=true}else if(migrate&&Number(d.progressByState[x.id])===oldSeed){d.progressByState[x.id]=newSeed;seeded=true}});if(migrate){d.progressSeedVersion=3;seeded=true}if(seeded)save(p);
-var html='<button type="button" class="sp-back" id="sp-back">← Назад к заданиям</button><div class="sp-intro"><b>РАБОТА С РЕЗУЛЬТАТОМ ИССЛЕДОВАНИЯ</b><h2>От привычной реакции к новому выбору</h2><p>Шесть состояний расположены по результатам теста. Внутри карточек показаны промежуточные проявления из твоих ответов. Отмечай выполненные действия и двигай бегунок. Пропуски не обнуляют движение.</p><p>Данные общие с проработкой в трекере.</p></div>';
+var html='<div class="sp-intro"><b>РАБОТА С РЕЗУЛЬТАТОМ ИССЛЕДОВАНИЯ</b><h2>От привычной реакции к новому выбору</h2><p>Шесть состояний расположены по результатам теста. Внутри карточек показаны промежуточные проявления из твоих ответов. Отмечай выполненные действия и двигай бегунок. Пропуски не обнуляют движение.</p><p>Данные общие с проработкой в трекере.</p></div>';
 if(!res.some(function(x){return x.present})){html+='<div class="sp-intro">Результат исследования пока не найден. Сначала пройди исследование фоновых состояний.</div>';}else{
 var leaders=res.filter(function(x){return x.rank>0&&x.rank<=3}).sort(function(a,b){return a.rank-b.rank});
 if(!leaders.length)leaders=res.filter(function(x){return x.present}).slice(0,3);
@@ -59,7 +59,7 @@ render();
  /* Единая проработка доступна из трекера по прямой ссылке на этот же экран. */
  if(location.hash==='#background-practice'){var back=pane.querySelector('#sp-back');if(new URLSearchParams(location.search).get('from')==='tracker'&&back)back.textContent='← Назад к трекеру';show();}
 pane.addEventListener('click',function(e){
-if(e.target.id==='sp-back'){if(new URLSearchParams(location.search).get('from')==='tracker'){location.href='reactor.html';return}pane.hidden=true;original.hidden=false;window.scrollTo(0,0);return}
+if(e.target.id==='sp-back'){card.scrollIntoView({behavior:'smooth',block:'start'});return}
 var b=e.target.closest('[data-done]');if(!b)return;
 var id=b.dataset.done,idx=b.dataset.index,st=STATES[id],txt;var opened=[].map.call(pane.querySelectorAll('details.sp-card[open]'),function(x){return x.dataset.card});if(opened.indexOf(id)<0)opened.push(id);
 if(idx==='own'){var inp=pane.querySelector('[data-own="'+id+'"]');txt=inp&&inp.value.trim();if(!txt){if(inp)inp.focus();return}}else txt=st.actions[Number(idx)];
