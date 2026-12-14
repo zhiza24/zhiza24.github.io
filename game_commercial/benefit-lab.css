@@ -285,3 +285,6 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 
 /* Introductory explanation: left-aligned for comfortable reading. */
 .benefit-work .bl-intro{text-align:left!important;margin-left:0;margin-right:0}
+
+/* Заголовок лаборатории: название исследования на отдельной строке. */
+.benefit-work .bl-head{flex-direction:column;align-items:flex-start;gap:5px}
