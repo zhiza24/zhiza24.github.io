@@ -158,7 +158,7 @@ window.GTrackDay=trackDay;
 window.GRoute={load,save, resume,complete,advance,markAdvance,justAdvanced,init,recordVisit,currentUrl,ready,reading,state,status,reviewUrl,snapshot,visualReview,isVisualReview,isMapPreview};
 })();
 /* Единый реестр ответов основного маршрута. */
-(function(){if(typeof document==='undefined'||window.GResearchLedger||document.querySelector('script[src*="research-ledger.js"]'))return;var s=document.createElement('script');s.src='research-ledger.js?v=5';s.async=false;(document.head||document.documentElement).appendChild(s)})();
+(function(){if(typeof document==='undefined'||window.GResearchLedger||document.querySelector('script[src*="research-ledger.js"]'))return;var s=document.createElement('script');s.src='research-ledger.js?v=6';s.async=false;(document.head||document.documentElement).appendChild(s)})();
 /* Нить Самости и вау-моменты: подключаются на всех страницах маршрута. */
 (function(){if(typeof document==='undefined'||window.GSelf||document.querySelector('script[src*="self-thread.js"]'))return;var s=document.currentScript||document.querySelector('script[src*="route.js"]'),b=s&&s.src?s.src.replace(/[^/]+(?:\?.*)?$/,''):'';var x=document.createElement('script');x.src=b+'self-thread.js?v=m9';x.defer=true;(document.head||document.documentElement).appendChild(x)})();
 /* Открытия: подключаются только на пяти точках маршрута, пока урок не пройден и не отложен. */
