@@ -153,21 +153,41 @@ test('daily and weekly planner opens, adds a main action and stays inside a mobi
 });
 
 
-test('confirming three selected wishes opens the first wish-check question',async({page})=>{
- await page.goto('/');
+test('Point B: confirm three wishes, save quantum wish and go straight to the 28-day tracker',async({page})=>{
+ await page.goto('/map.html');
+ const steps=await page.evaluate(()=>window.GFLOW.map(x=>x.u));
+ const index=steps.indexOf('wish.html');
+ expect(index).toBeGreaterThan(0);
+ const completed={};
+ for(let i=0;i<index;i++)completed[steps[i]]=Date.now()-(index-i)*1000;
  const wishes=[
   {id:'w1',text:'Желание первое',raw:'Желание первое',cid:'health'},
   {id:'w2',text:'Желание второе',raw:'Желание второе',cid:'money'},
   {id:'w3',text:'Желание третье',raw:'Желание третье',cid:'career'}
  ];
- const profile={flow:{version:2,current:'wish.html',completed:{},visited:{}},
-  wishMod:{v:2,scene:'pick3',wishes,pick:['w1','w2','w3'],confirmed:[],chk:{i:2,q:3,ans:{old:{}}}}};
+ const profile={flow:{version:2,current:'wish.html',last:'wish.html',completed,visited:{}},
+  wheel:[5,5,5,5,5,5,5,5],
+  wishMod:{v:2,scene:'pick3',wishes,pick:['w1','w2','w3'],confirmed:[]}};
  await page.evaluate(p=>window.GRoute.save(p),profile);
  await page.goto('/wish.html?pick=1');
  await expect(page.locator('body')).toHaveAttribute('data-ws','pick3');
- await page.getByRole('button',{name:'Да, работаю над этим'}).click();
- await expect(page.locator('body')).toHaveAttribute('data-ws','check');
- await expect(page.locator('.wsc')).toContainText('Проверка желания 1 из 3');
- await expect(page.locator('.wsc')).toContainText('Что ты уже');
- await expect(page.getByRole('button',{name:/Пока только думаю и мечтаю/})).toBeVisible();
+ const next=page.getByRole('button',{name:'Продолжить'});
+ await expect(next).toBeEnabled();
+ await next.click();
+ await expect(page.locator('body')).toHaveAttribute('data-ws','review');
+ await expect(page.getByRole('heading',{name:'Три целевых желания'})).toBeVisible();
+ await expect(page.locator('.choice-list')).toContainText('Желание первое');
+ await expect(page.locator('.choice-list')).toContainText('Желание второе');
+ await expect(page.locator('.choice-list')).toContainText('Желание третье');
+ await page.getByRole('button',{name:'Добавить квантовое желание'}).click();
+ await expect(page.locator('body')).toHaveAttribute('data-ws','center');
+ await page.locator('#btx').fill('Мое большое квантовое желание');
+ await page.getByRole('button',{name:'Подтвердить квантовое желание'}).click();
+ await expect(page).toHaveURL(/reactor\.html/);
+ const saved=await page.evaluate(()=>window.GRoute.load());
+ expect(saved.tracker.directions.map(x=>x.text)).toEqual(['Желание первое','Желание второе','Желание третье']);
+ expect(saved.tracker.declared.text).toBe('Мое большое квантовое желание');
+ expect(saved.flow.completed['wish.html']).toBeTruthy();
+ expect(saved.flow.completed['after-sky.html']).toBeTruthy();
+ expect(saved.flow.current).toBe('reactor.html');
 });

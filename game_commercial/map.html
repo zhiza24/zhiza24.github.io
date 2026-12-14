@@ -443,7 +443,6 @@
   if(hasRouteProgress){
     const ms=document.querySelector('.map-screen');ms.appendChild(cta);
   }
-  if(pointer)pointer.hidden=!hasRouteProgress;
   layoutAxis();
   window.addEventListener('resize',layoutAxis);
   const start=document.getElementById('start');
