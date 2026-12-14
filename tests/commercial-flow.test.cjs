@@ -6,8 +6,8 @@ const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../game_commercial');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const wishSource=read('wish.js');
-assert.match(wishSource,/alreadyCompleted=!!\(P\.flow&&P\.flow\.completed&&P\.flow\.completed\['wish\.html'\]\)/,'accepted wish screen detects a previously completed route step');
-assert.match(wishSource,/if\(repeated\)\{render\(\);return\}/,'repeat wish selection returns to the star map instead of reopening the post-sky route');
+assert.match(wishSource,/function editChoiceText[\s\S]*?function centerView/,'wish selection has a dedicated inline edit flow');
+assert.match(wishSource,/location\.href='reactor\.html'/,'confirmed Point B choices open the tracker directly');
 
 
 function routeEnv(){
