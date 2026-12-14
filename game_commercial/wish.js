@@ -650,7 +650,15 @@ function checkView(){
     (P.wishMod.wishes||[]).forEach(function(w){if(ids.indexOf(w.id)>=0)w.paused=tr.indexOf(w.id)<0});
     P.wishMod.confirmed=tr; P.wishMod.pick=tr.slice(); P.wishMod.paused=ids.filter(function(id){return tr.indexOf(id)<0});
     P.wishMod.check=ids.map(function(id){var a=C.ans[id]||{},w=wishById(P,id);return {id:id,text:labelOf(w),steps:a.steps,why:a.why,give:a.give,star:starState(a).k,decision:a.decision}});
-    writeDirections(P); setScene('center'); return;
+    writeDirections(P);
+    /* Завершение проверки трех желаний всегда ведет в один следующий экран.
+       Сбрасываем только курсор анкеты, сохраняя ответы в wishMod.check,
+       чтобы старый индекс не отправлял игрока на пустой экран при повторном входе. */
+    P.wishMod.chk={i:0,q:0,ans:{}};
+    P.wishMod.scene='center';
+    save(P);
+    render();
+    return;
   }
   var id=ids[C.i], w=wishById(P,id), a=C.ans[id]||(C.ans[id]={});
   drawStars({faint:true, dim:true, pick:[id]});
