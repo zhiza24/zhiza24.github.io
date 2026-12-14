@@ -71,7 +71,7 @@ function ensure(P){
   if(!W.links||typeof W.links!=='object')W.links={};
   if(!Array.isArray(W.insights))W.insights=[];
   if(!Array.isArray(W.pick))W.pick=[];
-  var ok=['invite','sky','compare','pick3','check','center','accepted','map'];
+  var ok=['invite','sky','compare','pick3','review','check','center','accepted','map'];
   if(ok.indexOf(W.scene)<0){
     if(P.tracker&&P.tracker.declared&&Array.isArray(P.tracker.directions)&&P.tracker.directions.length>=1)W.scene='map';
     else if(W.confirmed&&W.confirmed.length>=1)W.scene='center';
