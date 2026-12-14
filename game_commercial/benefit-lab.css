@@ -268,3 +268,10 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
  .benefit-work .bl-select-grid .bl-select-card span{font-size:16px!important}
  .benefit-work .bl-select-grid .bl-select-card{padding:15px;min-height:78px}
 }
+
+/* Единая геометрия кнопок и стабильный переход между вопросами. */
+.bl-question-mode .bl-head,.bl-question-mode .bl-footer{display:none}
+.bl-question-mode .benefit-work{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:32px}
+.bl-question-mode h1{scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
+.bl-option,.bl-primary{width:100%;min-height:64px;padding:16px 20px;font:600 17px/1.6 Manrope,Arial,sans-serif}
+.bl-primary{font-weight:800}
