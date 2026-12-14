@@ -110,7 +110,6 @@ body[data-ws=center] #wstars,body[data-ws=compare] #wstars,body[data-ws=pick3] #
 .wbot{margin-top:220px;margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;position:relative;z-index:6}.wbot .composer{margin-top:10px}
 .wsc>:first-child{margin-top:0}
 
-/* Сквозная навигация должна оставаться выше любого экрана желаний. Сам экран и его кнопки находятся в отдельном нижнем слое. */
 /* Надежный ввод центрального желания на мобильных устройствах. */
 .quantum-composer{z-index:120;pointer-events:auto;isolation:isolate}
 .quantum-composer .row{position:relative;z-index:121;pointer-events:auto}
@@ -197,18 +196,3 @@ body[data-ws="sky"] .wsc.sky-sc{
 .pick-option{display:flex;align-items:stretch;gap:8px;width:100%;margin:0 0 8px}
 .pick-option .pick-row{flex:1;min-width:0;margin:0}
 .pick3-edit{align-self:center}
-
-
-/* Возвращаем прежнее звездное оформление квантового желания на едином итоговом экране. */
-.quantum-final{margin-top:auto;margin-bottom:auto;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-.quantum-hero{position:relative;width:min(92vw,420px);min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:8px auto 12px;padding:12px 14px 8px;box-sizing:border-box;border:1px solid rgba(201,154,69,.45);border-radius:22px;background:radial-gradient(ellipse at 50% 42%,rgba(240,200,112,.16),rgba(12,8,4,.42) 70%)}
-.quantum-hero .bigstar{position:relative;left:auto;top:auto;width:94px;height:94px;transform:none;margin:0 auto 2px;pointer-events:none;animation:bigp 2.4s ease-in-out infinite}
-.quantum-hero .wish-echo{position:relative;z-index:2;margin:0 auto 4px;max-width:100%;overflow-wrap:anywhere}
-.quantum-hero .quiet{position:relative;z-index:3;margin:0}
-.quantum-final .choice-list{width:min(92vw,420px);margin:0 auto 8px}
-.quantum-final .choice-item{display:flex;align-items:center;gap:10px;text-align:left;margin:0 0 7px;padding:9px 11px;border:1px solid rgba(158,120,58,.5);border-radius:13px;background:rgba(32,23,14,.82)}
-.quantum-final .choice-number{flex:none;color:#f0c870;font-weight:800}
-.quantum-final .choice-text{flex:1;min-width:0;color:#fff3dc;overflow-wrap:anywhere}
-.quantum-final .choice-edit{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(246,199,104,.5);background:rgba(20,12,5,.6);color:#f6c768;font-size:16px}
-.quantum-final .line{margin:8px auto}
-@media(max-height:740px){.quantum-final{margin-top:0}.quantum-hero{min-height:130px}.quantum-hero .bigstar{width:68px;height:68px}}
