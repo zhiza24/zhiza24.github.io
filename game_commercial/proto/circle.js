@@ -393,18 +393,19 @@ function plannerSheet(){
 }
 function helpTab(){
  var controls=[
-  ['МОЙ ПЛАН','Распределяй дела по времени и переноси их между днями.','↗'],
-  ['УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ','Выбери занятие и отметь час на круге.','↘'],
-  ['ДЕЛАЮ ТО, ЧТО НРАВИТСЯ','Отмечай часы, которые выделяешь для себя.','↘'],
-  ['МОИ ЦЕЛИ','Смотри желания и отмечай шаги к ним.','↓'],
-  ['ПРИВЫЧКИ И АСКЕЗЫ','Отмечай дни, когда соблюдаешь привычки.','↓'],
-  ['МОЕ СОСТОЯНИЕ','Записывай энергию и эмоции. Отметки появятся точками на круге.','↙'],
-  ['ШАГИ НЕДЕЛИ','Отмечай продвижение к желаниям на этой неделе.','↓'],
-  ['ГРАФИКИ ДНЯ И НЕДЕЛИ','Смотри, как меняются состояние и отметки.','↙']
+  ['МОЙ ПЛАН','Распределяй дела по времени и переноси их между днями.','↗',''],
+  ['УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ','Выбери занятие и отметь час на круге.','→','2'],
+  ['ДЕЛАЮ ТО, ЧТО НРАВИТСЯ','Отмечай часы, которые выделяешь для себя.','→','1'],
+  ['МОИ ЦЕЛИ','Смотри желания и отмечай шаги к ним.','→','3'],
+  ['ПРИВЫЧКИ И АСКЕЗЫ','Отмечай дни, когда соблюдаешь привычки.','→','3'],
+  ['МОЕ СОСТОЯНИЕ','Записывай энергию и эмоции. Отметки появятся точками на круге.','→','5'],
+  ['ШАГИ НЕДЕЛИ','Отмечай продвижение к желаниям на этой неделе.','→','3'],
+  ['КВАНТОВОЕ ЖЕЛАНИЕ','Звезда в центре круга напоминает о твоем главном намерении.','→','4'],
+  ['ГРАФИКИ ДНЯ И НЕДЕЛИ','Смотри, как меняются состояние и отметки.','→','5']
  ];
- var diagram=ring().replace('<svg class="ring"','<svg class="ring guide-static"').replace('</svg>','<g class="guide-markers" pointer-events="none"><g transform="translate(170 19)"><circle r="11"/><text y="4">1</text></g><g transform="translate(294 122)"><circle r="11"/><text y="4">2</text></g><g transform="translate(84 170)"><circle r="11"/><text y="4">3</text></g><g transform="translate(170 170)"><circle r="11"/><text y="4">4</text></g><g transform="translate(11 170)"><circle r="11"/><text y="4">5</text></g></g></svg>');
+ var diagram=ring().replace('<svg class="ring"','<svg class="ring guide-static"');var markerAt=diagram.lastIndexOf('</svg>');diagram=diagram.slice(0,markerAt)+'<g class="guide-markers" pointer-events="none"><g transform="translate(170 19)"><circle r="11"/><text y="4">1</text></g><g transform="translate(294 122)"><circle r="11"/><text y="4">2</text></g><g transform="translate(84 170)"><circle r="11"/><text y="4">3</text></g><g transform="translate(170 170)"><circle r="11"/><text y="4">4</text></g><g transform="translate(11 170)"><circle r="11"/><text y="4">5</text></g></g></svg>'+diagram.slice(markerAt+6);
  var o='<div class="card guide"><h2>Как устроен круг трекера</h2><p class="mute">Это схема, а не рабочий круг. Стрелки ведут от отметок на круге к кнопкам управления.</p><div class="guide-ring">'+diagram+'</div><div class="guide-map">';
- controls.forEach(function(x){o+='<div class="guide-route"><span class="guide-arrow" aria-hidden="true">'+x[2]+'</span><div class="guide-control"><b>'+x[0]+'</b><small>'+x[1]+'</small></div></div>'});
+ controls.forEach(function(x){o+='<div class="guide-route"><span class="guide-arrow" aria-hidden="true">'+(x[3]?'<i>'+x[3]+'</i>':'')+x[2]+'</span><div class="guide-control"><b>'+x[0]+'</b><small>'+x[1]+'</small></div></div>'});
  o+='</div><p class="mute guide-note">Цифры на круге помогают найти нужную отметку. Записи хранятся только на твоем устройстве. Пропущенные дни не обнуляют путь.</p></div>';
  return o
 }
