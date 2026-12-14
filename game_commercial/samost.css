@@ -97,4 +97,5 @@ body[data-page="samost"][data-modal="1"] .gtoast{display:none!important}
 body[data-page="samost"] .samost-back{display:none!important}
 
 /* Широкая адаптивная компоновка практики внутри окна заданий */
-body[data-page="samost"][data-modal="1"] .samost-shell{box-sizing:border-box;width:100%;max-width:720px;margin:0 auto}
+body[data-page="samost"][data-modal="1"] .samost-shell{box-sizing:border-box;width:100%;max-width:1040px;margin:0 auto}
+@media(min-width:761px){body[data-page="samost"][data-modal="1"] .samost-lead,body[data-page="samost"][data-modal="1"] .samost-intro{max-width:900px}}
