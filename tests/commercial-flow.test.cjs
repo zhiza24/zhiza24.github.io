@@ -69,7 +69,7 @@ function routeEnv(){
  assert.equal(counted.filled,3,'opening a day without a record must not count as a completed journal day');
  assert.equal(counted.day,1,'cycle day count begins from the stored start timestamp');
 
- assert.equal(Object.keys(p.flow.completed).length,24,'all 24 active route steps persist completion');
+ assert.equal(Object.keys(p.flow.completed).length,25,'all 25 active route steps persist completion');
  dom.window.close();
 }
 {
