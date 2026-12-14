@@ -119,3 +119,11 @@ h2{font-size:28px;line-height:1.2;margin:0 0 10px}
 .vl-question{scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
 .vl-option,.vl-primary{width:100%;min-height:64px;padding:16px 20px;font:600 17px/1.6 Manrope,Arial,sans-serif}
 .vl-primary{font-weight:800}
+
+/* Match both laboratories and keep each new question anchored at the top. */
+.vl-question-mode .vl-head,.vl-question-mode .vl-footer{display:none}
+.vl-question-mode .vl-work{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:32px}
+.vl-screen{min-height:0;justify-content:flex-start;padding:14px 0 30px}
+.vl-question{scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
+.vl-option,.vl-primary{width:100%;min-height:64px;padding:16px 20px;font-size:17px!important;line-height:1.6!important}
+.vl-primary{font-weight:800}
