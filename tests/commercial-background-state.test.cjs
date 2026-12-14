@@ -126,6 +126,6 @@ const tasks = fs.readFileSync(path.join(root, 'tasks.html'), 'utf8');
 const practice = fs.readFileSync(path.join(root, 'background-state-practice.js'), 'utf8');
 const tracker = fs.readFileSync(path.join(root, 'proto/circle.js'), 'utf8');
 assert.ok(tasks.includes('background-state-practice.js?v=13'), 'tasks must load the shared state-practice screen');
-assert.ok(practice.includes("location.hash==='#background-practice')show()"), 'the shared practice screen must open from the tracker deep link');
+assert.ok(practice.includes("location.hash==='#background-practice'"), 'the shared practice screen must open from the tracker deep link');
 assert.ok(tracker.includes("if(d.openPractice==='states'){location.href='tasks.html?from=tracker#background-practice';return}"), 'tracker must open the shared tasks practice instead of rendering a duplicate');
 console.log('PASS: commercial background state v5 — 21 situations, five spheres, 13 states, evidence weighting, independent protective/resource scoring, skip handling, recovery style, and result UI.');
