@@ -23,8 +23,7 @@ function build(P){
  };
  var cross=[];if(categories.background.status==='supported'&&categories.profile.status!=='insufficient')cross.push({label:'Фон и реакции',status:'compared',text:'Обе карты доступны для сопоставления. Совпадение не трактуется как доказательство причины.'});
  if(categories.values.status==='supported'&&categories.benefits.status!=='insufficient')cross.push({label:'Ценности и потребности',status:'compared',text:'Осознанные ориентиры и потребности цели собраны отдельно; конфликт не объявляется без прямого смыслового соответствия.'});
- if(external)cross.push({label:'Внешние обстоятельства',status:'keep-separate',text:'Игрок отметил внешние ограничения. Они учитываются отдельно и не записываются во вторичные выгоды.'});
- return {version:1,updatedAt:Date.now(),categories:categories,crossChecks:cross,note:'Это накопительная карта самоотчетных ответов. Она описывает обнаруженные закономерности, а не диагноз или окончательное объяснение личности.'};
+  return {version:1,updatedAt:Date.now(),categories:categories,crossChecks:cross,note:'Это накопительная карта самоотчетных ответов. Она описывает обнаруженные закономерности, а не диагноз или окончательное объяснение личности.'};
 }
 function refresh(P){P=P||((root.GProfile&&root.GProfile.load&&root.GProfile.load())||{});P.personalSynthesis=build(P);return P.personalSynthesis}
 root.GPersonalSynthesis={build:build,refresh:refresh};
