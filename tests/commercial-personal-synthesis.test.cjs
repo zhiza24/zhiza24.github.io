@@ -45,6 +45,8 @@ assert.equal(profile.personalSynthesis.categories.benefits.repeated.length,0,'on
 
 const insufficientOnly=window.GPersonalSynthesis.build({interact:{axes:{'Логика / Этика':{label:'Пока мало ответов',status:'insufficient',answered:2}}}});
 assert.equal(insufficientOnly.categories.profile.status,'insufficient','an unfinished axis is not treated as a detected profile');
+const definitionIds=ledger.definitions().map(x=>x.id);
+for(const id of ['firstSettings','desireLab','profileInteraction','responsibility','criticalThinking','selfWorth','threeOrienters','valuesMain','benefitMain'])assert.ok(definitionIds.includes(id),'central table includes '+id);
 const interaction=fs.readFileSync(path.join(root,'game_commercial/tests.js'),'utf8');
 assert.match(interaction,/contextualAnswers:contextual/,'Profile Interaction stores valid non-pole choices');
 assert.match(interaction,/directionalAnswers:p1\+p2/,'Profile Interaction separates pole choices from contextual choices');
