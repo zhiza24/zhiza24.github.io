@@ -7,7 +7,7 @@
 .personal-report-launch:disabled{cursor:not-allowed;filter:saturate(.48);opacity:.82;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .personal-report-launch:disabled .prl-title{letter-spacing:.01em}
 .personal-report-launch:disabled .prl-sub{opacity:.9}
-.prl-kicker{font:800 10px Manrope,sans-serif;letter-spacing:.17em;opacity:.72}
+.prl-kicker{font:800 19px/1 Manrope,sans-serif;letter-spacing:0;opacity:1}
 .prl-title{font:800 18px/1.2 Manrope,sans-serif;letter-spacing:.025em}
 .prl-sub{font:600 11px/1.35 Manrope,sans-serif;opacity:.78}
 .personal-report-launch:focus-visible{outline:3px solid #fff3da;outline-offset:3px}
@@ -57,7 +57,7 @@ body #c .e,body #hmBox .hm-it,body #hmBox .hm-ln,body #hmBox .hm-L{background:#f
 .map-footnote{font:11px/1.5 Manrope;color:#806a4a;margin:12px 3px}
 @media(max-width:390px){.map-branches{gap:8px}.map-node summary{padding:10px 8px;min-height:94px}.map-node-title{font-size:16px}.map-node-sub{font-size:10px}.map-center{padding:15px 12px}.map-center h2{font-size:23px}}
 
-</style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button" disabled aria-disabled="true"><span class="prl-kicker" id="prlKicker">ЗАМОК ЗАКРЫТ</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub" id="prlSub">Пройди обязательные исследования, чтобы открыть свою карту</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script>
+</style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button" disabled aria-disabled="true"><span class="prl-kicker" id="prlKicker" aria-label="Разбор закрыт">🔒</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub" id="prlSub">Пройди обязательные исследования, чтобы открыть свою карту</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script>
 var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
 P.diary=P.diary||{};P.diary.q=P.diary.q||[];P.diary.ins=P.diary.ins||[];P.diary.blocks=P.diary.blocks||[];
 function save(){if(window.GPro)GPro.save(P);else if(window.GProfile)GProfile.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}
@@ -81,13 +81,14 @@ function reportGate(){
  var done=(P.flow&&P.flow.completed)||{},rows=(P.researchLedger&&P.researchLedger.rows)||{};
  var count=defs.filter(function(d){var r=rows[d.id];return !!(done[d.step]&&r&&r.raw&&Object.keys(r.raw).length)}).length;
  var finished=!!(window.GRoute&&GRoute.state(P).finished);
- return {count:count,total:defs.length,open:!!(defs.length&&count===defs.length&&finished)};
+ return {count:count,total:defs.length,open:!!(defs.length&&count===defs.length)};
 }
 function render(){
  if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
  var gate=reportGate(),reportLaunch=document.getElementById('personalReportLaunch');
  if(reportLaunch){reportLaunch.disabled=!gate.open;reportLaunch.setAttribute('aria-disabled',String(!gate.open));
-  document.getElementById('prlKicker').textContent=gate.open?'ТВОЯ КАРТА ПУТИ':'ЗАМОК ЗАКРЫТ';
+  document.getElementById('prlKicker').textContent=gate.open?'🔓':'🔒';
+   document.getElementById('prlKicker').setAttribute('aria-label',gate.open?'Разбор открыт':'Разбор закрыт');
   document.getElementById('prlSub').textContent=gate.open?'Увидеть связи, закономерности и свой маршрут':'Пройдено обязательных исследований: '+gate.count+' из '+gate.total;
   reportLaunch.onclick=function(){if(!reportGate().open)return;cur='research';render();window.scrollTo(0,0)};
  }
