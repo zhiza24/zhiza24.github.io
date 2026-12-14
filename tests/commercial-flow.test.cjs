@@ -188,7 +188,7 @@ const inviteLayoutCss=read('wish.css');
 assert.ok(inviteLayoutCss.includes('body[data-ws="invite"] .wsc') && inviteLayoutCss.includes('bottom:calc(112px + env(safe-area-inset-bottom))'),'Point B night screen keeps its actions above the persistent navigation');
 
 assert.match(wishSource,/choice-edit" data-edit=/,'each of the three target wishes has its own pencil edit control');
-assert.match(wishSource,/id="btx"[\s\S]*?id="confirmQuantum"/,'the quantum wish can be edited in its text field before confirmation');
+assert.match(wishSource,/id="btx"[\s\S]*?id="ignite"/,'the quantum wish can be edited in its text field before confirmation');
 assert.match(wishSource,/pick\.length!==3/,'exactly three target wishes are required before continuing');
 
 assert.match(read('wish.css'),/body\[data-ws="center"\] \.wsc\{[\s\S]*?bottom:calc\(112px \+ env\(safe-area-inset-bottom\)\)/,'quantum wish and final review keep their controls above the persistent bottom navigation');
