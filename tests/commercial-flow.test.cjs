@@ -21,7 +21,7 @@ function routeEnv(){
 }
 {
  const {dom,w}=routeEnv(),steps=w.GFLOW;
- assert.equal(steps.length,25,'commercial path must contain 25 steps');
+ assert.equal(steps.length,26,'commercial path must include the post-sky map step');
  assert.equal(w.GRoute.state().url,'form.html','fresh profile starts at the initiation form');
  let p={
   name:'Проверка',birth:'10.02.2000',gender:'f',points:{personality:1},
