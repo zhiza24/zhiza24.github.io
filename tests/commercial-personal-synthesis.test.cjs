@@ -1,0 +1,55 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+let profile={flow:{completed:{}},backgroundProfile:{backgroundState:{version:6,completedAt:10,groups:{protective:{leaders:['S2']},resource:{leaders:['R1']}},families:[{id:'S2',title:'Ожидание оценки',points:12},{id:'R1',title:'Внутренняя опора',points:8}]}}};
+const window={GProfile:{load:()=>profile,save:p=>{profile=p}}};
+const context={window,Date,JSON,Object,Array,String,Number,Math,RegExp};
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(path.join(root,'game_commercial/personal-synthesis.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(root,'game_commercial/research-ledger.js'),'utf8'),context);
+const ledger=window.GResearchLedger;
+ledger.captureStep('slot.html?id=bg16',profile);
+assert.equal(profile.personalSynthesis.categories.background.status,'supported');
+assert.equal(profile.personalSynthesis.categories.background.leading[0].name,'Ожидание оценки');
+
+ledger.recordLab('valuesMain',
+ {goal:'Своя мастерская',goalSphere:2,answers:[{tag:'autonomy'}]},
+ {inner:[{value:'autonomy',name:'Самостоятельность',count:4}],goalTags:['autonomy'],goalName:'Самостоятельность',innerNames:'Самостоятельность'});
+assert.equal(profile.personalSynthesis.categories.values.status,'supported');
+assert.match(profile.personalSynthesis.categories.values.summary,/Своя мастерская/);
+
+const analysis={branches:[
+ {id:'security',name:'Безопасность',signals:[{key:'certainty_first',name:'Сначала нужна определенность',protection:'предсказуемость'}]},
+ {id:'freedom',name:'Свобода',signals:[{key:'certainty_first',name:'Сначала нужна определенность',protection:'предсказуемость'}]}
+],convergences:[{key:'certainty_first',name:'Сначала нужна определенность',protection:'предсказуемость',branchCount:2}],
+ contextSpecific:[],externalLimits:true};
+ledger.recordLab('benefitMain',
+ {goal:'Своя мастерская',primary:['security','freedom'],answers:[{id:'reality',signal:'external_limits',answer:'Не хватает средств и времени'}]},
+ {needs:['Безопасность','Свобода'],analysis:analysis});
+const synthesis=profile.personalSynthesis;
+assert.equal(synthesis.categories.benefits.status,'emerging');
+assert.equal(synthesis.categories.benefits.repeated[0].branchCount,2);
+assert.equal(synthesis.categories.benefits.externalLimits,true);
+assert.ok(synthesis.crossChecks.some(x=>x.label==='Фон и реакции'));
+assert.ok(synthesis.crossChecks.some(x=>x.label==='Ценности и потребности'));
+assert.ok(synthesis.crossChecks.some(x=>x.label==='Внешние обстоятельства'));
+assert.match(synthesis.note,/не диагноз/);
+
+ledger.recordLab('benefitMain',
+ {goal:'Своя мастерская',primary:['security'],answers:[{id:'reality',signal:'external_limits',answer:'Не хватает средств и времени'}]},
+ {needs:['Безопасность'],analysis:{branches:[],convergences:[],contextSpecific:[],externalLimits:true}});
+assert.equal(profile.researchLedger.rows.benefitMain.history.length,1,'repeated research keeps the previous raw/result snapshot');
+assert.equal(profile.personalSynthesis.categories.benefits.repeated.length,0,'one current context does not become a repeated protective pattern');
+
+const interaction=fs.readFileSync(path.join(root,'game_commercial/tests.js'),'utf8');
+assert.match(interaction,/contextualAnswers:contextual/,'Profile Interaction stores valid non-pole choices');
+assert.match(interaction,/directionalAnswers:p1\+p2/,'Profile Interaction separates pole choices from contextual choices');
+assert.match(interaction,/Выбор зависит от ситуации/,'contextual choices receive their own interpretation');
+const strategy=fs.readFileSync(path.join(root,'game_commercial/strategy.js'),'utf8');
+assert.match(strategy,/modernValues/,'strategy reads the new values constructor before falling back to legacy values');
+assert.match(strategy,/BC\.repeated/,'strategy uses cross-branch protective-function hypotheses');
+const diary=fs.readFileSync(path.join(root,'game_commercial/diary.html'),'utf8');
+assert.match(diary,/Сводная карта персонального анализа/,'diary renders the cumulative category table');
+console.log('PASS: cumulative categories, values/benefits integration, external-limit separation, retest history, interaction accounting, strategy and diary wiring.');
