@@ -837,7 +837,7 @@ if(q.get('sky')!=='1'&&q.get('change')!=='1'&&q.get('pick')!=='1'&&!window.GRevi
   var PR=ensure(), completed=PR.flow&&PR.flow.completed&&PR.flow.completed['wish.html'];
   if(!completed&&GRoute.status('wish.html')==='current'&&!PR.wishMod.routeStepSeen){
     PR.wishMod.routeStepSeen=true;
-    if(PR.wishMod.scene==='map'||PR.wishMod.scene==='sky'||PR.wishMod.scene==='accepted')PR.wishMod.scene='invite';
+    if(PR.wishMod.scene!=='invite')PR.wishMod.scene='invite';
     save(PR);
   }
 }
