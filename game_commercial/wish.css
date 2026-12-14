@@ -115,3 +115,32 @@ body[data-ws=center] #wstars,body[data-ws=compare] #wstars,body[data-ws=pick3] #
 .quantum-composer .row{position:relative;z-index:121;pointer-events:auto}
 .quantum-composer input{position:relative;z-index:122;pointer-events:auto;touch-action:manipulation;user-select:text;-webkit-user-select:text;-webkit-appearance:none;appearance:none}
 .wish-error{z-index:200;background:#0c0804}
+
+
+/* Экран выбора трех желаний: стабильная прокрутка и читаемая типографика на iPhone. */
+body[data-ws="pick3"] .wsc.pick3-screen{
+  justify-content:flex-start;
+  align-items:center;
+  gap:0;
+  padding-top:calc(28px + env(safe-area-inset-top));
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+body[data-ws="pick3"] .pick3-screen .hint{
+  flex:0 0 auto;
+  margin:0 12px 10px;
+}
+body[data-ws="pick3"] .pick3-screen .glass{
+  flex:0 0 auto;
+  margin:8px auto 0;
+}
+body[data-ws="pick3"] .pick3-intro{
+  margin:0 0 12px;
+  color:#e8d6b0;
+  font:500 15px/1.6 Manrope,sans-serif;
+  text-align:left;
+  letter-spacing:0;
+}

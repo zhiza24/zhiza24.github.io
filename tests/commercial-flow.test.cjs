@@ -177,3 +177,8 @@ assert.match(wishSource,/P\.wishMod\.chk=\{i:0,q:0,ans:\{\}\}[\s\S]*?P\.wishMod\
 assert.match(wishSource,/function dec\(v\)[\s\S]*?C\.ans\[id\]\.decision=v;C\.i\+\+;C\.q=0;save\(P\);checkView\(\)/,'both decision buttons advance through the same confirmation flow');
 
 console.log('PASS: commercial route progression, reload persistence, snapshot provenance, and isolated backup/import/delete.');
+
+assert.match(wishSource,/<p class="pick3-intro">Можно выбрать одно, два или три/,'three-wish explanation uses its dedicated readable text style');
+assert.match(wishSource,/'pick3-screen'/,'three-wish selection screen has its own layout class');
+assert.match(read('wish.css'),/body\\[data-ws="pick3"\\] \\.wsc\\.pick3-screen[\\s\\S]*?overflow-y:auto[\\s\\S]*?-webkit-overflow-scrolling:touch/,'three-wish screen uses stable independent scrolling on mobile');
+assert.match(read('wish.css'),/\\.pick3-intro[\\s\\S]*?font:500 15px\\/1\\.6 Manrope,sans-serif/,'three-wish explanation uses readable Manrope typography');

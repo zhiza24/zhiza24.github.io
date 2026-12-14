@@ -588,12 +588,13 @@ function pick3View(){
     '<p class="kicker">Звезды моего ближайшего пути</p>'+
     '<p class="hint">Выбери до трех желаний на 28 дней</p>'+
     '<div class="glass">'+
-      '<p class="mute">Можно выбрать одно, два или три. Верхние три отмечены как подсказка: совпадение с неудовлетворенными сферами, важность и горизонт «Сейчас». Можно нажать на звезду в небе или на строку. Главное желание в эти три само не входит.</p>'+
+      '<p class="pick3-intro">Можно выбрать одно, два или три. Верхние три отмечены как подсказка: совпадение с неудовлетворенными сферами, важность и горизонт «Сейчас». Можно нажать на звезду в небе или на строку. Главное желание в эти три само не входит.</p>'+
       '<div class="plist">'+rows+'</div>'+
       '<p class="mute" id="pcnt">Выбрано: '+pick.length+' из 3</p>'+
       '<button class="go" id="goYes"'+(pick.length>=1?'':' disabled')+'>Да, работаю над этим</button>'+
       '<button type="button" class="quiet" id="backCmp">К таблице</button>'+
-    '</div>'
+    '</div>',
+    'pick3-screen'
   );
   function sync(){
     document.querySelectorAll('.pick-row').forEach(function(b){b.classList.toggle('on',pick.indexOf(b.getAttribute('data-id'))>=0)});
