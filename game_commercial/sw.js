@@ -75,6 +75,14 @@ self.addEventListener('fetch',event=>{
    if(cached){if(net==='slow')netP.catch(()=>{});return clean(cached)}
    const net2=net==='slow'?await netP:net;
    if(net2&&net2.ok)return net2;
+   /* If the game is opened at its folder URL (with or without ?v=...),
+      the cached index.html is the real entry screen. A trailing-slash
+      navigation request does not match the index.html cache key. */
+   const scopePath=new URL(self.registration.scope).pathname;
+   if(url.pathname===scopePath||url.pathname===scopePath.replace(/\/$/,'')){
+    const entry=await cache.match(new URL('./index.html',self.registration.scope).href);
+    if(entry)return clean(entry);
+   }
    return (await cache.match(new URL('./offline.html',self.registration.scope).href))||net2||fetch(req);
   })());
   return;
