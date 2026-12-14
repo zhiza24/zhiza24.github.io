@@ -9,6 +9,7 @@ function build(P){
  var ledgerRows=obj(obj(P.researchLedger).rows),evidenceProfile={};
  try{evidenceProfile=JSON.parse(JSON.stringify(P))}catch(e){evidenceProfile={researchLedger:P.researchLedger||{}}}
  var fieldSources={childhood:['kmTest'],lifeWheel:['wheel'],realityWheel:['wheelTest'],choiceDialog:['dialog'],firstSettings:['firstSet'],profileInteraction:['interact'],responsibility:['respTest'],criticalThinking:['ctTest'],selfWorth:['selfWorth'],threeOrienters:['valuesCore'],background:['backgroundProfile'],selfBetrayal:['betray','betrayWheel'],innerMirror:['im','innerMechanism'],threeMirrors:['threeMirrors','mirror_exercise'],finalRetest:['retest']};
+ Object.keys(fieldSources).forEach(function(id){fieldSources[id].forEach(function(k){delete evidenceProfile[k]})});
  Object.keys(fieldSources).forEach(function(id){var row=ledgerRows[id],profile=row&&row.raw&&row.raw.profile;if(!profile)return;fieldSources[id].forEach(function(k){if(profile[k]!==undefined)evidenceProfile[k]=profile[k]})});
  P=evidenceProfile;
  var rows=ledgerRows,bp=obj(P.backgroundProfile),bg=obj(bp.backgroundState);
@@ -18,7 +19,7 @@ function build(P){
  var assessmentRows=[{label:'Ответственность',data:obj(P.respTest)},{label:'Критическое мышление',data:obj(P.ctTest)},{label:'Самоценность',data:obj(P.selfWorth)}].filter(function(x){return Object.keys(x.data).length>0;});
  var im=obj(obj(P.innerMechanism).result),imFamilies=arr(im.families).filter(function(x){return x&&x.answered>=3&&Number(x.score||0)>0});
  var vr=obj(rows.valuesMain),vraw=obj(vr.raw),vres=obj(vr.result),vprior=arr(vres.inner).map(function(x){return x.name||x.value}).filter(Boolean).slice(0,5);
- if(!vprior.length)vprior=arr(obj(P.valuesCore).top3).slice(0,5);
+
  var br=obj(rows.benefitMain),braw=obj(br.raw),bres=obj(br.result),ba=obj(bres.analysis),brep=arr(ba.convergences),bbranches=arr(ba.branches);
  var reality=arr(braw.answers).filter(function(x){return x&&x.id==='reality'})[0]||null;
  var external=!!(reality&&(reality.signal==='external_limits'||/external|outside|limit/i.test(String(reality.signal||''))));
