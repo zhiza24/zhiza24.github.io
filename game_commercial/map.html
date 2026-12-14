@@ -393,7 +393,7 @@
     8:{roman:"VIII",point:"Финал",name:"Земля мастерства",status:"locked",description:"Финальный замер, было и стало, личная карта пути.",progress:0,total:3,step:"Откроется после завершения Реактора"}
   };
   let profile={};
-  try{profile=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
+  try{profile=JSON.parse(localStorage.getItem('alch_commercial_profile'))||{}}catch(e){}
   const flow=window.GFLOW||[],saved=profile.flow||{};
   const checkpoint=window.GRoute?GRoute.state(profile):{index:1,url:'form.html',finished:false};
   const position=Math.max(1,Math.min(Number(checkpoint.index)||1,flow.length-1));
