@@ -738,7 +738,8 @@ function centerView(){
   if(!lit){
     shell('<div class="wbot">'+
       '<p class="kicker">Точка Б · последнее желание</p><h2>Квантовое желание</h2>'+
-      '<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его.')+'</p>'+
+      '<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его, и в центре неба зажжется большая звезда.')+'</p>'+
+      '<div class="declare-wrap dw-c" aria-hidden="true"><div class="declare-btn"><span class="bigstar">'+starSvg()+'</span></div></div>'+
       '<div class="composer quantum-composer"><label for="btx">Я хочу...</label><div class="row"><input id="btx" type="text" maxlength="240" placeholder="самое заветное желание" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" enterkeyhint="done"><button class="send" id="ignite" type="button" aria-label="Сохранить квантовое желание">✦</button></div></div>'+
       '</div>','choice-review');
     var inp=document.getElementById('btx');if(!inp)return;
@@ -761,12 +762,12 @@ function centerView(){
   var rows=selected.map(function(w,i){
     return '<div class="choice-item"><span class="choice-number">'+(i+1)+'</span><span class="choice-text">'+esc(labelOf(w))+'</span><button type="button" class="choice-edit" data-edit="'+esc(w.id)+'" aria-label="Изменить целевое желание '+(i+1)+'">✎</button></div>';
   }).join('');
-  shell('<div class="choice-review">'+
-    '<p class="kicker">Точка Б · твой выбор</p><h2>Твои желания</h2>'+
-    '<div class="choice-list">'+rows+
-    '<div class="choice-item quantum-item"><span class="choice-number">✦</span><span class="choice-text"><small>Квантовое желание</small>'+esc(txt)+'</span><button type="button" class="choice-edit" id="editQuantum" aria-label="Изменить квантовое желание">✎</button></div>'+
-    '</div>'+
-    '<p class="line mute">Проверь формулировки. Если захочешь что-то уточнить, нажми на карандаш.</p>'+
+  shell('<div class="wbot quantum-final">'+
+    '<p class="kicker">Точка Б · твой выбор</p><h2>Твое квантовое желание</h2>'+
+    '<div class="quantum-hero"><div class="bigstar">'+starSvg()+'</div><p class="wish-echo">«'+esc(txt)+'»</p>'+
+    '<button type="button" class="quiet" id="editQuantum" aria-label="Изменить квантовое желание">✎ Изменить желание</button></div>'+
+    '<div class="choice-list">'+rows+'</div>'+
+    '<p class="line mute">Проверь три цели и свое главное желание. Любую формулировку можно исправить карандашом.</p>'+
     '<button class="go" id="confirmAll">Подтвердить выбор</button>'+
     '</div>','choice-review');
   document.querySelectorAll('.choice-edit[data-edit]').forEach(function(b){
