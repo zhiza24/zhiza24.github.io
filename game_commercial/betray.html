@@ -141,6 +141,7 @@ function finish(skipped,rec){
  else{if(B.start){(B.history=B.history||[]).push(B.start)}B.start=rec;B.done=Date.now();delete B.draft;B.picked=GBW.legacyPicked(rec)}
  if(window.GProfile)try{GProfile.saveResult('betrayWheel',rec,answers,{profile:P})}catch(e){}
  save(P);
+ if(!window.GReview&&window.GResearchLedger&&window.GRoute){var routeState=GRoute.status('betray.html',P);if(routeState==='current'||routeState==='done'){GResearchLedger.captureStep('betray.html',P);save(P)}}
  if(AGAIN){location.href='slot.html?id=compare';return}
  location.href=window.GRoute?GRoute.advance():'tasks.html';
 }
