@@ -2,45 +2,7 @@
 /* Storage is namespaced because /game_v5 and /game_commercial share the same browser origin. */
 /* ?reset=1: clean start of the commercial edition only */
 (function(w){try{if(!/[?&]reset=1/.test(w.location.search))return;w.__alchCommercialReset=true;var ls=w.localStorage,ks=[];for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k&&k.indexOf('alch_commercial_')===0)ks.push(k)}ks.forEach(function(k){ls.removeItem(k)});try{w.sessionStorage.clear()}catch(e){}var q=w.location.search.replace(/[?&]reset=1/,'').replace(/^&/,'?');w.history.replaceState(null,'',w.location.pathname+q+w.location.hash)}catch(e){}})(window);
-/* One-time, non-destructive migration: keep each device's earlier local answers visible after storage namespacing. */
-(function(w){
-  try{
-    if(w.__alchCommercialReset)return;
-    var ls=w.localStorage,proto=w.Storage&&w.Storage.prototype;
-    if(!ls||!proto)return;
-    var nativeGet=proto.getItem,nativeSet=proto.setItem,nativeKey=proto.key;
-    var marker='alch_storage_isolation_migration_v2';
-    if(nativeGet.call(ls,marker))return;
-    /* Never import alch_v5_*: those keys belong to the separate main game.
-       Only migrate the two explicitly shared standalone tools. */
-    var special={'alch_samost':'alch_commercial_samost','alch_pattern_map_v1':'alch_commercial_pattern_map_v1'};
-    function target(k){return special[k]||null}
-    function merge(oldValue,newValue){
-      if(Array.isArray(oldValue)||Array.isArray(newValue)){
-        if(!Array.isArray(newValue)||newValue.length===0)return oldValue;
-        return newValue;
-      }
-      var oldObj=oldValue&&typeof oldValue==='object',newObj=newValue&&typeof newValue==='object';
-      if(oldObj&&newObj){
-        var out={};
-        Object.keys(oldValue).forEach(function(k){out[k]=oldValue[k]});
-        Object.keys(newValue).forEach(function(k){
-          if(Object.prototype.hasOwnProperty.call(oldValue,k))out[k]=merge(oldValue[k],newValue[k]);
-          else out[k]=newValue[k];
-        });
-        return out;
-      }
-      return (newValue===null||newValue===undefined||newValue==='')?oldValue:newValue;
-    }
-    var keys=[],n=ls.length;
-    for(var i=0;i<n;i++){var k=nativeKey.call(ls,i);if(k&&target(k))keys.push(k)}
-    keys.forEach(function(k){
-      var dest=target(k),oldRaw=nativeGet.call(ls,k),newRaw=nativeGet.call(ls,dest);
-      if(newRaw===null&&oldRaw!==null)nativeSet.call(ls,dest,oldRaw);
-    });
-    nativeSet.call(ls,marker,String(Date.now()));
-  }catch(e){if(w.console&&console.warn)console.warn('Legacy local profile migration deferred',e)}
-})(window);
+/* Commercial storage is isolated: no legacy keys are imported from the main game. */
 (function(w){
   var p=w.Storage&&w.Storage.prototype;
   if(!p||p.__alchCommercialNamespace)return;
