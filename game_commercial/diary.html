@@ -3,7 +3,10 @@
 <title>Дневник</title><script src="upd.js?v=1794512684"></script><link rel="stylesheet" href="nav.css?v=map1"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><link rel="stylesheet" href="book.css?v=b2"><link rel="stylesheet" href="passport.css?v=fx1"><style>
 *{box-sizing:border-box}body{margin:0;background:#0c0804;color:#f4ecdf;font-family:Manrope,sans-serif;font-size:18px}.wrap{max-width:560px;margin:auto;padding:calc(64px + env(safe-area-inset-top)) 14px 120px}h1{font-size:26px;color:#f0c870;margin:0 0 12px}.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-bottom:14px}
 .personal-report-launch{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;margin:2px 0 16px;padding:17px 12px 16px;border:1px solid #d6ad62;border-radius:16px;background:linear-gradient(135deg,#f8d98e 0%,#e9b95e 48%,#d99a3d 100%);color:#2b1a08;box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer;text-align:center}
-.personal-report-launch:active{transform:translateY(1px);filter:brightness(.97)}
+.personal-report-launch:active:not(:disabled){transform:translateY(1px);filter:brightness(.97)}
+.personal-report-launch:disabled{cursor:not-allowed;filter:saturate(.48);opacity:.82;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.personal-report-launch:disabled .prl-title{letter-spacing:.01em}
+.personal-report-launch:disabled .prl-sub{opacity:.9}
 .prl-kicker{font:800 10px Manrope,sans-serif;letter-spacing:.17em;opacity:.72}
 .prl-title{font:800 18px/1.2 Manrope,sans-serif;letter-spacing:.025em}
 .prl-sub{font:600 11px/1.35 Manrope,sans-serif;opacity:.78}
@@ -54,11 +57,11 @@ body #c .e,body #hmBox .hm-it,body #hmBox .hm-ln,body #hmBox .hm-L{background:#f
 .map-footnote{font:11px/1.5 Manrope;color:#806a4a;margin:12px 3px}
 @media(max-width:390px){.map-branches{gap:8px}.map-node summary{padding:10px 8px;min-height:94px}.map-node-title{font-size:16px}.map-node-sub{font-size:10px}.map-center{padding:15px 12px}.map-center h2{font-size:23px}}
 
-</style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button"><span class="prl-kicker">ТВОЯ КАРТА ПУТИ</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub">Увидеть связи, закономерности и свой маршрут</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script>
+</style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button" disabled aria-disabled="true"><span class="prl-kicker" id="prlKicker">ЗАМОК ЗАКРЫТ</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub" id="prlSub">Пройди обязательные исследования, чтобы открыть свою карту</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script>
 var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
 P.diary=P.diary||{};P.diary.q=P.diary.q||[];P.diary.ins=P.diary.ins||[];P.diary.blocks=P.diary.blocks||[];
 function save(){if(window.GPro)GPro.save(P);else if(window.GProfile)GProfile.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}
-var T=[['tests','Итоги'],['ins','Инсайты'],['q','Вопросы'],['path','Путь'],['cycles','Циклы'],['book','Книга Алхимика']];/* Персональный разбор вынесен в отдельную большую кнопку над вкладками. */
+var T=[['tests','Итоги'],['ins','Инсайты'],['q','Вопросы'],['book','Книга Алхимика']];/* Путь и Циклы убраны: последовательность прохождения и результаты собраны во вкладке «Итоги». */
 if(window.GRoute&&GRoute.state(P).finished)T.splice(5,0,['nature','Расшифровка']);
 var cur=new URLSearchParams(location.search).get('tab')||'tests';
 function esc(x){return String(x==null?'':x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
@@ -73,9 +76,22 @@ function linkedNotes(blockId,title){
  return '<div class="blk-notes">'+out.map(function(o){return '<div class="blk-note-item"><span class="blk-note-tag">'+o.k+':</span> '+esc(o.x)+'</div>'}).join('')+'</div>';
 }
 
+function reportGate(){
+ var defs=window.GResearchLedger?GResearchLedger.definitions().filter(function(d){return d.active!==false}):[];
+ var done=(P.flow&&P.flow.completed)||{},rows=(P.researchLedger&&P.researchLedger.rows)||{};
+ var count=defs.filter(function(d){var r=rows[d.id];return !!(done[d.step]&&r&&r.raw&&Object.keys(r.raw).length)}).length;
+ var finished=!!(window.GRoute&&GRoute.state(P).finished);
+ return {count:count,total:defs.length,open:!!(defs.length&&count===defs.length&&finished)};
+}
 function render(){
+ if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
+ var gate=reportGate(),reportLaunch=document.getElementById('personalReportLaunch');
+ if(reportLaunch){reportLaunch.disabled=!gate.open;reportLaunch.setAttribute('aria-disabled',String(!gate.open));
+  document.getElementById('prlKicker').textContent=gate.open?'ТВОЯ КАРТА ПУТИ':'ЗАМОК ЗАКРЫТ';
+  document.getElementById('prlSub').textContent=gate.open?'Увидеть связи, закономерности и свой маршрут':'Пройдено обязательных исследований: '+gate.count+' из '+gate.total;
+  reportLaunch.onclick=function(){if(!reportGate().open)return;cur='research';render();window.scrollTo(0,0)};
+ }
  document.getElementById('tb').innerHTML=T.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+t[1]+'</button>'}).join('');
- var reportLaunch=document.getElementById('personalReportLaunch');if(reportLaunch)reportLaunch.onclick=function(){cur='research';render();window.scrollTo(0,0)};
  var c=document.getElementById('c'),h='',wrap=document.querySelector('.wrap');
  if(wrap)wrap.classList.toggle('dbk-on',cur==='book');
  if(cur!=='book'&&window.GBook)GBook.close();
