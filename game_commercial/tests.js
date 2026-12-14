@@ -219,9 +219,14 @@ BUILD.fs=function(ans){var F=T.fs,names=Object.keys(F.str),P0=load(),out={v:VER,
  return {res:out,html:'<span class="tag">Точка 0</span><span class="tag">Первые настройки</span>'+main+det+fsCrossHtml(out.context),log:'Первые настройки: сейчас заметнее '+out.top}};
 var AX=['Логика / Этика','Сенсорика / Интуиция','Экстраверсия / Интроверсия','Рациональность / Иррациональность'];
 BUILD.pi=function(ans){var Q=T.pi.q,out={v:VER,answers:ans,axes:{},at:Date.now()};
- var html=AX.map(function(ax,k){var qs=Q.slice(k*8,k*8+8),p1=0,p2=0;qs.forEach(function(x){if(ans[x.id]==='p1')p1++;if(ans[x.id]==='p2')p2++});var n=p1+p2,st,txt,pp=W.piPole[ax];
-  if(n<4){st='insufficient';txt=W.piFew}else if(p1>=5&&p1-p2>=2){st='pole1';txt=pp[2]}else if(p2>=5&&p2-p1>=2){st='pole2';txt=pp[3]}else if(Math.abs(p1-p2)<=1){st='balance';txt=g(T.pi.bal[ax+'.'])}else{st='weak';txt=W.piWeak.replace('%P%',p1>p2?pp[0]:pp[1])}
-  out.axes[ax]={pole1:p1,pole2:p2,answered:n,status:st};var lab={insufficient:'Пока мало ответов',pole1:pp[0],pole2:pp[1],balance:'Баланс',weak:'Небольшой перевес: '+(p1>p2?pp[0]:pp[1])}[st];out.axes[ax].label=lab;
+ var html=AX.map(function(ax,k){var qs=Q.slice(k*8,k*8+8),p1=0,p2=0,contextual=0,skipped=0;qs.forEach(function(x){var a=ans[x.id];if(a==='p1')p1++;else if(a==='p2')p2++;else if(a!=null&&a!=='skip')contextual++;else skipped++});var n=p1+p2+contextual,st,txt,pp=W.piPole[ax];
+  if(n<4){st='insufficient';txt=W.piFew}
+  else if(p1+p2<4){st='contextual';txt='В этих ситуациях ты чаще выбирал варианты, которые не сводятся к одному из двух полюсов. Возможно, тебе подходят оба способа, выбор зависит от обстоятельств или ни одно описание не отражает привычную реакцию. Здесь важно смотреть на конкретные ситуации, а не назначать один полюс.'}
+  else if(p1>=5&&p1-p2>=2){st='pole1';txt=pp[2]}
+  else if(p2>=5&&p2-p1>=2){st='pole2';txt=pp[3]}
+  else if(Math.abs(p1-p2)<=1){st='balance';txt=g(T.pi.bal[ax+'.'])}
+  else{st='weak';txt=W.piWeak.replace('%P%',p1>p2?pp[0]:pp[1])}
+  out.axes[ax]={pole1:p1,pole2:p2,answered:n,contextualAnswers:contextual,directionalAnswers:p1+p2,skipped:skipped,status:st};var lab={insufficient:'Пока мало ответов',contextual:'Выбор зависит от ситуации',pole1:pp[0],pole2:pp[1],balance:'Баланс',weak:'Небольшой перевес: '+(p1>p2?pp[0]:pp[1])}[st];out.axes[ax].label=lab;
   return {ax:ax,lab:lab,txt:txt}});
  out.top=html.map(function(x){return x.lab}).join(' · ');out.status=html.every(function(x){return out.axes[x.ax].status==='insufficient'})?'insufficient':'tentative';
  var main='<div class="al">Твои способы взаимодействия</div><ul class="gt-sum">'+html.map(function(x){return '<li><b>'+esc(x.ax)+':</b> '+esc(x.lab)+'</li>'}).join('')+'</ul><p class="ar-ctx">'+esc(g(T.pi.lim))+'</p>';
