@@ -102,7 +102,7 @@ h3{font-size:22px;line-height:1.25;margin:18px 0 7px}
 
 
 /* Close control sits directly beneath the Critical Thinking label. */
-.bl-toolbar{display:flex;justify-content:flex-end;margin:-12px 0 18px}
+.bl-toolbar{display:flex;justify-content:flex-end;margin:12px 0 18px}
 .bl-close{width:34px;height:34px;border:1px solid rgba(214,174,103,.55);border-radius:50%;background:rgba(20,15,10,.72);color:#f2d18e;font:400 23px/1 Manrope,Arial,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.2)}
 .bl-close:hover{border-color:#e0b65f;background:rgba(55,38,18,.96)}
 .bl-close:focus-visible{outline:2px solid #e0b65f;outline-offset:3px}
