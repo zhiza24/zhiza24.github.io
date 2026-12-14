@@ -1,7 +1,7 @@
 /* Оболочка кэшируется при установке. Картинки и прочие тяжелые файлы — по мере просмотра, stale-while-revalidate.
    Смена версии больше не скачивает заново всю папку img/. localStorage не затрагивается. */
 'use strict';
-const CACHE='alch-commercial-shell-2026-12-14-6979d65';
+const CACHE='alch-commercial-shell-2026-12-14-v2';
 const RUNTIME='alch-commercial-runtime';
 const ASSETS=["./proto-circle.html","./proto/circle.css","./proto/circle.js","./state-reflection.html","./state-reflection.css","./state-reflection.js","./wish-fulfillment.html","./wish-fulfillment.css","./wish-fulfillment.js","./after-sky.html","./after-sky.css","./after-sky.js","./mini-track.js","./mini-track.css","./wow.js","./self-thread.js","./arcana.js","./arch-copy-updates.js","./arch-data.js","./arch.js","./background-state-engine.js","./background-state.js","./background-state-16-data.js","./background-state-16-engine.js","./background-state-16.js","./background-state-practice.js","./betray.html","./betraywheel.js","./birth-preview.html","./book.css","./book.js","./bquote.js","./breath.html","./bridge.html","./choose.html","./cover_v1.html","./crystal.html","./cutscene.html","./diary-book.js","./diary.html","./research-ledger.js","./values-main.html","./benefit-main.html","./ego.html","./elder.html","./engine.js","./favicon.svg","./fin.html","./flow.js","./form.html","./g.css","./gender.js","./hero-sum.js","./hero.html","./hero.js","./herocard.html","./heromap.js","./hold.css","./hold.html","./hold.js","./index.html","./info.html","./inner-mirror-data.js","./inner-mirror.js","./three-mirrors.js","./inner-mechanism-data.js","./inner-mechanism.js","./lanterns.html","./learning-data.js","./learning-engine.js","./learning.css","./learning.html","./manifest.webmanifest","./map.html","./maps.js","./mirrors-data.js","./mirrors.css","./mirrors.js","./nature.js","./nav.css","./nav.js","./offline.html","./opening.js","./pattern-map-engine.js","./pattern-map-lab.css","./pattern-map-lab.html","./passport-data.js","./passport-ui.js","./passport.css","./passport.js","./path.html","./pocherk-data.js","./pocherk.css","./pocherk.js","./point-b-data.js","./practice-engine.js","./profile-layer.js","./reactor.html","./reactor-core.js","./goal-path-engine.js","./capacity-engine.js","./workshop-engine.js","./res.html","./result-card.js","./part1.js","./route-gate.js","./route.js","./samost.css","./samost.html","./samost.js","./scene.html","./scroll.css","./scroll.js","./sim-engine.js","./slot.html","./sound.js","./stage.html","./stages.js","./state-engine.js","./state-model-data.js","./strategy.js","./sum.html","./sun-btn.css","./support.js","./swipe.html","./t/style.css","./tasks.css","./tasks.html","./tasks.js","./tasks-benefit.js","./benefit-lab.html","./benefit-lab.css","./benefit-lab.js","./tests-data.js","./tests-ld.js","./tests.js","./texts.js","./texts_fr.js","./theme.js","./themes_v1_1.json","./tochka-book.js","./track28.css","./track28.js","./tracker-app.css","./tracker-analytics.js","./triangle.js","./upd.js","./values-atlas.js","./values.html","./wheel-test-data.js","./wheel-test.html","./wheel-test.js","./wheel.html","./wheel8.html","./labs/razbor.html","./wish-track.html","./wish.css","./wish.html","./wish.js"];
 const CORE=["./proto-circle.html","./proto/circle.css","./proto/circle.js","./index.html","./map.html","./form.html","./elder.html","./offline.html","./manifest.webmanifest","./favicon.svg","./sun-btn.css","./t/style.css","./g.css","./theme.js","./sound.js","./flow.js","./opening.js","./route.js","./route-gate.js","./profile-layer.js","./upd.js","./engine.js","./gender.js","./maps.js","./nav.js","./nav.css","./passport.js","./passport-data.js","./texts.js","./texts_fr.js"];
@@ -36,7 +36,7 @@ self.addEventListener('activate',event=>{
   await self.clients.claim();
  })());
 });
-function isHeavy(url){return /\.(png|jpe?g|gif|webp|svg|avif|ico|mp3|ogg|wav|m4a)$/i.test(url.pathname)}
+function isHeavy(url){return /\\.(png|jpe?g|gif|webp|svg|avif|ico|mp3|ogg|wav|m4a)$/i.test(url.pathname)}
 async function swr(req,cacheName,ignoreSearch){
  const cache=await caches.open(cacheName);
  const cached=await cache.match(req,ignoreSearch?{ignoreSearch:true}:undefined);
@@ -55,15 +55,15 @@ async function mediaResp(req,u){
  if(!hit){if(!mediaBusy[key]){mediaBusy[key]=new Promise(r=>setTimeout(r,25000)).then(()=>fetch(key)).then(r=>{if(r.ok&&!r.redirected)return c.put(key,r)}).catch(()=>{}).finally(()=>{delete mediaBusy[key]})}return fetch(req)}
  const blob=await hit.blob();const rg=req.headers.get('range');
  if(!rg)return new Response(blob,{status:200,headers:{'Content-Type':'video/mp4','Content-Length':String(blob.size),'Accept-Ranges':'bytes'}});
- const m=/bytes=(\d*)-(\d*)/.exec(rg)||[];let a=m[1]?parseInt(m[1]):0;let b=m[2]?parseInt(m[2]):blob.size-1;if(!m[1]&&m[2]){a=blob.size-parseInt(m[2]);b=blob.size-1}b=Math.min(b,blob.size-1);
+ const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[];let a=m[1]?parseInt(m[1]):0;let b=m[2]?parseInt(m[2]):blob.size-1;if(!m[1]&&m[2]){a=blob.size-parseInt(m[2]);b=blob.size-1}b=Math.min(b,blob.size-1);
  return new Response(blob.slice(a,b+1),{status:206,headers:{'Content-Type':'video/mp4','Content-Length':String(b-a+1),'Content-Range':'bytes '+a+'-'+b+'/'+blob.size,'Accept-Ranges':'bytes'}});
 }
 self.addEventListener('fetch',event=>{
  const req=event.request;
- if(req.method==='GET'){const mu=new URL(req.url);if(mu.origin===self.location.origin&&/\/media\/[^/]+\.mp4$/i.test(mu.pathname)){event.respondWith(mediaResp(req,mu));return}}
+ if(req.method==='GET'){const mu=new URL(req.url);if(mu.origin===self.location.origin&&/\\/media\\/[^/]+\\.mp4$/i.test(mu.pathname)){event.respondWith(mediaResp(req,mu));return}}
  if(req.method!=='GET'||req.headers.has('range'))return;
  const url=new URL(req.url);
- if(url.origin!==self.location.origin||/\.(mp4|webm)$/i.test(url.pathname))return;
+ if(url.origin!==self.location.origin||/\\.(mp4|webm)$/i.test(url.pathname))return;
  if(req.mode==='navigate'){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
@@ -80,7 +80,7 @@ self.addEventListener('fetch',event=>{
   return;
  }
  if(isHeavy(url)){event.respondWith(swr(req,RUNTIME,true));return}
- if(/\.(js|css)$/i.test(url.pathname)&&!/sw\.js$/.test(url.pathname)){event.respondWith((async()=>{const shell=await caches.open(CACHE);const netP=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(async r=>{if(r&&r.ok)await shell.put(req,r.clone());return r}).catch(()=>null);const net=await Promise.race([netP,new Promise(r=>setTimeout(()=>r('slow'),3000))]);if(net&&net!=='slow'&&net.ok)return net;const hit=await shell.match(req,{ignoreSearch:true});if(hit)return hit;const n2=await netP;return n2||fetch(req)})());return}
+ if(/\\.(js|css)$/i.test(url.pathname)&&!/sw\\.js$/.test(url.pathname)){event.respondWith((async()=>{const shell=await caches.open(CACHE);const netP=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(async r=>{if(r&&r.ok)await shell.put(req,r.clone());return r}).catch(()=>null);const net=await Promise.race([netP,new Promise(r=>setTimeout(()=>r('slow'),3000))]);if(net&&net!=='slow'&&net.ok)return net;const hit=await shell.match(req,{ignoreSearch:true});if(hit)return hit;const n2=await netP;return n2||fetch(req)})());return}
  event.respondWith((async()=>{
   const shell=await caches.open(CACHE);
   const hit=await shell.match(req,{ignoreSearch:true});
