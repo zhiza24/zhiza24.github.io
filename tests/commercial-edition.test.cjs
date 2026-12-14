@@ -7,11 +7,11 @@ const root=path.resolve(__dirname,'../game_commercial');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const flow=read('flow.js');
 const steps=[...flow.matchAll(/\{u:'([^']+)',pt:'([^']+)',t:'([^']+)'[^}]*\}/g)].map(m=>({url:m[1],point:m[2],title:m[3]}));
-assert.equal(steps.length,26,'commercial route must contain exactly 26 steps');
-assert.deepEqual(steps.map(x=>x.url),["index.html","form.html","elder.html","hero.html","choose.html","bridge.html","slot.html?id=km","breath.html?at=p0&v=breath1","cutscene.html","scene.html?k=pa","wheel8.html","scene.html?k=pa_test","wheel-test.html","slot.html?id=dialog","slot.html?id=bg16","betray.html","slot.html?id=im","values-main.html","benefit-main.html","slot.html?id=pa_end","slot.html?id=pb_intro","wish.html","reactor.html","slot.html?id=retest","slot.html?id=compare","slot.html?id=end"],'commercial route must retain the approved 26-step sequence');
+assert.equal(steps.length,25,'commercial route must contain exactly 25 steps');
+assert.deepEqual(steps.map(x=>x.url),["index.html","form.html","elder.html","hero.html","choose.html","bridge.html","slot.html?id=km","breath.html?at=p0&v=breath1","cutscene.html","scene.html?k=pa","wheel8.html","scene.html?k=pa_test","wheel-test.html","slot.html?id=dialog","slot.html?id=bg16","betray.html","values-main.html","benefit-main.html","slot.html?id=pa_end","slot.html?id=pb_intro","wish.html","reactor.html","slot.html?id=retest","slot.html?id=compare","slot.html?id=end"],'commercial route must retain the approved 25-step sequence');
 assert.deepEqual([...new Set(steps.map(x=>x.point))],['0','А','Б','С','Финал']);
 for(const s of steps)assert.ok(fs.existsSync(path.join(root,s.url.split('?')[0])),s.url+' must resolve to a file');
-for(const required of ['slot.html?id=dialog','slot.html?id=bg16','betray.html','slot.html?id=im','wheel8.html','wheel-test.html','values-main.html','benefit-main.html','slot.html?id=pa_end','slot.html?id=pb_intro','wish.html','reactor.html','slot.html?id=retest','slot.html?id=compare','slot.html?id=end'])assert.ok(steps.some(x=>x.url===required),'missing core step '+required);
+for(const required of ['slot.html?id=dialog','slot.html?id=bg16','betray.html','wheel8.html','wheel-test.html','values-main.html','benefit-main.html','slot.html?id=pa_end','slot.html?id=pb_intro','wish.html','reactor.html','slot.html?id=retest','slot.html?id=compare','slot.html?id=end'])assert.ok(steps.some(x=>x.url===required),'missing core step '+required);
 for(const removed of ['slot.html?id=mechanism','slot.html?id=arch_b','slot.html?id=fs','slot.html?id=ct','slot.html?id=pi','slot.html?id=rs','slot.html?id=sv','slot.html?id=three_mirrors','slot.html?id=vsort'])assert.ok(!steps.some(x=>x.url===removed),'extended module must not be mandatory: '+removed);
 
 class MemoryStorage{
@@ -48,7 +48,8 @@ assert.match(map,/step\.u==='values-main\.html'.*step\.u==='benefit-main\.html'.
 assert.match(map,/const hasRouteProgress=checkpoint\.index>1/,'map must prefer saved route progress over passport completeness');
 assert.match(tasks,/research:'Сохраненное исследование'/,'completed research steps must have readable review data');
 assert.match(nav,/menu=1/,'every available menu level must open its actual game screen directly');
-assert.doesNotMatch(nav,/reviewUrl\(x\.u\)|L\('tasks\.html','Задания'/,'the cross-menu must not route levels through review cards or task placeholders');
+assert.doesNotMatch(nav,/reviewUrl\(x\.u\)/,'the cross-menu must not route levels through review cards');
+assert.match(nav,/L\('tasks\.html','Задания','tasks'\)/,'the cross-menu must open the real Tasks screen directly');
 assert.match(nav,/status\(u\)==='done'\|\|GRoute\.reading/,'completed levels must remain playable from the cross-menu');
 assert.match(gate,/const menuEntry=q\.get\('menu'\)==='1'/,'route gate must recognize direct game-menu entry');
 assert.match(gate,/status==='done'&&!menuEntry/,'completed steps opened from menu must not be redirected to review placeholders');
@@ -56,7 +57,7 @@ const tracker=read('track28.js');
 for(const id of ['mechanism','km','arch_b','fs','ct','pi','rs','sv'])assert.ok(gate.includes("'"+id+"'")&&tracker.includes('slot.html?id='+id+'&lab=1'),'optional lab link missing: '+id);
 assert.match(gate,/q.get\('lab'\)==='1'/);
 const sw=read('sw.js');
-assert.match(sw,/alch-commercial-shell-2026-12-12-/,'commercial shell cache must be versioned for deployment');
+assert.match(sw,/alch-commercial-shell-2026-12-14-/,'commercial shell cache must be versioned for deployment');
 assert.match(sw,/alch-commercial-runtime/);
 assert.doesNotMatch(sw,/alch-v5-shell-|alch-v5-runtime/);
 const theme=read('theme.js'),sound=read('sound.js');

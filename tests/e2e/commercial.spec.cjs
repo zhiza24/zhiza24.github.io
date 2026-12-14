@@ -116,11 +116,12 @@ test('daily and weekly planner opens, adds a main action and stays inside a mobi
  await expect(page.locator('.planner-shell')).toBeVisible();
  await expect(page.locator('.planner-tabs [data-pmode="day"]')).toHaveClass(/on/);
  await expect(page.locator('.planner-row').first()).toBeVisible();
- await page.locator('#planner-main-input').fill('Проверочное главное действие');
- await page.locator('[data-padd-main]').click();
+ await page.locator('[data-padd-kind="main"]').click();
+ await page.locator('#planner-task-input').fill('Проверочное главное действие');
+ await page.locator('[data-padd-add]').click();
  await expect(page.locator('.planner-row.main')).toContainText('Проверочное главное действие');
  await page.locator('.planner-row.main [data-ptime]').selectOption('11');
- await expect(page.locator('.planner-row.main .planner-time')).toHaveText('11:00');
+ await expect(page.locator('.planner-row.main [data-ptime]')).toHaveValue('11');
  await page.locator('[data-pmode="week"]').click();
  await expect(page.locator('.planner-day')).toHaveCount(7);
  const size=await page.evaluate(()=>({width:innerWidth,document:document.documentElement.scrollWidth}));

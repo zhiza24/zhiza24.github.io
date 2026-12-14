@@ -51,6 +51,8 @@ function mount(box){
   b.backgroundState=r;b.algoVersion=6;delete b.backgroundStateDraft16;p.backgroundProfile=b;
   if(root.GProfile)GProfile.saveResult('backgroundProfile',b,null,{profile:p,save:true});else localStorage.setItem('alch_v5_profile',JSON.stringify(p));
   if(root.GTests&&GTests.reactorIn){var current=root.GProfile?GProfile.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}');current.reactorIn=GTests.reactorIn(current);if(root.GProfile)GProfile.save(current);else localStorage.setItem('alch_v5_profile',JSON.stringify(current));p=current;b=current.backgroundProfile||b}
+  /* Обновляем строку реестра сразу при сохранении результата, в том числе при повторном прохождении уже завершенного шага. */
+  if(root.GResearchLedger&&typeof root.GResearchLedger.captureStep==='function'){root.GResearchLedger.captureStep('slot.html?id=bg16',p);if(root.GProfile)GProfile.save(p);else localStorage.setItem('alch_v5_profile',JSON.stringify(p))}
   P=p;bp=b;saved=r;
  }
  function shell(html){box.innerHTML='<div class="bg16">'+html+'</div>';bind()}
