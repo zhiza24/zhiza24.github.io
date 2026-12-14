@@ -173,7 +173,7 @@ assert.match(wishSource,/id="continueSaved"[\s\S]*?setScene\('sky'\)/,'continuin
 assert.match(wishSource,/routeStepSeen/,'first entry to Point B must not reuse an old map scene');
 assert.match(wishSource,/if\(pick\.length!==3\)return;[\s\S]*?setScene\('center'\)/,'choosing three target wishes goes directly to the quantum wish without extra questions');
 
-assert.match(wishSource,/function centerView[\s\S]*?id="confirmQuantum"[\s\S]*?GRoute\.complete\('after-sky\.html',P\)[\s\S]*?location\.href='reactor\.html'/,'confirming the quantum wish completes the hidden post-sky checkpoint and opens the tracker directly');
+assert.match(wishSource,/function centerView[\s\S]*?id="editQuantum"[\s\S]*?id="confirmAll"[\s\S]*?GRoute\.complete\('after-sky\.html',P\)[\s\S]*?location\.href='reactor\.html'/,'the single final review lets the player edit the quantum wish, confirm all four wishes, complete the hidden checkpoint and open the tracker directly');
 assert.match(wishSource,/function dec\(v\)[\s\S]*?C\.ans\[id\]\.decision=v;C\.i\+\+;C\.q=0;save\(P\);checkView\(\)/,'both decision buttons advance through the same confirmation flow');
 
 console.log('PASS: commercial route progression, reload persistence, snapshot provenance, and isolated backup/import/delete.');
