@@ -135,9 +135,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var target=dest.pathname+dest.search+dest.hash;if(target===url())return;
   try{sessionStorage.setItem(PENDING,target)}catch(_){}
  },true);
- window.addEventListener('beforeunload',function(){
-  try{if(!sessionStorage.getItem(PENDING)){var ref=document.referrer;if(ref&&new URL(ref).origin===location.origin)sessionStorage.setItem(PENDING,'__programmatic__')}}catch(e){}
- });
  window.addEventListener('pageshow',function(){
   var z=read();if(!z)return;var p=locate(z,z.index);if(p>=0){z.index=p;write(z)}sync();
  });
