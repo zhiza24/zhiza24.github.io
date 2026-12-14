@@ -215,11 +215,11 @@
   .tsteps{margin-top:14px}
   .pathsum{font:14px/1.5 Arial,sans-serif;color:#c9b88f;margin:0 0 6px}
 
-  /* 27.11: без полосы шагов; «Весь путь» слева, свиток автора справа */
+  /* «Весь путь» доступен через меню, на самой карте кнопка скрыта */
   :root{--stage-w:min(100vw,calc((100vh - 56px - 78px) * 784 / 1168))}@supports(height:100dvh){:root{--stage-w:min(100vw,calc((100dvh - var(--top-h) - var(--nav-h)) * 784 / 1168))}}
   .pathbar{left:calc(50% - var(--stage-w)/2 + 10px)!important;transform:none!important;width:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;top:10px!important}
   .pathbar #pbText,.pathbar .pb-bar,.pathbar .pb-sub{display:none!important}
-  .pathbar .pb-all{padding:7px 14px;border-radius:999px;background:rgba(14,9,4,.78);border:1px solid rgba(240,209,140,.5);box-shadow:0 4px 14px rgba(0,0,0,.45);text-decoration:none}
+  .pathbar .pb-all{display:none!important;padding:7px 14px;border-radius:999px;background:rgba(14,9,4,.78);border:1px solid rgba(240,209,140,.5);box-shadow:0 4px 14px rgba(0,0,0,.45);text-decoration:none}
   .scl{left:auto!important;right:calc(50% - var(--stage-w)/2 + 10px)!important;transform:none!important;width:92px!important;top:calc(var(--top-h) + 6px)!important}
   .scl.op{opacity:0!important;pointer-events:none}
 
