@@ -191,3 +191,26 @@ test('Point B: confirm three wishes, save quantum wish and go straight to the 28
  expect(saved.flow.completed['after-sky.html']).toBeTruthy();
  expect(saved.flow.current).toBe('reactor.html');
 });
+
+
+test('global menu stays clickable above every wish screen',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/wish.html?sky=1');
+ const scenes=['invite','sky','compare','pick3','review','check','center','accepted','map'];
+ for(const scene of scenes){
+  await page.evaluate(value=>document.body.setAttribute('data-ws',value),scene);
+  const layers=await page.evaluate(()=>({
+   app:getComputedStyle(document.querySelector('#wapp')).zIndex,
+   screen:getComputedStyle(document.querySelector('.wsc')).zIndex,
+   nav:getComputedStyle(document.querySelector('.gnav')).zIndex,
+   menu:getComputedStyle(document.querySelector('.gdraw')).zIndex
+  }));
+  expect(Number(layers.app),scene+' app layer').toBeLessThan(Number(layers.nav));
+  expect(Number(layers.screen),scene+' screen layer').toBeLessThan(Number(layers.nav));
+  await page.locator('.gnav [data-menu]').click();
+  await expect(page.locator('.gdraw.open .pn')).toBeVisible();
+  await expect(page.locator('.gdraw.open .pn')).toContainText('Небо желаний');
+  await page.locator('.gdraw .sh').click({position:{x:10,y:10}});
+  await expect(page.locator('.gdraw')).not.toHaveClass(/open/);
+ }
+});
