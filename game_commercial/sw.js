@@ -21,9 +21,19 @@ self.addEventListener('message',event=>{
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
+  /* Preserve the last working offline shell while installing a new version.
+     A failed network fetch must never replace a usable cached entry with an empty shell. */
+  const oldShells=(await caches.keys()).filter(k=>k!==CACHE&&k.startsWith('alch-commercial-shell-'));
   for(let i=0;i<CORE.length;i+=8){
    await Promise.all(CORE.slice(i,i+8).map(async path=>{
-    try{const url=new URL(path,self.registration.scope);const response=await fetch(url.href,{cache:'reload'});if(response.ok)await cache.put(url.href,response.clone())}catch(e){}
+    try{
+     const url=new URL(path,self.registration.scope);
+     const response=await fetch(url.href,{cache:'reload'});
+     if(response.ok){await cache.put(url.href,response.clone());return}
+    }catch(e){}
+    for(const oldName of oldShells){
+     try{const previous=await caches.open(oldName);const saved=await previous.match(new URL(path,self.registration.scope).href);if(saved){await cache.put(new URL(path,self.registration.scope).href,saved.clone());break}}catch(e){}
+    }
    }));
   }
   await self.skipWaiting();
