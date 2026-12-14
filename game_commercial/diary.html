@@ -89,7 +89,7 @@ function render(){
  if(reportLaunch){reportLaunch.disabled=!gate.open;reportLaunch.setAttribute('aria-disabled',String(!gate.open));
   document.getElementById('prlKicker').textContent=gate.open?'🔓':'🔒';
    document.getElementById('prlKicker').setAttribute('aria-label',gate.open?'Разбор открыт':'Разбор закрыт');
-  document.getElementById('prlSub').textContent=gate.open?'Увидеть связи, закономерности и свой маршрут':'Пройдено обязательных исследований: '+gate.count+' из '+gate.total;
+  document.getElementById('prlSub').textContent=gate.open?'Увидеть связи, закономерности и свой маршрут':'Откроется по мере прохождения всего пути.';
   reportLaunch.onclick=function(){if(!reportGate().open)return;cur='research';render();window.scrollTo(0,0)};
  }
  document.getElementById('tb').innerHTML=T.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+t[1]+'</button>'}).join('');
