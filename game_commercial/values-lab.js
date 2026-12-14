@@ -56,7 +56,7 @@ function renderIntro(){
  const closeRow=node('div','vl-intro-close-row');
  closeRow.append(btn('×',function(){if(history.length>1)history.back();else location.href='tasks.html';},'vl-intro-close'));
  app.append(closeRow);
- app.append(node('h1','','Почему я хочу одного, а выбираю другое?'));
+ app.append(node('h1','','Хочу одно, а выбираю другое'));
  app.append(node('p','vl-intro','Иногда цель по-настоящему важна, но решения снова уводят в сторону. Это не обязательно значит, что ты недостаточно хочешь результата. Возможно, одновременно важны и другие вещи: безопасность, свобода, близость, признание или привычный уклад. Это исследование поможет увидеть, как они влияют на твой выбор.'));
  const p=panel();
  const points=[
