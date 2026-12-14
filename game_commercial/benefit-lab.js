@@ -318,17 +318,17 @@ html+='<article class="bl-branch-card"><div class="bl-branch-head"><span class="
 if(!b.signals.length){html+='<p>В этой части пока не хватает ответов, чтобы заметить повторяющуюся реакцию.</p>'}
 else{
 b.signals.forEach(function(s){
-var pct=Math.round(s.count/2*100),frequency=s.count===2?'Такой выбор повторился в обоих случаях':'Такой выбор проявился в одном случае из двух';
-html+='<div class="bl-signal-block"><div class="bl-signal-title"><strong>'+esc(s.info.name)+'</strong><span>'+frequency+'</span></div><div class="bl-evidence-meter" role="img" aria-label="'+frequency+'"><i style="width:'+pct+'%"></i></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО ЭТО МОЖЕТ ПОМОГАТЬ СОХРАНИТЬ</span><strong>'+esc(protectionFor(s.key))+'</strong></div><div class="bl-action-tip"><span>ПОПРОБУЙ НА ПРАКТИКЕ</span><p>'+esc(s.info.way)+'</p></div></div>';
+
+ html+='<div class="bl-signal-block"><div class="bl-signal-title"><strong>'+esc(s.info.name)+'</strong></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО ЭТО МОЖЕТ ПОМОГАТЬ СОХРАНИТЬ</span><strong>'+esc(protectionFor(s.key))+'</strong></div><div class="bl-action-tip"><span>ПОПРОБУЙ НА ПРАКТИКЕ</span><p>'+esc(s.info.way)+'</p></div></div>';
 });
-if(b.signals.length>1)html+='<p class="bl-muted">В двух связанных ситуациях проявились разные реакции. Это не одна постоянная реакция: в разных обстоятельствах ты можешь выбирать по-разному.</p>';
+if(b.signals.length>1)html+='<p class="bl-muted">В разных обстоятельствах могут проявляться разные реакции. Это не одна постоянная реакция: выбор зависит от контекста.</p>';
 }
 html+='</article>';
 });
 html+='</div>';
 if(convergences.length){
-html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Что повторяется в разных ситуациях</h2><p>Похожая тема появилась в нескольких частях твоего исследования.</p></div></div>';
-convergences.slice(0,2).forEach(function(s){html+='<div class="bl-convergence"><div class="bl-convergence-top"><strong>'+esc(s.info.name)+'</strong><span>Похожая тема проявилась в нескольких частях исследования</span></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО МОЖЕТ СТОЯТЬ ЗА ЭТИМ ВЫБОРОМ</span><strong>'+esc(protectionFor(s.key))+'</strong></div></div>'});
+html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Общая тема ответов</h2><p>Что объединяет разные части твоего исследования.</p></div></div>';
+convergences.slice(0,2).forEach(function(s){html+='<div class="bl-convergence"><div class="bl-convergence-top"><strong>'+esc(s.info.name)+'</strong><span>Общий мотив ответов</span></div><p>'+esc(s.info.detail)+'</p><div class="bl-protection"><span>ЧТО МОЖЕТ СТОЯТЬ ЗА ЭТИМ ВЫБОРОМ</span><strong>'+esc(protectionFor(s.key))+'</strong></div></div>'});
 html+='</div>';
 }else{
 html+='<div class="bl-insight-section"><div class="bl-section-heading"><span>03</span><div><h2>Ответы показывают разные стороны выбора</h2><p>Пока в разных обстоятельствах проявляются разные способы действовать. Это нормально: одна и та же цель может затрагивать несколько важных для тебя потребностей.</p></div></div></div>';
