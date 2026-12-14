@@ -195,3 +195,6 @@ assert.match(read('wish.css'),/body\[data-ws="center"\] \.wsc\{[\s\S]*?bottom:ca
 
 const skyTransitionCss=read('wish.css');
 assert.ok(skyTransitionCss.includes('body[data-ws="sky"] .wsc.sky-sc') && skyTransitionCss.includes('bottom:calc(112px + env(safe-area-inset-bottom))'),'three selected wishes screen keeps the quantum-wish transition button above persistent navigation');
+
+assert.match(wishSource,/pick3-edit[\s\S]*?editChoiceText\(b\.getAttribute\('data-edit'\),false,function\(\)\{pick3View\(\)\}\)/,'each target wish can be edited on the three-wish selection screen without leaving it');
+assert.ok(read('wish.css').includes('.pick-option') && read('wish.css').includes('.pick3-edit'),'target-wish pencil controls have a dedicated aligned layout');

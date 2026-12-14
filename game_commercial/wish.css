@@ -190,3 +190,9 @@ body[data-ws="sky"] .wsc.sky-sc{
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
 }
+
+
+/* Редактирование целевых желаний прямо на экране выбора трех целей. */
+.pick-option{display:flex;align-items:stretch;gap:8px;width:100%;margin:0 0 8px}
+.pick-option .pick-row{flex:1;min-width:0;margin:0}
+.pick3-edit{align-self:center}

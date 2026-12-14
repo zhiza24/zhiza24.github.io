@@ -580,9 +580,10 @@ function pick3View(){
     if(i<3)hint.push('подсказка');
     if(w.important)hint.push('важно');
     if(w.horizon==='now')hint.push('сейчас');
-    return '<button type="button" class="pick-row'+(on?' on':'')+'" data-id="'+w.id+'">'+
+    return '<div class="pick-option"><button type="button" class="pick-row'+(on?' on':'')+'" data-id="'+w.id+'">'+
       '<span class="tick"></span><span class="ptx"><b>'+esc(labelOf(w))+'</b>'+
-      '<small>'+esc((consOf(w.cid)||{}).short||'')+(hint.length?' · '+hint.join(' · '):'')+'</small></span></button>';
+      '<small>'+esc((consOf(w.cid)||{}).short||'')+(hint.length?' · '+hint.join(' · '):'')+'</small></button>'+
+      '<button type="button" class="choice-edit pick3-edit" data-edit="'+esc(w.id)+'" aria-label="Изменить целевое желание '+(i+1)+'">✎</button></div>';
   }).join('');
   shell(
     '<p class="kicker">Звезды моего ближайшего пути</p>'+
@@ -602,6 +603,9 @@ function pick3View(){
     var y=document.getElementById('goYes'); if(y)y.disabled=pick.length!==3;
   }
   paint();
+  document.querySelectorAll('.pick3-edit').forEach(function(b){
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();editChoiceText(b.getAttribute('data-edit'),false,function(){pick3View()})};
+  });
   document.querySelectorAll('.pick-row').forEach(function(b){
     b.onclick=function(){
       var id=b.getAttribute('data-id'), i=pick.indexOf(id);
@@ -688,7 +692,7 @@ function checkView(){
   window.gBack=function(){P=ensure();P.wishMod.chk.q=CHQ.length-1;save(P);checkView();return true};
 }
 
-function editChoiceText(id, isBig){
+function editChoiceText(id, isBig, onSaved){
   var P=ensure(), w=isBig?P.wishMod.big:wishById(P,id);
   if(!w)return;
   var current=isBig?(w.text||w.raw||''):labelOf(w);
@@ -715,7 +719,7 @@ function editChoiceText(id, isBig){
       var target=wishById(P,id);if(!target)return;
       target.text=value;target.raw=value;target.form=value;refreshLinks(P,target);
     }
-    save(P);close();centerView();
+    save(P);close();if(typeof onSaved==='function')onSaved();else centerView();
   };
   input.focus();input.select();
 }
