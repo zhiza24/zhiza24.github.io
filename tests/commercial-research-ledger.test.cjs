@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..');
-const dom=new JSDOM('',{url:'https://game.test/'});
+const dom=new JSDOM('',{url:'https://game.test/',runScripts:'outside-only'});
 const w=dom.window;
 let profile={backgroundProfile:{backgroundState:{version:6,completedAt:1,lead:'NT'}}};
 w.GProfile={load:()=>profile,save:p=>{profile=p},saveResult:(key,value)=>{profile[key]=value}};
