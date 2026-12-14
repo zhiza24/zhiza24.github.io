@@ -64,7 +64,7 @@ function wd(){if(window.GReview)return;if(!started){setTimeout(wd,400);return}va
  if(!fallback&&now-lastMove>2500)fallback=true;
  if(fallback){var e=(now-t0)/1000;ps.forEach(function(p,i){if(e>=[0.4,2,5.4][i])p.classList.add('on')});if(e>=8)nx.classList.add('on')}
  if(!nx.classList.contains('on'))setTimeout(wd,400)}
-setTimeout(function(){nx.classList.add('on')},20000);
+var revealTimer=null;
 function startTick(){if(ticking)return;ticking=true;requestAnimationFrame(syncText)}
 function begin(){
  if(window.GReview)return true;
@@ -74,6 +74,8 @@ function begin(){
  try{au.pause();au.currentTime=0}catch(e){}
  ps.forEach(function(p){p.classList.remove('on')});
  nx.classList.remove('on');
+ if(revealTimer)clearTimeout(revealTimer);
+ revealTimer=setTimeout(function(){nx.classList.add('on')},20000);
  var vp=v.play();if(vp&&vp.catch)vp.catch(function(){});
  startTick();
  t0=lastMove=Date.now();lastT=-1;fallback=false;setTimeout(wd,400);
@@ -102,8 +104,7 @@ if(window.GReview){
  document.addEventListener('pointerdown',onFirst,true);
  document.addEventListener('touchstart',onFirst,{capture:true,passive:true});
  document.addEventListener('keydown',onFirst,true);
- begin();
- hintT=setTimeout(function(){if(soundOn()&&au.paused)showHint()},400);
+ showHint();
 }
 snd.addEventListener('click',function(e){
  e.preventDefault();e.stopPropagation();
