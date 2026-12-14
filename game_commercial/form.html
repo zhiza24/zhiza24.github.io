@@ -74,9 +74,9 @@ h1{margin:0;text-align:center;font:700 clamp(22px,3.6vh,30px)/1 var(--d);letter-
 .born{letter-spacing:.08em!important}
 
 /* gform-layout-3: reserve the fixed top tools row and balance the form inside the frame. */
-.scr{top:calc(56px + env(safe-area-inset-top));}
+.scr{top:calc(88px + env(safe-area-inset-top));padding-top:8px!important;}
 .board{justify-content:flex-start!important;gap:clamp(7px,1.15vh,11px);}
-.board>h1{margin-top:10px!important;}
+.board>h1{margin-top:0!important;position:relative;z-index:2;}
 .grp{flex:none;}
 .gen,.note{flex:none;}
 .go{flex:none!important;margin-top:auto!important;margin-bottom:clamp(4px,1vh,10px)!important;}
