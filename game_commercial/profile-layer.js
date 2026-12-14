@@ -1,9 +1,9 @@
-/* Единый слой поверх alch_v5_profile: сырые ответы отдельно от результатов,
+/* Единый слой поверх alch_commercial_profile: сырые ответы отдельно от результатов,
    история повторов, артефакты по стабильному строковому коду.
    Старый ключ сохранения не меняется, параллельный профиль не создается. */
 (function (global) {
   'use strict';
-  var KEY = 'alch_v5_profile';
+  var KEY = 'alch_commercial_profile';
   var SCHEMA_VERSION = 3;
   var CATALOG = {
     bridge: { name: 'Мост', icon: '🌉', aliases: ['Мост'] },
