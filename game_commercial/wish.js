@@ -385,8 +385,18 @@ function nightItems(P){
 }
 function inviteView(){
   clearStars();
-  var P=ensure(), items=nightItems(P), sel=[], have=liveWishes(P).filter(function(w){return !w.done}).length, maxSel=Math.max(0,3-have);
-  if(have>=3){setScene('sky');return}
+  var P=ensure(), items=nightItems(P), sel=[], active=liveWishes(P).filter(function(w){return !w.done}), have=active.length, maxSel=Math.max(0,3-have);
+  if(have>=3){
+    shell('<div class="kicker">Точка Б</div><h2>Твои желания уже сохранены</h2>'+
+      '<p class="line">Выбери, какие из них станут звездами твоего ближайшего пути. Можно пересмотреть выбор или продолжить с теми, что уже отмечены.</p>'+
+      '<div class="glass"><div class="mylist">'+active.slice(0,8).map(function(w,i){return '<div class="my"><span class="mn">'+(i+1)+'</span><span class="mt">'+esc(labelOf(w))+'</span></div>'}).join('')+'</div>'+
+      '<button class="go" id="chooseSaved">Выбрать желания</button>'+
+      '<button type="button" class="quiet" id="continueSaved">Продолжить с выбранными</button></div>');
+    document.getElementById('chooseSaved').onclick=function(){P=ensure();P.wishMod.pick=ranked(P).slice(0,3).map(function(w){return w.id});save(P);setScene('pick3')};
+    document.getElementById('continueSaved').onclick=function(){setScene('sky')};
+    window.gBack=function(){return false};
+    return;
+  }
   var list='';
   if(items.length){
     list='<p class="line">'+gx('Чуть раньше, на колесе баланса, ты {сказал|сказала}, что в течение месяца хочешь улучшить вот это. Выбери до трех желаний, над которыми будешь работать в следующий месяц.')+'</p>'+
@@ -821,6 +831,16 @@ if(q.get('change')==='1'){
   history.replaceState(null,'','wish.html'+(q.get('u')?'?u='+encodeURIComponent(q.get('u')):''));
 }
 if(q.get('sky')==='1'){window.__wSky=1;var Ps=ensure();Ps.wishMod.scene='sky';save(Ps)}
+/* При первом входе в Точку Б старый экран карты не должен подменять шаг выбора.
+   Фиксируем вход один раз, чтобы перезагрузка не сбрасывала текущую работу. */
+if(q.get('sky')!=='1'&&q.get('change')!=='1'&&q.get('pick')!=='1'&&!window.GReview&&window.GRoute){
+  var PR=ensure(), completed=PR.flow&&PR.flow.completed&&PR.flow.completed['wish.html'];
+  if(!completed&&GRoute.status('wish.html')==='current'&&!PR.wishMod.routeStepSeen){
+    PR.wishMod.routeStepSeen=true;
+    if(PR.wishMod.scene==='map'||PR.wishMod.scene==='sky'||PR.wishMod.scene==='accepted')PR.wishMod.scene='invite';
+    save(PR);
+  }
+}
 if(q.get('pick')==='1'){
   var P1=ensure();P1.wishMod.scene='pick3';save(P1);
 }

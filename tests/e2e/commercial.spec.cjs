@@ -81,6 +81,26 @@ test('every commercial route screen opens in sequence without runtime errors',as
 });
 
 
+test('Point B shows an explicit wish choice when old stars are already saved',async({page})=>{
+ await page.goto('/');
+ const steps=await page.evaluate(()=>window.GFLOW.map(x=>x.u));
+ const index=steps.indexOf('wish.html');
+ const completed={};for(let j=0;j<index;j++)completed[steps[j]]=Date.now()-(index-j)*1000;
+ const profile={flow:{version:2,current:'wish.html',last:'wish.html',completed,visited:{}},
+  tracker:{declared:{text:'Старое главное желание'},directions:[{id:'old1',text:'Старое желание 1'},{id:'old2',text:'Старое желание 2'},{id:'old3',text:'Старое желание 3'}]},
+  wishMod:{v:2,scene:'map',routeStepSeen:false,wishes:[
+   {id:'old1',text:'Старое желание 1',raw:'Старое желание 1',cid:'health'},
+   {id:'old2',text:'Старое желание 2',raw:'Старое желание 2',cid:'money'},
+   {id:'old3',text:'Старое желание 3',raw:'Старое желание 3',cid:'career'}
+  ],confirmed:['old1','old2','old3'],pick:['old1','old2','old3']}};
+ await page.evaluate(p=>window.GRoute.save(p),profile);
+ await page.goto('/wish.html');
+ await expect(page.locator('body')).toHaveAttribute('data-ws','invite');
+ await expect(page.getByRole('heading',{name:'Твои желания уже сохранены'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Выбрать желания'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Продолжить с выбранными'})).toBeVisible();
+});
+
 test('Point A -> Point B -> wish entry transition works in browser',async({page})=>{
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));

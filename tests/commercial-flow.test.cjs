@@ -166,4 +166,9 @@ function routeEnv(){
  quotaDom.window.close();
  dom.window.close();
 }
+
+assert.match(wishSource,/if\(have>=3\)\{\s*shell\([\s\S]*?Твои желания уже сохранены/,'existing wishes must show an explicit choice screen instead of jumping straight to the sky');
+assert.match(wishSource,/id="chooseSaved"[\s\S]*?setScene\('pick3'\)/,'player can review and choose saved wishes before entering the sky');
+assert.match(wishSource,/id="continueSaved"[\s\S]*?setScene\('sky'\)/,'continuing with saved wishes requires an explicit action');
+assert.match(wishSource,/routeStepSeen/,'first entry to Point B must not reuse an old map scene');
 console.log('PASS: commercial route progression, reload persistence, snapshot provenance, and isolated backup/import/delete.');
