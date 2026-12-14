@@ -135,8 +135,9 @@ function build(P){
  if(imFamilies.length&&protective.length){
   cross.push({label:'Фоновое состояние и внутренние механизмы',status:'compared',text:'Обе карты содержат повторяющиеся темы. Совпадение помогает выбрать вопрос для самопроверки, но не доказывает причинно-следственную связь.'});
  }
- var completedRows=Object.keys(rows).filter(function(k){var r=rows[k];return !!(r&&r.raw&&((r.raw.profile&&Object.keys(r.raw.profile).length)||(r.raw.modules&&Object.keys(r.raw.modules).length)))||!!(r&&r.result&&Object.keys(r.result).length)});
- var coverage={completed:completedRows.length,total:arr(root.GResearchLedger&&root.GResearchLedger.definitions?root.GResearchLedger.definitions():[]).filter(function(d){return d.active!==false}).length};
+ var activeDefs=arr(root.GResearchLedger&&root.GResearchLedger.definitions?root.GResearchLedger.definitions():[]).filter(function(d){return d.active!==false});
+ var completedRows=activeDefs.filter(function(d){var r=rows[d.id];return !!(r&&r.raw&&((r.raw.profile&&Object.keys(r.raw.profile).length)||(r.raw.modules&&Object.keys(r.raw.modules).length)||Object.keys(r.raw).length))||!!(r&&r.result&&Object.keys(r.result).length)});
+ var coverage={completed:completedRows.length,total:activeDefs.length};
   return {version:2,updatedAt:Date.now(),categories:categories,crossChecks:cross,recommendations:recommendations,coverage:coverage,note:'Разбор строится только по сохраненным ответам основного маршрута. Каждый вывод показывает основание и следующий проверяемый шаг. Это карта самоисследования, не диагноз и не окончательное объяснение личности.'};
 }
 function refresh(P){P=P||((root.GProfile&&root.GProfile.load&&root.GProfile.load())||{});P.personalSynthesis=build(P);return P.personalSynthesis}
