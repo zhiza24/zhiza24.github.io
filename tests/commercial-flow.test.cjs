@@ -5,6 +5,10 @@ const path=require('node:path');
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../game_commercial');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const wishSource=read('wish.js');
+assert.match(wishSource,/alreadyCompleted=!!\(P\.flow&&P\.flow\.completed&&P\.flow\.completed\['wish\.html'\]\)/,'accepted wish screen detects a previously completed route step');
+assert.match(wishSource,/if\(repeated\)\{render\(\);return\}/,'repeat wish selection returns to the star map instead of reopening the post-sky route');
+
 
 function routeEnv(){
  const dom=new JSDOM('<!doctype html><html><head></head><body></body></html>',{url:'https://game.test/map.html',runScripts:'outside-only'});

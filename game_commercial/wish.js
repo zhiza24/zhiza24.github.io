@@ -729,6 +729,7 @@ function centerView(){
 }
 function acceptedView(){
   var P=ensure(), t=(P.wishMod.big&&(P.wishMod.big.text||P.wishMod.big.raw))||'';
+  var alreadyCompleted=!!(P.flow&&P.flow.completed&&P.flow.completed['wish.html']);
   clearStars();
   shell(
     '<p class="kicker">Принято</p>'+
@@ -736,7 +737,7 @@ function acceptedView(){
     '<p class="line">Твой запрос принят.</p>'+
     '<p class="line mute">Следуй импульсам души и наблюдай, как желание проявляется.</p>'+
     (t?'<div class="track-note">Заветное желание записано отдельной строкой:<br><b>'+esc(t)+'</b></div>':'')+
-    '<button class="go" id="nx">'+(window.__wSky?'Войти в трекер':window.GReview?'Вернуться к заданиям':'Раскрыть желание')+'</button>'+
+    '<button class="go" id="nx">'+(window.__wSky?'Войти в трекер':window.GReview?'Вернуться к заданиям':alreadyCompleted?'Вернуться к звездной карте':'Раскрыть желание')+'</button>'+
     (window.__wSky?'<button type="button" class="quiet" id="toMap">Вернуться на карту игры</button>':'')+'<button type="button" class="quiet" id="stay">Остаться в небе</button>',
     'ctr'
   );
@@ -744,9 +745,13 @@ function acceptedView(){
   // На экране подтверждения желания не показываем ссылку на главу книги: отдельный переход здесь не нужен.
   if(window.GSupport)try{GSupport.after(app.querySelector('.wsc')||app,'step',nx)}catch(e){}
   nx.onclick=function(){
-    P=ensure();P.wishMod.scene='map';save(P);
+    P=ensure();
+    var repeated=!!(P.flow&&P.flow.completed&&P.flow.completed['wish.html']);
+    P.wishMod.scene='map';save(P);
     if(window.__wSky){location.href='reactor.html';return}
     if(window.GReview){location.href='tasks.html';return}
+    // Повторный выбор звезд не должен заново запускать уже пройденный экран карты пути.
+    if(repeated){render();return}
     if(window.GRoute&&GRoute.complete)GRoute.complete('wish.html',P);
     location.href='after-sky.html';
   };
