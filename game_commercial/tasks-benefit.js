@@ -62,7 +62,7 @@ document.addEventListener('click',function(e){
  var layer=document.createElement('div');layer.id='samostModalLayer';
  layer.style.cssText='position:fixed;inset:0;z-index:99999;box-sizing:border-box;width:100%;background:rgba(24,20,15,.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px';
  var frame=document.createElement('iframe');frame.title='Самость: знакомство с собой';var returnX=window.scrollX,returnY=window.scrollY;
- frame.src='samost.html?modal=1&v=20261214-2';frame.style.cssText='display:block;box-sizing:border-box;flex:0 0 auto;width:min(1080px,calc(100vw - 36px));min-width:0;max-width:100%;height:min(92dvh,900px);max-height:100dvh;border:0;border-radius:22px;background:#eee6d9;box-shadow:0 18px 70px #0005';
+ frame.src='samost.html?modal=1&v=20261214-3';frame.style.cssText='display:block;box-sizing:border-box;flex:0 0 auto;width:min(1080px,calc(100vw - 36px));min-width:0;max-width:100%;height:min(92dvh,900px);max-height:100dvh;border:0;border-radius:22px;background:#eee6d9;box-shadow:0 18px 70px #0005';
  layer.dataset.returnX=String(returnX);layer.dataset.returnY=String(returnY);
  layer.appendChild(frame);document.body.appendChild(layer);
  layer.addEventListener('click',function(ev){if(ev.target===layer)closeSamostLayer();});
