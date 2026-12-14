@@ -13,7 +13,7 @@ function h(s){return esc(g(s))}
 function P_(html){return '<p>'+html+'</p>'}
 
 /* ---------- шаги, поля, подписи ---------- */
-var STEP={bg16:{u:'slot.html?id=bg16',f:'backgroundProfile',mod:'backgroundProfile',name:'Ведущее фоновое состояние'},km:{u:'slot.html?id=km',f:'firstSet',mod:'firstSet',name:'Идеальный Кривой Мир'},fs:{u:'slot.html?id=fs',f:'firstSet',mod:'firstSet',name:'Первые настройки'},
+var STEP={bg16:{u:'slot.html?id=bg16',f:'backgroundProfile',mod:'backgroundProfile',name:'Ведущее фоновое состояние'},km:{u:'slot.html?id=km',f:'kmTest',mod:'km',name:'Истории одного детства'},fs:{u:'slot.html?id=fs',f:'firstSet',mod:'firstSet',name:'Первые настройки'},
  lab_d:{u:'slot.html?id=lab_d',f:'desireLab',mod:'desireLab',name:'Лабиринт желаний'},pi:{u:'slot.html?id=pi',f:'interact',mod:'interact',name:'Профиль взаимодействия'},
  rs:{u:'slot.html?id=rs',f:'respTest',mod:'respTest',name:'Ответственность'},ct:{u:'slot.html?id=ct',f:'ctTest',mod:'ctTest',name:'Критическое мышление'},
  sv:{u:'slot.html?id=sv',f:'selfWorth',mod:'selfWorth',name:'Самоценность'},vsort:{u:'slot.html?id=vsort',f:'valuesCore',mod:'valuesCore',name:'Три ориентира'},
