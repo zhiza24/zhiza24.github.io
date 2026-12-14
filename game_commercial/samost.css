@@ -95,3 +95,6 @@ body[data-page="samost"][data-modal="1"] .gtoast{display:none!important}
 
 /* Удаляем устаревшую верхнюю стрелку возврата из старой версии практики. */
 body[data-page="samost"] .samost-back{display:none!important}
+
+/* Широкая адаптивная компоновка практики внутри окна заданий */
+body[data-page="samost"][data-modal="1"] .samost-shell{box-sizing:border-box;width:100%;max-width:720px;margin:0 auto}
