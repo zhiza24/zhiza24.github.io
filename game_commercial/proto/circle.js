@@ -514,7 +514,7 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
  bg.addEventListener('input',function(e){var t=e.target;if(t.dataset.spRange==null)return;var id=t.dataset.spRange,v=Math.max(0,Math.min(100,+t.value||0)),old=bg.querySelector('[data-sp-range-old="'+id+'"]'),nw=bg.querySelector('[data-sp-range-new="'+id+'"]');if(old)old.textContent=(100-v)+'%';if(nw)nw.textContent=v+'%'});
  bg.addEventListener('change',function(e){var t=e.target;if(t.dataset.spRange==null)return;var p=spRead(),store=spStore(p),id=t.dataset.spRange;store.progressByState[id]=Math.max(0,Math.min(100,+t.value||0));store.updatedAt=Date.now();if(!spWrite(p))toast('Не удалось сохранить шкалу');else toast('Положение бегунка сохранено')});
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.openPractice){if(d.openPractice==='praise'){bg.remove();praiseSheet(cur===TODAY?TODAY:cur,function(){likeSheet()});return}if(d.openPractice==='states'){location.href='tasks.html#background-practice';return}section=d.openPractice;draw();return}
+  if(d.openPractice){if(d.openPractice==='praise'){bg.remove();praiseSheet(cur===TODAY?TODAY:cur,function(){likeSheet()});return}if(d.openPractice==='states'){location.href='tasks.html?from=tracker#background-practice';return}section=d.openPractice;draw();return}
   if(d.practiceBack){section='like';draw();return}
   if(d.likeTab){section=d.likeTab;draw();return}
   if(d.spDone!=null){

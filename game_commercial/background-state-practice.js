@@ -55,9 +55,9 @@ pane.innerHTML=html;
 function show(){original.hidden=true;pane.hidden=false;render();window.scrollTo(0,0)}
 a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();show()});
  /* Единая проработка доступна из трекера по прямой ссылке на этот же экран. */
- if(location.hash==='#background-practice')show();
+ if(location.hash==='#background-practice'){var back=pane.querySelector('#sp-back');if(new URLSearchParams(location.search).get('from')==='tracker'&&back)back.textContent='← Назад к трекеру';show();}
 pane.addEventListener('click',function(e){
-if(e.target.id==='sp-back'){pane.hidden=true;original.hidden=false;window.scrollTo(0,0);return}
+if(e.target.id==='sp-back'){if(new URLSearchParams(location.search).get('from')==='tracker'){location.href='reactor.html';return}pane.hidden=true;original.hidden=false;window.scrollTo(0,0);return}
 var b=e.target.closest('[data-done]');if(!b)return;
 var id=b.dataset.done,idx=b.dataset.index,st=STATES[id],txt;var opened=[].map.call(pane.querySelectorAll('details.sp-card[open]'),function(x){return x.dataset.card});if(opened.indexOf(id)<0)opened.push(id);
 if(idx==='own'){var inp=pane.querySelector('[data-own="'+id+'"]');txt=inp&&inp.value.trim();if(!txt){if(inp)inp.focus();return}}else txt=st.actions[Number(idx)];
