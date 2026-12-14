@@ -233,7 +233,7 @@ function graph(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a
  for(var h=0;h<=24;h+=6)o+='<text x="'+(h/24*W)+'" y="'+(H+16)+'" font-size="10" fill="#9f8c6b" text-anchor="'+(h===0?'start':h===24?'end':'middle')+'">'+h+':00</text>';
  STATES.filter(function(s){return s[0]!=='f'}).forEach(function(s){var pts=hs.map(function(h){return [((h+.5)/24*W).toFixed(1),(H-(D.st[h][s[0]]-1)/9*(H-12)-6).toFixed(1)]});o+='<polyline points="'+pts.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="'+SCOL[s[0]]+'" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="'+SCOL[s[0]]+'"/>'}).join('')});
  var em=hs.filter(function(h){return D.st[h].f}).map(function(h){var f=D.st[h].f;return '<span><i style="background:'+ECOL[f]+'"></i>'+hh(h)+' '+EMO[f]+'</span>'}).join('');return o+'</svg><div class="legend">'+STATES.filter(function(s){return s[0]!=='f'}).map(function(s){return '<span><i style="background:'+SCOL[s[0]]+'"></i>'+s[1]+'</span>'}).join('')+'<span><i style="background:#3b3550"></i>Сон</span></div>'+(em?'<div class="lbl">Эмоции за день</div><div class="legend emr">'+em+'</div>':'')+'</div>'}
-function tabs(){if(S.tab==='set'||S.tab==='help')S.tab='day';return (GAME?'<a class="gback" href="map.html">← Карта пути</a>':'')+'<div class="tabs">'+[['day','День'],['path','Путь 12 недель'],['help','Инструкция']].map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'}
+function tabs(){if(S.tab==='set')S.tab='day';return (GAME?'<a class="gback" href="map.html">← Карта пути</a>':'')+'<div class="tabs">'+[['day','День'],['path','Путь 12 недель'],['help','Инструкция']].map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'}
 function todayCard(){if(cur!==TODAY)return '';var v=S.sleepQ[TODAY],w=weekNo(),o='<div class="card"><h2>Сегодня</h2>';
  var hs=Object.keys(day(TODAY).st).map(Number).sort(function(a,b){return a-b}),lh=hs[hs.length-1],ls=lh!=null?day(TODAY).st[lh]:null;
  o+='<div class="lbl">Мое состояние'+(ls?' · отмечено в '+hh(lh):'')+'</div>'+(ls?'<div class="stv">'+STATES.map(function(x){return '<div><b style="color:'+SCOL[x[0]]+'">'+ls[x[0]]+'</b><small>'+x[1]+'</small></div>'}).join('')+'</div>':'')+'<button class="ghost" style="margin-top:8px" data-now="1">'+(ls?'Отметить, как я сейчас':'Как я сейчас')+'</button>';
@@ -391,7 +391,17 @@ function plannerSheet(){
   if(d.pdel){if(!confirm('Удалить это главное действие?'))return;S.plannerItems=(S.plannerItems||[]).filter(function(x){return x.id!==d.pdel});save();draw();return}
  });
 }
-function render(){if(GAME&&!S.heroChosen){$('#app').innerHTML=heroChoose();return}var o=tabs();o+=S.tab==='path'?pathTab():S.tab==='set'?setTab():dayTab();$('#app').innerHTML=o}
+function helpTab(){var items=[
+ ['Мой план','Планируй день и неделю. Переноси дела по времени и отмечай выполнение.'],
+ ['Управление реальностью','Выбирай обычное дело и отмечай час, когда занимаешься им. Повторяющиеся дела можно задать на несколько дней.'],
+ ['Делаю то, что нравится','Отмечай время для себя. Эти часы выделяются на внешнем кольце круга.'],
+ ['Мои цели','Здесь собраны желания, шаги недели и привычки, которые ведут к целям.'],
+ ['Мое состояние','Записывай энергию, настроение, эмоцию и самочувствие. Вес отмечается отдельно.'],
+ ['Привычки и аскезы','Добавляй привычки и отмечай дни, когда ты их соблюдаешь.'],
+ ['Путь 12 недель','Смотри цели и шаги на текущую неделю, отмечай сделанное.'],
+ ['Графики дня и недели','Отслеживай изменения состояния и свои отметки за дни и недели.']
+ ];return '<div class="card guide"><h2>Твой круг дня</h2><p class="mute">Круг показывает, как распределяется день. Каждое кольцо хранит свой тип отметок.</p><div class="guide-ring">'+ring()+'</div><div class="guide-legend"><p><b>Внешнее кольцо</b> — время для себя и то, что нравится.</p><p><b>Среднее кольцо</b> — обычные дела по часам.</p><p><b>Внутренние дорожки</b> — шаги к желаниям и цели.</p><p><b>Центральная звезда</b> — твое квантовое желание.</p><p><b>Стрелка</b> — текущее время.</p></div></div><div class="card guide"><h2>Кнопки трекера</h2>'+items.map(function(x){return '<div class="guide-item"><b>'+x[0]+'</b><p>'+x[1]+'</p></div>'}).join('')+'<p class="mute guide-note">Записи хранятся только на твоем устройстве. Пропущенные дни не обнуляют путь — продолжай с текущего дня.</p></div>'}
+function render(){if(GAME&&!S.heroChosen){$('#app').innerHTML=heroChoose();return}var o=tabs();o+=S.tab==='path'?pathTab():S.tab==='help'?helpTab():S.tab==='set'?setTab():dayTab();$('#app').innerHTML=o}
 function toast(t){var n=$('#toast');n.textContent=t;n.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){n.classList.remove('show')},2300)}
 function sheet(html){var bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML='<div class="sheet"><button class="pxx sx" aria-label="Закрыть">✕</button>'+html+'</div>';bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('.sx'))bg.remove()});document.body.appendChild(bg);return bg}
 function hh(h){return String(h).padStart(2,'0')+':00'}
