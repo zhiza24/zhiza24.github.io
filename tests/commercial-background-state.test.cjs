@@ -100,6 +100,12 @@ assert.equal(style.answered, 1);
 
 const ui = fs.readFileSync(path.join(root, 'background-state-16.js'), 'utf8');
 new Function(ui);
+assert.ok(ui.includes("function topStatesHtml(r)"), 'three leading states must render as percentage sliders');
+assert.ok(ui.includes("bg16-scorehead") && ui.includes("bg16-scoretrack") && ui.includes("'+pct+'%'"),
+  'each leading state must show its percentage and slider');
+assert.ok(ui.includes("topStatesHtml(r)+groupResult(r,'protective','Главное, что показали ответы')"),
+  'percentage sliders must appear before the detailed interpretation');
+assert.ok(!ui.includes("topHtml(r)"), 'remove the old relative bars without percentages');
 for (const phrase of [
   'Твое ведущее фоновое состояние',
   'Твой ресурс',

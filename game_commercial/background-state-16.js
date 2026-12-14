@@ -106,11 +106,6 @@ function mount(box){
   box.querySelector('#bg16DeepNext').onclick=function(){if(di<DP.Q.length-1){di++;deep()}else{followup();bg16Top()}};
   box.querySelector('#bg16DeepBack').onclick=function(){if(di>0){di--;deep()}else{step=N-1;question()}};
  }
- function topHtml(r){var fs=r.groups.protective.families.filter(function(x){return x.points>0}).slice(0,3);if(fs.length<2)return '';var mx=fs[0].points||1;
-  var h='<section class="bg16-card"><h2>Другие состояния, которые тоже могут быть тебе знакомы</h2><p class="bg16-muted">Некоторые реакции могут идти рядом: одна включается чаще, другая появляется в похожих обстоятельствах.</p>';
-  fs.forEach(function(f,i){h+='<div class="bg16-mr on"><span>'+(i+1)+'. '+esc(tx(D.PROFILES[f.id].title))+'</span><i><b style="width:'+Math.round(f.points/mx*100)+'%"></b></i></div>'});
-  if(fs.some(function(f,i){return i>0&&f.points>=fs[i-1].points*.8}))h+='<p>Некоторые состояния почти равны по силе, поэтому они звучат у тебя вместе.</p>';
-  return h+'</section>'}
  function stratHtml(r){return '';var g=r.groups&&r.groups.strategy;if(!g)return '';var f=g.families.filter(function(x){return x.points>0})[0];if(!f)return '';var p=D.PROFILES[f.id],to=r.stratTo&&r.stratTo[f.id];
   return '<section class="bg16-card"><h2>Как ты от этого защищаешься</h2><p><b>'+esc(tx(p.title))+'.</b> '+esc(tx(p.summary))+'</p>'+(to&&D.PROFILES[to]?'<p>Это не само чувство, а способ не чувствовать его так остро. За этой защитой у тебя чаще всего стоит: <b>'+esc(tx(D.PROFILES[to].title))+'</b>.</p>':'')+'</section>'}
  function deepHtml(r){
@@ -175,7 +170,7 @@ function mount(box){
   stage='result';var r=saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});
   var html='<span class="tag">Точка 0 · Результат</span><div class="bg16-kicker">Карта фоновых состояний</div><h1>Твое ведущее фоновое состояние</h1>'+
    '<div class="bg16-card"><b>Что удалось заметить</b><p>Твои первые мысли в разных жизненных ситуациях помогают увидеть, к каким внутренним состояниям ты чаще возвращаешься.</p>'+(r.coverage.answered<12?'<p><b>Картина пока неполная.</b> Если захочешь, ответь еще на несколько ситуаций — так наблюдение станет точнее.</p>':'')+'<p class="bg16-muted">Это повод присмотреться к себе, а не окончательный вывод о тебе.</p></div>'+
-   topHtml(r)+groupResult(r,'protective','Главное, что показали ответы')+topStatesHtml(r)+stratHtml(r)+deepHtml(r)+
+   topStatesHtml(r)+groupResult(r,'protective','Главное, что показали ответы')+stratHtml(r)+deepHtml(r)+
    groupResult(r,'resource','Твой ресурс');
   html+='<section class="bg16-card"><h2>В каких сферах это заметнее</h2><p class="bg16-muted">В разных обстоятельствах ты можешь реагировать по-разному.</p>';D.SPHERES.forEach(function(sp){var c={};(r.evidence||[]).forEach(function(e){var fm=r.stratTo&&r.stratTo[e.family]||e.family;if(e.sphere===sp&&D.PROFILES[fm]&&D.PROFILES[fm].group==='protective'&&!(r.groups.strategy&&r.groups.strategy.families.some(function(x){return x.id===fm})))c[fm]=(c[fm]||0)+e.points});var k=Object.keys(c).sort(function(a,b){return c[b]-c[a]});html+='<div class="bg16-mr'+(k.length?'':' z')+'"><span>'+esc(sp)+'</span><em>'+(k.length?esc(D.PROFILES[k[0]].title):'почти не проявилось')+'</em></div>'});html+='</section>';
   var familyById={};(r.families||[]).forEach(function(f){familyById[f.id]=f});
