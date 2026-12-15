@@ -58,7 +58,7 @@ function mount(box){
    var ordered=pf.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)});
    b.statePractice=b.statePractice||{version:1,records:[],progressByState:{}};
    b.statePractice.records=arr(b.statePractice.records);b.statePractice.progressByState=b.statePractice.progressByState||{};
-   b.statePractice.source={version:1,completedAt:r.completedAt,totalPoints:pTotal,states:ordered.map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Math.max(0,Math.min(100,Number(x.intensity)||0)),maxPoints:Number(x.maxPoints||INTENSITY_MAX[x.id]||0),rank:i+1}})};
+   b.statePractice.source={version:3,completedAt:r.completedAt,totalPoints:pTotal,states:ordered.map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Math.max(0,Math.min(100,Number(x.intensity!=null?x.intensity:(x.maxPoints?Number(x.points||0)/Number(x.maxPoints)*100:0))||0)),maxPoints:Number(x.maxPoints||INTENSITY_MAX[x.id]||0),rank:i+1}})};
    p.backgroundProfile=b;
   if(root.GProfile)GProfile.saveResult('backgroundProfile',b,null,{profile:p,save:true});else localStorage.setItem('alch_v5_profile',JSON.stringify(p));
   if(root.GTests&&GTests.reactorIn){var current=root.GProfile?GProfile.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}');current.reactorIn=GTests.reactorIn(current);if(root.GProfile)GProfile.save(current);else localStorage.setItem('alch_v5_profile',JSON.stringify(current));p=current;b=current.backgroundProfile||b}
@@ -166,7 +166,7 @@ function mount(box){
   var top=fs.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'&&Number(x.points||0)>0}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)||Number(b.picks||0)-Number(a.picks||0)||Number((b.spheres||[]).length)-Number((a.spheres||[]).length)||a.id.localeCompare(b.id)}).slice(0,3);
   if(!top.length)return '';
   var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2>';
-  top.forEach(function(x){var protectiveTotal=fs.reduce(function(sum,f){return sum+Math.max(0,Number(f.points||0))},0),pct=protectiveTotal?Math.max(0,Math.min(100,Math.round(Math.max(0,Number(x.points||0))/protectiveTotal*100))):0;html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
+  top.forEach(function(x){var pct=Math.max(0,Math.min(100,Number(x.intensity!=null?x.intensity:(x.maxPoints?Math.round(Number(x.points||0)/Number(x.maxPoints)*100):0))||0));html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
   return html+'</section>';
  }
  function fullStateMapHtml(r){
@@ -182,7 +182,7 @@ function mount(box){
    if(!ids.length)return '<p class="bg16-muted">Пока нет данных.</p>';
    return ids.map(function(id,i){
     var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0));
-    var pct=total?Math.max(0,Math.min(100,Math.round(pts/total*100))):0;
+    var pct=Math.max(0,Math.min(100,Number(f.intensity!=null?f.intensity:(f.maxPoints?Math.round(pts/Number(f.maxPoints)*100):0))||0);
     var lead=group==='protective'&&i<3;
     var details=group==='protective'?subsHtml(id):'';
     return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+(i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')+'</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
