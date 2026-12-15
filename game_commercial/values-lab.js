@@ -64,6 +64,18 @@ function renderIntro(){
  points.forEach(([h,t])=>{const d=node('div','vl-principle');d.append(node('strong','',h),node('p','',t));p.append(d);});
  p.append(node('p','','В результате ты увидишь возможную связь: желаемый результат → важные для тебя ценности → внутренние правила → привычный способ выбора → место, где движение останавливается.'));
  p.append(node('div','vl-caution','Это не диагноз и не готовое объяснение твоих мотивов. Выводы будут опираться на твои ответы, а окончательную оценку ты оставишь за собой.'));
+ if(MAIN_ROUTE){
+  try{
+   var savedProfile=window.GPro&&typeof GPro.load==='function'?GPro.load():(window.GProfile&&typeof GProfile.load==='function'?GProfile.load():(JSON.parse(localStorage.getItem('alch_commercial_profile')||'{}')||{}));
+   var savedRow=savedProfile&&savedProfile.researchLedger&&savedProfile.researchLedger.rows&&savedProfile.researchLedger.rows.valuesMain;
+   var savedRaw=savedRow&&savedRow.raw;
+   if(savedRaw&&Number(savedRaw.calculationVersion)===3&&Array.isArray(savedRaw.answers)&&savedRaw.answers.length){
+    p.append(btn('Открыть сохраненную карту результатов',function(){
+     state.version=5;state.step='result';state.goalSphere=Number(savedRaw.goalSphere)||0;state.goal=savedRaw.goal||'';state.goalBranch=Number(savedRaw.goalBranch)||0;state.answers=savedRaw.answers;state.optionOrders=savedRaw.optionOrders||{};state.evidence=savedRaw.evidence||{};state.evidenceIndex=0;save();renderResult();
+    },'vl-secondary'));
+   }
+  }catch(e){}
+ }
  p.append(btn(state.goal?'Продолжить исследование':'Начать исследование',()=>{state.step='sphere';save();renderSphere();}));
  if(!MAIN_ROUTE&&(state.goal||state.answers.length))p.append(btn('Начать заново',()=>{if(confirm('Сбросить текущий проход? Завершенные исследования останутся в истории.')){reset();renderSphere();}},'vl-secondary'));
  if(!MAIN_ROUTE&&state.history.length){const ar=node('div','vl-archive');ar.append(node('h2','','Предыдущие исследования'));state.history.slice().reverse().forEach(x=>ar.append(node('p','vl-muted',new Date(x.date).toLocaleDateString('ru-RU')+' · '+x.goal)));p.append(ar);}
@@ -286,7 +298,7 @@ function renderResult(){
  'Пересматривай правило, которое сталкивает важные для тебя ценности между собой.'
  ].forEach((q,i)=>p.append(renderInsight('Подсказка '+(i+1),q)));
  p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам. Повторяющийся выбор показывает значимый приоритет.'));
- p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,calculationVersion:2,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders,evidenceQuestions:evidenceQuestions(),evidence:state.evidence||{}};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0],level:x[1]>=3?'устойчиво повторяется':x[1]===2?'регулярно повторяется':'единичный сигнал'})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames,evidence:state.evidence||{}};if(MAIN_ROUTE){try{
+ p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,calculationVersion:3,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders,evidenceQuestions:evidenceQuestions(),evidence:state.evidence||{}};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0],level:x[1]>=3?'устойчиво повторяется':x[1]===2?'регулярно повторяется':'единичный сигнал'})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames,evidence:state.evidence||{}};if(MAIN_ROUTE){try{
  var profile=(window.GPro&&typeof GPro.load==='function'?GPro.load():(window.GProfile&&typeof GProfile.load==='function'?GProfile.load():(JSON.parse(localStorage.getItem('alch_commercial_profile')||'{}')||{})));
  profile.researchLedger=profile.researchLedger||{version:1,rows:{}};profile.researchLedger.rows=profile.researchLedger.rows||{};
  profile.researchLedger.rows.valuesMain={id:'valuesMain',source:'values-main.html',raw:raw,result:result,updatedAt:Date.now()};
