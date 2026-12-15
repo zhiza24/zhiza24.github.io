@@ -92,14 +92,9 @@ function trackerEntry(){var open=trackerOpen();
   b.setAttribute('style','flex:0 0 auto;padding:0 14px;background:#2F5E50;color:#fff;border-color:#2F5E50');
   var bk=document.getElementById('hBack');if(bk)bk.style.flex='0 0 auto',bk.style.padding='0 14px';
   b.onclick=function(){location.href='reactor.html'};go.parentNode.insertBefore(b,go)}}
-var TRACK_WOW_PAGES={'slot.html?id=pc_intro':1,'slot.html?id=arch_d':1,'slot.html?id=builder':1,'tasks.html':1,'hero.html':1,'map.html':1,'diary.html':1};
-function trackerWow(){if(!window.GWow||GWow.done('tracker_open'))return false;
- GWow.show({id:'tracker_open',kicker:'Точка Б пройдена',title:'Твой путь на 28 дней открыт',text:gx('Теперь у тебя есть свой трекер. В нем твое большое желание, три цели и шаги на каждый день.'),sub:'Он будет ждать тебя в Герое и в меню.',button:'Открыть трекер',onClose:function(){location.href='reactor.html'}});return true}
-
 /* ---------- Карта точек маршрута ---------- */
 var CHAIN={};
 function run(){setTimeout(trackerEntry,0);setTimeout(trackerEntry,600);if(review()||window.GSelfNoAuto){need([['GWow','wow.js?v=self1']],function(){});return}var p=page();
- if(TRACK_WOW_PAGES[p]&&trackerOpen()&&!(load().self&&load().self.wow&&load().self.wow.tracker_open)){setTimeout(function(){need([['GWow','wow.js?v=self1']],function(){if(!trackerWow()){var c=CHAIN[p];c&&c()}})},700);return}
  var chain={
   'hero.html':function(){voice('hero');heroPanel()},
   /* 04.12: опора dialog_support показывается по клику в конце диалога, до перехода к фоновому состоянию (slot.html) */
