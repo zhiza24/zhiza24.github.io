@@ -42,8 +42,11 @@ function maxDeepFor(id){var dp=root.GBGS16Deep,n=0;if(dp&&Array.isArray(dp.Q))dp
  var dp=root.GBGS16Deep,dd=followup.deep;if(dp&&dd){dp.Q.forEach(function(q){var mp=DEEPF[q.m];if(!mp)return;(dd[q.id]||[]).forEach(function(i){var o=q.o[i],t=o&&mp[o[1]];if(t&&fam[t]){fam[t].points=round(fam[t].points+1);fam[t].deep=(fam[t].deep||0)+1}})})}
  Object.keys(fam).forEach(function(id){var f=fam[id];f.maxPoints=maxPointsFor(id,f);f.intensity=f.maxPoints?Math.max(0,Math.min(100,Math.round(f.points/f.maxPoints*100))):0});
   /* Доли фоновой карты: каждый защитный профиль получает часть общего результата по своим баллам. Сумма шести состояний = 100%. */
-  var protectiveTotal=PROT.reduce(function(s,id){return s+Math.max(0,Number(fam[id]&&fam[id].points||0))},0);
-  PROT.forEach(function(id){var f=fam[id];f.sharePercent=protectiveTotal?round(Math.max(0,Number(f.points||0))/protectiveTotal*100):0});
+  var rankedProtective=PROT.filter(function(id){return Number(fam[id]&&fam[id].points||0)>0}).sort(function(a,b){return Number(fam[b].points||0)-Number(fam[a].points||0)||a.localeCompare(b)});
+  var leadIds=rankedProtective.slice(0,3),otherIds=rankedProtective.slice(3);
+  var leadTotal=leadIds.reduce(function(s,id){return s+Math.max(0,Number(fam[id].points||0))},0);
+  var otherTotal=otherIds.reduce(function(s,id){return s+Math.max(0,Number(fam[id].points||0))},0);
+  PROT.forEach(function(id){var f=fam[id],pts=Math.max(0,Number(f.points||0)),isLead=leadIds.indexOf(id)>=0;f.sharePercent=!pts?0:isLead?(otherTotal?round(90*pts/leadTotal):round(100*pts/leadTotal)):otherTotal?round(10*pts/otherTotal):0});
   var stratTo={};SIDS.forEach(function(sid){var sf=fam[sid];if(!sf||!sf.points)return;var tg=STRAT[sid].filter(function(t){return fam[t]}),ws=tg.map(function(t){return 1+fam[t].points}),sum=ws.reduce(function(a,b){return a+b},0);
   tg.forEach(function(t,i){var k=ws[i]/sum,f=fam[t];f.fromStrat=round((f.fromStrat||0)+sf.points*k);f.points=round(f.points+sf.points*k);f.ep+=sf.picks*k;sf.spheres.forEach(function(sp){if(f.spheres.indexOf(sp)<0&&k>=.34)f.spheres.push(sp)});f.sphereCount=f.spheres.length});
   stratTo[sid]=tg.slice().sort(function(a,b){return fam[b].points-fam[a].points})[0]});
