@@ -767,7 +767,7 @@ function centerView(){
   shell('<div class="choice-review">'+
     '<p class="kicker">Точка Б · твой выбор</p><h2>Проверь свои четыре желания</h2>'+
     '<div class="choice-list">'+rows+
-      '<div class="choice-item quantum-item"><span class="choice-number">✦</span><span class="choice-text"><small>ТВОЕ КВАНТОВОЕ ЖЕЛАНИЕ</small>'+esc(quantum)+'</span><button type="button" class="choice-edit" id="editQuantum" aria-label="Изменить квантовое желание">✎</button></div>'+
+      '<div class="choice-item quantum-item"><span class="choice-number">✦</span><span class="choice-text"><small>Твое квантовое желание</small>'+esc(quantum)+'</span><button type="button" class="choice-edit" id="editQuantum" aria-label="Изменить квантовое желание">✎</button></div>'+
     '</div>'+
     '<p class="line mute">Если захочешь уточнить формулировку, нажми на карандаш. После подтверждения все четыре желания сохранятся в трекере.</p>'+
     '<button class="go" id="confirmAll">Подтвердить все желания и перейти в трекер</button>'+
