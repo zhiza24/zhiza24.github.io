@@ -149,6 +149,7 @@ for (const phrase of [
 }
 
 const tasks = fs.readFileSync(path.join(root, 'tasks.html'), 'utf8');
+const engine = fs.readFileSync(path.join(root, 'background-state-16-engine.js'), 'utf8');
 const practice = fs.readFileSync(path.join(root, 'background-state-practice.js'), 'utf8');
 const tracker = fs.readFileSync(path.join(root, 'proto/circle.js'), 'utf8');
 assert.ok(tasks.includes('background-state-practice.js?v=34'), 'tasks must load the shared state-practice screen');
