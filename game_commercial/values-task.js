@@ -181,14 +181,11 @@ function evidenceQuestions(){
     {label:'На решение повлияли обстоятельства или другие люди',code:'circumstances',agency:'constrained'},
     {label:'Не было подходящего случая или важного решения',code:'no_episode',agency:'no_example'}
    ]},
-   {id:'resourceAllocation',title:'На что уходят силы',question:'На что сейчас в основном уходят твои время и силы в сфере «'+sphere+'»?',sub:'Выбери самый точный вариант.',choices:[
-    {label:'На действия, которые приближают меня к желаемому',code:'goal_actions'},
-    {label:'На поддержание привычного порядка и стабильности',code:'security'},
-    {label:'На обязательства и заботу о других',code:'obligations'},
-    {label:'На решение проблем и срочных дел',code:'urgent_external'},
-    {label:'На отдых и восстановление',code:'recovery'},
-    {label:'На подготовку и поиск подходящего момента',code:'preparation'},
-    {label:'Ресурсы распределяются примерно поровну',code:'distributed'},
+   {id:'resourceAllocation',title:'На что уходят силы',question:'Как сейчас обстоят дела с твоим участием в сфере «'+sphere+'»?',sub:'Выбери то, что точнее описывает ситуацию.',choices:[
+    {label:'Вкладываю силы и делаю шаги к желаемому',code:'goal_actions'},
+    {label:'В основном поддерживаю то, что уже есть',code:'security'},
+    {label:'Пока почти не уделяю этой сфере внимания',code:'low_activity'},
+    {label:'Мои возможности сейчас ограничены обстоятельствами',code:'external_constraint'},
     {label:'Пока не могу определить',code:'unclear'}
    ]},
    {id:'currentPattern',title:'Что влияет на твой выбор',question:'Что чаще всего влияет на твои решения в этой сфере?',sub:'Отметь, что ближе к тому, как происходит у тебя сейчас.',choices:[
