@@ -13,6 +13,7 @@ TI:{title:'Все должно быть по-моему (контроль)',to:'
 };
 var ORDER=['NT','RZ','ZH','SR','ZS','TI'];
 var MAX_POINTS={NT:54,RZ:47,ZH:31,SR:47,ZS:47,TI:46};
+function statePercent(id,points,max){var den=Number(max)||MAX_POINTS[id]||1;return Math.max(0,Math.min(100,Math.round(Number(points||0)/den*100)))}
 function read(){try{return window.GProfile&&GProfile.load?GProfile.load():(window.GRoute&&GRoute.load?GRoute.load():JSON.parse(localStorage.getItem(KEY)||'{}'))||{}}catch(e){return {}}}
 function save(p){try{if(window.GProfile&&GProfile.save)GProfile.save(p);else localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){return false}}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -26,11 +27,11 @@ fs.forEach(function(x){if(x&&STATES[x.id])map[x.id]=x});
 ds.forEach(function(x){if(x&&STATES[x.id]){dm[x.id]=x;if(!map[x.id]&&x.group==='protective')map[x.id]=x}});
 var protectiveTotal=fs.reduce(function(n,x){return n+Math.max(0,Number(x&&x.points||x&&x.weight||0))},0);
 var source=bp.statePractice&&bp.statePractice.source;
-if(!source||Number(source.version)<3||Number(source.completedAt||0)!==Number(b.completedAt||b.at||0)){
+if(!source||Number(source.version)<4||Number(source.completedAt||0)!==Number(b.completedAt||b.at||0)){
  var sourceFamilies=fs.filter(function(z){return z&&STATES[z.id]});
  if(sourceFamilies.length){
   var sd=stateData(p);
-  sd.source={version:3,completedAt:b.completedAt||b.at||null,totalPoints:protectiveTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(z,k){var pts=Number(z.points||z.weight||0),max=Number(z.maxPoints||0),pct=z.intensity!=null?Number(z.intensity):(max?pts/max*100:0);return {id:z.id,title:STATES[z.id].title,points:pts,percent:Math.max(0,Math.min(100,Math.round(pct))),rank:k+1}})};
+  sd.source={version:3,completedAt:b.completedAt||b.at||null,totalPoints:protectiveTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(z,k){var pts=Number(z.points||z.weight||0),max=Number(z.maxPoints||MAX_POINTS[z.id]||0),pct=z.intensity!=null?Number(z.intensity):statePercent(z.id,pts,max);return {id:z.id,title:STATES[z.id].title,points:pts,percent:Math.max(0,Math.min(100,Math.round(pct))),maxPoints:max,rank:k+1}})};
   save(p);source=sd.source;
  }
 }
@@ -39,7 +40,7 @@ return ORDER.map(function(id,i){
  var items=Object.keys(subs).map(function(k){return {name:k,count:Number(subs[k]||0)}}).filter(function(x){return x.count>0}).sort(function(a,b){return b.count-a.count}).map(function(x){return {name:x.name,percent:sum?Math.round(x.count/sum*100):0}});
  var ss=source&&Array.isArray(source.states)?source.states.filter(function(z){return z.id===id})[0]:null;
  var points=Number(f.points||f.weight||0);
- return {id:id,title:STATES[id].title,points:points,present:!!(map[id]||dm[id]),percent:ss?Math.max(0,Math.min(100,Number(ss.percent)||0)):(protectiveTotal?Math.max(0,Math.min(100,Math.round(points/protectiveTotal*100))):0),rank:ss?Number(ss.rank||0):0,subs:items,order:i}
+ return {id:id,title:STATES[id].title,points:points,present:!!(map[id]||dm[id]),percent:ss?Math.max(0,Math.min(100,Number(ss.percent)||0)):statePercent(id,points,Number(f.maxPoints||d.maxPoints||0)),rank:ss?Number(ss.rank||0):0,subs:items,order:i}
 }).sort(function(a,b){return b.points-a.points||a.order-b.order})
 }
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
