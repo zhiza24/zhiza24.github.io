@@ -193,14 +193,20 @@ function evidenceQuestions(){
  ];
 }
 function renderEvidence(){
- const qs=evidenceQuestions(),i=state.evidenceIndex||0,q=qs[i];
+ const qs=evidenceQuestions(),i=state.evidenceIndex||0,q=qs[i];let detailField=null;
  if(!q){state.step='result';save();renderResult();return;}
  renderQuestion(q.title,q.question,q.sub,q.choices.map(x=>x.label),function(index){
   if(!state.evidence)state.evidence={};
-  state.evidence[q.id]={code:q.choices[index].code,label:q.choices[index].label,agency:q.choices[index].agency||null,question:q.question};
+  state.evidence[q.id]={code:q.choices[index].code,label:q.choices[index].label,agency:q.choices[index].agency||null,question:q.question,details:detailField?detailField.value.trim():''};
   state.evidenceIndex=i+1;save();
   if(state.evidenceIndex>=qs.length){state.step='result';renderResult();}else renderEvidence();
  },Math.round((domains.length+i)/(domains.length+qs.length)*100));
+ if(q.id==='realDecision'){
+  const screen=app.querySelector('.vl-screen'),opts=screen&&screen.querySelector('.vl-options');
+  detailField=node('textarea','vl-goal-input');detailField.rows=2;detailField.maxLength=280;
+  detailField.placeholder='Необязательно: какое именно решение ты принял(а) или отложил(а)?';
+  if(screen&&opts)screen.insertBefore(detailField,opts);
+ }
 }
 function tagCounts(excludeGoal){
  const counts={};
@@ -270,7 +276,7 @@ function renderResult(){
  ];
  evidenceLabels.forEach(([key,label])=>{
   const item=evidence[key];
-  if(item)p.append(renderInsight(label,item.label,'vl-result vl-result-example'));
+  if(item)p.append(renderInsight(label,item.label+(item.details?' — '+item.details:''),'vl-result vl-result-example'));
  });
  const actionAlignment=evidence.currentPattern&&evidence.currentPattern.code==='supports_goal';
  const actionMismatch=evidence.currentPattern&&['supports_old_pattern','starts_then_stops','preparation_without_step'].includes(evidence.currentPattern.code);
