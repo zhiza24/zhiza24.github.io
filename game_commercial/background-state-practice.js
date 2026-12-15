@@ -14,7 +14,7 @@ TI:{title:'Все должно быть по-моему (контроль)',to:'
 var ORDER=['NT','RZ','ZH','SR','ZS','TI'];
 var MAX_POINTS={NT:54,RZ:47,ZH:31,SR:47,ZS:47,TI:46};
 function statePercent(id,points,max){var den=Number(max)||MAX_POINTS[id]||1;return Math.max(0,Math.min(100,Math.round(Number(points||0)/den*100)))}
-function cleanPercent(value){return Math.max(0,Math.min(100,Math.round((Number(value)||0)*10)/10)}
+function cleanPercent(value){return Math.max(0,Math.min(100,Math.round((Number(value)||0)*10)/10))}
 function formatPercent(value){var n=cleanPercent(value);return Number.isInteger(n)?String(n):n.toFixed(1)}
 function read(){try{return window.GProfile&&GProfile.load?GProfile.load():(window.GRoute&&GRoute.load?GRoute.load():JSON.parse(localStorage.getItem(KEY)||'{}'))||{}}catch(e){return {}}}
 function save(p){try{if(window.GProfile&&GProfile.save)GProfile.save(p);else localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){return false}}
