@@ -111,36 +111,31 @@ body #c .e,body #hmBox .hm-it,body #hmBox .hm-ln,body #hmBox .hm-L{background:#f
 @media(max-width:390px){.personal-map{padding:12px 9px 15px}.map-center{padding:20px 15px 16px}.map-center h2{font-size:27px}.map-node-title{font-size:17px}.map-node summary{min-height:105px;padding:11px 9px}}
 @media(prefers-reduced-motion:no-preference){.map-center{animation:mapReveal .65s ease-out both}.map-node{animation:mapNodeIn .55s ease-out both}.map-node:nth-child(2){animation-delay:.05s}.map-node:nth-child(3){animation-delay:.1s}.map-node:nth-child(4){animation-delay:.15s}.map-node:nth-child(5){animation-delay:.2s}@keyframes mapReveal{from{opacity:0;transform:translateY(9px);filter:brightness(.88)}to{opacity:1;transform:none;filter:none}}@keyframes mapNodeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){.map-center,.map-node{animation:none!important}}
-
-/* Player-first report refinement */
-.personal-map{background:radial-gradient(ellipse at 50% 0%,rgba(230,187,111,.18),transparent 44%),linear-gradient(155deg,#172b32,#1b343a);padding:16px 12px 20px}
-.map-branches{display:flex;flex-direction:column;gap:12px;padding-top:0;margin-top:16px}
-.map-branches:before,.map-branches:after,.map-node:before{display:none}
-.map-node{width:100%;background:linear-gradient(145deg,#fffaf0,#f1e5d0)!important;border:1px solid #d8b777!important;border-radius:19px!important;box-shadow:0 7px 20px rgba(0,0,0,.14)!important;color:#26383a}
-.map-node summary{min-height:0!important;padding:17px 16px!important;gap:7px!important}
-.map-node-title{font:700 23px/1.12 'Cormorant Garamond',serif!important;color:#19323b!important}
+/* Clean luminous report cards */
+.map-branches{display:flex!important;flex-direction:column!important;grid-template-columns:1fr!important;gap:13px!important;margin-top:16px!important;padding-top:0!important}
+.map-branches:before,.map-branches:after,.map-node:before{display:none!important}
+.map-node{width:100%;background:linear-gradient(145deg,#fffdf7,#f2e7d3)!important;border:1px solid #d8b777!important;border-radius:19px!important;box-shadow:0 7px 20px rgba(0,0,0,.13)!important;color:#26383a!important}
+.map-node summary{min-height:0!important;padding:18px 17px!important;gap:7px!important}
+.map-node-title{font:700 24px/1.12 'Cormorant Garamond',serif!important;color:#19323b!important}
 .map-node-sub{font:500 14px/1.45 Manrope,sans-serif!important;color:#67563e!important}
-.map-node-open{font:700 12px/1.3 Manrope,sans-serif;color:#956a25;margin-top:2px}
-.map-node-body{padding:0 16px 16px!important;border-color:#e2d2b5!important}
-.map-copy{font:500 16px/1.65 Manrope,sans-serif!important;color:#293b3c!important;margin:10px 0!important}
+.map-node-open{font:800 12px/1.3 Manrope,sans-serif!important;color:#956a25!important;margin-top:2px}
+.map-node-body{padding:0 17px 17px!important;border-color:#e2d2b5!important}
+.map-copy{font:500 16px/1.68 Manrope,sans-serif!important;color:#293b3c!important;margin:10px 0!important}
 .map-copy b{color:#754b16!important}
-.map-evidence{font-size:14px!important}
-.map-cross{font:15px/1.6 Manrope,sans-serif!important;color:#293b3c!important}
-.map-cross p{font:15px/1.6 Manrope,sans-serif!important;color:#4a5149!important}
+.map-cross{font:15px/1.65 Manrope,sans-serif!important;color:#293b3c!important}
+.map-cross p{font:15px/1.65 Manrope,sans-serif!important;color:#4a5149!important}
 .map-center{padding:25px 20px 23px!important}
 .map-center h2{font-size:34px!important;line-height:1.05!important}
 .map-center p{font-size:17px!important;line-height:1.68!important}
 .map-kicker{font-size:12px!important}
-.map-action-node,.map-route{padding:18px!important}
+.map-action-node,.map-route{padding:19px!important}
 .map-action-head h3,.map-route h3{font-size:30px!important}
-.map-action-head p,.map-route>p{font-size:15px!important;line-height:1.6!important}
+.map-action-head p,.map-route>p{font-size:15px!important;line-height:1.65!important}
 .map-switch summary{font-size:16px!important;line-height:1.5!important}
-.map-switch-body{font-size:15px!important;line-height:1.65!important}
-.map-switch-body p{font-size:15px!important;line-height:1.65!important}
-.map-route li span{font-size:15px!important;line-height:1.6!important}
-.map-empty{display:none!important}
-.map-topline{font-size:11px!important}
-@media(max-width:390px){.map-node-title{font-size:22px!important}.map-node-sub{font-size:13px!important}.map-center h2{font-size:31px!important}.map-center p{font-size:16px!important}.map-copy{font-size:15px!important}}
+.map-switch-body,.map-switch-body p{font-size:15px!important;line-height:1.68!important}
+.map-route li span{font-size:15px!important;line-height:1.65!important}
+.map-empty,.map-footnote,.map-source-details{display:none!important}
+@media(max-width:390px){.map-node-title{font-size:22px!important}.map-node-sub{font-size:14px!important}.map-center h2{font-size:31px!important}.map-center p,.map-copy{font-size:16px!important}}
 </style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button" disabled aria-disabled="true"><span class="prl-kicker" id="prlKicker" aria-label="Разбор закрыт">🔒</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub" id="prlSub">Пройди обязательные исследования, чтобы открыть свою карту</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script src="flow.js?v=razbor-20261215-1"></script><script src="research-ledger.js?v=razbor-20261215-1"></script><script src="personal-synthesis.js?v=razbor-20261215-1"></script><script src="route.js?v=razbor-20261215-1"></script><script>
 var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
 P.diary=P.diary||{};P.diary.q=P.diary.q||[];P.diary.ins=P.diary.ins||[];P.diary.blocks=P.diary.blocks||[];
@@ -161,7 +156,7 @@ function linkedNotes(blockId,title){
 }
 
 function reportGate(){
- var defs=window.GResearchLedger?GResearchLedger.definitions().filter(function(d){return d.active!==false}):[];
+ var defs=[];try{defs=window.GResearchLedger?GResearchLedger.definitions().filter(function(d){return d.active!==false}):[]}catch(e){console.error('Diary report gate:',e)}
  var done=(P.flow&&P.flow.completed)||{},rows=(P.researchLedger&&P.researchLedger.rows)||{};
  var count=defs.filter(function(d){var r=rows[d.id];return !!(done[d.step]&&r&&r.raw&&Object.keys(r.raw).length)}).length;
  var finished=!!(window.GRoute&&GRoute.state(P).finished);
@@ -169,7 +164,7 @@ function reportGate(){
  return {count:count,total:defs.length,finished:finished,open:!!(defs.length&&count===defs.length)};
 }
 function render(){
- if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
+ if(window.GResearchLedger){try{GResearchLedger.captureAll(P);save();}catch(e){console.error('Diary ledger capture:',e)}}
  var gate=reportGate(),reportLaunch=document.getElementById('personalReportLaunch');
  if(reportLaunch){reportLaunch.disabled=!gate.open;reportLaunch.setAttribute('aria-disabled',String(!gate.open));
   document.getElementById('prlKicker').textContent=gate.open?'🔓':'🔒';
@@ -186,12 +181,12 @@ function render(){
   if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
   var ledger=P.researchLedger||{},rows=ledger.rows||{},defs=window.GResearchLedger?GResearchLedger.definitions():[];
   var synthesis=window.GPersonalSynthesis?GPersonalSynthesis.refresh(P):null;if(synthesis)save();
-  h='';
+  h='<p class="research-intro">Это не отчет о том, какие тесты ты прошел(а). Это попытка увидеть общую картину: какие реакции повторяются, на что ты можешь опереться, что для тебя важно и какие новые решения уже доступны. Открывай разделы карты — у каждого вывода есть основание в твоих ответах и шаг, который можно проверить в жизни.</p>';
   if(synthesis){
    var cats=synthesis.categories||{},recs=synthesis.recommendations||[],cross=synthesis.crossChecks||[];
-   var statusText={supported:'',emerging:'',insufficient:''};
-   function mapEvidence(x){return (x&&x.evidence&&x.evidence.length)?x.evidence.join(' · '):''}
-   function mapNode(id,title,sub,body){
+   var statusText={supported:'Подтверждается ответами',emerging:'Предварительное наблюдение',insufficient:'Пока нет данных'};
+   function mapEvidence(x){return (x&&x.evidence&&x.evidence.length)?x.evidence.join(' · '):'Исследования пока не собраны'}
+   function mapNode(id,title,sub,body,status){
     if(!body||!String(body).trim())return '';
     return '<details class="map-node"><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-open">Подробнее　＋</span></summary><div class="map-node-body">'+body+'</div></details>';
    }
@@ -212,14 +207,22 @@ function render(){
    if(benefits.status!=='insufficient')h+=mapNode('benefits','Что может стоять за привычным сценарием','Какие потребности он может защищать',categoryBody(benefits)+(benefits.repeated&&benefits.repeated.length?'<p class="map-copy"><b>Повторившиеся гипотезы:</b> '+esc(benefits.repeated.map(function(x){return x.name||x.key}).join(', '))+'</p>':'')+(benefits.externalLimits?'<p class="map-copy"><b>Важно:</b> в ответах также отмечены внешние ограничения. Не все препятствия объясняются внутренними реакциями.</p>':''));
    if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Что в тебе просит внимания','Связи между разными результатами',contradictionBody);}
    h+='</div>';
-   if(recs.length)h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
-   if(recs.length){h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Каждый шаг вырос из твоих ответов. Выбери тот, который сейчас особенно откликается.</p></div>';
-    recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Открыть</span></summary><div class="map-switch-body"><p>'+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p></div></details>'});
-    h+='</section>';}
-   if(recs.length){h+='<section class="map-route"><div class="map-kicker">ТВОЯ ТОЧКА ПЕРЕХОДА</div><h3>Начни с одного небольшого выбора</h3><p>Не нужно менять все сразу. Выбери действие, которое возвращает тебе влияние в одной конкретной ситуации.</p><ol>'+recs.slice(0,3).map(function(r){return '<li><b>'+esc(r.title)+'</b><span>'+esc(r.action)+'</span></li>'}).join('')+'</ol></section>';}
+   h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
+   h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Это не универсальные советы. Каждый шаг вырос из твоих ответов. Посмотри, что именно он предлагает заметить и попробовать.</p></div>';
+   if(recs.length){
+    recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Открыть</span></summary><div class="map-switch-body"><p><b>На чем основано:</b> '+esc(r.basis)+'</p><p>'+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p><div class="map-confidence">'+esc(r.confidence||'По сохраненным ответам')+'</div></div></details>'});
+   }
+   h+='</section>';
+   h+='<section class="map-route"><div class="map-kicker">ТВОЯ ТОЧКА ПЕРЕХОДА</div><h3>Начни с одного небольшого выбора</h3><p>Не нужно менять всю жизнь сразу. Выбери действие, которое возвращает тебе влияние в одной конкретной ситуации.</p>';
+   if(recs.length){h+='<ol>'+recs.slice(0,3).map(function(r){return '<li><b>'+esc(r.title)+'</b><span>'+esc(r.action)+'</span></li>'}).join('')+'</ol>'}
+   
+   h+='</section>';
+
    h+='</section>';
   }
-  
+  h+='<details class="map-source-details"><summary>На чем основана твоя карта · исходные исследования</summary><p class="research-intro">Здесь можно посмотреть исходные ответы и увидеть, какие исследования использованы для каждого вывода.</p><div class="research-wrap"><table class="research-table"><thead><tr><th>Шаг</th><th>Что собираем</th><th>Ответы и результат игрока</th><th>С чем сопоставляем</th><th>Где учитываем дальше</th></tr></thead><tbody>';
+  defs.forEach(function(d){var r=rows[d.id],has=!!(r&&r.raw&&Object.keys(r.raw).length);var raw=has?JSON.stringify(r.raw,null,2):'';var result=has&&r.result?JSON.stringify(r.result,null,2):'';h+='<tr><td><b>'+esc(d.title)+'</b><div class="research-status">'+(has?(d.active===false?'СОБРАНО РАНЕЕ · НЕ В ТЕКУЩЕМ МАРШРУТЕ':'СОБРАНО'):d.active===false?'НЕ ВХОДИТ В ТЕКУЩИЙ МАРШРУТ':'ОЖИДАЕТ ПРОХОЖДЕНИЯ')+'</div></td><td>'+esc(d.collect)+'</td><td>'+(has?'<details><summary>Данные исследования ('+Object.keys(r.raw).length+' разделов)</summary><pre>'+esc(raw)+'</pre></details>'+(result?'<details><summary>Результат анализа</summary><pre>'+esc(result)+'</pre></details>':''):'—')+'</td><td>'+esc(d.compare)+'</td><td>'+esc(d.use)+'</td></tr>'});
+  h+='</tbody></table></div></details>';
  }
  else if(cur==='ins'||cur==='q'){
   var L=P.diary[cur];
