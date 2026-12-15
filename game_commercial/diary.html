@@ -188,91 +188,33 @@ function render(){
   if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
   var ledger=P.researchLedger||{},rows=ledger.rows||{},defs=window.GResearchLedger?GResearchLedger.definitions():[];
   var synthesis=window.GPersonalSynthesis?GPersonalSynthesis.refresh(P):null;if(synthesis)save();
-  h='<p class="research-intro">Здесь раскрыто, что влияет на твои финальные ощущения в жизненных ситуациях, какие бессознательные ценности проявились в твоих реальных выборах и какие вторичные выгоды могут удерживать прежний сценарий, даже когда ты хочешь перемен.</p>';
-  if(synthesis){
-   var cats=synthesis.categories||{},recs=synthesis.recommendations||[],cross=synthesis.crossChecks||[];
-   var statusText={supported:'Подтверждается ответами',emerging:'Предварительное наблюдение',insufficient:'Пока нет данных'};
-   function mapEvidence(x){return (x&&x.evidence&&x.evidence.length)?x.evidence.join(' · '):'Исследования пока не собраны'}
-   function mapNode(id,title,sub,body,status){
-    if(!body||!String(body).trim())return '';
-    return '<details class="map-node"><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-open">Подробнее　＋</span></summary><div class="map-node-body">'+body+'</div></details>';
-   }
-   function categoryBody(x,label){
-    x=x||{};if(!x.summary||x.status==='insufficient')return '';
-    return (label?'<p class="map-copy"><b>'+esc(label)+':</b></p>':'')+'<p class="map-copy">'+esc(x.summary)+'</p>';
-   }
-   var bg=cats.background||{},prof=cats.profile||{},vals=cats.values||{},benefits=cats.benefits||{};
-   var central=synthesis.hero&&synthesis.hero.summary?synthesis.hero.summary:'';
-   var completed=(synthesis.coverage&&synthesis.coverage.completed)||0,total=(synthesis.coverage&&synthesis.coverage.total)||0;
-   h+='<section class="personal-map">';
-   h+='<div class="map-topline"><span>Сводная карта персонального анализа</span></div>';
-   if(central){var hero=synthesis.hero||{};h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>Почему повторяется твой сценарий</h2><p>'+esc(central)+'</p>'+(hero.pattern?'<p class="map-copy"><b>Что проявилось в результатах:</b> '+esc(hero.pattern)+'</p>':'')+(hero.support?'<p class="map-copy"><b>На что ты можешь опереться:</b> '+esc(hero.support)+'</p>':'')+(hero.tension?'<p class="map-copy"><b>Важное совпадение и его смысл:</b> '+esc(hero.tension)+'</p>':'')+'<div class="map-center-note">'+esc(hero.confidence||'Выводы основаны на сохраненных исследованиях.')+'</div></div>';}
-   h+='<div class="map-branches">';
-   function stateBody(x){
-    var out='<p class="map-copy">'+esc(x.summary||'')+'</p>';
-    (x.leading||[]).forEach(function(st,i){
-     out+='<div class="map-cross"><b>'+(i+1)+'. '+esc(st.name)+'</b> · '+esc(st.percent)+'% относительно самого выраженного защитного состояния';
-     if(st.spheres&&st.spheres.length)out+='<p><b>Где проявилось:</b> '+esc(st.spheres.join(', '))+'</p>';
-     if(st.summary)out+='<p>'+esc(st.summary)+'</p>';
-     if(st.manifestations&&st.manifestations.length)out+='<p><b>Как это может звучать в жизни:</b> '+esc(st.manifestations.join(' '))+'</p>';
-     if(st.cost)out+='<p><b>К чему приводит:</b> '+esc(st.cost)+'</p>';
-     if(st.direction)out+='<p><b>Куда переключать:</b> '+esc(st.direction)+'</p>';
-     out+='</div>';
-    });
-    if(x.resources&&x.resources.length){out+='<p class="map-copy"><b>Твои ресурсные состояния</b></p>';x.resources.forEach(function(st){out+='<div class="map-cross"><b>'+esc(st.name)+'</b><p>'+esc(st.summary||'')+'</p>';if(st.manifestations&&st.manifestations.length)out+='<p><b>Как это проявляется:</b> '+esc(st.manifestations.join(' '))+'</p>';if(st.direction)out+='<p><b>Как использовать эту опору:</b> '+esc(st.direction)+'</p>';out+='</div>'})}
-    return out;
-   }
-   function valuesBody(x){
-    var out='';
-    if(x.goal)out+='<p class="map-copy"><b>Твое сознательное направление:</b> '+esc(x.goal)+'</p>';
-    if(x.goalNames&&x.goalNames.length)out+='<p class="map-copy"><b>Ценности, с которыми ты связал(а) эту цель:</b> '+esc(x.goalNames.join(', '))+'</p>';
-    if(x.goalAnswer)out+='<p class="map-copy"><b>Твой выбор в этой сфере:</b> '+esc(x.goalAnswer.answer||x.goalAnswer.value||'')+'</p>';
-    out+='<p class="map-copy"><b>Бессознательные ценности, выявленные по выборам в остальных сферах:</b></p>';
-    (x.inner||[]).forEach(function(v,i){out+='<div class="map-cross"><b>'+(i+1)+'. '+esc(v.name)+'</b><p>Повторилось в '+esc(v.count)+' выборах.</p></div>'});
-    (x.examples||[]).forEach(function(v){if(v.answers&&v.answers.length){out+='<div class="map-cross"><b>'+esc(v.name)+' — примеры твоих выборов</b>';v.answers.forEach(function(a){out+='<p>'+esc(a.sphere)+': «'+esc(a.answer)+'»</p>'});out+='</div>'}});
-    if(x.conflict)out+='<p class="map-copy"><b>Где расходятся цель и повторяющиеся приоритеты:</b> '+esc(x.conflict)+'</p>';
-    return out;
-   }
-   function benefitsBody(x){
-    var out='';
-    if(x.goal)out+='<p class="map-copy"><b>Результат, которого ты хочешь:</b> '+esc(x.goal)+'</p>';
-    if(x.repeated&&x.repeated.length){
-     out+='<p class="map-copy"><b>Вторичные выгоды, повторившиеся в нескольких ветвях исследования:</b></p>';
-     x.repeated.forEach(function(v,i){out+='<div class="map-cross"><b>'+(i+1)+'. '+esc(v.name||v.key)+'</b>';
-      if(v.detail)out+='<p>'+esc(v.detail)+'</p>';
-      if(v.protection)out+='<p><b>Что помогает сохранить:</b> '+esc(v.protection)+'</p>';
-      out+='<p>Повторилось в '+esc(v.branchCount)+' ветвях.</p></div>';
-     });
-    }
-    (x.branches||[]).forEach(function(b){if(b.signals&&b.signals.length){out+='<div class="map-cross"><b>В потребности «'+esc(b.name)+'»</b>';b.signals.forEach(function(sig){out+='<p>'+esc(sig.name)+': '+esc(sig.protection||sig.detail||'')+'</p>'});out+='</div>'}});
-    if(x.contextSpecific&&x.contextSpecific.length)out+='<p class="map-copy"><b>Дополнительные сигналы в отдельных ветвях:</b> '+esc(x.contextSpecific.map(function(v){return v.name||v.key}).join(', '))+'</p>';
-    return out;
-   }
-   if(bg.status!=='insufficient')h+=mapNode('background','Три ведущих фоновых состояния','Почему разные ситуации могут заканчиваться одним и тем же внутренним ощущением',stateBody(bg));
-   if(vals.status!=='insufficient')h+=mapNode('values','Твои бессознательные ценности','Что проявилось в реальном выборе, а не только в представлении о важном',valuesBody(vals));
-   if(benefits.status!=='insufficient')h+=mapNode('benefits','Вторичные выгоды — что удерживает прежний сценарий','Что привычная ситуация помогает сохранить, пока желаемый результат остается недостигнутым',benefitsBody(benefits));
-   var mechanism=cats.mechanism||{},selfRelation=cats.selfRelation||{},tensions=cats.tensions||{};
-   if(tensions.status!=='insufficient')h+=mapNode('tensions','Где сталкиваются твои ценности и вторичные выгоды','Что хочет сознательная часть и что продолжает сохранять привычный сценарий',categoryBody(tensions,'Главное противоречие'));
-   if(mechanism.status!=='insufficient')h+=mapNode('mechanism','Как запускается привычный сценарий','От восприятия ситуации до финального ощущения и закрепления реакции',categoryBody(mechanism,'Внутренний механизм')+(mechanism.families&&mechanism.families.length?'<p class="map-copy"><b>Результаты исследования:</b> '+esc(mechanism.families.map(function(x){return x.name}).join(', '))+'</p>':''));
-   if(prof.status!=='insufficient')h+=mapNode('profile','Как ты выбираешь и действуешь','Дополнительные результаты о привычных реакциях и способах взаимодействия',categoryBody(prof,'Твои реакции')+(prof.innerMechanisms&&prof.innerMechanisms.length?'<p class="map-copy"><b>Внутренние механизмы:</b> '+esc(prof.innerMechanisms.map(function(x){return x.name}).join(', '))+'</p>':''));
-   if(selfRelation.status!=='insufficient')h+=mapNode('selfRelation','Самоценность и ответственность','Как ты относишься к себе и распределяешь ответственность',categoryBody(selfRelation,'Результаты исследований'));
-   if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Как результаты складываются в одну картину','Связи между фоном, бессознательными ценностями и вторичными выгодами',contradictionBody);}
-   h+='</div>';
-   h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
-   h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Это не универсальные советы. Каждый шаг вырос из твоих ответов. Здесь не нужно искать в себе новые недостатки. Здесь ты превращаешь понимание своих механизмов в конкретный выбор и действие.</p></div>';
-   if(recs.length){
-    recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Подробнее</span></summary><div class="map-switch-body"><p><b>Основание:</b> '+esc(r.basis)+'</p><p><b>Что это может значить:</b> '+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p></div></details>'});
-   }
-   h+='</section>';
-   var firstMove=synthesis.firstMove||null;h+='<section class="map-route"><div class="map-kicker">ТВОЙ ПЕРВЫЙ ХОД</div><h3>'+(firstMove?esc(firstMove.title):'Начни с одного точного действия')+'</h3><p>Действие выбрано по сочетанию тех результатов, которые действительно сохранены в твоей карте.</p>';
-    if(firstMove){h+='<div class="map-first-move"><b>СДЕЛАЙ СЛЕДУЮЩЕЕ</b><p>'+esc(firstMove.action)+'</p><p class="map-confidence">Основание: '+esc(firstMove.basis)+'</p></div>'}else if(recs.length){h+='<div class="map-first-move"><b>СЛЕДУЮЩИЙ ШАГ</b><p>'+esc(recs[0].action)+'</p></div>'}
-    
-    h+='</section>';
-
-   h+='</section>';
+  var story=synthesis&&synthesis.story||{};
+  h='<section class="personal-map">';
+  h+='<div class="map-topline"><span>ТВОЯ КАРТА ПОСЛЕ ПУТИ АЛЬХИМИКА</span></div>';
+  h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>Ты увидел(а), как складывается твой сценарий</h2><p>'+esc(story.opening||'Здесь собраны только те выводы, для которых в учетной таблице уже есть сохраненные результаты исследований.')+'</p><div class="map-center-note">Это не оценка личности и не диагноз. Это персональная интерпретация твоих ответов и их связей.</div></div>';
+  function storyNode(title,sub,items){
+   if(!items||!items.length)return '';
+   var body=items.map(function(x){return '<div class="map-cross"><p>'+esc(x)+'</p></div>'}).join('');
+   return '<details class="map-node" open><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-open">Свернуть　−</span></summary><div class="map-node-body">'+body+'</div></details>';
   }
-  h+='<details class="map-source-details"><summary>На чем основана твоя карта · исходные исследования</summary><p class="research-intro">Здесь можно посмотреть исходные ответы и увидеть, какие исследования использованы для каждого вывода.</p><div class="research-wrap"><table class="research-table"><thead><tr><th>Шаг</th><th>Что собираем</th><th>Ответы и результат игрока</th><th>С чем сопоставляем</th><th>Где учитываем дальше</th></tr></thead><tbody>';
-  defs.forEach(function(d){var r=rows[d.id],has=!!(r&&r.raw&&Object.keys(r.raw).length);var raw=has?JSON.stringify(r.raw,null,2):'';var result=has&&r.result?JSON.stringify(r.result,null,2):'';h+='<tr><td><b>'+esc(d.title)+'</b><div class="research-status">'+(has?(d.active===false?'СОБРАНО РАНЕЕ · НЕ В ТЕКУЩЕМ МАРШРУТЕ':'СОБРАНО'):d.active===false?'НЕ ВХОДИТ В ТЕКУЩИЙ МАРШРУТ':'ОЖИДАЕТ ПРОХОЖДЕНИЯ')+'</div></td><td>'+esc(d.collect)+'</td><td>'+(has?'<details><summary>Данные исследования ('+Object.keys(r.raw).length+' разделов)</summary><pre>'+esc(raw)+'</pre></details>'+(result?'<details><summary>Результат анализа</summary><pre>'+esc(result)+'</pre></details>':''):'—')+'</td><td>'+esc(d.compare)+'</td><td>'+esc(d.use)+'</td></tr>'});
+  h+='<div class="map-branches">';
+  h+=storyNode('Твой ведущий внутренний фон','Три состояния, которые сильнее других окрашивают переживание ситуаций',story.background);
+  h+=storyNode('Как включается привычная реакция','Какие темы проявились в механизмах и обстоятельствах',story.mechanism);
+  h+=storyNode('Что для тебя действительно важно','Твое желание, повторяющиеся ценности и реальные решения',story.desire);
+  if(story.tension)h+=storyNode('Где возникает внутреннее противоречие','Что тянет к переменам и что удерживает знакомый сценарий',[story.tension]);
+  if(story.external)h+=storyNode('Что нельзя списывать на внутренние настройки','Реальные обстоятельства и внешние ограничения',[story.external]);
+  h+=storyNode('Твои точки опоры','Ресурсы, которые уже проявились в ответах',story.support);
+  h+='</div>';
+  if(story.switch){
+   h+='<div class="map-link-down"><span></span><b>ТОЧКА ПЕРЕКЛЮЧЕНИЯ</b><span></span></div>';
+   h+='<section class="map-route"><div class="map-kicker">ТВОЙ СЛЕДУЮЩИЙ ХОД</div><h3>'+esc(story.switch.title)+'</h3><div class="map-first-move"><b>ПОПРОБУЙ</b><p>'+esc(story.switch.action)+'</p></div></section>';
+  }
+  h+='</section>';
+  h+='<details class="map-source-details"><summary>На чем основан твой разбор · учетная таблица исследований</summary><p class="research-intro">Здесь можно проверить, какие исследования сохранены и какие данные используются для персональных выводов.</p><div class="research-wrap"><table class="research-table"><thead><tr><th>Исследование</th><th>Что собирается</th><th>Сохраненные данные</th><th>С чем сопоставляется</th></tr></thead><tbody>';
+  defs.forEach(function(d){
+   var r=rows[d.id],has=!!(r&&r.raw&&Object.keys(r.raw).length),raw=has?JSON.stringify(r.raw,null,2):'',result=has&&r.result?JSON.stringify(r.result,null,2):'';
+   h+='<tr><td><b>'+esc(d.title)+'</b><div class="research-status">'+(has?'СОХРАНЕНО':'ОЖИДАЕТ ПРОХОЖДЕНИЯ')+'</div></td><td>'+esc(d.collect)+'</td><td>'+(has?'<details><summary>Посмотреть данные</summary><pre>'+esc(raw)+'</pre></details>'+(result?'<details><summary>Результат сопоставления</summary><pre>'+esc(result)+'</pre></details>':''):'—')+'</td><td>'+esc(d.compare)+'</td></tr>';
+  });
   h+='</tbody></table></div></details>';
  }
  else if(cur==='ins'||cur==='q'){
