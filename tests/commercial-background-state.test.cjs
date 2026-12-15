@@ -93,6 +93,18 @@ const split = E.calculate(mixed, {});
 assert.ok(split.groups.protective.leaders.includes('NT'));
 assert.ok(split.groups.resource.leaders.includes('P1'));
 
+// The legacy map compares each protective state with the strongest one;
+// it does not distribute a shared 100% pool across the states.
+const relative = E.calculate(answersFor('RZ'), {});
+const protective = relative.groups.protective.families;
+const maxProtective = Math.max(...protective.map(x => x.points));
+assert.equal(Math.max(...protective.map(x => x.sharePercent)), 100);
+for (const state of protective) {
+  assert.equal(state.sharePercent, maxProtective ? Math.round(state.points / maxProtective * 10) / 10 : 0);
+}
+assert.ok(protective.reduce((sum, x) => sum + x.sharePercent, 0) > 100,
+  'relative state percentages must not be normalized to a shared 100%');
+
 const skipped = {};
 D.Q.forEach(q => { skipped[q[0]] = { skipped: true }; });
 const empty = E.calculate(skipped, {});
@@ -131,7 +143,7 @@ for (const phrase of [
 const tasks = fs.readFileSync(path.join(root, 'tasks.html'), 'utf8');
 const practice = fs.readFileSync(path.join(root, 'background-state-practice.js'), 'utf8');
 const tracker = fs.readFileSync(path.join(root, 'proto/circle.js'), 'utf8');
-assert.ok(tasks.includes('background-state-practice.js?v=29'), 'tasks must load the shared state-practice screen');
+assert.ok(tasks.includes('background-state-practice.js?v=30'), 'tasks must load the shared state-practice screen');
 assert.ok(practice.includes("location.hash==='#background-practice'"), 'the shared practice screen must open from the tracker deep link');
 assert.ok(tracker.includes("if(d.openPractice==='states'){location.href='tasks.html?from=tracker#background-practice';return}"), 'tracker must open the shared tasks practice instead of rendering a duplicate');
 console.log('PASS: commercial background state v5 — 21 situations, five spheres, 13 states, evidence weighting, independent protective/resource scoring, skip handling, recovery style, and result UI.');
