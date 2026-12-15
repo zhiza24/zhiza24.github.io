@@ -170,23 +170,27 @@ function mount(box){
   return html+'</section>';
  }
  function fullStateMapHtml(r){
-  var byId={};(r.families||[]).forEach(function(f){byId[f.id]=f});
-  function ordered(group){return Object.keys(D.PROFILES).filter(function(id){return D.PROFILES[id].group===group}).sort(function(a,b){
-   var x=byId[a]||{},y=byId[b]||{};
-   return Number(y.points||0)-Number(x.points||0)||Number(y.picks||0)-Number(x.picks||0)||Number((y.spheres||[]).length)-Number((x.spheres||[]).length)||a.localeCompare(b);
-  })}
+  var byId={};
+  (r.families||[]).forEach(function(f){byId[f.id]=f});
+  function ordered(group){
+   return Object.keys(D.PROFILES).filter(function(id){return D.PROFILES[id].group===group}).sort(function(a,b){
+    var x=byId[a]||{},y=byId[b]||{};
+    return Number(y.points||0)-Number(x.points||0)||Number(y.picks||0)-Number(x.picks||0)||Number((y.spheres||[]).length)-Number((x.spheres||[]).length)||a.localeCompare(b);
+   });
+  }
   function rows(ids,group,total){
    if(!ids.length)return '<p class="bg16-muted">Пока нет данных.</p>';
    return ids.map(function(id,i){
-    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=total?Math.max(0,Math.min(100,Math.round(pts/total*100))):0;
+    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0));
+    var pct=total?Math.max(0,Math.min(100,Math.round(pts/total*100))):0;
     var lead=group==='protective'&&i<3;
     var details=group==='protective'?subsHtml(id):'';
-    return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
+    return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+(i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')+'</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
    }).join('');
   }
   var main=ordered('protective'),resource=ordered('resource');
-  var mainTotal=main.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
-  var resourceTotal=resource.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
+  var mainTotal=main.reduce(function(sum,id){return sum+Math.max(0,Number((byId[id]||{}).points||0))},0);
+  var resourceTotal=resource.reduce(function(sum,id){return sum+Math.max(0,Number((byId[id]||{}).points||0))},0);
   return '<section class="bg16-card"><h2>Полная карта состояний</h2><h3 class="bg16-mapc">Основные фоновые состояния</h3>'+rows(main,'protective',mainTotal)+'<h3 class="bg16-mapc">Ресурсные состояния</h3>'+rows(resource,'resource',resourceTotal)+(resourceTotal?'':'<p class="bg16-muted">Ресурсные реакции пока не проявились в ответах. Это не означает, что у тебя нет ресурсов.</p>')+'</section>';
  }
  function result(){
