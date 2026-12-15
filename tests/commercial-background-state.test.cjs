@@ -106,7 +106,7 @@ const protective = relative.groups.protective.families;
 const maxProtective = Math.max(...protective.map(x => x.points));
 assert.equal(Math.max(...protective.map(x => x.sharePercent)), 100);
 for (const state of protective) {
-  assert.equal(state.sharePercent, maxProtective ? Math.round(state.points / maxProtective * 10) / 10 : 0);
+  assert.equal(state.sharePercent, maxProtective ? Math.round(state.points / maxProtective * 1000) / 10 : 0);
 }
 assert.ok(protective.reduce((sum, x) => sum + x.sharePercent, 0) > 100,
   'relative state percentages must not be normalized to a shared 100%');
