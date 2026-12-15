@@ -202,7 +202,7 @@ function render(){
    var central=[bg,prof,vals,benefits].filter(function(x){return x&&x.status!=='insufficient'&&x.summary})[0];central=central?central.summary:'';
    var completed=(synthesis.coverage&&synthesis.coverage.completed)||0,total=(synthesis.coverage&&synthesis.coverage.total)||0;
    h+='<section class="personal-map">';
-   h+='<div class="map-topline"><span>СВОДНАЯ КАРТА ПЕРСОНАЛЬНОГО АНАЛИЗА</span></div>';
+   h+='<div class="map-topline"><span>Сводная карта персонального анализа</span></div>';
    if(central)h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ В ТВОИХ РЕЗУЛЬТАТАХ</div><h2>Что важно увидеть о себе</h2><p><b>Главный вывод:</b> '+esc(central)+'</p></div>';
    h+='<div class="map-branches">';
    if(prof.status!=='insufficient')h+=mapNode('profile','Твои привычные реакции','Как ты выбираешь и действуешь в разных ситуациях',categoryBody(prof,'Способы реагирования')+(prof.innerMechanisms&&prof.innerMechanisms.length?'<p class="map-copy"><b>Внутренние механизмы:</b> '+esc(prof.innerMechanisms.map(function(x){return x.name}).join(', '))+'</p>':''));
