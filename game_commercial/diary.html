@@ -43,6 +43,9 @@ body #c .e,body #hmBox .hm-it,body #hmBox .hm-ln,body #hmBox .hm-L{background:#f
 .map-action-node,.map-route{background:#fffaf0;border:1px solid #c99a45;border-radius:17px;padding:14px;margin:10px 0}
 .map-action-head h3,.map-route h3{font:700 23px/1.1 'Cormorant Garamond',serif;color:#70400f;margin:5px 0}
 .map-action-head p,.map-route>p{font:12px/1.45 Manrope,sans-serif;color:#6b5536;margin:5px 0 12px}
+.map-first-move{margin-top:12px;padding:14px;border-radius:13px;background:linear-gradient(135deg,#f6e8c9,#fff8e9);border:1px solid #d7b36b;color:#382713}
+.map-first-move>b{display:block;color:#9b681e;font:800 10px Manrope,sans-serif;letter-spacing:.08em}
+.map-first-move p{margin:7px 0 0;font:600 15px/1.55 Manrope,sans-serif;color:#382713}
 .map-switch{border-top:1px solid #ead9bd}
 .map-switch summary{list-style:none;display:flex;align-items:center;gap:9px;padding:12px 0;cursor:pointer;color:#382713;font:700 13px/1.35 Manrope,sans-serif}
 .map-switch summary::-webkit-details-marker{display:none}
@@ -209,13 +212,13 @@ function render(){
    if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Как связаны твои результаты','Что можно увидеть при сопоставлении разных ответов',contradictionBody);}
    h+='</div>';
    h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
-   h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Это не универсальные советы. Каждый шаг вырос из твоих ответов. Посмотри, что именно он предлагает заметить и попробовать.</p></div>';
+   h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Это не универсальные советы. Каждый шаг вырос из твоих ответов. Здесь не нужно искать в себе новые недостатки. Здесь ты превращаешь понимание своих механизмов в конкретный выбор и действие.</p></div>';
    if(recs.length){
     recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Подробнее</span></summary><div class="map-switch-body"><p><b>Основание:</b> '+esc(r.basis)+'</p><p><b>Что это может значить:</b> '+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p></div></details>'});
    }
    h+='</section>';
-   h+='<section class="map-route"><div class="map-kicker">С ЧЕГО НАЧАТЬ</div><h3>Выбери один следующий шаг</h3><p>Не нужно менять все сразу. Начни с одного действия, которое можно выполнить в ближайшей реальной ситуации.</p>';
-   if(recs.length){h+='<ol><li><b>'+esc(recs[0].title)+'</b><span>'+esc(recs[0].action)+'</span></li></ol>'}
+   h+='<section class="map-route"><div class="map-kicker">ТВОЙ ПЕРВЫЙ ХОД</div><h3>'+(recs.length?esc(recs[0].title):'Начни с одного точного действия')+'</h3><p>Это не задание наблюдать за собой. Это точка, в которой ты можешь прервать привычный ход событий и попробовать новый способ действовать.</p>';
+   if(recs.length){h+='<div class="map-first-move"><b>СДЕЛАЙ СЛЕДУЮЩЕЕ</b><p>'+esc(recs[0].action)+'</p></div>'}
    
    h+='</section>';
 
