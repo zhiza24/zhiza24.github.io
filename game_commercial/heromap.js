@@ -26,7 +26,10 @@ function ready(cb){var q=DEPS.filter(function(d){return d[0]==='GARCH_UPD'?!load
 var CARDS={s:['Тропа молний','Эта дорога полна движения и неожиданных поворотов.'],n:['Туманная долина','Эта дорога открывается постепенно.'],str:['Горный перевал','Эта дорога ведет вверх, туда, откуда открывается широкий обзор.'],z:['Река попутчиков','Эта дорога проходит по течению большой реки.'],f:['Пусть выберет судьба','Перед тобой все дороги.']};
 var WN=['Здоровье и Энергия','Финансы','Карьера/Работа/Бизнес','Отношения/Любовь','Семья','Друзья/Социальная жизнь','Личностный рост/Развитие','Отдых и Хобби'];
 function testMain(k,P){try{var S=GTests.STEP[k],x=P[S.f];if(!x||!x.v||!x.answers)return null;var html=GTests.BUILD[k](x.answers).html||'';
-  html=html.replace(/<span class="tag">[^<]*<\/span>/g,'');var i=html.indexOf('<details');var main=i>=0?html.slice(0,i):html,rest=i>=0?html.slice(i):'';
+  html=html.replace(/<span class="tag">[^<]*<\/span>/g,'');
+  html=html.replace(/<(p|div|span)\b[^>]*>\s*(?:Выбрано|Отмечено|Выбраны)\s+\d+\s+из\s+\d+\.?\s*<\/\1>/gi,'');
+  html=html.replace(/(?:Выбрано|Отмечено|Выбраны)\s+\d+\s+из\s+\d+\.?/gi,'');
+  var i=html.indexOf('<details');var main=i>=0?html.slice(0,i):html,rest=i>=0?html.slice(i):'';
   return main+rest.replace(/ open>/g,'>')}catch(e){return null}}
 function gpat(P){return P.lab&&P.lab.lead&&window.GPAT&&GPAT[P.lab.lead]?GPAT[P.lab.lead]:null}
 function lead(res){return arr(res&&res.leadingScales)}
@@ -51,11 +54,7 @@ var SRC=[
  [5,'im','Зазеркалье','slot.html?id=im',function(P){return testMain('im',P)}],
  [7,'wishSky','Небо желаний','wish.html',function(P){var W=P.wishMod||{},T=P.tracker||{},L=arr(T.directions).map(function(x){return x.text}).filter(Boolean),b=W.big&&(W.big.text||W.big.raw);if(!L.length&&!b)return null;
    return (L.length?p('<b>Три звезды на месяц:</b>')+'<ol class="hm-ul">'+L.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>':'')+(b?'<div class="hm-q">Квантовое желание: «'+esc(b)+'»</div>':'')}],
- [3,'dialog','Диалог: кто сейчас выбирает','slot.html?id=dialog',function(P){var d=P.dialog;if(!d)return null;
-   if(d.v===5){var e5=d.egoCount||0,s5=d.selfCount||0,k5=d.doubtCount||0;return p(esc('Темная сторона (Эго): '+e5+' из 10 · Светлая сторона (Самость): '+s5+' из 6'+(k5?' · иногда: '+k5:'')+'.'))}
-   if(d.v===4){var e=d.egoCount||0,s=d.selfCount||0,k=d.doubtCount||0;if(!e&&!s)return p('Сейчас ты сомневаешься во всех фразах. Это честный ответ: голоса пока звучат вместе. Можно вернуться к этим словам позже и заметить, какой из них слышен в обычный день.');
-    return p(esc('Защитнику ты '+(fem(P)?'отдала ':'отдал ')+e+' '+word(e,'фразу','фразы','фраз')+', Самости '+s+(k?', в '+k+' сомневаешься':'')+'.'))+p('Куда направлен фокус внимания, там сила и выбор.')}
-   return p('Диалог пройден.')}],
+
  [3,'archB','Эхо: привычный ход','slot.html?id=arch_b',function(P){var b=P.archB;if(!b||!b.top)return null;var R=window.GARCH&&b.lead?GARCH.resB[b.lead]:null,F=window.GARCH&&b.lead&&GARCH.bfull?GARCH.bfull[b.lead]:null;
    if(!R)return '<div class="hm-q">'+h(b.top)+'</div>';var L=GARCH.bfullLabels||{};
    return '<div class="hm-q">'+h(R.name)+'</div>'+p(h(R.text))+(R.sw?'<p class="hm-pt">Переключатель: '+h(R.sw)+'</p>':'')+(F?det('Подробнее об этом ходе',p(h(F.d))+p('<b>'+esc(L.logic||'Внутренняя логика')+':</b> '+h(F.logic))+p('<b>'+esc(L.gain||'Что дает сразу')+':</b> '+h(F.gain))+p('<b>'+esc(L.cost||'Возможная цена')+':</b> '+h(F.cost))):'')}],
