@@ -216,10 +216,7 @@ function render(){
    if(recs.length){h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Каждый шаг вырос из твоих ответов. Выбери тот, который сейчас особенно откликается.</p></div>';
     recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Открыть</span></summary><div class="map-switch-body"><p>'+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p></div></details>'});
     h+='</section>';}
-   h+='</section>';
    if(recs.length){h+='<section class="map-route"><div class="map-kicker">ТВОЯ ТОЧКА ПЕРЕХОДА</div><h3>Начни с одного небольшого выбора</h3><p>Не нужно менять все сразу. Выбери действие, которое возвращает тебе влияние в одной конкретной ситуации.</p><ol>'+recs.slice(0,3).map(function(r){return '<li><b>'+esc(r.title)+'</b><span>'+esc(r.action)+'</span></li>'}).join('')+'</ol></section>';}
-   h+='</section>';
-   
    h+='</section>';
   }
   
