@@ -276,7 +276,6 @@ function renderResult(){
   ['realDecision','Решение за последние 6–12 месяцев'],
   ['resourceAllocation','Куда регулярно направляются ресурсы'],
   ['currentPattern','Что поддерживают текущие действия'],
-  ['choicePrice',evidence.choicePrice&&evidence.choicePrice.code==='no_loss_required'?'Твоя позиция о цене перемен':'Что труднее всего потерять при другом выборе']
  ];
  evidenceLabels.forEach(([key,label])=>{
   const item=evidence[key];
