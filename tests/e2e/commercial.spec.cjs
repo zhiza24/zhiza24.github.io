@@ -73,10 +73,10 @@ test('every commercial route screen opens in sequence without runtime errors',as
   await page.evaluate(p=>window.GRoute.save(p),profile);
   const target='/'+u+(u.includes('?')?'&':'?')+'u=ROUTEQA';
   await page.goto(target,{waitUntil:'domcontentloaded'});
-  await expect(page.locator('body')).toContainText(/\S/);
-  await expect(page).not.toHaveURL(/tasks\.html\?locked=1/);
   const errors=pageErrors.splice(0);
   expect(errors, 'runtime errors at '+u).toEqual([]);
+  await expect(page.locator('body')).toContainText(/\S/);
+  await expect(page).not.toHaveURL(/tasks\.html\?locked=1/);
  }
 });
 
