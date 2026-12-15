@@ -27,11 +27,11 @@ fs.forEach(function(x){if(x&&STATES[x.id])map[x.id]=x});
 ds.forEach(function(x){if(x&&STATES[x.id]){dm[x.id]=x;if(!map[x.id]&&x.group==='protective')map[x.id]=x}});
 var protectiveTotal=fs.reduce(function(n,x){return n+Math.max(0,Number(x&&x.points||x&&x.weight||0))},0);
 var source=bp.statePractice&&bp.statePractice.source;
-if(!source||Number(source.version)<8||Number(source.completedAt||0)!==Number(b.completedAt||b.at||0)){
+if(!source||Number(source.version)<9||Number(source.completedAt||0)!==Number(b.completedAt||b.at||0)){
  var sourceFamilies=fs.filter(function(z){return z&&STATES[z.id]});
  if(sourceFamilies.length){
   var sd=stateData(p);
-  sd.source={version:8,completedAt:b.completedAt||b.at||null,totalPoints:protectiveTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(z,k){var pts=Number(z.points||z.weight||0),max=Number(z.maxPoints||MAX_POINTS[z.id]||0),pct=z.sharePercent!=null?Number(z.sharePercent):(z.intensity!=null?Number(z.intensity):statePercent(z.id,pts,max));return {id:z.id,title:STATES[z.id].title,points:pts,percent:Math.max(0,Math.min(100,Math.round(pct*10)/10)),maxPoints:max,rank:k+1}})};
+  sd.source={version:9,completedAt:b.completedAt||b.at||null,totalPoints:protectiveTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(z,k){var pts=Number(z.points||z.weight||0),max=Number(z.maxPoints||MAX_POINTS[z.id]||0),pct=z.sharePercent!=null?Number(z.sharePercent):(z.intensity!=null?Number(z.intensity):statePercent(z.id,pts,max));return {id:z.id,title:STATES[z.id].title,points:pts,percent:Math.max(0,Math.min(100,Math.round(pct*10)/10)),maxPoints:max,rank:k+1}})};
   save(p);source=sd.source;
  }
 }
