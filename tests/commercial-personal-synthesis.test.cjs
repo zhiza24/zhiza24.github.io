@@ -18,11 +18,20 @@ assert.deepEqual(Array.from(profile.personalSynthesis.categories.background.lead
 assert.match(profile.personalSynthesis.categories.background.summary,/финальным ощущением/);
 
 ledger.recordLab('valuesMain',
- {goal:'Своя мастерская',goalSphere:2,answers:[{tag:'autonomy'}]},
+ {goal:'Своя мастерская',goalSphere:2,answers:[{tag:'autonomy'}],evidence:{
+  realDecision:{code:'kept_current',label:'Сохранил(а) прежние условия'},
+  resourceAllocation:{code:'obligations',label:'На обязательства и задачи'},
+  currentPattern:{code:'supports_old_pattern',label:'Прежний уклад остается на потом'},
+  choicePrice:{code:'security',label:'Безопасность и предсказуемость'}
+ }},
  {inner:[{value:'autonomy',name:'Самостоятельность',count:4}],goalTags:['achievement'],goalName:'достижение и результат',innerNames:'Самостоятельность'});
+assert.equal(profile.personalSynthesis.categories.values.realDecision.code,'kept_current');
+assert.equal(profile.personalSynthesis.categories.values.currentPattern.code,'supports_old_pattern');
+assert.match(profile.personalSynthesis.categories.values.summary,/Безопасность и предсказуемость/);
+
 assert.equal(profile.personalSynthesis.categories.values.status,'supported');
 assert.match(profile.personalSynthesis.categories.values.summary,/Своя мастерская/);
-assert.match(profile.personalSynthesis.categories.values.summary,/бессознательные приоритеты/);
+assert.match(profile.personalSynthesis.categories.values.summary,/повторяющиеся/);
 
 const analysis={branches:[
  {id:'security',name:'Безопасность',signals:[{key:'certainty_first',name:'Сначала нужна определенность',protection:'предсказуемость'}]},
@@ -42,7 +51,7 @@ assert.match(synthesis.categories.tensions.summary,/столкновение/);
 assert.ok(synthesis.crossChecks.some(x=>x.label==='Фон и реакции'));
 assert.ok(synthesis.crossChecks.some(x=>x.label==='Ценности и вторичные выгоды'));
 assert.ok(!synthesis.crossChecks.some(x=>x.label==='Внешние обстоятельства'));
-assert.match(synthesis.hero.summary,/бессознательные приоритеты/);
+assert.match(synthesis.hero.tension,/Повторяющиеся ценностные приоритеты/);
 
 ledger.recordLab('benefitMain',
  {goal:'Своя мастерская',primary:['security'],answers:[{id:'reality',signal:'external_limits',answer:'Не хватает средств и времени'}]},
@@ -63,4 +72,4 @@ assert.match(strategy,/modernValues/,'strategy reads the new values constructor 
 assert.match(strategy,/BC\.repeated/,'strategy uses cross-branch protective-function hypotheses');
 const diary=fs.readFileSync(path.join(root,'game_commercial/diary.html'),'utf8');
 assert.match(diary,/Сводная карта персонального анализа/,'diary renders the cumulative category table');
-console.log('PASS: ledger-backed background, unconscious values, secondary-benefit synthesis, external-limit separation, retest history, interaction accounting, strategy and diary wiring.');
+console.log('PASS: ledger-backed background, real-choice values evidence, secondary-benefit synthesis, external-limit separation, retest history, interaction accounting, strategy and diary wiring.');
