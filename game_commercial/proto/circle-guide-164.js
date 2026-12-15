@@ -151,27 +151,31 @@ var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.days||!S.w
 if(!Array.isArray(S.ascetics)){S.ascetics=[];if(S.asc&&S.asc.t)S.ascetics.push({id:'legacy-asc',t:S.asc.t,on:S.asc.on||{},from:S.asc.from||TODAY});delete S.asc;}
 function gP(){try{return window.GPro?GPro.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')}catch(e){return {}}}
 function fresh(){var d=demo();return {base:d.base,tpl:d.tpl,tplW:d.tplW,useTpl:true,days:{},sleepQ:{},tab:'day',start:TODAY,habits:[],quantum:'',firstWords:'',wishes:[],seeded:1,game:1}}
-function blank4(){return ['','','','']}
+function blank28(){var a=[];for(var i=0;i<28;i++)a.push('');return a}
+function dailySteps(weekly,old){old=Array.isArray(old)?old:[];if(old.length>=28)return old.slice();var out=[];for(var w=0;w<4;w++){var v=old[w]||((weekly||[])[w]||{}).what||'';for(var d=0;d<7;d++)out.push(v)}while(out.length<28)out.push('');return out}
 function syncGame(){var P=gP()||{},T=P.tracker||{},prep=T.preparation||{},PW=prep.wishes||{},WM=P.wishMod||{};
  var q=prep.quantum||(WM.big&&WM.big.text)||'';if(q)S.quantum=q;
  var ids=(T.directions||[]).map(function(d){return d.id}).filter(function(id){return PW[id]});if(!ids.length)ids=Object.keys(PW);
  var src=ids.map(function(id){var w=PW[id];return {src:id,t:w.text||'',g:w.outcome||'',plan:(w.weeks||[]).map(function(x){return {title:x.title||'',what:x.what||'',form:x.form||'',proof:x.proof||'',when:x.when||'',where:x.where||''}}),gap:w.gap||'',bar:w.barriers||[]}});
  if(!src.length){var all=WM.wishes||[],pk=WM.confirmed||WM.pick||[];src=pk.map(function(id){for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];return null}).filter(Boolean).slice(0,3).map(function(w){return {src:w.id,t:w.text||w.t||'',g:'',plan:[]}})}
- src.slice(0,3).forEach(function(x,i){var o=S.wishes[i];if(!o||o.src!==x.src){o=S.wishes[i]={src:x.src,t:x.t,id:'',g:x.g,done:{},steps:blank4()};x.plan.forEach(function(w,j){if(j<4)o.steps[j]=w.what})}
+ src.slice(0,3).forEach(function(x,i){var o=S.wishes[i];if(!o||o.src!==x.src){o=S.wishes[i]={src:x.src,t:x.t,id:'',g:x.g,done:{},steps:dailySteps(x.plan,[])}}
   o.plan=x.plan;o.gap=x.gap||'';o.bar=x.bar||[];if(!o.t)o.t=x.t;if(!o.g)o.g=x.g});
- while(S.wishes.length<3)S.wishes.push({t:'',id:'',g:'',done:{},steps:blank4()});
+ while(S.wishes.length<3)S.wishes.push({t:'',id:'',g:'',done:{},steps:blank28()});
  if(Array.isArray(P.wheel)&&P.wheel.length===8){var w0={};SPH.forEach(function(x,i){w0[x[0]]=+P.wheel[i]||0});S.wheel0=w0;if(!S.wheel1)S.wheel1=Object.assign({},w0)}
  if(!S.wheel0){S.wheel0={};SPH.forEach(function(x){S.wheel0[x[0]]=5})}if(!S.wheel1)S.wheel1=Object.assign({},S.wheel0);
  if(!S.firstWords&&WM.big&&WM.big.why)S.firstWords=WM.big.why}
 if(GAME)syncGame();
-// В коммерческой игре один цикл равен 28 дням: четыре недели.
-// Старые локальные записи на 12 недель сохраняем, но показываем только первые четыре.
+// У каждого желания 28 отдельных дневных шагов. Массив можно расширять.
 (S.wishes||[]).forEach(function(w){
  if(!w)return;
- w.steps=(Array.isArray(w.steps)?w.steps:[]).slice(0,4);
- while(w.steps.length<4)w.steps.push('');
- w.plan=(Array.isArray(w.plan)?w.plan:[]).slice(0,4);
+ w.steps=dailySteps(w.plan,w.steps);
+ w.plan=Array.isArray(w.plan)?w.plan.slice():[];
  w.done=w.done&&typeof w.done==='object'?w.done:{};
+ if(!w.dayDoneV1){
+  var oldDone=w.done,newDone={};
+  Object.keys(oldDone).forEach(function(k){var n=+k;if(n>=1&&n<=4&&oldDone[k])newDone[n*7]=1;else if(n>4&&oldDone[k])newDone[n]=1});
+  w.done=newDone;w.dayDoneV1=1;
+ }
 });
 function seed(){S.habits.forEach(function(hb,i){if(!Object.keys(hb.on).length){for(var j=-9;j<0;j++)if((j+i)%3)hb.on[shift(TODAY,j)]=1}});S.wishes[0].done[1]=1;S.wishes[1].done[1]=1;S.wishes[2].done[1]=1;S.wishes[0].done[2]=1}
 if(!S.seeded&&!GAME){seed();S.seeded=1}
@@ -184,7 +188,8 @@ function planOf(k){var D=S.days[k]||{},m={};(S.reps||[]).forEach(function(r,i){i
 function nowH(){return new Date().getHours()}
 function tplOf(k){var t=Object.assign({},wkend(k)?(S.tplW||S.tpl):S.tpl),B=S.base;if(!B)return t;var b=wkend(k)?B.we:B.wd;for(var h=b.sleep;h!==b.wake;h=(h+1)%24)t[h]='sleep';B.care.forEach(function(h){t[h]='care'});B.food.forEach(function(h){t[h]='food'});t[b.wake]='wake';return t}
 function cellIcon(D,h,k){k=k||cur;if(Object.prototype.hasOwnProperty.call(D.h,h))return D.h[h]?{id:D.h[h],tpl:false}:null;var PL=planOf(k);if(PL[h])return {id:PL[h].id,tpl:true,plan:true};var t=tplOf(k);if(S.useTpl&&t[h]&&(k<TODAY||(k===TODAY&&h<=nowH())))return {id:t[h],tpl:true};return null}
-function weekNo(){return Math.max(1,Math.min(4,Math.floor(diff(S.start,TODAY)/7)+1))}
+function dayNo(k){return Math.max(1,diff(S.start,k)+1)}
+function weekNo(){return Math.max(1,Math.floor((dayNo(TODAY)-1)/7)+1)}
 function P(r,deg,c){c=c||170;var a=(deg-90)*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)]}
 function arc(r,h0,h1,gap,c){var a=h0*15+(gap||0),b=h1*15-(gap||0),s=P(r,a,c),e=P(r,b,c);return 'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)}
 function wedge(r0,r1,h){var a=h*15,b=a+15,p1=P(r1,a),p2=P(r1,b),p3=P(r0,b),p4=P(r0,a);return 'M'+p1+' A'+r1+' '+r1+' 0 0 1 '+p2+' L'+p3+' A'+r0+' '+r0+' 0 0 0 '+p4+'Z'}
