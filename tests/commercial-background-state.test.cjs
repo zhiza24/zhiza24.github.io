@@ -149,11 +149,13 @@ for (const phrase of [
 const tasks = fs.readFileSync(path.join(root, 'tasks.html'), 'utf8');
 const practice = fs.readFileSync(path.join(root, 'background-state-practice.js'), 'utf8');
 const tracker = fs.readFileSync(path.join(root, 'proto/circle.js'), 'utf8');
-assert.ok(tasks.includes('background-state-practice.js?v=32'), 'tasks must load the shared state-practice screen');
+assert.ok(tasks.includes('background-state-practice.js?v=33'), 'tasks must load the shared state-practice screen');
 
 assert.ok(practice.includes('migrate=d.progressSeedVersion!==4'), 'practice slider seed migration must correct the inverted initial position');
 assert.ok(practice.includes("r.style.setProperty('--sp-split',v+'%')"), 'practice slider track color must change at the thumb position');
 assert.ok(practice.includes('step="0.1"'), 'practice slider must preserve decimal source percentages');
+assert.ok(practice.includes('Number(source.version)<8') && practice.includes('version:8,'), 'practice state map must refresh to the decimal-precision source');
+assert.ok(practice.includes('Math.round(pct*10)/10'), 'practice map must preserve tenths from the shared result');
 assert.ok(practice.includes("location.hash==='#background-practice'"), 'the shared practice screen must open from the tracker deep link');
 assert.ok(tracker.includes("if(d.openPractice==='states'){location.href='tasks.html?from=tracker#background-practice';return}"), 'tracker must open the shared tasks practice instead of rendering a duplicate');
 console.log('PASS: commercial background state v5 — 21 situations, five spheres, 13 states, evidence weighting, independent protective/resource scoring, skip handling, recovery style, and result UI.');
