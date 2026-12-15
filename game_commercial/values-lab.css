@@ -148,3 +148,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 .vl-intro-close-row{display:flex;justify-content:flex-end;margin:0 0 8px}
 .vl-intro-close{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:1px solid rgba(214,174,103,.55)!important;border-radius:50%!important;background:rgba(20,15,10,.72)!important;color:#f2d18e!important;font:400 24px/1 Manrope,Arial,sans-serif!important;display:grid;place-items:center;cursor:pointer}
 .vl-intro-close:hover{border-color:#e0b65f!important;background:rgba(55,38,18,.96)!important}
+
+/* Main game: one prominent gold save-and-continue action on the values result. */
+#valuesApp .vl-save-continue{display:block;width:100%;min-height:70px;margin:24px auto 8px;padding:18px 24px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe9a8 0%,#e0a940 55%,#a8692a 100%);color:#2a1606;font:800 18px/1.35 Manrope,Arial,sans-serif;box-shadow:0 8px 24px rgba(201,138,64,.24),inset 0 1px 0 rgba(255,248,220,.8)}
+#valuesApp .vl-save-continue:active{transform:translateY(1px);filter:brightness(1.04)}
