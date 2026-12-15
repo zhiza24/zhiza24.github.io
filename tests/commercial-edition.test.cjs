@@ -56,7 +56,7 @@ assert.match(tasks,/research:'Сохраненное исследование'/,
 assert.match(nav,/menu=1/,'every available menu level must open its actual game screen directly');
 assert.doesNotMatch(nav,/reviewUrl\(x\.u\)/,'the cross-menu must not route levels through review cards');
 assert.match(nav,/L\('tasks\.html','Задания','tasks'\)/,'the cross-menu must open the real Tasks screen directly');
-assert.match(nav,/status\(u\)==='done'\|\|GRoute\.reading/,'completed levels must remain playable from the cross-menu');
+assert.match(nav,/var direct=x\.u.*menu=1/,'completed levels must open their actual game screen directly from the cross-menu');
 assert.match(gate,/const menuEntry=q\.get\('menu'\)==='1'/,'route gate must recognize direct game-menu entry');
 assert.match(gate,/status==='done'&&!menuEntry/,'completed steps opened from menu must not be redirected to review placeholders');
 const tracker=read('track28.js');
