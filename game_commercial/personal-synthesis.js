@@ -91,13 +91,28 @@ function build(P){
  function scaleSignals(data){var s=arr(obj(data).scales);return s.filter(function(x){return x&&x.status!=='insufficient'&&x.level!=null}).sort(function(a,b){return Number(b.level)-Number(a.level)});}
  var life=arr(profileOf('lifeWheel').wheel),real=profileOf('realityWheel').wheelTest||{},realAnswers=arr(real.answers),finalWheel=arr(profileOf('finalRetest').retest&&profileOf('finalRetest').retest.wheel);
  var wheelNames=['Здоровье и энергия','Финансы','Работа и дело','Отношения','Семья','Друзья и окружение','Развитие','Отдых'];
+ if(life.length===8&&realAnswers.length){
+  var changed=realAnswers.filter(function(a){return a&&((a.changed===true)||(a.change&&a.change!=='нет')||(a.status==='changed'))});
+  recommend('reality-gap','Где важно сверить ощущение с реальностью',
+   'Колесо жизненного баланса + «Как на самом деле»',
+   'Ты отдельно оценил(а) сферы жизни и рассмотрел(а) реальные ситуации. Важны не только цифры, но и конкретные эпизоды: они помогают отличить общее впечатление от того, что действительно происходит.',
+   'Выбери одну сферу с низкой оценкой или отмеченным изменением. Запиши один факт, который подтверждает оценку, один факт, который ее уточняет, и действие, которое находится в твоей зоне влияния.');
+ }
+ if(life.length===8&&finalWheel.length===8){
+  var deltas=life.map(function(v,i){return {name:wheelNames[i],before:Number(v)||0,after:Number(finalWheel[i])||0,delta:(Number(finalWheel[i])||0)-(Number(v)||0)}}).filter(function(x){return isFinite(x.delta)});
+  var moved=deltas.filter(function(x){return x.delta!==0}).sort(function(a,b){return Math.abs(b.delta)-Math.abs(a.delta)});
+  if(moved.length)recommend('change-map','Что изменилось относительно исходной точки',
+   'Исходное колесо + финальный замер · '+moved.slice(0,3).map(function(x){return x.name+': '+(x.delta>0?'+':'')+x.delta}).join('; '),
+   'Повторный замер позволяет увидеть динамику, но сам по себе не объясняет, почему она произошла. Смотри на изменения вместе с событиями и действиями за период.',
+   'Для каждой изменившейся сферы запиши, что конкретно стало иначе в повседневной жизни и какое действие или обстоятельство могло повлиять. Отдельно отметь, что хочешь сохранить.');
+ }
  var betrayal=profileOf('selfBetrayal'),betray= obj(betrayal.betray||betrayal.betrayWheel);
  var picked=arr(betray.picked),betrayItems=arr(betray.items||betray.answers);
  if(picked.length||betrayItems.length){
   recommend('self-alignment','В каких ситуациях ты отодвигаешь свои желания на второй план',
    'Круг тени и опоры · отмеченные ситуации: '+(picked.length?picked.join(', '):betrayItems.length+' ответов'),
    'Это отмеченные тобой ситуации, а не вывод о характере. Они показывают места, где полезно проверить, совпадает ли твое действие с тем, что для тебя важно.',
-   'Выбери один недавний эпизод. Что ты хотел(а), что в итоге сделал(а), чего пытался(ась) избежать и какой следующий шаг позволит не отказываться от себя?');
+   'Выбери один недавний эпизод. Что ты хотел(а), что в итоге сделал(а), чего пытался(ась) избежать и какой небольшой вариант позволил бы учесть и себя, и реальные обстоятельства?');
  }
  var ct=profileOf('criticalThinking').ctTest||{},ctScales=scaleSignals(ct);
  if(ctScales.length){
