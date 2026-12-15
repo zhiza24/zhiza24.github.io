@@ -181,7 +181,7 @@ function build(P){
    if(lead.manifestations.length)bgText+=' В твоих ответах оно узнается через '+lead.manifestations.slice(0,3).join(', ').toLowerCase()+'.';
    if(lead.cost)bgText+=' Когда этот фон долго остается ведущим, его возможная цена — '+String(lead.cost).replace(/[.!?]+$/,'').toLowerCase()+'.';
    story.background.push(bgText);
-   protective.slice(1,3).forEach(function(x,i){var t=(i===0?'Вторым по выраженности проявляется «':'Третьим оттенком выступает «')+x.name+'».if(x.summary)t+=' '+String(x.summary).replace(/[.!?]+$/,'')+'.';if(x.manifestations.length)t+=' В ответах это связано с '+x.manifestations.slice(0,2).join(', ').toLowerCase()+'.';story.background.push(t)});
+   protective.slice(1,3).forEach(function(x,i){var t=(i===0?'Вторым по выраженности проявляется «':'Третьим оттенком выступает «')+x.name+'»';if(x.summary)t+=' '+String(x.summary).replace(/[.!?]+$/,'')+'.';if(x.manifestations.length)t+=' В ответах это связано с '+x.manifestations.slice(0,2).join(', ').toLowerCase()+'.';story.background.push(t)});
   }
   imFamilies.slice(0,4).forEach(function(x){
    var g=triggerFor(x),examples=g?arr(g.items).slice(0,2).map(function(q){return q.text}).filter(Boolean):[];
