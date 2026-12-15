@@ -150,7 +150,7 @@ function renderDomain(){
   state.answers[i]={sphere:d.n,choice,answer:answers[choice],value:values[choice],tag:CHOICE_TAGS[i][choice]};
   state.domainIndex=i+1;save();
   if(state.domainIndex>=domains.length){state.step='evidence';state.evidenceIndex=0;save();renderEvidence();}else renderDomain();
- },Math.round(i/domains.length*100));
+ },Math.round(i/(domains.length+4)*100));
 }
 function evidenceQuestions(){
  const sphere=SPHERES[state.goalSphere].name.toLowerCase();
