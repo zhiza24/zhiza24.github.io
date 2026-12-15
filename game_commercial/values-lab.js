@@ -91,7 +91,7 @@ function renderGoal(){
  app.append(node('h1','','Какого результата ты хочешь?'));
  app.append(node('p','vl-intro','Выбери конкретное направление. Мы подготовили варианты для каждой сферы, чтобы дальше исследование могло проверять именно эту цель, а не произвольную формулировку.'));
  const p=panel(),goals=GOALS[state.goalSphere]||GOALS[0];
- goals.forEach((g,i)=>p.append(btn(g,()=>{state.goal=g;state.goalBranch=i;state.step='domains';state.domainIndex=0;state.answers=[];save();renderDomain();},'vl-option')));
+ goals.forEach((g,i)=>p.append(btn(g,()=>{state.goal=g;state.goalBranch=i;state.step='domains';state.domainIndex=0;state.answers=[];state.evidence={};state.evidenceIndex=0;save();renderDomain();},'vl-option')));
  p.append(btn('Назад к выбору сферы',()=>renderSphere(),'vl-secondary'));
 }
 function renderQuestion(title,question,sub,choices,onPick,progress){
@@ -149,8 +149,57 @@ function renderDomain(){
   const choice=order[displayIndex];
   state.answers[i]={sphere:d.n,choice,answer:answers[choice],value:values[choice],tag:CHOICE_TAGS[i][choice]};
   state.domainIndex=i+1;save();
-  if(state.domainIndex>=domains.length){state.step='result';renderResult();}else renderDomain();
+  if(state.domainIndex>=domains.length){state.step='evidence';state.evidenceIndex=0;save();renderEvidence();}else renderDomain();
  },Math.round(i/domains.length*100));
+}
+function evidenceQuestions(){
+ const sphere=SPHERES[state.goalSphere].name.toLowerCase();
+ return [
+  {id:'realDecision',title:'Реальное решение',question:'Какое решение ты действительно принял(а) за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни поступок или решение, а не то, что собирался(ась) сделать.',choices:[
+   {label:'Сделал(а) конкретный шаг к выбранному результату',code:'step_toward_goal',agency:'voluntary'},
+   {label:'Сохранил(а) прежние условия или привычный порядок',code:'kept_current',agency:'voluntary'},
+   {label:'Отказался(ась) от возможности или отложил(а) решение',code:'declined_or_postponed',agency:'voluntary'},
+   {label:'Решение в основном определили обстоятельства или другие люди',code:'circumstances',agency:'constrained'},
+   {label:'За этот период не было подходящего случая или значимого решения',code:'no_episode',agency:'no_example'}
+  ]},
+  {id:'resourceAllocation',title:'Куда уходят ресурсы',question:'На что ты регулярно направляешь время, силы или деньги, даже если из-за этого выбранный результат отодвигается?',sub:'Выбери то, что точнее описывает реальное распределение ресурсов.',choices:[
+   {label:'На обязательства и задачи, которые нельзя отложить',code:'obligations'},
+   {label:'На сохранение финансовой или бытовой устойчивости',code:'security'},
+   {label:'На помощь и заботу о других людях',code:'care_for_others'},
+   {label:'На восстановление, отдых и поддержание сил',code:'recovery'},
+   {label:'На обучение, подготовку и развитие навыков',code:'preparation'},
+   {label:'На конкретные действия в сторону выбранной цели',code:'goal_actions'},
+   {label:'Ресурсы уходят на срочные дела и непредвиденные обстоятельства',code:'urgent_external'}
+  ]},
+  {id:'currentPattern',title:'Что поддерживают действия',question:'Если смотреть не на намерения, а на твои действия за последние недели, что они сейчас поддерживают?',sub:'Соотнеси ответ с выбранной целью: «'+state.goal+'».',choices:[
+   {label:'Постепенное движение к этому результату',code:'supports_goal'},
+   {label:'Подготовку и сбор условий, но пока без заметного шага',code:'preparation_without_step'},
+   {label:'Прежний уклад, в котором цель остается на потом',code:'supports_old_pattern'},
+   {label:'Попытки двигаться, которые останавливаются при напряжении или препятствиях',code:'starts_then_stops'},
+   {label:'Внешние обстоятельства сейчас не оставляют реальной возможности действовать',code:'external_constraint'},
+   {label:'Пока не могу оценить, куда ведут мои действия',code:'unclear'}
+  ]},
+  {id:'choicePrice',title:'Цена другого выбора',question:'Что тебе было бы труднее всего потерять, если ради выбранного результата пришлось бы изменить привычный способ жизни?',sub:'Выбери не самое правильное, а то, что действительно ощущается ценным или уязвимым.',choices:[
+   {label:'Безопасность, устойчивость и предсказуемость',code:'security'},
+   {label:'Близость, отношения и чувство принадлежности',code:'connection'},
+   {label:'Свободу, самостоятельность и право распоряжаться собой',code:'autonomy'},
+   {label:'Отдых, здоровье и возможность сохранять силы',code:'recovery'},
+   {label:'Признание, уважение и привычное положение',code:'recognition'},
+   {label:'Контроль над ситуацией и уверенность, что все под контролем',code:'control'},
+   {label:'Свой привычный образ жизни или представление о себе',code:'identity'},
+   {label:'Пока не понимаю, что именно было бы труднее отпустить',code:'unclear'}
+  ]}
+ ];
+}
+function renderEvidence(){
+ const qs=evidenceQuestions(),i=state.evidenceIndex||0,q=qs[i];
+ if(!q){state.step='result';save();renderResult();return;}
+ renderQuestion(q.title,q.question,q.sub,q.choices.map(x=>x.label),function(index){
+  if(!state.evidence)state.evidence={};
+  state.evidence[q.id]={code:q.choices[index].code,label:q.choices[index].label,agency:q.choices[index].agency||null,question:q.question};
+  state.evidenceIndex=i+1;save();
+  if(state.evidenceIndex>=qs.length){state.step='result';renderResult();}else renderEvidence();
+ },Math.round((domains.length+i)/(domains.length+qs.length)*100));
 }
 function tagCounts(excludeGoal){
  const counts={};
@@ -170,8 +219,9 @@ const CONFLICTS={
  'authenticity|connection':'Самовыражение может ограничиваться стремлением сохранить принятие и не создавать напряжение в отношениях.'
 };
 function conflictText(goalTags,inner){
- for(const g of goalTags){for(const [tag] of inner){const key=[g,tag].sort().join('|');if(CONFLICTS[key])return CONFLICTS[key];}}
- return 'Пока нет достаточно выраженного противоречия между целью и повторяющимися приоритетами в других сферах. Возможно, дело не в конфликте ценностей, а в условиях, навыках, ресурсах или выбранном способе движения.';
+ const repeated=inner.filter(x=>x[1]>=2);
+ for(const g of goalTags){for(const [tag] of repeated){const key=[g,tag].sort().join('|');if(CONFLICTS[key])return CONFLICTS[key];}}
+ return 'По ответам пока не проявилось повторяющегося противоречия между выбранной целью и приоритетами в других сферах. Стоит отдельно учитывать реальные условия, доступные ресурсы и возможности для действий.';
 }
 function renderResult(){
  document.body.classList.remove('vl-question-mode');app.innerHTML='';
@@ -190,7 +240,8 @@ function renderResult(){
   const max=inner[0][1];
   inner.forEach(([tag,count])=>{
    const row=node('div','vl-rank');
-   const head=node('div','vl-rank-head');head.append(node('strong','',VALUE_NAMES[tag]||tag),node('span','',count+' из '+(domains.length-1)));
+   const level=count>=3?'устойчиво повторяется':count===2?'повторяется':'единичный сигнал';
+   const head=node('div','vl-rank-head');head.append(node('strong','',VALUE_NAMES[tag]||tag),node('span','',count+' из '+(domains.length-1)+' · '+level));
    const bar=node('div','vl-rank-bar'),fill=node('i');fill.style.width=(count/max*100)+'%';bar.append(fill);
    row.append(head,bar);p.append(row);
   });
@@ -208,6 +259,23 @@ function renderResult(){
  }).filter(Boolean);
  if(examples.length)examples.forEach(x=>p.append(x));
  else p.append(node('p','vl-context','Пока нет повторяющихся выборов, на которых можно показать устойчивый пример.'));
+ p.append(node('h2','','Что подтверждают реальные решения'));
+ const evidence=state.evidence||{};
+ const evidenceLabels=[
+  ['realDecision','Решение за последние 6–12 месяцев'],
+  ['resourceAllocation','Куда регулярно направляются ресурсы'],
+  ['currentPattern','Что поддерживают текущие действия'],
+  ['choicePrice','Что труднее всего потерять при другом выборе']
+ ];
+ evidenceLabels.forEach(([key,label])=>{
+  const item=evidence[key];
+  if(item)p.append(renderInsight(label,item.label,'vl-result vl-result-example'));
+ });
+ const actionAlignment=evidence.currentPattern&&evidence.currentPattern.code==='supports_goal';
+ const actionMismatch=evidence.currentPattern&&['supports_old_pattern','starts_then_stops','preparation_without_step'].includes(evidence.currentPattern.code);
+ if(actionAlignment)p.append(renderInsight('Связь цели и действий','По твоему ответу, текущие действия уже поддерживают движение к выбранному результату. Это важное подтверждение: цель присутствует не только в намерениях, но и в поступках.'));
+ else if(actionMismatch)p.append(renderInsight('Где расходятся желание и действия','Ты обозначил(а), что текущие действия пока сохраняют прежний уклад, остаются на этапе подготовки или прерываются при напряжении. Это конкретная точка для дальнейшего разбора: что именно действия помогают сохранить и какую цену перемен ты отметил(а).'));
+ else if(evidence.currentPattern)p.append(renderInsight('Связь цели и действий','Пока не хватает ясного сигнала о направлении действий. Важно отдельно учитывать ограничения и обстоятельства, которые ты отметил(а).'));
  p.append(node('h2','','Где встречаются две системы'));
  const conflict=conflictText(goalTags,inner);
  p.append(renderInsight('Возможная точка напряжения',conflict,'vl-result vl-result-conflict'));
@@ -223,15 +291,15 @@ function renderResult(){
  'Ценность не обязана исчезать, чтобы желание реализовалось. Часто нужно пересмотреть правило, которое сталкивает их между собой.'
  ].forEach((q,i)=>p.append(renderInsight('Подсказка '+(i+1),q)));
  p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам, а не чтение мыслей и не диагноз. Повторяющийся выбор показывает значимый приоритет, но не доказывает его единственную причину. Реальные ограничения, обстоятельства и нехватка ресурсов тоже имеют значение.'));
- p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0]})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames};if(MAIN_ROUTE){try{if(window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);}var profile=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile.researchLedger=profile.researchLedger||{version:1,rows:{}};profile.researchLedger.rows=profile.researchLedger.rows||{};if(!profile.researchLedger.rows.valuesMain){profile.researchLedger.rows.valuesMain={id:'valuesMain',source:'values-main.html',raw:raw,result:result,updatedAt:Date.now()};localStorage.setItem('alch_v5_profile',JSON.stringify(profile));}var check=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!check.researchLedger||!check.researchLedger.rows||!check.researchLedger.rows.valuesMain)throw new Error('ledger-write-failed');var profile2=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile2.flow=profile2.flow||{};profile2.flow.completed=profile2.flow.completed||{};profile2.flow.completed['values-main.html']=profile2.flow.completed['values-main.html']||Date.now();profile2.flow.current='benefit-main.html';profile2.flow.last='benefit-main.html';profile2.flow.version=2;if(window.GProfile&&typeof GProfile.save==='function')GProfile.save(profile2);else localStorage.setItem('alch_v5_profile',JSON.stringify(profile2));var verify=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!verify.flow||!verify.flow.completed||!verify.flow.completed['values-main.html'])throw new Error('route-save-failed');location.href='benefit-main.html?menu=1';return;}catch(err){var msg=node('p','vl-caution','Не удалось сохранить результат на этом устройстве. Освободи место в памяти браузера и попробуй еще раз. Ответы пока остаются на этом экране.');p.append(msg);return;}}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
+ p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders,evidenceQuestions:evidenceQuestions(),evidence:state.evidence||{}};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0],level:x[1]>=3?'устойчиво повторяется':x[1]===2?'повторяется':'единичный сигнал'})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames,evidence:state.evidence||{}};if(MAIN_ROUTE){try{if(window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);}var profile=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile.researchLedger=profile.researchLedger||{version:1,rows:{}};profile.researchLedger.rows=profile.researchLedger.rows||{};if(!profile.researchLedger.rows.valuesMain){profile.researchLedger.rows.valuesMain={id:'valuesMain',source:'values-main.html',raw:raw,result:result,updatedAt:Date.now()};localStorage.setItem('alch_v5_profile',JSON.stringify(profile));}var check=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!check.researchLedger||!check.researchLedger.rows||!check.researchLedger.rows.valuesMain)throw new Error('ledger-write-failed');var profile2=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile2.flow=profile2.flow||{};profile2.flow.completed=profile2.flow.completed||{};profile2.flow.completed['values-main.html']=profile2.flow.completed['values-main.html']||Date.now();profile2.flow.current='benefit-main.html';profile2.flow.last='benefit-main.html';profile2.flow.version=2;if(window.GProfile&&typeof GProfile.save==='function')GProfile.save(profile2);else localStorage.setItem('alch_v5_profile',JSON.stringify(profile2));var verify=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!verify.flow||!verify.flow.completed||!verify.flow.completed['values-main.html'])throw new Error('route-save-failed');location.href='benefit-main.html?menu=1';return;}catch(err){var msg=node('p','vl-caution','Не удалось сохранить результат на этом устройстве. Освободи место в памяти браузера и попробуй еще раз. Ответы пока остаются на этом экране.');p.append(msg);return;}}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
  if(!MAIN_ROUTE)p.append(btn('Пройти заново с другой целью',()=>{reset();renderSphere();},'vl-secondary'));
  app.append(p);
 }
 function renderNext(){
- const map={sphere:renderSphere,goal:renderGoal,domains:renderDomain,result:renderResult};
+ const map={sphere:renderSphere,goal:renderGoal,domains:renderDomain,evidence:renderEvidence,result:renderResult};
  (map[state.step]||renderSphere)();
 }
 function renderInsight(title,body,kind='vl-result'){const el=node('div',kind);el.append(node('strong','',title));el.append(node('p','',body));return el;}
 function renderHistory(){return (state.history||[]).slice().reverse();}
-if(state.step==='result')renderResult();else if(state.goal)renderIntro();else renderIntro();
+if(state.step==='result')renderResult();else if(state.step==='evidence')renderEvidence();else if(state.goal)renderIntro();else renderIntro();
 })();
