@@ -174,11 +174,11 @@ function renderDomain(){
 function evidenceQuestions(){
  const sphere=SPHERES[state.goalSphere].name.toLowerCase();
  return [
-  {id:'realDecision',title:'Реальное решение',question:'Какое решение ты действительно принял(а) за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни поступок или решение, а не то, что собирался(ась) сделать.',choices:[
-   {label:'Сделал(а) конкретный шаг к выбранному результату',code:'step_toward_goal',agency:'voluntary'},
-   {label:'Сохранил(а) прежние условия или привычный порядок',code:'kept_current',agency:'voluntary'},
-   {label:'Отказался(ась) от возможности или отложил(а) решение',code:'declined_or_postponed',agency:'voluntary'},
-   {label:'Решение в основном определили обстоятельства или другие люди',code:'circumstances',agency:'constrained'},
+  {id:'realDecision',title:'Реальное решение',question:'Какое решение было принято тобой за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор, а не намерение.',choices:[
+   {label:'Был сделан конкретный шаг к выбранному результату',code:'step_toward_goal',agency:'voluntary'},
+   {label:'Были сохранены прежние условия или привычный порядок',code:'kept_current',agency:'voluntary'},
+   {label:'От возможности отказались или решение отложили',code:'declined_or_postponed',agency:'voluntary'},
+   {label:'На решение в основном повлияли обстоятельства или другие люди',code:'circumstances',agency:'constrained'},
    {label:'За этот период не было подходящего случая или значимого решения',code:'no_episode',agency:'no_example'}
   ]},
   {id:'resourceAllocation',title:'Куда уходят ресурсы',question:'На что ты регулярно направляешь время, силы или деньги в сфере «'+sphere+'», даже если из-за этого выбранный результат отодвигается?',sub:'Выбери то, что точнее описывает реальное распределение ресурсов.',choices:[
@@ -216,16 +216,11 @@ function renderEvidence(){
  if(!q){state.step='result';save();renderResult();return;}
  renderQuestion(q.title,q.question,q.sub,q.choices.map(x=>x.label),function(index){
   if(!state.evidence)state.evidence={};
-  state.evidence[q.id]={code:q.choices[index].code,label:q.choices[index].label,agency:q.choices[index].agency||null,question:q.question,details:detailField?detailField.value.trim():''};
+  state.evidence[q.id]={code:q.choices[index].code,label:q.choices[index].label,agency:q.choices[index].agency||null,question:q.question,details:''};
   state.evidenceIndex=i+1;save();
   if(state.evidenceIndex>=qs.length){state.step='result';renderResult();}else renderEvidence();
  },Math.round((domains.length+i)/(domains.length+qs.length)*100));
- if(q.id==='realDecision'){
-  const screen=app.querySelector('.vl-screen'),opts=screen&&screen.querySelector('.vl-options');
-  detailField=node('textarea','vl-goal-input');detailField.rows=2;detailField.maxLength=280;
-  detailField.placeholder='Необязательно: какое именно решение ты принял(а) или отложил(а)?';
-  if(screen&&opts)screen.insertBefore(detailField,opts);
- }
+
 }
 function tagCounts(excludeGoal){
  const counts={};
