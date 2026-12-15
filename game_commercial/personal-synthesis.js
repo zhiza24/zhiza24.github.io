@@ -169,7 +169,37 @@ function build(P){
   else if(innerRows.length)firstMove={title:'Начни выбирать из своих выявленных приоритетов',action:'Используй повторяющиеся ценностные приоритеты — '+innerRows.slice(0,2).map(function(x){return x.name}).join(', ')+' — как критерий ближайшего решения.',basis:'Система ценностей'};
 
 
-  return {version:4,updatedAt:Date.now(),categories:categories,crossChecks:cross,recommendations:recommendations,coverage:coverage,hero:hero,firstMove:firstMove,benefitLinks:benefitLinks};
+
+  /* Персональная художественная расшифровка. Технические веса и счетчики не выводятся игроку. */
+  var story={opening:'',background:[],mechanism:[],desire:[],tension:'',support:[],switch:null};
+  var lead=protective[0],goalText=vraw.goal||braw.goal||'';
+  if(lead){
+   var bgText='На первый план выходит состояние «'+lead.name+'».';
+   if(lead.summary)bgText+=' '+String(lead.summary).replace(/[.!?]+$/,'')+'.';
+   if(lead.manifestations.length)bgText+=' В ответах оно проявляется через '+lead.manifestations.slice(0,3).join(', ').toLowerCase()+'.';
+   if(lead.cost)bgText+=' Его возможная цена — '+String(lead.cost).replace(/[.!?]+$/,'').toLowerCase()+'.';
+   story.background.push(bgText);
+   protective.slice(1,3).forEach(function(x){var t='Рядом с ним звучит и «'+x.name+'».';if(x.summary)t+=' '+String(x.summary).replace(/[.!?]+$/,'')+'.';story.background.push(t)});
+  }
+  resources.slice(0,3).forEach(function(x){var t='«'+x.name+'»';if(x.summary)t+=' — '+String(x.summary).replace(/[.!?]+$/,'').toLowerCase();story.support.push(t)});
+  if(imFamilies.length)story.mechanism=imFamilies.slice(0,4).map(function(x){return 'В исследовании внутренних механизмов проявилась тема «'+x.name+'».'});
+  if(leading.length){var fsNames=leading.map(function(x){return String(x&&((x.name||x.title||x.label)||x)||'').trim()}).filter(Boolean);if(fsNames.length)story.mechanism.push('В первых настройках также заметны способы реагирования: '+fsNames.slice(0,3).join(', ').toLowerCase()+'.')}
+  if(goalText){var d='Ты обозначил(а) конкретное направление: «'+goalText+'».';if(goalValueNames.length)d+=' Для тебя в нем важны не только сам результат, но и '+goalValueNames.join(', ').toLowerCase()+'.';story.desire.push(d)}
+  if(vprior.length)story.desire.push('За пределами одной выбранной цели в ответах проступают ориентиры: '+vprior.slice(0,4).join(', ').toLowerCase()+'. С ними стоит сверять решения, когда внешние обстоятельства начинают диктовать свой маршрут.');
+  if(vDecision.label)story.desire.push('И есть проверка реальностью: '+vDecision.label+(vDecision.details?' — '+vDecision.details:'')+'.');
+  if(vAllocation.label)story.desire.push('Регулярное распределение времени, сил и денег сейчас выглядит так: '+vAllocation.label+'.');
+  if(vPattern.label)story.desire.push('Текущие действия поддерживают следующую картину: '+vPattern.label+'.');
+  if(vPrice.label)story.desire.push(vPrice.code==='no_loss_required'?'Ты не видишь обязательной потери ради этого выбора: '+vPrice.label+'.':'Самая чувствительная цена перемен для тебя — '+vPrice.label+'.');
+  if(benefitLinks.length){var link=benefitLinks[0],sig=link.signal;story.tension='И здесь обнаруживается важное расхождение. Сознательно ты движешься к «'+goalText+'» — к '+link.goalName+'. Но привычный сценарий одновременно может сохранять «'+(sig.name||sig.key)+'»'+(sig.protection||sig.detail?': '+(sig.protection||sig.detail):'')+'. Одна часть твоего выбора тянется к новому, а другая старается не лишиться того, что раньше помогало чувствовать себя устойчивее. Пока эта потребность не учтена, движение вперед может незаметно тормозиться.'}
+  else if(brep.length)story.tension='В исследовании вторичных выгод обнаружились функции, которые привычный сценарий может сохранять: '+brep.slice(0,3).map(function(x){return x.name||x.key}).join(', ')+'. Это не доказательство скрытой причины и не отмена твоего желания. Это подсказка: прежде чем менять поведение, важно понять, какую значимую потребность прежний способ помогал закрывать.';
+  else if(goalText&&vprior.length)story.tension='Пока результаты не дают основания назвать конкретную вторичную выгоду, которая удерживает тебя. Но уже видна важная задача: согласовать выбранную цель с устойчивыми ценностными ориентирами и тем, куда фактически уходят твои ресурсы.';
+  if(story.background.length&&story.mechanism.length)story.opening='Твой результат складывается не из одной черты и не из одного ответа. Фоновое состояние задает привычный угол зрения, а внутренние механизмы подсказывают, как действовать в момент напряжения. Вместе они могут превращать отдельные ситуации в знакомый жизненный маршрут.';
+  else if(story.background.length)story.opening='Твой внутренний фон — не вся твоя личность, но он может влиять на то, как ты читаешь происходящее и какой следующий шаг кажется возможным.';
+  else if(story.mechanism.length)story.opening='В сохраненных исследованиях проявились отдельные способы реагирования. Их важно рассматривать в контексте ситуаций, а не превращать в неизменное описание тебя.';
+  if(firstMove)story.switch={title:firstMove.title,action:firstMove.action};
+  else if(story.support.length)story.switch={title:'Начни с доступной опоры',action:'Выбери одну из уже проявившихся ресурсных тем — '+story.support[0]+' — и найди для нее конкретное место в ближайшем решении.'};
+
+  return {version:4,updatedAt:Date.now(),categories:categories,crossChecks:cross,recommendations:recommendations,coverage:coverage,hero:hero,firstMove:firstMove,benefitLinks:benefitLinks,story:story};
 }
 function refresh(P){P=P||((root.GProfile&&root.GProfile.load&&root.GProfile.load())||{});P.personalSynthesis=build(P);return P.personalSynthesis}
 root.GPersonalSynthesis={build:build,refresh:refresh};
