@@ -174,42 +174,30 @@ function renderDomain(){
 function evidenceQuestions(){
   const sphere=SPHERES[state.goalSphere].name.toLowerCase();
   return [
-   {id:'realDecision',title:'Реальное решение',question:'Какое решение было принято тобой за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор, а не намерение.',choices:[
-    {label:'Сделал(а) конкретный шаг к желаемому результату',code:'step_toward_goal',agency:'voluntary'},
-    {label:'Решил(а) пока оставить все как есть',code:'kept_current',agency:'voluntary'},
-    {label:'Отказался(ась) от возможности или отложил(а) решение',code:'declined_or_postponed',agency:'voluntary'},
-    {label:'Решение зависело в основном от обстоятельств или других людей',code:'circumstances',agency:'constrained'},
+   {id:'realDecision',title:'Реальное решение',question:'Какое решение ты принял(а) за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор.',choices:[
+    {label:'Сделал(а) шаг к тому, чего хочу',code:'step_toward_goal',agency:'voluntary'},
+    {label:'Оставил(а) все как есть',code:'kept_current',agency:'voluntary'},
+    {label:'Отложил(а) решение или отказался(ась) от возможности',code:'declined_or_postponed',agency:'voluntary'},
+    {label:'Решение зависело от обстоятельств или других людей',code:'circumstances',agency:'constrained'},
     {label:'Не было подходящего случая или важного решения',code:'no_episode',agency:'no_example'}
    ]},
-   {id:'resourceAllocation',title:'На что уходят силы',question:'На что сейчас чаще всего уходят твои время и силы в сфере «'+sphere+'»?',sub:'Выбери то, на что у тебя действительно уходит больше всего ресурсов.',choices:[
+   {id:'resourceAllocation',title:'На что уходят силы',question:'На что сейчас в основном уходят твои время и силы в сфере «'+sphere+'»?',sub:'Выбери самый точный вариант.',choices:[
     {label:'На действия, которые приближают меня к желаемому',code:'goal_actions'},
-    {label:'На поддержание того, что уже есть',code:'security'},
-    {label:'На обязательства и текущие дела',code:'obligations'},
-    {label:'На заботу о близких и помощь другим',code:'care_for_others'},
-    {label:'На отдых и восстановление сил',code:'recovery'},
-    {label:'На обучение и подготовку к переменам',code:'preparation'},
-    {label:'На срочные проблемы и непредвиденные обстоятельства',code:'urgent_external'},
-    {label:'Примерно поровну на разные задачи',code:'distributed'},
+    {label:'На поддержание привычного порядка и стабильности',code:'security'},
+    {label:'На обязательства и заботу о других',code:'obligations'},
+    {label:'На решение проблем и срочных дел',code:'urgent_external'},
+    {label:'На отдых и восстановление',code:'recovery'},
+    {label:'На подготовку и поиск подходящего момента',code:'preparation'},
+    {label:'Ресурсы распределяются примерно поровну',code:'distributed'},
     {label:'Пока не могу определить',code:'unclear'}
    ]},
-   {id:'currentPattern',title:'К чему ведут действия',question:'Если посмотреть на твои действия в последние недели, к чему они в основном приводят в сфере «'+sphere+'»?',sub:'Ориентируйся на то, что происходит на деле, а не на планы.',choices:[
-    {label:'Я постепенно приближаюсь к желаемому результату',code:'supports_goal'},
-    {label:'Я готовлюсь, но пока почти не перехожу к действиям',code:'preparation_without_step'},
-    {label:'В основном все остается по-прежнему',code:'supports_old_pattern'},
-    {label:'Начинаю действовать, но часто останавливаюсь',code:'starts_then_stops'},
-    {label:'Мне мешают обстоятельства, которые я пока не могу изменить',code:'external_constraint'},
-    {label:'Пока не могу понять, к чему приводят мои действия',code:'unclear'}
-   ]},
-   {id:'choicePrice',title:'Что важно сохранить',question:'Что тебе особенно важно сохранить, даже если ты начнешь менять привычный уклад в сфере «'+sphere+'»?',sub:'Выбери то, что действительно имеет для тебя значение. Здесь нет правильного ответа.',choices:[
-    {label:'Привычную стабильность и чувство безопасности',code:'security'},
-    {label:'Близость и поддержку важных для меня людей',code:'connection'},
-    {label:'Свободу выбора и личные границы',code:'autonomy'},
-    {label:'Силы, здоровье и возможность отдыхать',code:'recovery'},
-    {label:'Уважение, признание и свое положение',code:'recognition'},
-    {label:'Ощущение, что я контролирую ситуацию',code:'control'},
-    {label:'Привычную роль и представление о себе',code:'identity'},
-    {label:'Ничего из этого: я готов(а) к переменам и не чувствую, что должен(на) чем-то жертвовать',code:'no_loss_required'},
-    {label:'Пока не понимаю, что для меня важнее всего сохранить',code:'unclear'}
+   {id:'currentPattern',title:'Что влияет на твой выбор',question:'Что чаще всего влияет на твои решения в этой сфере?',sub:'Отметь, что ближе к тому, как происходит у тебя сейчас.',choices:[
+    {label:'Понимание, чего я хочу, и желание двигаться к этому',code:'supports_goal'},
+    {label:'Желание сохранить важное для меня: стабильность, отношения или привычный уклад',code:'preserve_important'},
+    {label:'Сомнения или страх, что перемены приведут к потерям',code:'fear_of_loss'},
+    {label:'Обстоятельства и ограничения, на которые я пока не могу повлиять',code:'external_constraint'},
+    {label:'Пока ничего не меняю: меня устраивает нынешнее положение',code:'neutral_choice'},
+    {label:'Пока не могу понять, что именно влияет на мои решения',code:'unclear'}
    ]}
   ];
  }
@@ -295,10 +283,10 @@ function renderResult(){
   if(item)p.append(renderInsight(label,item.label+(item.details?' — '+item.details:''),'vl-result vl-result-example'));
  });
  const actionAlignment=evidence.currentPattern&&evidence.currentPattern.code==='supports_goal';
- const actionMismatch=evidence.currentPattern&&['supports_old_pattern','starts_then_stops','preparation_without_step'].includes(evidence.currentPattern.code);
+ const actionMismatch=evidence.currentPattern&&['preserve_important','fear_of_loss','neutral_choice'].includes(evidence.currentPattern.code);
  if(actionAlignment)p.append(renderInsight('Связь цели и действий','По твоему ответу, текущие действия уже поддерживают движение к выбранному результату. Это важное подтверждение: цель присутствует не только в намерениях, но и в поступках.'));
- else if(actionMismatch)p.append(renderInsight('Где расходятся желание и действия','Ты обозначил(а), что текущие действия пока сохраняют прежний уклад, остаются на этапе подготовки или прерываются при напряжении. Это конкретная точка для дальнейшего разбора: что именно действия помогают сохранить и какую цену перемен ты отметил(а).'));
- else if(evidence.currentPattern)p.append(renderInsight('Связь цели и действий','Пока не хватает ясного сигнала о направлении действий. Важно отдельно учитывать ограничения и обстоятельства, которые ты отметил(а).'));
+ else if(actionMismatch)p.append(renderInsight('Где расходятся желание и действия','Твои решения сейчас могут быть связаны с желанием сохранить важное, опасением потерь или тем, что нынешнее положение тебя устраивает. Это не одно и то же: важно различать осознанный выбор и ограничения.'));
+ else if(evidence.currentPattern)p.append(renderInsight('Связь цели и действий','Пока не хватает ясного сигнала о том, что влияет на твои решения. Возможно, стоит присмотреться к обстоятельствам и своим приоритетам.'));
  p.append(node('h2','','Где встречаются две системы'));
  const conflict=conflictText(goalTags,inner);
  p.append(renderInsight('Возможная точка напряжения',conflict,'vl-result vl-result-conflict'));
