@@ -41,6 +41,9 @@ function maxDeepFor(id){var dp=root.GBGS16Deep,n=0;if(dp&&Array.isArray(dp.Q))dp
  Object.keys(fam).forEach(function(id){fam[id].ep=fam[id].picks});
  var dp=root.GBGS16Deep,dd=followup.deep;if(dp&&dd){dp.Q.forEach(function(q){var mp=DEEPF[q.m];if(!mp)return;(dd[q.id]||[]).forEach(function(i){var o=q.o[i],t=o&&mp[o[1]];if(t&&fam[t]){fam[t].points=round(fam[t].points+1);fam[t].deep=(fam[t].deep||0)+1}})})}
  Object.keys(fam).forEach(function(id){var f=fam[id];f.maxPoints=maxPointsFor(id,f);f.intensity=f.maxPoints?Math.max(0,Math.min(100,Math.round(f.points/f.maxPoints*100))):0});
+  /* Доли фоновой карты: каждый защитный профиль получает часть общего результата по своим баллам. Сумма шести состояний = 100%. */
+  var protectiveTotal=PROT.reduce(function(s,id){return s+Math.max(0,Number(fam[id]&&fam[id].points||0))},0);
+  PROT.forEach(function(id){var f=fam[id];f.sharePercent=protectiveTotal?round(Math.max(0,Number(f.points||0))/protectiveTotal*100):0});
   var stratTo={};SIDS.forEach(function(sid){var sf=fam[sid];if(!sf||!sf.points)return;var tg=STRAT[sid].filter(function(t){return fam[t]}),ws=tg.map(function(t){return 1+fam[t].points}),sum=ws.reduce(function(a,b){return a+b},0);
   tg.forEach(function(t,i){var k=ws[i]/sum,f=fam[t];f.fromStrat=round((f.fromStrat||0)+sf.points*k);f.points=round(f.points+sf.points*k);f.ep+=sf.picks*k;sf.spheres.forEach(function(sp){if(f.spheres.indexOf(sp)<0&&k>=.34)f.spheres.push(sp)});f.sphereCount=f.spheres.length});
   stratTo[sid]=tg.slice().sort(function(a,b){return fam[b].points-fam[a].points})[0]});
@@ -48,12 +51,12 @@ function maxDeepFor(id){var dp=root.GBGS16Deep,n=0;if(dp&&Array.isArray(dp.Q))dp
   var list=rank(fam,ids),leaders=[],status='no_clear_leader',gap=null;
   if(ids===PROT){leaders=list.filter(function(f){return f.points>0}).slice(0,3);status=leaders.length?'leading':'no_clear_leader';if(leaders.length>1)gap=round(leaders[0].points-leaders[1].points)}
   else{var ok=list.filter(function(f){return f.ep>=2&&f.sphereCount>=2||f.picks>=1&&f.occurrences<=2&&f.echo>=3});if(ok.length){leaders=[ok[0]];status='leading';if(ok.length>1){gap=round(ok[0].points-ok[1].points);if(gap<=ok[0].points*.1){leaders.push(ok[1]);status='two_close'}}}}
-  return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,intensity:f.intensity,maxPoints:f.maxPoints,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
+  return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,intensity:f.intensity,sharePercent:f.sharePercent,maxPoints:f.maxPoints,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
  }
  var protective=group(PROT),resource=group(RES),strategy=group(SIDS),cats={};
  Object.keys(D.CATS).forEach(function(c){cats[c]=round(PROT.concat(RES).filter(function(id){return fam[id].cat===c}).reduce(function(s,id){return s+fam[id].points},0))});
  var list=Object.keys(fam).map(function(k){return fam[k]});
- return {version:5,algoVersion:6,scoreVersion:8,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
+ return {version:5,algoVersion:6,scoreVersion:9,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
   answers:Object.assign({},answers),followup:Object.assign({},followup,{protectiveContext:followup.context||null,protectiveRecovery:followup.recovery||null}),
   coverage:{answered:x.answered,total:D.Q.length,skipped:x.skipped,spheres:Object.keys(x.sph).length,sphereAnswers:x.sph},
   groups:{protective:protective,resource:resource,strategy:strategy},stratTo:stratTo,cats:cats,style:style(followup),families:list,evidence:x.ev,
