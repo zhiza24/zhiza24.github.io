@@ -302,5 +302,5 @@ function renderNext(){
 }
 function renderInsight(title,body,kind='vl-result'){const el=node('div',kind);el.append(node('strong','',title));el.append(node('p','',body));return el;}
 function renderHistory(){return (state.history||[]).slice().reverse();}
-if(state.step==='result')renderResult();else if(state.step==='evidence')renderEvidence();else if(state.goal)renderIntro();else renderIntro();
+if(state.step==='result'&&!state.evidence){state.step='evidence';state.evidenceIndex=0;save();renderEvidence();}else if(state.step==='result')renderResult();else if(state.step==='evidence')renderEvidence();else if(state.goal)renderIntro();else renderIntro();
 })();
