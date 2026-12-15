@@ -89,7 +89,7 @@ svg.mt{display:block;width:100%;margin-top:6px}
 .qw{margin-top:8px;padding:12px;border:1px solid #c9a65a;border-radius:16px;text-align:center;background:radial-gradient(ellipse at 50% 0,#3d2c12,#1b140c)}
 .qw small,.kick{display:block;color:#c9a65a;font-size:12.5px;font-weight:800;letter-spacing:.1em}
 .qw b{display:block;color:#ffe7a6;font:600 19px Georgia,serif;margin-top:3px}
-.weeks{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.weeks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .weeks i{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid #5d4a2d;border-radius:7px;background:#15100a;color:#7d6b52;font:800 12px Manrope;font-style:normal}
 .weeks i.on{background:linear-gradient(140deg,#f6c768,#c98a35);border-color:#f6c768;color:#2a1a08}
 .weeks i.cur{box-shadow:0 0 0 2px #f6dc9a}
