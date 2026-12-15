@@ -137,7 +137,7 @@ function mount(box){
    '<div class="bg16-actions"><button type="button" id="bg16Finish">Собрать мою карту</button><button type="button" class="gh" id="bg16BackToQuestions">Назад к ситуациям</button></div><p class="bg16-muted">Любой вопрос можно оставить без ответа.</p>');
  }
  function subsHtml(id){var r=saved||E.calculate(draft.answers,draft.followup,{}),f=r.families.filter(function(x){return x.id===id})[0];if(!f||!f.subs)return '';var defs=Array.isArray(f.subsDef)?f.subsDef:Object.keys(f.subs),k=defs.map(function(x){return {name:x,count:Number(f.subs[x]||0)}}).filter(function(x){return x.count>0}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name)}),total=k.reduce(function(s,x){return s+x.count},0);if(!k.length||!total)return '';
-  return '<h3>Промежуточные проявления</h3><p class="bg16-muted">Какие именно проявления приводили к этому состоянию в твоих ответах. Доля считается только внутри этого состояния.</p><ul class="bg16-subs">'+k.map(function(x){return '<li><span>'+esc(tx(x.name))+'</span><small>'+x.count+' · '+Math.round(x.count/total*100)+'%</small></li>'}).join('')+'</ul>'}
+  return '<h3>Промежуточные проявления</h3><p class="bg16-muted">Какие именно проявления приводили к этому состоянию в твоих ответах.</p><ul class="bg16-subs">'+k.map(function(x){return '<li><span>'+esc(tx(x.name))+'</span><small>'+x.count+' · '+Math.round(x.count/total*100)+'%</small></li>'}).join('')+'</ul>'}
  function profileHtml(id,rank){
   var p=D.PROFILES[id];if(!p)return '';
   var f=(saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed})).families.filter(function(x){return x.id===id})[0];
@@ -166,7 +166,7 @@ function mount(box){
   var top=fs.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'&&Number(x.points||0)>0}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)||Number(b.picks||0)-Number(a.picks||0)||Number((b.spheres||[]).length)-Number((a.spheres||[]).length)||a.id.localeCompare(b.id)}).slice(0,3);
   if(!top.length)return '';
   var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2>';
-  top.forEach(function(x){var pct=Math.max(0,Math.min(100,Number(x.intensity)||0));html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
+  top.forEach(function(x){var protectiveTotal=fs.reduce(function(sum,f){return sum+Math.max(0,Number(f.points||0))},0),pct=protectiveTotal?Math.max(0,Math.min(100,Math.round(Math.max(0,Number(x.points||0))/protectiveTotal*100))):0;html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
   return html+'</section>';
  }
  function fullStateMapHtml(r){
@@ -178,7 +178,7 @@ function mount(box){
   function rows(ids,group,total){
    if(!ids.length)return '<p class="bg16-muted">Пока нет данных.</p>';
    return ids.map(function(id,i){
-    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=Math.max(0,Math.min(100,Number(f.intensity!=null?f.intensity:(f.maxPoints?Math.round(pts/Number(f.maxPoints)*100):0)))));
+    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=total?Math.max(0,Math.min(100,Math.round(pts/total*100))):0;
     var lead=group==='protective'&&i<3;
     var details=group==='protective'?subsHtml(id):'';
     return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
