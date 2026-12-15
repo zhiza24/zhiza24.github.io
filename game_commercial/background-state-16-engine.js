@@ -49,6 +49,9 @@ function maxDeepFor(id){var dp=root.GBGS16Deep,n=0;if(dp&&Array.isArray(dp.Q))dp
   var stratTo={};SIDS.forEach(function(sid){var sf=fam[sid];if(!sf||!sf.points)return;var tg=STRAT[sid].filter(function(t){return fam[t]}),ws=tg.map(function(t){return 1+fam[t].points}),sum=ws.reduce(function(a,b){return a+b},0);
   tg.forEach(function(t,i){var k=ws[i]/sum,f=fam[t];f.fromStrat=round((f.fromStrat||0)+sf.points*k);f.points=round(f.points+sf.points*k);f.ep+=sf.picks*k;sf.spheres.forEach(function(sp){if(f.spheres.indexOf(sp)<0&&k>=.34)f.spheres.push(sp)});f.sphereCount=f.spheres.length});
   stratTo[sid]=tg.slice().sort(function(a,b){return fam[b].points-fam[a].points})[0]});
+ /* Recalculate the shared map after all score additions so the game and Tasks use identical final points and ranking. */
+ var finalMaxProtectivePoints=Math.max.apply(null,PROT.map(function(id){return Math.max(0,Number(fam[id]&&fam[id].points||0))}).concat([0]));
+ PROT.forEach(function(id){var f=fam[id],pts=Math.max(0,Number(f&&f.points||0));if(f)f.sharePercent=finalMaxProtectivePoints?round(pts/finalMaxProtectivePoints*100):0});
  function group(ids){
   var list=rank(fam,ids),leaders=[],status='no_clear_leader',gap=null;
   if(ids===PROT){leaders=list.filter(function(f){return f.points>0}).slice(0,3);status=leaders.length?'leading':'no_clear_leader';if(leaders.length>1)gap=round(leaders[0].points-leaders[1].points)}
