@@ -140,7 +140,7 @@ body #c .e,body #hmBox .hm-it,body #hmBox .hm-ln,body #hmBox .hm-L{background:#f
 .map-route li span{font-size:15px!important;line-height:1.65!important}
 .map-empty,.map-footnote,.map-source-details{display:none!important}
 @media(max-width:390px){.map-node-title{font-size:22px!important}.map-node-sub{font-size:14px!important}.map-center h2{font-size:31px!important}.map-center p,.map-copy{font-size:16px!important}}
-</style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button" disabled aria-disabled="true"><span class="prl-kicker" id="prlKicker" aria-label="Разбор закрыт">🔒</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub" id="prlSub">Пройди обязательные исследования, чтобы открыть свою карту</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script src="flow.js?v=razbor-20261215-1"></script><script src="research-ledger.js?v=razbor-20261215-1"></script><script src="personal-synthesis.js?v=razbor-20261215-1"></script><script src="route.js?v=razbor-20261215-1"></script><script>
+</style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button" disabled aria-disabled="true"><span class="prl-kicker" id="prlKicker" aria-label="Разбор закрыт">🔒</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub" id="prlSub">Пройди обязательные исследования, чтобы открыть свою карту</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script src="flow.js?v=razbor-real-20261215"></script><script src="research-ledger.js?v=razbor-real-20261215"></script><script src="background-state-16-data.js?v=razbor-real-20261215"></script><script src="personal-synthesis.js?v=razbor-real-20261215"></script><script src="route.js?v=razbor-real-20261215"></script><script>
 var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
 P.diary=P.diary||{};P.diary.q=P.diary.q||[];P.diary.ins=P.diary.ins||[];P.diary.blocks=P.diary.blocks||[];
 function save(){if(window.GPro)GPro.save(P);else if(window.GProfile)GProfile.save(P);else localStorage.setItem('alch_v5_profile',JSON.stringify(P))}
@@ -185,7 +185,7 @@ function render(){
   if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
   var ledger=P.researchLedger||{},rows=ledger.rows||{},defs=window.GResearchLedger?GResearchLedger.definitions():[];
   var synthesis=window.GPersonalSynthesis?GPersonalSynthesis.refresh(P):null;if(synthesis)save();
-  h='<p class="research-intro">Здесь собраны главные выводы твоего пути: <b>фоновое состояние</b>, привычные реакции, <b>внутренние механизмы</b>, <b>ценности</b> и возможные причины, которые удерживают привычный сценарий. В каждом разделе сначала показано главное, затем — что это может значить и что можно попробовать.</p>';
+  h='<p class="research-intro">Здесь раскрыто, что влияет на твои финальные ощущения в жизненных ситуациях, какие бессознательные ценности проявились в твоих реальных выборах и какие вторичные выгоды могут удерживать прежний сценарий, даже когда ты хочешь перемен.</p>';
   if(synthesis){
    var cats=synthesis.categories||{},recs=synthesis.recommendations||[],cross=synthesis.crossChecks||[];
    var statusText={supported:'Подтверждается ответами',emerging:'Предварительное наблюдение',insufficient:'Пока нет данных'};
@@ -203,17 +203,60 @@ function render(){
    var completed=(synthesis.coverage&&synthesis.coverage.completed)||0,total=(synthesis.coverage&&synthesis.coverage.total)||0;
    h+='<section class="personal-map">';
    h+='<div class="map-topline"><span>Сводная карта персонального анализа</span></div>';
-   if(central){var hero=synthesis.hero||{};h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>Что показали твои исследования</h2><p>'+esc(central)+'</p>'+(hero.pattern?'<p class="map-copy"><b>Что проявилось в результатах:</b> '+esc(hero.pattern)+'</p>':'')+(hero.support?'<p class="map-copy"><b>На что ты можешь опереться:</b> '+esc(hero.support)+'</p>':'')+(hero.tension?'<p class="map-copy"><b>Важное совпадение и его смысл:</b> '+esc(hero.tension)+'</p>':'')+'<div class="map-center-note">'+esc(hero.confidence||'Выводы основаны на сохраненных исследованиях.')+'</div></div>';}
+   if(central){var hero=synthesis.hero||{};h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>Почему повторяется твой сценарий</h2><p>'+esc(central)+'</p>'+(hero.pattern?'<p class="map-copy"><b>Что проявилось в результатах:</b> '+esc(hero.pattern)+'</p>':'')+(hero.support?'<p class="map-copy"><b>На что ты можешь опереться:</b> '+esc(hero.support)+'</p>':'')+(hero.tension?'<p class="map-copy"><b>Важное совпадение и его смысл:</b> '+esc(hero.tension)+'</p>':'')+'<div class="map-center-note">'+esc(hero.confidence||'Выводы основаны на сохраненных исследованиях.')+'</div></div>';}
    h+='<div class="map-branches">';
-   if(prof.status!=='insufficient')h+=mapNode('profile','Твои привычные реакции','Как ты выбираешь и действуешь в разных ситуациях',categoryBody(prof,'Способы реагирования')+(prof.innerMechanisms&&prof.innerMechanisms.length?'<p class="map-copy"><b>Внутренние механизмы:</b> '+esc(prof.innerMechanisms.map(function(x){return x.name}).join(', '))+'</p>':''));
+   function stateBody(x){
+    var out='<p class="map-copy">'+esc(x.summary||'')+'</p>';
+    (x.leading||[]).forEach(function(st,i){
+     out+='<div class="map-cross"><b>'+(i+1)+'. '+esc(st.name)+'</b> · '+esc(st.percent)+'% от баллов защитных состояний';
+     if(st.spheres&&st.spheres.length)out+='<p><b>Где проявилось:</b> '+esc(st.spheres.join(', '))+'</p>';
+     if(st.summary)out+='<p>'+esc(st.summary)+'</p>';
+     if(st.manifestations&&st.manifestations.length)out+='<p><b>Как это может звучать в жизни:</b> '+esc(st.manifestations.join(' '))+'</p>';
+     if(st.cost)out+='<p><b>К чему приводит:</b> '+esc(st.cost)+'</p>';
+     if(st.direction)out+='<p><b>Куда переключать:</b> '+esc(st.direction)+'</p>';
+     out+='</div>';
+    });
+    if(x.resources&&x.resources.length){out+='<p class="map-copy"><b>Твои ресурсные состояния</b></p>';x.resources.forEach(function(st){out+='<div class="map-cross"><b>'+esc(st.name)+'</b><p>'+esc(st.summary||'')+'</p></div>'})}
+    return out;
+   }
+   function valuesBody(x){
+    var out='';
+    if(x.goal)out+='<p class="map-copy"><b>Твое сознательное направление:</b> '+esc(x.goal)+'</p>';
+    if(x.goalNames&&x.goalNames.length)out+='<p class="map-copy"><b>Ценности, с которыми ты связал(а) эту цель:</b> '+esc(x.goalNames.join(', '))+'</p>';
+    if(x.goalAnswer)out+='<p class="map-copy"><b>Твой выбор в этой сфере:</b> '+esc(x.goalAnswer.answer||x.goalAnswer.value||'')+'</p>';
+    out+='<p class="map-copy"><b>Бессознательные ценности, выявленные по выборам в остальных сферах:</b></p>';
+    (x.inner||[]).forEach(function(v,i){out+='<div class="map-cross"><b>'+(i+1)+'. '+esc(v.name)+'</b><p>Повторилось в '+esc(v.count)+' выборах.</p></div>'});
+    (x.examples||[]).forEach(function(v){if(v.answers&&v.answers.length){out+='<div class="map-cross"><b>'+esc(v.name)+' — примеры твоих выборов</b>';v.answers.forEach(function(a){out+='<p>'+esc(a.sphere)+': «'+esc(a.answer)+'»</p>'});out+='</div>'}});
+    if(x.conflict)out+='<p class="map-copy"><b>Где расходятся цель и повторяющиеся приоритеты:</b> '+esc(x.conflict)+'</p>';
+    return out;
+   }
+   function benefitsBody(x){
+    var out='';
+    if(x.goal)out+='<p class="map-copy"><b>Результат, которого ты хочешь:</b> '+esc(x.goal)+'</p>';
+    if(x.primaryNeeds&&x.primaryNeeds.length)out+='<p class="map-copy"><b>Что этот результат должен тебе дать:</b> '+esc(x.primaryNeeds.join(', '))+'</p>';
+    if(x.repeated&&x.repeated.length){
+     out+='<p class="map-copy"><b>Вторичные выгоды, повторившиеся в нескольких ветвях исследования:</b></p>';
+     x.repeated.forEach(function(v,i){out+='<div class="map-cross"><b>'+(i+1)+'. '+esc(v.name||v.key)+'</b>';
+      if(v.detail)out+='<p>'+esc(v.detail)+'</p>';
+      if(v.protection)out+='<p><b>Что помогает сохранить:</b> '+esc(v.protection)+'</p>';
+      out+='<p>Повторилось в '+esc(v.branchCount)+' ветвях.</p></div>';
+     });
+    }
+    (x.branches||[]).forEach(function(b){if(b.signals&&b.signals.length){out+='<div class="map-cross"><b>В потребности «'+esc(b.name)+'»</b>';b.signals.forEach(function(sig){out+='<p>'+esc(sig.name)+': '+esc(sig.protection||sig.detail||'')+'</p>'});out+='</div>'}});
+    if(x.contextSpecific&&x.contextSpecific.length)out+='<p class="map-copy"><b>Дополнительные сигналы в отдельных ветвях:</b> '+esc(x.contextSpecific.map(function(v){return v.name||v.key}).join(', '))+'</p>';
+    if(x.externalLimits)out+='<p class="map-copy"><b>Внешние ограничения:</b> в ответах отмечены реальные обстоятельства, которые также влияют на достижение цели.</p>';
+    if(x.reality&&x.reality.answer)out+='<p class="map-copy"><b>Твой ответ о реальных условиях:</b> '+esc(x.reality.answer)+'</p>';
+    return out;
+   }
+   if(bg.status!=='insufficient')h+=mapNode('background','Три ведущих фоновых состояния','Почему разные ситуации могут заканчиваться одним и тем же внутренним ощущением',stateBody(bg));
+   if(vals.status!=='insufficient')h+=mapNode('values','Твои бессознательные ценности','Что проявилось в реальном выборе, а не только в представлении о важном',valuesBody(vals));
+   if(benefits.status!=='insufficient')h+=mapNode('benefits','Вторичные выгоды — что удерживает прежний сценарий','Что привычная ситуация помогает сохранить, пока желаемый результат остается недостигнутым',benefitsBody(benefits));
    var mechanism=cats.mechanism||{},selfRelation=cats.selfRelation||{},tensions=cats.tensions||{};
-   if(mechanism.status!=='insufficient')h+=mapNode('mechanism','Твой внутренний механизм','Что запускает привычную реакцию и как она разворачивается',categoryBody(mechanism,'Внутренний механизм')+(mechanism.families&&mechanism.families.length?'<p class="map-copy"><b>Результаты исследования:</b> '+esc(mechanism.families.map(function(x){return x.name}).join(', '))+'</p>':''));
-   if(selfRelation.status!=='insufficient')h+=mapNode('selfRelation','Отношение к себе и личные границы','Самоценность, ответственность и право на собственный выбор',categoryBody(selfRelation,'Что показывают исследования'));
-   if(tensions.status!=='insufficient')h+=mapNode('tensions','Где могут встречаться разные внутренние ориентиры','Сопоставление ценностей и потребностей без поспешных выводов',categoryBody(tensions,'Возможное напряжение'));
-   if(bg.status!=='insufficient')h+=mapNode('background','Твое фоновое состояние','Какой внутренний настрой чаще влияет на восприятие событий',categoryBody(bg,'Фоновое состояние')+(bg.leading&&bg.leading.length?'<p class="map-copy"><b>Ведущие результаты:</b> '+esc(bg.leading.map(function(x){return x.name}).join(', '))+'</p>':'')+(bg.resources&&bg.resources.length?'<p class="map-copy"><b>Ресурсные опоры:</b> '+esc(bg.resources.map(function(x){return x.name}).join(', '))+'</p>':''));
-   if(vals.status!=='insufficient')h+=mapNode('values','Твои ценности и ориентиры','Что для тебя действительно важно и на что ты хочешь опираться',categoryBody(vals,'Главные ценности')+(vals.priorities&&vals.priorities.length?'<p class="map-copy"><b>Приоритеты:</b> '+esc(vals.priorities.join(', '))+'</p>':''));
-   if(benefits.status!=='insufficient')h+=mapNode('benefits','Какие потребности и функции важно учесть','Возможные вторичные выгоды, потребности и внешние ограничения',categoryBody(benefits,'Вторичные выгоды и защитные функции')+(benefits.repeated&&benefits.repeated.length?'<p class="map-copy"><b>Повторившиеся результаты:</b> '+esc(benefits.repeated.map(function(x){return x.name||x.key}).join(', '))+'</p>':'')+(benefits.needs&&benefits.needs.length?'<p class="map-copy"><b>Важные потребности:</b> '+esc(benefits.needs.join(', '))+'</p>':'')+(benefits.externalLimits?'<p class="map-copy"><b>Внешние ограничения:</b> в ответах также отмечены обстоятельства, которые важно учитывать. Не все препятствия связаны с внутренними реакциями.</p>':''));
-   if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Как связаны твои результаты','Какие результаты подтверждают и дополняют друг друга',contradictionBody);}
+   if(tensions.status!=='insufficient')h+=mapNode('tensions','Где сталкиваются твои ценности и вторичные выгоды','Что хочет сознательная часть и что продолжает сохранять привычный сценарий',categoryBody(tensions,'Главное противоречие'));
+   if(mechanism.status!=='insufficient')h+=mapNode('mechanism','Как запускается привычный сценарий','От восприятия ситуации до финального ощущения и закрепления реакции',categoryBody(mechanism,'Внутренний механизм')+(mechanism.families&&mechanism.families.length?'<p class="map-copy"><b>Результаты исследования:</b> '+esc(mechanism.families.map(function(x){return x.name}).join(', '))+'</p>':''));
+   if(prof.status!=='insufficient')h+=mapNode('profile','Как ты выбираешь и действуешь','Дополнительные результаты о привычных реакциях и способах взаимодействия',categoryBody(prof,'Твои реакции')+(prof.innerMechanisms&&prof.innerMechanisms.length?'<p class="map-copy"><b>Внутренние механизмы:</b> '+esc(prof.innerMechanisms.map(function(x){return x.name}).join(', '))+'</p>':''));
+   if(selfRelation.status!=='insufficient')h+=mapNode('selfRelation','Самоценность и ответственность','Как ты относишься к себе и распределяешь ответственность',categoryBody(selfRelation,'Результаты исследований'));
+   if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Как результаты складываются в одну картину','Связи между фоном, бессознательными ценностями и вторичными выгодами',contradictionBody);}
    h+='</div>';
    h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
    h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Это не универсальные советы. Каждый шаг вырос из твоих ответов. Здесь не нужно искать в себе новые недостатки. Здесь ты превращаешь понимание своих механизмов в конкретный выбор и действие.</p></div>';
