@@ -233,7 +233,8 @@ function conflictText(goalTags,inner){
 function renderResult(){
  document.body.classList.remove('vl-question-mode');app.innerHTML='';
  app.append(node('h1','','Карта твоей системы ценностей'));
- app.append(node('p','vl-intro','Здесь сопоставлены твой осознанный ориентир и повторяющиеся приоритеты, которые проявились в выборе между разными жизненными укладами.'));
+ addCloseControl(app);
+ app.append(node('p','vl-intro','Здесь сопоставлены твоя осознанная цель и повторяющиеся приоритеты, которые проявились в твоих выборах.'));
  const p=panel();
  const own=state.answers[state.goalSphere];
  const goalTags=(GOAL_TAGS[state.goalSphere]||[])[state.goalBranch||0]||[];
@@ -242,13 +243,13 @@ function renderResult(){
  const inner=tagCounts(true);
  const total=inner.reduce((n,x)=>n+x[1],0);
  p.append(node('h2','','Что проявилось в остальных сферах'));
- p.append(node('p','vl-context','Это не то, что ты назвал главным напрямую. Это приоритеты, которые повторялись в твоих выборах вне выбранной цели.'));
+ p.append(node('p','vl-context','Это приоритеты, которые повторялись в твоих выборах вне выбранной цели.'));
  if(inner.length){
   const max=inner[0][1];
   inner.forEach(([tag,count])=>{
    const row=node('div','vl-rank');
-   const level=count>=3?'устойчиво повторяется':count===2?'повторяется':'единичный сигнал';
-   const head=node('div','vl-rank-head');head.append(node('strong','',VALUE_NAMES[tag]||tag),node('span','',count+' из '+(domains.length-1)+' · '+level));
+   const level=count>=3?'устойчиво повторяется':count===2?'регулярно повторяется':'единичный сигнал';
+   const head=node('div','vl-rank-head');head.append(node('strong','',VALUE_NAMES[tag]||tag),node('span','',level));
    const bar=node('div','vl-rank-bar'),fill=node('i');fill.style.width=(count/max*100)+'%';bar.append(fill);
    row.append(head,bar);p.append(row);
   });
@@ -277,27 +278,22 @@ function renderResult(){
   const item=evidence[key];
   if(item)p.append(renderInsight(label,item.label+(item.details?' — '+item.details:''),'vl-result vl-result-example'));
  });
- const actionAlignment=evidence.currentPattern&&evidence.currentPattern.code==='supports_goal';
- const actionMismatch=evidence.currentPattern&&['preserve_important','fear_of_loss','neutral_choice'].includes(evidence.currentPattern.code);
- if(actionAlignment)p.append(renderInsight('Связь цели и действий','По твоему ответу, текущие действия уже поддерживают движение к выбранному результату. Это важное подтверждение: цель присутствует не только в намерениях, но и в поступках.'));
- else if(actionMismatch)p.append(renderInsight('Где расходятся желание и действия','Твои решения сейчас могут быть связаны с желанием сохранить важное, опасением потерь или тем, что нынешнее положение тебя устраивает. Это не одно и то же: важно различать осознанный выбор и ограничения.'));
- else if(evidence.currentPattern)p.append(renderInsight('Связь цели и действий','Пока не хватает ясного сигнала о том, что влияет на твои решения. Возможно, стоит присмотреться к обстоятельствам и своим приоритетам.'));
  p.append(node('h2','','Где встречаются две системы'));
  const conflict=conflictText(goalTags,inner);
  p.append(renderInsight('Возможная точка напряжения',conflict,'vl-result vl-result-conflict'));
  const goalName=goalTags.map(t=>VALUE_NAMES[t]||t).join(' и ');
  const innerNames=inner.slice(0,3).map(x=>VALUE_NAMES[x[0]]||x[0]).join(', ');
  p.append(renderInsight('Как это может влиять на реализацию',
-  'Для выбранной цели важны ориентиры: '+(goalName||'цель пока не имеет выделенного профиля')+'. В других сферах чаще проявлялись: '+(innerNames||'пока нет повторяющегося приоритета')+'. Если эти направления воспринимаются как взаимоисключающие, человек может снова и снова выбирать сохранение внутренней опоры вместо шага к цели — даже когда сознательно хочет перемен.'));
+  'Твоя цель связана с ориентирами: '+(goalName||'пока не выделены')+'. В других сферах регулярно проявляются: '+(innerNames||'приоритеты пока не выделились')+'. Если эти ценности сталкиваются, выбор в пользу привычной опоры может отодвигать шаги к цели.'));
  p.append(node('h2','','Как использовать эту карту'));
  [
- 'Проверь, не считаешь ли ты, что ради цели обязательно придется отказаться от того, что для тебя важно.',
- 'Ищи не выбор «или — или», а другой формат, условия или последовательность действий, в которых обе ценности получают место.',
- 'Если цель требует одного, а привычный уклад защищает другое, меняй конструкцию движения: нагрузку, сроки, способ проявляться, распределение времени или поддержку.',
- 'Ценность не обязана исчезать, чтобы желание реализовалось. Часто нужно пересмотреть правило, которое сталкивает их между собой.'
+ 'Проверяй, не считаешь ли ты, что ради цели обязательно придется отказаться от того, что для тебя важно.',
+ 'Ищи формат и условия, в которых обе ценности получают место.',
+ 'Если цель сталкивается с привычным укладом, меняй способ движения: темп, сроки или распределение времени.',
+ 'Пересматривай правило, которое сталкивает важные для тебя ценности между собой.'
  ].forEach((q,i)=>p.append(renderInsight('Подсказка '+(i+1),q)));
- p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам, а не чтение мыслей и не диагноз. Повторяющийся выбор показывает значимый приоритет, но не доказывает его единственную причину. Реальные ограничения, обстоятельства и нехватка ресурсов тоже имеют значение.'));
- p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders,evidenceQuestions:evidenceQuestions(),evidence:state.evidence||{}};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0],level:x[1]>=3?'устойчиво повторяется':x[1]===2?'повторяется':'единичный сигнал'})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames,evidence:state.evidence||{}};if(MAIN_ROUTE){try{if(window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);}var profile=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile.researchLedger=profile.researchLedger||{version:1,rows:{}};profile.researchLedger.rows=profile.researchLedger.rows||{};if(!profile.researchLedger.rows.valuesMain){profile.researchLedger.rows.valuesMain={id:'valuesMain',source:'values-main.html',raw:raw,result:result,updatedAt:Date.now()};localStorage.setItem('alch_v5_profile',JSON.stringify(profile));}var check=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!check.researchLedger||!check.researchLedger.rows||!check.researchLedger.rows.valuesMain)throw new Error('ledger-write-failed');var profile2=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile2.flow=profile2.flow||{};profile2.flow.completed=profile2.flow.completed||{};profile2.flow.completed['values-main.html']=profile2.flow.completed['values-main.html']||Date.now();profile2.flow.current='benefit-main.html';profile2.flow.last='benefit-main.html';profile2.flow.version=2;if(window.GProfile&&typeof GProfile.save==='function')GProfile.save(profile2);else localStorage.setItem('alch_v5_profile',JSON.stringify(profile2));var verify=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!verify.flow||!verify.flow.completed||!verify.flow.completed['values-main.html'])throw new Error('route-save-failed');location.href='benefit-main.html?menu=1';return;}catch(err){var msg=node('p','vl-caution','Не удалось сохранить результат на этом устройстве. Освободи место в памяти браузера и попробуй еще раз. Ответы пока остаются на этом экране.');p.append(msg);return;}}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
+ p.append(node('div','vl-caution','Это карта вероятных закономерностей по твоим ответам. Повторяющийся выбор показывает значимый приоритет.'));
+ p.append(btn(MAIN_ROUTE?'Сохранить и продолжить':'Сохранить исследование',()=>{const raw={version:state.version,goalSphere:state.goalSphere,goal:state.goal,goalBranch:state.goalBranch,answers:state.answers,optionOrders:state.optionOrders,evidenceQuestions:evidenceQuestions(),evidence:state.evidence||{}};const result={inner:inner.map(x=>({value:x[0],count:x[1],name:VALUE_NAMES[x[0]]||x[0],level:x[1]>=3?'устойчиво повторяется':x[1]===2?'регулярно повторяется':'единичный сигнал'})),goalTags:goalTags.slice(),conflict:conflict,goalName:goalName,innerNames:innerNames,evidence:state.evidence||{}};if(MAIN_ROUTE){try{if(window.GResearchLedger){GResearchLedger.recordLab('valuesMain',raw,result);}var profile=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile.researchLedger=profile.researchLedger||{version:1,rows:{}};profile.researchLedger.rows=profile.researchLedger.rows||{};if(!profile.researchLedger.rows.valuesMain){profile.researchLedger.rows.valuesMain={id:'valuesMain',source:'values-main.html',raw:raw,result:result,updatedAt:Date.now()};localStorage.setItem('alch_v5_profile',JSON.stringify(profile));}var check=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!check.researchLedger||!check.researchLedger.rows||!check.researchLedger.rows.valuesMain)throw new Error('ledger-write-failed');var profile2=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};profile2.flow=profile2.flow||{};profile2.flow.completed=profile2.flow.completed||{};profile2.flow.completed['values-main.html']=profile2.flow.completed['values-main.html']||Date.now();profile2.flow.current='benefit-main.html';profile2.flow.last='benefit-main.html';profile2.flow.version=2;if(window.GProfile&&typeof GProfile.save==='function')GProfile.save(profile2);else localStorage.setItem('alch_v5_profile',JSON.stringify(profile2));var verify=JSON.parse(localStorage.getItem('alch_v5_profile')||'{}')||{};if(!verify.flow||!verify.flow.completed||!verify.flow.completed['values-main.html'])throw new Error('route-save-failed');location.href='benefit-main.html?menu=1';return;}catch(err){var msg=node('p','vl-caution','Не удалось сохранить результат на этом устройстве. Освободи место в памяти браузера и попробуй еще раз. Ответы пока остаются на этом экране.');p.append(msg);return;}}state.history.push({date:new Date().toISOString(),goal:state.goal,sphere:SPHERES[state.goalSphere].name,goalBranch:state.goalBranch,answers:state.answers,inner:inner});save();reset();renderIntro();}));
  if(!MAIN_ROUTE)p.append(btn('Пройти заново с другой целью',()=>{reset();renderSphere();},'vl-secondary'));
  app.append(p);
 }
