@@ -58,7 +58,7 @@ function mount(box){
    var ordered=pf.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)});
    b.statePractice=b.statePractice||{version:1,records:[],progressByState:{}};
    b.statePractice.records=arr(b.statePractice.records);b.statePractice.progressByState=b.statePractice.progressByState||{};
-   b.statePractice.source={version:1,completedAt:r.completedAt,totalPoints:pTotal,states:ordered.map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:intensityPercent(x.id,x.points,x.maxPoints),maxPoints:Number(x.maxPoints||INTENSITY_MAX[x.id]||0),rank:i+1}})};
+   b.statePractice.source={version:1,completedAt:r.completedAt,totalPoints:pTotal,states:ordered.map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Math.max(0,Math.min(100,Number(x.intensity)||0)),maxPoints:Number(x.maxPoints||INTENSITY_MAX[x.id]||0),rank:i+1}})};
    p.backgroundProfile=b;
   if(root.GProfile)GProfile.saveResult('backgroundProfile',b,null,{profile:p,save:true});else localStorage.setItem('alch_v5_profile',JSON.stringify(p));
   if(root.GTests&&GTests.reactorIn){var current=root.GProfile?GProfile.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}');current.reactorIn=GTests.reactorIn(current);if(root.GProfile)GProfile.save(current);else localStorage.setItem('alch_v5_profile',JSON.stringify(current));p=current;b=current.backgroundProfile||b}
@@ -165,8 +165,8 @@ function mount(box){
   var fs=r.groups&&r.groups.protective&&r.groups.protective.families||[];
   var top=fs.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'&&Number(x.points||0)>0}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)||Number(b.picks||0)-Number(a.picks||0)||Number((b.spheres||[]).length)-Number((a.spheres||[]).length)||a.id.localeCompare(b.id)}).slice(0,3);
   if(!top.length)return '';
-  var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2><p class="bg16-score-intro">Выраженность каждого состояния рассчитывается отдельно по набранным баллам. Проценты не делят между собой общие 100%.</p>';
-  top.forEach(function(x){var pct=intensityPercent(x.id,x.points,x.maxPoints);html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><p class="bg16-score-intro">Повторяется в '+Number(x.sphereCount||0)+' из '+D.SPHERES.length+' сфер жизни</p><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
+  var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2>';
+  top.forEach(function(x){var pct=intensityPercent(x.id,x.points,x.maxPoints);html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
   return html+'</section>';
  }
  function fullStateMapHtml(r){
@@ -178,16 +178,16 @@ function mount(box){
   function rows(ids,group,total){
    if(!ids.length)return '<p class="bg16-muted">Пока нет данных.</p>';
    return ids.map(function(id,i){
-    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=intensityPercent(id,pts,f.maxPoints);
+    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=Math.max(0,Math.min(100,Number(f.intensity!=null?f.intensity:(f.maxPoints?Math.round(pts/Number(f.maxPoints)*100):0))));
     var lead=group==='protective'&&i<3;
     var details=group==='protective'?subsHtml(id):'';
-    return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')+' · '+Number(f.sphereCount||0)+' из '+D.SPHERES.length+' сфер</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
+    return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
    }).join('');
   }
   var main=ordered('protective'),resource=ordered('resource');
   var mainTotal=main.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
   var resourceTotal=resource.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
-  return '<section class="bg16-card"><h2>Полная карта состояний</h2><p class="bg16-muted">Выраженность каждого состояния показана отдельно по шкале до 100%. Проценты не складываются между собой.</p><h3 class="bg16-mapc">Основные фоновые состояния</h3>'+rows(main,'protective',mainTotal)+'<h3 class="bg16-mapc">Ресурсные состояния</h3>'+rows(resource,'resource',resourceTotal)+(resourceTotal?'':'<p class="bg16-muted">Ресурсные реакции пока не проявились в ответах. Это не означает, что у тебя нет ресурсов.</p>')+'</section>';
+  return '<section class="bg16-card"><h2>Полная карта состояний</h2><h3 class="bg16-mapc">Основные фоновые состояния</h3>'+rows(main,'protective',mainTotal)+'<h3 class="bg16-mapc">Ресурсные состояния</h3>'+rows(resource,'resource',resourceTotal)+(resourceTotal?'':'<p class="bg16-muted">Ресурсные реакции пока не проявились в ответах. Это не означает, что у тебя нет ресурсов.</p>')+'</section>';
  }
  function result(){
   stage='result';var r=saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});
