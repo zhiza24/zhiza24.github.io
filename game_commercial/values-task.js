@@ -174,11 +174,11 @@ function renderDomain(){
 function evidenceQuestions(){
   const sphere=SPHERES[state.goalSphere].name.toLowerCase();
   return [
-   {id:'realDecision',title:'Реальное решение',question:'Какое решение ты принял(а) за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор.',choices:[
-    {label:'Сделал(а) шаг к тому, чего хочу',code:'step_toward_goal',agency:'voluntary'},
-    {label:'Оставил(а) все как есть',code:'kept_current',agency:'voluntary'},
-    {label:'Отложил(а) решение или отказался(ась) от возможности',code:'declined_or_postponed',agency:'voluntary'},
-    {label:'Решение зависело от обстоятельств или других людей',code:'circumstances',agency:'constrained'},
+   {id:'realDecision',title:'Реальное решение',question:'Какое решение было принято тобой за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор.',choices:[
+    {label:'Был сделан шаг к желаемому',code:'step_toward_goal',agency:'voluntary'},
+    {label:'Было решено пока оставить все как есть',code:'kept_current',agency:'voluntary'},
+    {label:'Решение было отложено или от возможности отказались',code:'declined_or_postponed',agency:'voluntary'},
+    {label:'На решение повлияли обстоятельства или другие люди',code:'circumstances',agency:'constrained'},
     {label:'Не было подходящего случая или важного решения',code:'no_episode',agency:'no_example'}
    ]},
    {id:'resourceAllocation',title:'На что уходят силы',question:'На что сейчас в основном уходят твои время и силы в сфере «'+sphere+'»?',sub:'Выбери самый точный вариант.',choices:[
