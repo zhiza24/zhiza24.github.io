@@ -233,7 +233,6 @@ function render(){
    function benefitsBody(x){
     var out='';
     if(x.goal)out+='<p class="map-copy"><b>Результат, которого ты хочешь:</b> '+esc(x.goal)+'</p>';
-    if(x.primaryNeeds&&x.primaryNeeds.length)out+='<p class="map-copy"><b>Что этот результат должен тебе дать:</b> '+esc(x.primaryNeeds.join(', '))+'</p>';
     if(x.repeated&&x.repeated.length){
      out+='<p class="map-copy"><b>Вторичные выгоды, повторившиеся в нескольких ветвях исследования:</b></p>';
      x.repeated.forEach(function(v,i){out+='<div class="map-cross"><b>'+(i+1)+'. '+esc(v.name||v.key)+'</b>';
@@ -244,8 +243,6 @@ function render(){
     }
     (x.branches||[]).forEach(function(b){if(b.signals&&b.signals.length){out+='<div class="map-cross"><b>В потребности «'+esc(b.name)+'»</b>';b.signals.forEach(function(sig){out+='<p>'+esc(sig.name)+': '+esc(sig.protection||sig.detail||'')+'</p>'});out+='</div>'}});
     if(x.contextSpecific&&x.contextSpecific.length)out+='<p class="map-copy"><b>Дополнительные сигналы в отдельных ветвях:</b> '+esc(x.contextSpecific.map(function(v){return v.name||v.key}).join(', '))+'</p>';
-    if(x.externalLimits)out+='<p class="map-copy"><b>Внешние ограничения:</b> в ответах отмечены реальные обстоятельства, которые также влияют на достижение цели.</p>';
-    if(x.reality&&x.reality.answer)out+='<p class="map-copy"><b>Твой ответ о реальных условиях:</b> '+esc(x.reality.answer)+'</p>';
     return out;
    }
    if(bg.status!=='insufficient')h+=mapNode('background','Три ведущих фоновых состояния','Почему разные ситуации могут заканчиваться одним и тем же внутренним ощущением',stateBody(bg));
