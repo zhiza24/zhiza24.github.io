@@ -174,14 +174,14 @@ function renderDomain(){
 function evidenceQuestions(){
   const sphere=SPHERES[state.goalSphere].name.toLowerCase();
   return [
-   {id:'realDecision',title:'Реальное решение',question:'Какое решение было принято тобой за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор.',choices:[
+   {id:'realDecision',title:'Реальное решение',question:'За последние 6–12 месяцев что происходило с твоими решениями в сфере «'+sphere+'»?',sub:'Вспомни конкретный случай, а не общее впечатление.',choices:[
     {label:'Был сделан шаг к желаемому',code:'step_toward_goal',agency:'voluntary'},
     {label:'Было решено пока оставить все как есть',code:'kept_current',agency:'voluntary'},
     {label:'Решение было отложено или от возможности отказались',code:'declined_or_postponed',agency:'voluntary'},
     {label:'На решение повлияли обстоятельства или другие люди',code:'circumstances',agency:'constrained'},
     {label:'Не было подходящего случая или важного решения',code:'no_episode',agency:'no_example'}
    ]},
-   {id:'resourceAllocation',title:'На что уходят силы',question:'Как сейчас обстоят дела с твоим участием в сфере «'+sphere+'»?',sub:'Выбери то, что точнее описывает ситуацию.',choices:[
+   {id:'resourceAllocation',title:'Участие в сфере',question:'Как сейчас устроено твое участие в сфере «'+sphere+'»?',sub:'Выбери то, что точнее описывает твою ситуацию.',choices:[
     {label:'Вкладываю силы и делаю шаги к желаемому',code:'goal_actions'},
     {label:'В основном поддерживаю то, что уже есть',code:'security'},
     {label:'Пока почти не уделяю этой сфере внимания',code:'low_activity'},
