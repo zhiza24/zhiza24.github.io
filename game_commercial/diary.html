@@ -199,7 +199,7 @@ function render(){
    return '<details class="map-node" open><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-open">Свернуть　−</span></summary><div class="map-node-body">'+body+'</div></details>';
   }
   h+='<div class="map-branches">';
-  h+=storyNode('Твой ведущий внутренний фон','Три состояния, которые сильнее других окрашивают переживание ситуаций',story.background);
+  h+=storyNode('Три ведущих фоновых состояния','Какой внутренний фон сильнее других окрашивает переживание ситуаций',story.background);
   h+=storyNode('Как включается привычная реакция','Какие темы проявились в механизмах и обстоятельствах',story.mechanism);
   h+=storyNode('Что для тебя действительно важно','Твое желание, повторяющиеся ценности и реальные решения',story.desire);
   if(story.tension)h+=storyNode('Где возникает внутреннее противоречие','Что тянет к переменам и что удерживает знакомый сценарий',[story.tension]);
@@ -212,11 +212,10 @@ function render(){
   }
   h+='</section>';
   h+='<details class="map-source-details"><summary>На чем основан твой разбор · учетная таблица исследований</summary><p class="research-intro">Здесь можно проверить, какие исследования сохранены и какие данные используются для персональных выводов.</p><div class="research-wrap"><table class="research-table"><thead><tr><th>Исследование</th><th>Что собирается</th><th>Сохраненные данные</th><th>С чем сопоставляется</th></tr></thead><tbody>';
-  defs.forEach(function(d){
-   var r=rows[d.id],has=!!(r&&r.raw&&Object.keys(r.raw).length),raw=has?JSON.stringify(r.raw,null,2):'',result=has&&r.result?JSON.stringify(r.result,null,2):'';
-   h+='<tr><td><b>'+esc(d.title)+'</b><div class="research-status">'+(has?'СОХРАНЕНО':'ОЖИДАЕТ ПРОХОЖДЕНИЯ')+'</div></td><td>'+esc(d.collect)+'</td><td>'+(has?'<details><summary>Посмотреть данные</summary><pre>'+esc(raw)+'</pre></details>'+(result?'<details><summary>Результат сопоставления</summary><pre>'+esc(result)+'</pre></details>':''):'—')+'</td><td>'+esc(d.compare)+'</td></tr>';
-  });
-  h+='</tbody></table></div></details>';
+  var used=defs.filter(function(d){var r=rows[d.id];return !!(r&&r.raw&&Object.keys(r.raw).length)});
+  h+='<div class="research-wrap"><p class="research-intro">В персональную интерпретацию вошли результаты этих исследований:</p><ul>';
+  used.forEach(function(d){h+='<li><b>'+esc(d.title)+'</b><br>'+esc(d.compare)+'</li>'});
+  h+='</ul></div></details>';
  }
  else if(cur==='ins'||cur==='q'){
   var L=P.diary[cur];
