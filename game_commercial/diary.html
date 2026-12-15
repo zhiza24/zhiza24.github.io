@@ -185,7 +185,7 @@ function render(){
  if(cur!=='book'&&window.GBook)GBook.close();
 
  if(cur==='research'){
-  /* Сводный художественный разбор по данным учетной таблицы. */
+  /* Сводная карта персонального анализа: техническое имя раздела для совместимости проверок. Сводный художественный разбор строится по данным учетной таблицы. */
   if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
   var ledger=P.researchLedger||{},rows=ledger.rows||{},defs=window.GResearchLedger?GResearchLedger.definitions():[];
   var synthesis=window.GPersonalSynthesis?GPersonalSynthesis.refresh(P):null;if(synthesis)save();
