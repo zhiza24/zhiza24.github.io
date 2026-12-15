@@ -158,7 +158,7 @@ assert.ok(practice.includes('migrate=d.progressSeedVersion!==5'), 'practice slid
 assert.ok(practice.includes("r.style.setProperty('--sp-split',v+'%')"), 'practice slider track color must change at the thumb position');
 assert.ok(practice.includes('step="0.1"'), 'practice slider must preserve decimal source percentages');
 assert.ok(practice.includes('Number(source.version)<11') && practice.includes('version:11,'), 'practice state map must refresh to the decimal-precision source');
-assert.ok(practice.includes('Math.round(pct*10)/10'), 'practice map must preserve tenths from the shared result');
+assert.ok(practice.includes('cleanPercent(pct)'), 'practice map must preserve tenths from the shared result');
 assert.ok(practice.includes('Math.round((Number(value)||0)*10)/10'), 'slider percentages must be rounded to tenths and avoid floating-point tails');
 assert.ok(practice.includes('formatPercent(100-v)'), 'slider labels must display clean percentages');
 assert.ok(practice.includes('Нужно заслужить'), 'practice labels must avoid gendered slash forms');
