@@ -238,7 +238,6 @@ function conflictText(goalTags,inner){
 function renderResult(){
  document.body.classList.remove('vl-question-mode');app.innerHTML='';
  app.append(node('h1','','Карта твоей системы ценностей'));
- addCloseControl(app);
  app.append(node('p','vl-intro','Здесь сопоставлены твоя осознанная цель и повторяющиеся приоритеты, которые проявились в твоих выборах.'));
  const p=panel();
  const own=state.answers[state.goalSphere];
