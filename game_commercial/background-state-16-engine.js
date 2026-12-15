@@ -30,20 +30,23 @@ function style(fu){
  var social=s.ex-s.in>=2?'ex':s.in-s.ex>=2?'in':'amb',ch=['body','mind','feel'].sort(function(a,b){return s[b]-s[a]}),channel=s[ch[0]]>0?ch[0]:null;
  return {social:social,channel:channel,second:channel&&s[ch[1]]>0&&s[ch[1]]===s[ch[0]]?ch[1]:null,scores:s,answered:n};
 }
-function calculate(answers,followup,meta){
+function maxDeepFor(id){var dp=root.GBGS16Deep,n=0;if(dp&&Array.isArray(dp.Q))dp.Q.forEach(function(q){var mp=DEEPF[q.m];if(!mp)return;q.o.forEach(function(o){if(mp[o[1]]===id)n++})});return n}
+ function maxPointsFor(id,f){var possible=D.Q.filter(function(q){return q[3].some(function(o){return o[1]===id})}).length,mo=minOcc(f.group),echoMax=Object.keys(D.ECHO_PTS||{}).reduce(function(m,k){return Math.max(m,Number(D.ECHO_PTS[k])||0)},0),baseMax=f.occurrences?round(possible*2*mo/f.occurrences):0;return round(baseMax+echoMax+maxDeepFor(id))}
+ function calculate(answers,followup,meta){
  if(!D)throw new Error('GBGS16 is not loaded');
  answers=answers&&typeof answers==='object'?answers:{};followup=followup&&typeof followup==='object'?followup:{};meta=meta||{};
  var x=picks(answers),fam=x.fam;
  Object.keys(fam).forEach(function(id){var f=fam[id],v=followup['c_'+id];f.echo=v&&D.ECHO_PTS[v]!=null?D.ECHO_PTS[v]:0;f.points=round(f.base+f.echo);f.sphereCount=f.spheres.length;f.situationCount=f.situations.length;f.share=round(f.points/13);f.repeatLabel=f.sphereCount?('Проявилось в '+f.sphereCount+' из '+D.SPHERES.length+' сфер'):'В ответах пока не проявилось'});
  Object.keys(fam).forEach(function(id){fam[id].ep=fam[id].picks});
  var dp=root.GBGS16Deep,dd=followup.deep;if(dp&&dd){dp.Q.forEach(function(q){var mp=DEEPF[q.m];if(!mp)return;(dd[q.id]||[]).forEach(function(i){var o=q.o[i],t=o&&mp[o[1]];if(t&&fam[t]){fam[t].points=round(fam[t].points+1);fam[t].deep=(fam[t].deep||0)+1}})})}
- var stratTo={};SIDS.forEach(function(sid){var sf=fam[sid];if(!sf||!sf.points)return;var tg=STRAT[sid].filter(function(t){return fam[t]}),ws=tg.map(function(t){return 1+fam[t].points}),sum=ws.reduce(function(a,b){return a+b},0);
+ Object.keys(fam).forEach(function(id){var f=fam[id];f.maxPoints=maxPointsFor(id,f);f.intensity=f.maxPoints?Math.max(0,Math.min(100,Math.round(f.points/f.maxPoints*100))):0});
+  var stratTo={};SIDS.forEach(function(sid){var sf=fam[sid];if(!sf||!sf.points)return;var tg=STRAT[sid].filter(function(t){return fam[t]}),ws=tg.map(function(t){return 1+fam[t].points}),sum=ws.reduce(function(a,b){return a+b},0);
   tg.forEach(function(t,i){var k=ws[i]/sum,f=fam[t];f.fromStrat=round((f.fromStrat||0)+sf.points*k);f.points=round(f.points+sf.points*k);f.ep+=sf.picks*k;sf.spheres.forEach(function(sp){if(f.spheres.indexOf(sp)<0&&k>=.34)f.spheres.push(sp)});f.sphereCount=f.spheres.length});
   stratTo[sid]=tg.slice().sort(function(a,b){return fam[b].points-fam[a].points})[0]});
  function group(ids){
   var list=rank(fam,ids),ok=list.filter(function(f){return f.ep>=2&&f.sphereCount>=2||f.picks>=1&&f.occurrences<=2&&f.echo>=3}),leaders=[],status='no_clear_leader',gap=null;
   if(ok.length){leaders=[ok[0]];status='leading';if(ok.length>1){gap=round(ok[0].points-ok[1].points);if(gap<=ok[0].points*.1){leaders.push(ok[1]);status='two_close'}}}
-  return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,share:f.share,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
+  return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,share:f.share,intensity:f.intensity,maxPoints:f.maxPoints,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
  }
  var protective=group(PROT),resource=group(RES),strategy=group(SIDS),cats={};
  Object.keys(D.CATS).forEach(function(c){cats[c]=round(PROT.concat(RES).filter(function(id){return fam[id].cat===c}).reduce(function(s,id){return s+fam[id].points},0))});
