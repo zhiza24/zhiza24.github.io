@@ -58,6 +58,12 @@ for (const id of Object.keys(D.PROFILES)) {
   const group = D.PROFILES[id].group === 'resource' ? result.groups.resource : result.groups.protective;
   assert.ok(group.leaders.includes(id), id + ' must be eligible as a leading state');
   assert.ok(available[id].size >= 2, id + ' must occur across at least two spheres');
+  const scored = E.calculate(answers, { ['c_' + id]: D.ECHO_OPTS[0] });
+  const family = scored.families.find(x => x.id === id);
+  const grouped = (profile.group === 'resource' ? scored.groups.resource : scored.groups.protective).families.find(x => x.id === id);
+  assert.ok(family.maxPoints > 0, id + ' must have a positive state-specific scoring ceiling');
+  assert.equal(family.intensity, Math.max(0, Math.min(100, Math.round(family.points / family.maxPoints * 100))));
+  assert.equal(grouped.intensity, family.intensity, id + ' group summary must expose the same independent intensity');
 }
 
 // A selected first response contributes two evidence points; a secondary
@@ -125,7 +131,7 @@ for (const phrase of [
 const tasks = fs.readFileSync(path.join(root, 'tasks.html'), 'utf8');
 const practice = fs.readFileSync(path.join(root, 'background-state-practice.js'), 'utf8');
 const tracker = fs.readFileSync(path.join(root, 'proto/circle.js'), 'utf8');
-assert.ok(tasks.includes('background-state-practice.js?v=25'), 'tasks must load the shared state-practice screen');
+assert.ok(tasks.includes('background-state-practice.js?v=26'), 'tasks must load the shared state-practice screen');
 assert.ok(practice.includes("location.hash==='#background-practice'"), 'the shared practice screen must open from the tracker deep link');
 assert.ok(tracker.includes("if(d.openPractice==='states'){location.href='tasks.html?from=tracker#background-practice';return}"), 'tracker must open the shared tasks practice instead of rendering a duplicate');
 console.log('PASS: commercial background state v5 — 21 situations, five spheres, 13 states, evidence weighting, independent protective/resource scoring, skip handling, recovery style, and result UI.');
