@@ -10,6 +10,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'background-state-16-data.js'
 vm.runInNewContext(fs.readFileSync(path.join(root, 'background-state-16-engine.js'), 'utf8'), context);
 const D = context.GBGS16;
 const E = context.GBackgroundState16;
+const engine = fs.readFileSync(path.join(root, 'background-state-16-engine.js'), 'utf8');
 
 // The current commercial study is v5: 21 situations across five life spheres,
 // six protective states and seven resource states. Keep tests tied to this data,
@@ -149,7 +150,6 @@ for (const phrase of [
 }
 
 const tasks = fs.readFileSync(path.join(root, 'tasks.html'), 'utf8');
-const engine = fs.readFileSync(path.join(root, 'background-state-16-engine.js'), 'utf8');
 const practice = fs.readFileSync(path.join(root, 'background-state-practice.js'), 'utf8');
 const tracker = fs.readFileSync(path.join(root, 'proto/circle.js'), 'utf8');
 assert.ok(tasks.includes('background-state-practice.js?v=34'), 'tasks must load the shared state-practice screen');
