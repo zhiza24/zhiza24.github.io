@@ -45,14 +45,15 @@ function maxDeepFor(id){var dp=root.GBGS16Deep,n=0;if(dp&&Array.isArray(dp.Q))dp
   tg.forEach(function(t,i){var k=ws[i]/sum,f=fam[t];f.fromStrat=round((f.fromStrat||0)+sf.points*k);f.points=round(f.points+sf.points*k);f.ep+=sf.picks*k;sf.spheres.forEach(function(sp){if(f.spheres.indexOf(sp)<0&&k>=.34)f.spheres.push(sp)});f.sphereCount=f.spheres.length});
   stratTo[sid]=tg.slice().sort(function(a,b){return fam[b].points-fam[a].points})[0]});
  function group(ids){
-  var list=rank(fam,ids),ok=list.filter(function(f){return f.ep>=2&&f.sphereCount>=2||f.picks>=1&&f.occurrences<=2&&f.echo>=3}),leaders=[],status='no_clear_leader',gap=null;
-  if(ok.length){leaders=[ok[0]];status='leading';if(ok.length>1){gap=round(ok[0].points-ok[1].points);if(gap<=ok[0].points*.1){leaders.push(ok[1]);status='two_close'}}}
+  var list=rank(fam,ids),leaders=[],status='no_clear_leader',gap=null;
+  if(ids===PROT){leaders=list.filter(function(f){return f.points>0}).slice(0,3);status=leaders.length?'leading':'no_clear_leader';if(leaders.length>1)gap=round(leaders[0].points-leaders[1].points)}
+  else{var ok=list.filter(function(f){return f.ep>=2&&f.sphereCount>=2||f.picks>=1&&f.occurrences<=2&&f.echo>=3});if(ok.length){leaders=[ok[0]];status='leading';if(ok.length>1){gap=round(ok[0].points-ok[1].points);if(gap<=ok[0].points*.1){leaders.push(ok[1]);status='two_close'}}}}
   return {status:status,leaders:leaders.map(function(f){return f.id}),scoreGap:gap,families:list.map(function(f){return {id:f.id,points:f.points,intensity:f.intensity,maxPoints:f.maxPoints,sphereCount:f.sphereCount,primaryCount:f.primaryCount,secondaryCount:0,picks:f.picks,echo:f.echo}})};
  }
  var protective=group(PROT),resource=group(RES),strategy=group(SIDS),cats={};
  Object.keys(D.CATS).forEach(function(c){cats[c]=round(PROT.concat(RES).filter(function(id){return fam[id].cat===c}).reduce(function(s,id){return s+fam[id].points},0))});
  var list=Object.keys(fam).map(function(k){return fam[k]});
- return {version:5,algoVersion:6,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
+ return {version:5,algoVersion:6,scoreVersion:7,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
   answers:Object.assign({},answers),followup:Object.assign({},followup,{protectiveContext:followup.context||null,protectiveRecovery:followup.recovery||null}),
   coverage:{answered:x.answered,total:D.Q.length,skipped:x.skipped,spheres:Object.keys(x.sph).length,sphereAnswers:x.sph},
   groups:{protective:protective,resource:resource,strategy:strategy},stratTo:stratTo,cats:cats,style:style(followup),families:list,evidence:x.ev,
