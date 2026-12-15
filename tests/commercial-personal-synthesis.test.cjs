@@ -29,13 +29,13 @@ ledger.recordLab('benefitMain',
  {goal:'Своя мастерская',primary:['security','freedom'],answers:[{id:'reality',signal:'external_limits',answer:'Не хватает средств и времени'}]},
  {needs:['Безопасность','Свобода'],analysis:analysis});
 const synthesis=profile.personalSynthesis;
-assert.equal(synthesis.categories.benefits.status,'emerging');
+assert.equal(synthesis.categories.benefits.status,'supported');
 assert.equal(synthesis.categories.benefits.repeated[0].branchCount,2);
 assert.equal(synthesis.categories.benefits.externalLimits,true);
 assert.ok(synthesis.crossChecks.some(x=>x.label==='Фон и реакции'));
-assert.ok(synthesis.crossChecks.some(x=>x.label==='Ценности и потребности'));
+assert.ok(synthesis.crossChecks.some(x=>x.label==='Ценности и вторичные выгоды'));
 assert.ok(!synthesis.crossChecks.some(x=>x.label==='Внешние обстоятельства'));
-assert.match(synthesis.note,/не диагноз/);
+assert.match(synthesis.hero.summary,/бессознательные приоритеты/);
 
 ledger.recordLab('benefitMain',
  {goal:'Своя мастерская',primary:['security'],answers:[{id:'reality',signal:'external_limits',answer:'Не хватает средств и времени'}]},
@@ -56,4 +56,4 @@ assert.match(strategy,/modernValues/,'strategy reads the new values constructor 
 assert.match(strategy,/BC\.repeated/,'strategy uses cross-branch protective-function hypotheses');
 const diary=fs.readFileSync(path.join(root,'game_commercial/diary.html'),'utf8');
 assert.match(diary,/Сводная карта персонального анализа/,'diary renders the cumulative category table');
-console.log('PASS: cumulative categories, values/benefits integration, external-limit separation, retest history, interaction accounting, strategy and diary wiring.');
+console.log('PASS: ledger-backed background, unconscious values, secondary-benefit synthesis, external-limit separation, retest history, interaction accounting, strategy and diary wiring.');
