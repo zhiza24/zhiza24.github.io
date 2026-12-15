@@ -186,7 +186,7 @@ function evidenceQuestions(){
     {label:'В основном поддерживаю то, что уже есть',code:'security'},
     {label:'Пока почти не уделяю этой сфере внимания',code:'low_activity'},
     {label:'Мои возможности сейчас ограничены обстоятельствами',code:'external_constraint'},
-    {label:'Пока не могу определить',code:'unclear'}
+    {label:'Не занимаюсь этим направлением',code:'not_engaged'}
    ]},
    {id:'currentPattern',title:'Что влияет на твой выбор',question:'Что чаще всего влияет на твои решения в этой сфере?',sub:'Отметь, что ближе к тому, как происходит у тебя сейчас.',choices:[
     {label:'Понимание, чего я хочу, и желание двигаться к этому',code:'supports_goal'},
