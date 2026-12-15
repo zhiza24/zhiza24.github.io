@@ -26,7 +26,7 @@ function mount(box){
  var P=root.GProfile?root.GProfile.load():(G.load?G.load():{}),bp=P.backgroundProfile&&typeof P.backgroundProfile==='object'?P.backgroundProfile:{};
  var saved=bp.backgroundState&&bp.backgroundState.algoVersion>=6?bp.backgroundState:null;
  /* Пересчет сохраненной карты из исходных ответов без изменения дневника и прогресса практик. */
- if(saved&&saved.answers&&Number(saved.scoreVersion||0)<9){
+ if(saved&&saved.answers&&Number(saved.scoreVersion||0)<10){
   var migrated=E.calculate(saved.answers,saved.followup||{},{startedAt:saved.startedAt,seed:saved.seed});
   migrated.completedAt=saved.completedAt||saved.at||Date.now();migrated.at=migrated.completedAt;
   var mp=root.GProfile?GProfile.load():(G.load?G.load():{}),mb=mp.backgroundProfile&&typeof mp.backgroundProfile==='object'?mp.backgroundProfile:{};
@@ -34,7 +34,7 @@ function mount(box){
   mb.statePractice=mb.statePractice||{version:1,records:[],progressByState:{}};
   mb.statePractice.records=arr(mb.statePractice.records);mb.statePractice.progressByState=mb.statePractice.progressByState||{};
   var mfs=migrated.groups.protective.families;
-  mb.statePractice.source={version:6,completedAt:migrated.completedAt,totalPoints:mfs.reduce(function(s,x){return s+Math.max(0,Number(x.points||0))},0),states:mfs.slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)}).map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Number(x.sharePercent||0),maxPoints:Number(x.maxPoints||0),rank:Number(x.points||0)>0?i+1:0}})};
+  mb.statePractice.source={version:7,completedAt:migrated.completedAt,totalPoints:mfs.reduce(function(s,x){return s+Math.max(0,Number(x.points||0))},0),states:mfs.slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)}).map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Number(x.sharePercent||0),maxPoints:Number(x.maxPoints||0),rank:Number(x.points||0)>0?i+1:0}})};
   mp.backgroundProfile=mb;if(mp.modules&&mp.modules.backgroundProfile){mp.modules.backgroundProfile.result=JSON.parse(JSON.stringify(mb));mp.modules.backgroundProfile.updatedAt=Date.now()}
   if(root.GProfile)GProfile.save(mp);else localStorage.setItem('alch_v5_profile',JSON.stringify(mp));
   saved=migrated;bp=mb;P=mp;
