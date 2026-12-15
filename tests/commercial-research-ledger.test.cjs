@@ -14,12 +14,12 @@ assert.ok(profile.researchLedger.rows.background,'BG16 result is written to the 
 assert.equal(JSON.stringify(profile.researchLedger.rows.background.raw.profile.backgroundProfile.backgroundState),JSON.stringify(profile.backgroundProfile.backgroundState));
 profile.backgroundProfile.backgroundState={version:6,completedAt:2,lead:'RZ'};
 ledger.captureStep('slot.html?id=bg16',profile);
-assert.equal(profile.researchLedger.rows.background.raw.backgroundProfile.backgroundState.lead,'RZ','retest updates the current result');
+assert.equal(profile.researchLedger.rows.background.raw.profile.backgroundProfile.backgroundState.lead,'RZ','retest updates the current result');
 assert.equal(profile.researchLedger.rows.background.history.length,1,'previous result is retained in history');
 ledger.captureStep('slot.html?id=bg16',profile);
 assert.equal(profile.researchLedger.rows.background.history.length,1,'history survives an unchanged capture');
 const slot=fs.readFileSync(path.join(root,'game_commercial/slot.html'),'utf8');
-assert.ok(slot.indexOf('research-ledger.js?v=3')<slot.indexOf('background-state-16.js?v=m42'),'research ledger loads before BG16 can save a result');
+assert.ok(slot.indexOf('research-ledger.js?v=3')<slot.indexOf('background-state-16.js?v=m47'),'research ledger loads before BG16 can save a result');
 const bg16=fs.readFileSync(path.join(root,'game_commercial/background-state-16.js'),'utf8');
 assert.match(bg16,/captureStep\('slot\.html\?id=bg16',p\)/,'BG16 saves each result directly to the research ledger');
 const task=fs.readFileSync(path.join(root,'game_commercial/background-state-practice.js'),'utf8');
