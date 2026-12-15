@@ -40,7 +40,7 @@ var original=document.createElement('div');original.id='sp-original';while(title
 var pane=document.createElement('section');pane.id='sp-state-pane';pane.hidden=true;title.after(original,pane);
 function render(){
 var p=read(),d=stateData(p),res=result(p),cnt={},seeded=false,migrate=d.progressSeedVersion!==3;d.records.forEach(function(r){cnt[r.stateId]=(cnt[r.stateId]||0)+1});res.forEach(function(x){var base=Math.max(0,Math.min(100,Number(x.percent)||0)),count=cnt[x.id]||0,oldSeed=Math.min(100,100-base+count*5),newSeed=Math.max(0,base-count*5);if(d.progressByState[x.id]==null){d.progressByState[x.id]=newSeed;seeded=true}else if(migrate&&Number(d.progressByState[x.id])===oldSeed){d.progressByState[x.id]=newSeed;seeded=true}});if(migrate){d.progressSeedVersion=3;seeded=true}if(seeded)save(p);
-var html='<button type="button" class="sp-back" id="sp-back">← Назад к заданиям</button><div class="sp-intro"><b>РАБОТА С РЕЗУЛЬТАТОМ ИССЛЕДОВАНИЯ</b><h2>От привычной реакции к новому выбору</h2><p>Шесть состояний расположены по результатам теста. Внутри карточек показаны промежуточные проявления из твоих ответов. Отмечай выполненные действия и двигай бегунок. Пропуски не обнуляют движение.</p><p>Данные общие с проработкой в трекере.</p></div>';
+var html='<div class="sp-intro"><b>РАБОТА С РЕЗУЛЬТАТОМ ИССЛЕДОВАНИЯ</b><h2>От привычной реакции к новому выбору</h2><p>Шесть состояний расположены по результатам теста. Внутри карточек показаны промежуточные проявления из твоих ответов. Отмечай выполненные действия и двигай бегунок. Пропуски не обнуляют движение.</p></div>';
 if(!res.some(function(x){return x.present})){html+='<div class="sp-intro">Результат исследования пока не найден. Сначала пройди исследование фоновых состояний.</div>';}else{
 var leaders=res.filter(function(x){return x.rank>0&&x.rank<=3}).sort(function(a,b){return a.rank-b.rank});
 if(!leaders.length)leaders=res.filter(function(x){return x.present}).slice(0,3);
@@ -48,7 +48,7 @@ html+='<section class="sp-leaders"><h3>ТРИ ВЕДУЩИХ ФОНОВЫХ СО
 res.forEach(function(x,i){var st=STATES[x.id],n=cnt[x.id]||0,v=Math.max(0,Math.min(100,d.progressByState[x.id]!=null?Number(d.progressByState[x.id]):n*5)),hist=d.records.filter(function(r){return r.stateId===x.id}).slice(-5).reverse();
 html+='<details class="sp-card" data-card="'+x.id+'" '+(i===0?'open':'')+'><summary><span class="sp-rank">'+(i<3?'ВЕДУЩЕЕ СОСТОЯНИЕ':'ОСТАЛЬНОЕ СОСТОЯНИЕ')+' · '+(x.points?x.points+' баллов':'без баллов')+'</span><span class="sp-name">'+esc(st.title)+'</span><span class="sp-meta">Выполнено действий: '+n+'</span></summary><div class="sp-body">';
 if(x.subs.length)html+='<b>Промежуточные проявления</b>'+x.subs.map(function(z){return '<div class="sp-sub">'+esc(z.name)+'<small>'+z.percent+'%</small></div>'}).join('');
-if(x.rank>0&&x.rank<=3)html+='<div class="sp-baseline"><div><small>ИСХОДНЫЙ РЕЗУЛЬТАТ ТЕСТА</small><b>'+x.percent+'%</b></div><i style="--sp-base:'+x.percent+'%"><b></b></i></div>';html+='<div class="sp-progress sp-poles"><span><small>СЕЙЧАС</small><b>'+esc(st.title)+'</b></span><span><small>К ЧЕМУ ИДУ</small><b>'+esc(st.to)+'</b></span></div><input type="range" min="0" max="100" step="5" value="'+v+'" data-range="'+x.id+'" ><div class="sp-progress"><span data-old="'+x.id+'">'+(100-v)+'%</span><span data-new="'+x.id+'">'+v+'%</span></div><h3>Выбери действие</h3>';
+if(x.rank>0&&x.rank<=3)html+='<div class="sp-baseline"><div><small>ИСХОДНЫЙ РЕЗУЛЬТАТ ТЕСТА</small><b>'+x.percent+'%</b></div><i style="--sp-base:'+x.percent+'%"><b></b></i></div>';html+='<div class="sp-progress sp-poles"><span><small>СЕЙЧАС</small><b>'+esc(st.title)+'</b></span><span><small>К ЧЕМУ ИДУ</small><b>'+esc(st.to)+'</b></span></div><input type="range" min="0" max="100" step="5" value="'+v+'" data-range="'+x.id+'" ><div class="sp-progress"><span data-old="'+x.id+'">'+v+'%</span><span data-new="'+x.id+'">'+(100-v)+'%</span></div><h3>Выбери действие</h3>';
 st.actions.forEach(function(t,j){html+='<div class="sp-action"><span>'+esc(t)+'</span><button type="button" data-done="'+x.id+'" data-index="'+j+'">Сделано</button></div>'});
 html+='<div class="sp-action sp-own"><input maxlength="160" placeholder="Или впиши свое действие" data-own="'+x.id+'"><button type="button" data-done="'+x.id+'" data-index="own">Сделано</button></div>';
 if(hist.length)html+='<div class="sp-history"><b>Последние действия</b>'+hist.map(function(r){return '<p>'+esc(r.text)+' · '+new Date(r.at).toLocaleDateString('ru-RU')+'</p>'}).join('')+'</div>';
@@ -57,17 +57,16 @@ pane.innerHTML=html;
 }
 function show(){original.hidden=true;pane.hidden=false;render();window.scrollTo(0,0)}
 a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();show()});
-/* Единая проработка доступна из трекера по прямой ссылке на этот же экран. */
-if(location.hash==='#background-practice'){var back=pane.querySelector('#sp-back');if(new URLSearchParams(location.search).get('from')==='tracker'&&back)back.textContent='← Назад к трекеру';show();}
+/* Прямая ссылка открывает карту действий; закрытие выполняется круглым крестиком навигации. */
+if(location.hash==='#background-practice')show();
 pane.addEventListener('click',function(e){
-if(e.target.id==='sp-back'){if(new URLSearchParams(location.search).get('from')==='tracker'){location.href='reactor.html';return}pane.hidden=true;original.hidden=false;window.scrollTo(0,0);return}
 var b=e.target.closest('[data-done]');if(!b)return;
 var id=b.dataset.done,idx=b.dataset.index,st=STATES[id],txt;var opened=[].map.call(pane.querySelectorAll('details.sp-card[open]'),function(x){return x.dataset.card});if(opened.indexOf(id)<0)opened.push(id);
 if(idx==='own'){var inp=pane.querySelector('[data-own="'+id+'"]');txt=inp&&inp.value.trim();if(!txt){if(inp)inp.focus();return}}else txt=st.actions[Number(idx)];
 var p=read(),d=stateData(p);d.records.push({id:'sp_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),stateId:id,actionId:idx==='own'?'own':Number(idx),text:txt,at:Date.now(),day:today()});if(d.records.length>1500)d.records=d.records.slice(-1500);d.progressByState[id]=Math.max(0,Number(d.progressByState[id]!=null?d.progressByState[id]:0)-5);d.updatedAt=Date.now();if(!save(p))return;
 render();[].forEach.call(pane.querySelectorAll('details.sp-card'),function(x){if(opened.indexOf(x.dataset.card)>=0)x.open=true});
 });
-pane.addEventListener('input',function(e){var r=e.target.closest('[data-range]');if(!r)return;var id=r.dataset.range,v=Number(r.value),o=pane.querySelector('[data-old="'+id+'"]'),n=pane.querySelector('[data-new="'+id+'"]');if(o)o.textContent=(100-v)+'%';if(n)n.textContent=v+'%'});
+pane.addEventListener('input',function(e){var r=e.target.closest('[data-range]');if(!r)return;var id=r.dataset.range,v=Number(r.value),o=pane.querySelector('[data-old="'+id+'"]'),n=pane.querySelector('[data-new="'+id+'"]');if(o)o.textContent=v+'%';if(n)n.textContent=(100-v)+'%'});
 pane.addEventListener('change',function(e){var r=e.target.closest('[data-range]');if(!r)return;var p=read(),d=stateData(p);d.progressByState[r.dataset.range]=Math.max(0,Math.min(100,Number(r.value)||0));d.updatedAt=Date.now();save(p)});
 }
 css();init();
