@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script src="theme.js?v=dk2"></script><script src="sound.js?v=7"></script><script src="flow.js?v=razbor-wow-20261215-2"></script><script src="opening.js?v=opening2"></script><script src="route.js?v=razbor-wow-20261215-2"></script><script src="profile-layer.js?v=art1"></script><script src="research-ledger.js?v=razbor-wow-20261215-2"></script><script src="personal-synthesis.js?v=razbor-wow-20261215-2"></script><script src="route-gate.js?v=sw2"></script><script src="gender.js?v=1"></script><script src="book.js?v=fx6"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest">
+<!doctype html><html lang="ru"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script src="theme.js?v=dk2"></script><script src="sound.js?v=7"></script><script src="flow.js?v=razbor-deep-20261215"></script><script src="opening.js?v=opening2"></script><script src="route.js?v=razbor-deep-20261215"></script><script src="profile-layer.js?v=art1"></script><script src="research-ledger.js?v=razbor-deep-20261215"></script><script src="personal-synthesis.js?v=razbor-deep-20261215"></script><script src="route-gate.js?v=sw2"></script><script src="gender.js?v=1"></script><script src="book.js?v=fx6"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <title>Дневник</title><script src="upd.js?v=1794512684"></script><link rel="stylesheet" href="nav.css?v=map1"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><link rel="stylesheet" href="book.css?v=b2"><link rel="stylesheet" href="passport.css?v=fx1"><style>
 *{box-sizing:border-box}body{margin:0;background:#0c0804;color:#f4ecdf;font-family:Manrope,sans-serif;font-size:18px}.wrap{max-width:560px;margin:auto;padding:calc(64px + env(safe-area-inset-top)) 14px 120px}h1{font-size:26px;color:#f0c870;margin:0 0 12px}.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-bottom:14px}
@@ -199,11 +199,11 @@ function render(){
     return (label?'<p class="map-copy"><b>'+esc(label)+':</b></p>':'')+'<p class="map-copy">'+esc(x.summary)+'</p>';
    }
    var bg=cats.background||{},prof=cats.profile||{},vals=cats.values||{},benefits=cats.benefits||{};
-   var central=[bg,prof,vals,benefits].filter(function(x){return x&&x.status!=='insufficient'&&x.summary})[0];central=central?central.summary:'';
+   var central=synthesis.hero&&synthesis.hero.summary?synthesis.hero.summary:'';
    var completed=(synthesis.coverage&&synthesis.coverage.completed)||0,total=(synthesis.coverage&&synthesis.coverage.total)||0;
    h+='<section class="personal-map">';
    h+='<div class="map-topline"><span>Сводная карта персонального анализа</span></div>';
-   if(central)h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ В ТВОИХ РЕЗУЛЬТАТАХ</div><h2>Что важно увидеть о себе</h2><p><b>Главный вывод:</b> '+esc(central)+'</p></div>';
+   if(central){var hero=synthesis.hero||{};h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ В ТВОИХ РЕЗУЛЬТАТАХ</div><h2>Что складывается в общую картину</h2><p>'+esc(central)+'</p>'+(hero.pattern?'<p class="map-copy"><b>Повторяющийся рисунок:</b> '+esc(hero.pattern)+'</p>':'')+(hero.support?'<p class="map-copy"><b>Твои опоры:</b> '+esc(hero.support)+'</p>':'')+(hero.tension?'<p class="map-copy"><b>Что важно учесть:</b> '+esc(hero.tension)+'</p>':'')+'<div class="map-center-note">'+esc(hero.confidence||'Выводы основаны на сохраненных исследованиях.')+'</div></div>';}
    h+='<div class="map-branches">';
    if(prof.status!=='insufficient')h+=mapNode('profile','Твои привычные реакции','Как ты выбираешь и действуешь в разных ситуациях',categoryBody(prof,'Способы реагирования')+(prof.innerMechanisms&&prof.innerMechanisms.length?'<p class="map-copy"><b>Внутренние механизмы:</b> '+esc(prof.innerMechanisms.map(function(x){return x.name}).join(', '))+'</p>':''));
    var mechanism=cats.mechanism||{},selfRelation=cats.selfRelation||{},tensions=cats.tensions||{};
@@ -221,10 +221,10 @@ function render(){
     recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Подробнее</span></summary><div class="map-switch-body"><p><b>Основание:</b> '+esc(r.basis)+'</p><p><b>Что это может значить:</b> '+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p></div></details>'});
    }
    h+='</section>';
-   h+='<section class="map-route"><div class="map-kicker">ТВОЙ ПЕРВЫЙ ХОД</div><h3>'+(recs.length?esc(recs[0].title):'Начни с одного точного действия')+'</h3><p>Это не задание наблюдать за собой. Это точка, в которой ты можешь прервать привычный ход событий и попробовать новый способ действовать.</p>';
-   if(recs.length){h+='<div class="map-first-move"><b>СДЕЛАЙ СЛЕДУЮЩЕЕ</b><p>'+esc(recs[0].action)+'</p></div>'}
-   
-   h+='</section>';
+   var firstMove=synthesis.firstMove||null;h+='<section class="map-route"><div class="map-kicker">ТВОЙ ПЕРВЫЙ ХОД</div><h3>'+(firstMove?esc(firstMove.title):'Начни с одного точного действия')+'</h3><p>Действие выбрано по сочетанию тех результатов, которые действительно сохранены в твоей карте.</p>';
+    if(firstMove){h+='<div class="map-first-move"><b>СДЕЛАЙ СЛЕДУЮЩЕЕ</b><p>'+esc(firstMove.action)+'</p><p class="map-confidence">Основание: '+esc(firstMove.basis)+'</p></div>'}else if(recs.length){h+='<div class="map-first-move"><b>СЛЕДУЮЩИЙ ШАГ</b><p>'+esc(recs[0].action)+'</p></div>'}
+    
+    h+='</section>';
 
    h+='</section>';
   }
