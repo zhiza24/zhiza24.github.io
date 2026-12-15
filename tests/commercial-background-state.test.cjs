@@ -95,7 +95,13 @@ assert.ok(split.groups.resource.leaders.includes('P1'));
 
 // The legacy map compares each protective state with the strongest one;
 // it does not distribute a shared 100% pool across the states.
-const relative = E.calculate(answersFor('RZ'), {});
+const ratioAnswers = {};
+D.Q.forEach((q, i) => {
+  const id = i % 2 ? 'RZ' : 'SR';
+  const opt = q[3].findIndex(x => x[1] === id);
+  if (opt >= 0) ratioAnswers[q[0]] = { primary: id, opt };
+});
+const relative = E.calculate(ratioAnswers, {});
 const protective = relative.groups.protective.families;
 const maxProtective = Math.max(...protective.map(x => x.points));
 assert.equal(Math.max(...protective.map(x => x.sharePercent)), 100);
