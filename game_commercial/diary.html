@@ -216,7 +216,7 @@ function render(){
      if(st.direction)out+='<p><b>Куда переключать:</b> '+esc(st.direction)+'</p>';
      out+='</div>';
     });
-    if(x.resources&&x.resources.length){out+='<p class="map-copy"><b>Твои ресурсные состояния</b></p>';x.resources.forEach(function(st){out+='<div class="map-cross"><b>'+esc(st.name)+'</b><p>'+esc(st.summary||'')+'</p></div>'})}
+    if(x.resources&&x.resources.length){out+='<p class="map-copy"><b>Твои ресурсные состояния</b></p>';x.resources.forEach(function(st){out+='<div class="map-cross"><b>'+esc(st.name)+'</b><p>'+esc(st.summary||'')+'</p>';if(st.manifestations&&st.manifestations.length)out+='<p><b>Как это проявляется:</b> '+esc(st.manifestations.join(' '))+'</p>';if(st.direction)out+='<p><b>Как использовать эту опору:</b> '+esc(st.direction)+'</p>';out+='</div>'})}
     return out;
    }
    function valuesBody(x){
