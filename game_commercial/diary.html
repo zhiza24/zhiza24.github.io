@@ -57,6 +57,60 @@ body #c .e,body #hmBox .hm-it,body #hmBox .hm-ln,body #hmBox .hm-L{background:#f
 .map-footnote{font:11px/1.5 Manrope;color:#806a4a;margin:12px 3px}
 @media(max-width:390px){.map-branches{gap:8px}.map-node summary{padding:10px 8px;min-height:94px}.map-node-title{font-size:16px}.map-node-sub{font-size:10px}.map-center{padding:15px 12px}.map-center h2{font-size:23px}}
 
+
+/* Personal synthesis: cinematic, luminous, player-first */
+.personal-map{position:relative;margin:16px -2px 24px;padding:14px 12px 18px;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(67,119,133,.26),transparent 42%),linear-gradient(155deg,#101f2a 0%,#142c35 48%,#172631 100%);border:1px solid rgba(211,177,111,.48);box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);color:#f7f0e4}
+.personal-map:before{content:"";position:absolute;pointer-events:none;width:270px;height:270px;left:50%;top:65px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(230,187,111,.13),rgba(230,187,111,.035) 42%,transparent 70%);filter:blur(5px)}
+.map-topline{position:relative;color:#dfc58f;font-size:10px;letter-spacing:.12em;margin:4px 4px 13px}
+.map-center{position:relative;overflow:hidden;text-align:left;padding:22px 18px 18px;border-radius:22px;border:1px solid rgba(235,199,129,.76);background:radial-gradient(ellipse at 85% 5%,rgba(246,207,137,.25),transparent 46%),linear-gradient(145deg,#f8f1e4 0%,#e9dfca 100%);box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 #fff}
+.map-center:after{content:"";position:absolute;right:-38px;bottom:-78px;width:190px;height:190px;border-radius:50%;border:1px solid rgba(165,117,48,.22);box-shadow:0 0 0 14px rgba(165,117,48,.045),0 0 0 30px rgba(165,117,48,.035);pointer-events:none}
+.map-kicker{color:#98702e;font-size:10px;letter-spacing:.18em}
+.map-center h2{position:relative;z-index:1;font:700 30px/1.03 'Cormorant Garamond',serif;color:#19323b;margin:10px 0 11px;max-width:310px}
+.map-center p{position:relative;z-index:1;color:#293b3c;font:600 14px/1.58 Manrope,sans-serif;margin:0;max-width:440px}
+.map-center-foot{position:relative;z-index:1;margin-top:14px;background:#e4d3b2;color:#76511e;padding:7px 11px;font-size:10px;letter-spacing:.04em}
+.map-center-note{position:relative;z-index:1;margin-top:11px;color:#78684d;font:500 10px/1.45 Manrope,sans-serif;max-width:390px}
+.map-branches{position:relative;gap:10px;margin-top:20px;padding-top:15px}
+.map-branches:before,.map-node:before{border-color:rgba(224,190,125,.75)}
+.map-branches:after{background:rgba(224,190,125,.75)}
+.map-node{background:linear-gradient(145deg,rgba(35,62,70,.96),rgba(23,43,53,.98));border:1px solid rgba(210,178,118,.48);box-shadow:0 7px 18px rgba(0,0,0,.16)}
+.map-node summary{min-height:102px;padding:13px 11px}
+.map-node-title{font:700 19px/1.08 'Cormorant Garamond',serif;color:#f5e9d2}
+.map-node-sub{font:500 10px/1.4 Manrope,sans-serif;color:#c9d3cf}
+.map-node-status{color:#e5c17d;font-size:9px}
+.map-node[open]{border-color:#e8c77f;background:linear-gradient(145deg,#294b54,#1a3440)}
+.map-node-body{border-color:rgba(224,190,125,.25)}
+.map-copy{color:#f1eadf;font:500 12px/1.55 Manrope,sans-serif}
+.map-evidence{color:#c6d0cb;font:500 10px/1.5 Manrope,sans-serif}
+.map-evidence b,.map-copy b{color:#e8c77f}
+.map-cross{border-color:rgba(224,190,125,.22);color:#f1eadf}
+.map-cross p{color:#d3dcd7}
+.map-link-down{color:#e5c17d;margin:22px 0 14px;font-size:9px}
+.map-link-down span{background:rgba(224,190,125,.55)}
+.map-action-node,.map-route{position:relative;background:linear-gradient(145deg,#f6eddb,#e7d8bc);border:1px solid #d6b36e;box-shadow:0 8px 22px rgba(0,0,0,.18);border-radius:19px;color:#25363a}
+.map-action-head h3,.map-route h3{color:#1b343d;font-size:27px;margin:7px 0}
+.map-action-head p,.map-route>p{color:#5c604f;font-size:12px;line-height:1.5}
+.map-switch{border-color:rgba(137,103,48,.25)}
+.map-switch summary{color:#263b3d;font-size:12px}
+.map-switch-num{background:#d9c49b;color:#60451b}
+.map-open{color:#956a25}
+.map-switch-body{color:#344447}
+.map-switch-body p{line-height:1.55}
+.map-confidence{color:#8a6a36}
+.map-route ol{padding-left:24px}
+.map-route li{color:#946b2d;padding-bottom:12px}
+.map-route li span{color:#344447}
+.map-empty{background:#e8dcc5;color:#68573c}
+.map-footnote{color:#b8c7c3;font-size:10px;line-height:1.55;margin:14px 4px 2px}
+.map-source-details{margin:16px 0 4px;border:1px solid rgba(218,188,130,.32);border-radius:14px;background:rgba(18,37,46,.62);padding:12px}
+.map-source-details>summary{cursor:pointer;list-style:none;color:#e5c17d;font:700 12px/1.4 Manrope,sans-serif}
+.map-source-details>summary::-webkit-details-marker{display:none}
+.map-source-details>summary:after{content:"＋";float:right;font-size:16px}
+.map-source-details[open]>summary:after{content:"−"}
+.map-source-details .research-intro{color:#d0d8d3;font-size:11px;line-height:1.5;margin:10px 0}
+.map-source-details .research-wrap{margin-top:10px}
+@media(max-width:390px){.personal-map{padding:12px 9px 15px}.map-center{padding:20px 15px 16px}.map-center h2{font-size:27px}.map-node-title{font-size:17px}.map-node summary{min-height:105px;padding:11px 9px}}
+@media(prefers-reduced-motion:no-preference){.map-center{animation:mapReveal .65s ease-out both}.map-node{animation:mapNodeIn .55s ease-out both}.map-node:nth-child(2){animation-delay:.05s}.map-node:nth-child(3){animation-delay:.1s}.map-node:nth-child(4){animation-delay:.15s}.map-node:nth-child(5){animation-delay:.2s}@keyframes mapReveal{from{opacity:0;transform:translateY(9px);filter:brightness(.88)}to{opacity:1;transform:none;filter:none}}@keyframes mapNodeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){.map-center,.map-node{animation:none!important}}
 </style></head><body data-page="diary"><main class="wrap"><h1>Дневник</h1><button id="personalReportLaunch" class="personal-report-launch" type="button" disabled aria-disabled="true"><span class="prl-kicker" id="prlKicker" aria-label="Разбор закрыт">🔒</span><span class="prl-title">ТВОЙ ПЕРСОНАЛЬНЫЙ РАЗБОР</span><span class="prl-sub" id="prlSub">Пройди обязательные исследования, чтобы открыть свою карту</span></button><div class="tabs" id="tb"></div><section id="c"></section></main><script src="engine.js?v=ty1"></script><script src="passport-data.js?v=1"></script><script src="passport.js?v=opening2"></script><script src="nature.js?v=full1"></script><script src="texts.js?v=m34"></script><script src="texts_fr.js?v=mf2"></script><script src="nav.js?v=m25"></script><script src="result-card.js?v=acc2"></script><script src="part1.js?v=p1"></script><script src="diary-book.js?v=fx6"></script><script src="heromap.js?v=m8"></script><script src="flow.js?v=razbor-20261215-1"></script><script src="research-ledger.js?v=razbor-20261215-1"></script><script src="personal-synthesis.js?v=razbor-20261215-1"></script><script src="route.js?v=razbor-20261215-1"></script><script>
 var P={};try{P=JSON.parse(localStorage.getItem('alch_v5_profile'))||{}}catch(e){}
 P.diary=P.diary||{};P.diary.q=P.diary.q||[];P.diary.ins=P.diary.ins||[];P.diary.blocks=P.diary.blocks||[];
@@ -119,34 +173,34 @@ function render(){
    var central=bg.status==='supported'?bg.summary:(prof.status!=='insufficient'?prof.summary:'Карта будет наполняться по мере прохождения основных исследований. Пока система не делает выводов, для которых недостаточно ответов.');
    var completed=(synthesis.coverage&&synthesis.coverage.completed)||0,total=(synthesis.coverage&&synthesis.coverage.total)||0;
    h+='<section class="personal-map">';
-   h+='<div class="map-topline"><span>ТВОЯ ПЕРСОНАЛЬНАЯ КАРТА</span><span>'+esc(completed)+' / '+esc(total)+' исследований</span></div>';
-   h+='<div class="map-center"><div class="map-kicker">ТОЧКА СБОРКИ</div><h2>Что сейчас формирует твои реакции и выборы</h2><p>'+esc(central)+'</p><div class="map-center-foot">'+esc(statusText[bg.status]||'Карта обновляется по мере прохождения')+'</div></div>';
+   h+='<div class="map-topline"><span>ТВОЯ ЛИЧНАЯ КАРТА ПУТИ</span><span>'+esc(completed)+' / '+esc(total)+' исследований</span></div>';
+   h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>У твоих ответов есть общий рисунок</h2><p>'+esc(central)+'</p><div class="map-center-foot">'+esc(statusText[bg.status]||'Карта обновляется по мере прохождения')+'</div><div class="map-center-note">Не ярлык и не приговор. Карта повторяющихся реакций, опор и возможных направлений изменений.</div></div>';
    h+='<div class="map-branches">';
-   h+=mapNode('profile','Внутренний механизм','Как ты выбираешь и реагируешь',categoryBody(prof),statusText[prof.status]||'Нет данных');
-   h+=mapNode('background','Ведущее фоновое состояние','Какие реакции проявляются чаще',categoryBody(bg)+(bg.leading&&bg.leading.length?'<p class="map-copy"><b>Повторяющиеся темы:</b> '+esc(bg.leading.map(function(x){return x.name}).join(', '))+'</p>':'')+(bg.resources&&bg.resources.length?'<p class="map-copy"><b>Ресурсные опоры:</b> '+esc(bg.resources.map(function(x){return x.name}).join(', '))+'</p>':''),statusText[bg.status]||'Нет данных');
-   h+=mapNode('values','Твои ориентиры','Что для тебя действительно важно',categoryBody(vals)+(vals.priorities&&vals.priorities.length?'<p class="map-copy"><b>Приоритеты:</b> '+esc(vals.priorities.join(', '))+'</p>':''),statusText[vals.status]||'Нет данных');
-   h+=mapNode('benefits','Вторичные выгоды','Что привычный сценарий может помогать сохранить',categoryBody(benefits)+(benefits.repeated&&benefits.repeated.length?'<p class="map-copy"><b>Повторившиеся гипотезы:</b> '+esc(benefits.repeated.map(function(x){return x.name||x.key}).join(', '))+'</p>':'')+(benefits.externalLimits?'<p class="map-copy"><b>Важно:</b> в ответах также отмечены внешние ограничения. Не все препятствия объясняются внутренними реакциями.</p>':''),statusText[benefits.status]||'Нет данных');
+   h+=mapNode('profile','Твой способ взаимодействия','Как ты выбираешь и реагируешь',categoryBody(prof),statusText[prof.status]||'Нет данных');
+   h+=mapNode('background','Фоновое состояние','Какие реакции проявляются чаще',categoryBody(bg)+(bg.leading&&bg.leading.length?'<p class="map-copy"><b>Повторяющиеся темы:</b> '+esc(bg.leading.map(function(x){return x.name}).join(', '))+'</p>':'')+(bg.resources&&bg.resources.length?'<p class="map-copy"><b>Ресурсные опоры:</b> '+esc(bg.resources.map(function(x){return x.name}).join(', '))+'</p>':''),statusText[bg.status]||'Нет данных');
+   h+=mapNode('values','Твои настоящие ориентиры','Что для тебя действительно важно',categoryBody(vals)+(vals.priorities&&vals.priorities.length?'<p class="map-copy"><b>Приоритеты:</b> '+esc(vals.priorities.join(', '))+'</p>':''),statusText[vals.status]||'Нет данных');
+   h+=mapNode('benefits','Что удерживает привычный сценарий','Какие потребности он может защищать',categoryBody(benefits)+(benefits.repeated&&benefits.repeated.length?'<p class="map-copy"><b>Повторившиеся гипотезы:</b> '+esc(benefits.repeated.map(function(x){return x.name||x.key}).join(', '))+'</p>':'')+(benefits.externalLimits?'<p class="map-copy"><b>Важно:</b> в ответах также отмечены внешние ограничения. Не все препятствия объясняются внутренними реакциями.</p>':''),statusText[benefits.status]||'Нет данных');
    var contradictionBody=cross.length?cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join(''):'<p class="map-copy">Для сопоставления пока недостаточно одновременно собранных исследований. Когда появятся данные из нескольких источников, здесь отобразятся совпадения и расхождения. Совпадение не будет автоматически считаться причиной.</p>';
    h+=mapNode('cross','Внутренние противоречия','Где разные результаты важно сопоставить',contradictionBody,cross.length?'Есть сопоставления':'Ожидает данных');
    h+='</div>';
-   h+='<div class="map-link-down"><span></span><b>ОТ НАБЛЮДЕНИЙ К ИЗМЕНЕНИЯМ</b><span></span></div>';
-   h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ПЕРЕКЛЮЧАТЕЛИ</div><h3>Что можно изменить на практике</h3><p>Каждый переключатель связан с конкретными ответами. Открой его, чтобы увидеть основание, смысл и следующий шаг.</p></div>';
+   h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
+   h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ТОЧКИ ВЛИЯНИЯ</div><h3>Где начинается новый выбор</h3><p>Каждый переключатель связан с конкретными ответами. Открой его, чтобы увидеть основание, смысл и следующий шаг.</p></div>';
    if(recs.length){
     recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Открыть</span></summary><div class="map-switch-body"><p><b>На чем основано:</b> '+esc(r.basis)+'</p><p>'+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p><div class="map-confidence">'+esc(r.confidence||'По сохраненным ответам')+'</div></div></details>'});
    }else{
     h+='<div class="map-empty">Пока недостаточно данных для персональных переключателей. Пройди основные исследования маршрута. Система не будет додумывать ответы за тебя.</div>';
    }
    h+='</section>';
-   h+='<section class="map-route"><div class="map-kicker">ТВОЙ МАРШРУТ</div><h3>С чего начать</h3><p>Первые действия собраны из твоих персональных рекомендаций.</p>';
+   h+='<section class="map-route"><div class="map-kicker">ПЕРВЫЙ ВЕКТОР</div><h3>Твой следующий шаг</h3><p>Первые действия собраны из твоих персональных рекомендаций.</p>';
    if(recs.length){h+='<ol>'+recs.slice(0,3).map(function(r){return '<li><b>'+esc(r.title)+'</b><span>'+esc(r.action)+'</span></li>'}).join('')+'</ol>'}
    else{h+='<p class="map-empty">Маршрут появится, когда будут сохранены результаты основных исследований.</p>'}
    h+='</section>';
    h+='<p class="map-footnote">'+esc(synthesis.note||'Карта самоисследования, а не диагноз. Гипотезы требуют проверки на собственном опыте.')+'</p>';
    h+='</section>';
   }
-  h+='<h2 class="diary-sec">Исходные исследования и ответы</h2><div class="research-wrap"><table class="research-table"><thead><tr><th>Шаг</th><th>Что собираем</th><th>Ответы и результат игрока</th><th>С чем сопоставляем</th><th>Где учитываем дальше</th></tr></thead><tbody>';
+  h+='<details class="map-source-details"><summary>На чем основана твоя карта · исходные исследования</summary><p class="research-intro">Здесь можно посмотреть исходные ответы и увидеть, какие исследования использованы для каждого вывода.</p><div class="research-wrap"><table class="research-table"><thead><tr><th>Шаг</th><th>Что собираем</th><th>Ответы и результат игрока</th><th>С чем сопоставляем</th><th>Где учитываем дальше</th></tr></thead><tbody>';
   defs.forEach(function(d){var r=rows[d.id],has=!!(r&&r.raw&&Object.keys(r.raw).length);var raw=has?JSON.stringify(r.raw,null,2):'';var result=has&&r.result?JSON.stringify(r.result,null,2):'';h+='<tr><td><b>'+esc(d.title)+'</b><div class="research-status">'+(has?(d.active===false?'СОБРАНО РАНЕЕ · НЕ В ТЕКУЩЕМ МАРШРУТЕ':'СОБРАНО'):d.active===false?'НЕ ВХОДИТ В ТЕКУЩИЙ МАРШРУТ':'ОЖИДАЕТ ПРОХОЖДЕНИЯ')+'</div></td><td>'+esc(d.collect)+'</td><td>'+(has?'<details><summary>Данные исследования ('+Object.keys(r.raw).length+' разделов)</summary><pre>'+esc(raw)+'</pre></details>'+(result?'<details><summary>Результат анализа</summary><pre>'+esc(result)+'</pre></details>':''):'—')+'</td><td>'+esc(d.compare)+'</td><td>'+esc(d.use)+'</td></tr>'});
-  h+='</tbody></table></div>';
+  h+='</tbody></table></div></details>';
  }
  else if(cur==='ins'||cur==='q'){
   var L=P.diary[cur];
