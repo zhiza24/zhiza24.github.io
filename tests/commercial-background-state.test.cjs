@@ -60,7 +60,7 @@ for (const id of Object.keys(D.PROFILES)) {
   assert.ok(available[id].size >= 2, id + ' must occur across at least two spheres');
   const scored = E.calculate(answers, { ['c_' + id]: D.ECHO_OPTS[0] });
   const family = scored.families.find(x => x.id === id);
-  const grouped = (profile.group === 'resource' ? scored.groups.resource : scored.groups.protective).families.find(x => x.id === id);
+  const grouped = (D.PROFILES[id].group === 'resource' ? scored.groups.resource : scored.groups.protective).families.find(x => x.id === id);
   assert.ok(family.maxPoints > 0, id + ' must have a positive state-specific scoring ceiling');
   assert.equal(family.intensity, Math.max(0, Math.min(100, Math.round(family.points / family.maxPoints * 100))));
   assert.equal(grouped.intensity, family.intensity, id + ' group summary must expose the same independent intensity');
