@@ -26,11 +26,11 @@ fs.forEach(function(x){if(x&&STATES[x.id])map[x.id]=x});
 ds.forEach(function(x){if(x&&STATES[x.id]){dm[x.id]=x;if(!map[x.id]&&x.group==='protective')map[x.id]=x}});
 var protectiveTotal=fs.reduce(function(n,x){return n+Math.max(0,Number(x&&x.points||x&&x.weight||0))},0);
 var source=bp.statePractice&&bp.statePractice.source;
-if(!source||Number(source.version)<2){
+if(!source||Number(source.version)<3||Number(source.completedAt||0)!==Number(b.completedAt||b.at||0)){
  var sourceFamilies=fs.filter(function(z){return z&&STATES[z.id]});
  if(sourceFamilies.length){
   var sd=stateData(p);
-  sd.source={version:2,completedAt:b.completedAt||b.at||null,totalPoints:protectiveTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(z,k){var pts=Number(z.points||z.weight||0);return {id:z.id,title:STATES[z.id].title,points:pts,percent:protectiveTotal?Math.round(pts/protectiveTotal*100):0,rank:k+1}})};
+  sd.source={version:3,completedAt:b.completedAt||b.at||null,totalPoints:protectiveTotal,states:sourceFamilies.slice().sort(function(a,b){return Number(b.points||b.weight||0)-Number(a.points||a.weight||0)}).map(function(z,k){var pts=Number(z.points||z.weight||0),max=Number(z.maxPoints||0),pct=z.intensity!=null?Number(z.intensity):(max?pts/max*100:0);return {id:z.id,title:STATES[z.id].title,points:pts,percent:Math.max(0,Math.min(100,Math.round(pct))),rank:k+1}})};
   save(p);source=sd.source;
  }
 }
