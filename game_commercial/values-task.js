@@ -172,46 +172,48 @@ function renderDomain(){
  },Math.round(i/(domains.length+4)*100));
 }
 function evidenceQuestions(){
- const sphere=SPHERES[state.goalSphere].name.toLowerCase();
- return [
-  {id:'realDecision',title:'Реальное решение',question:'Какое решение было принято тобой за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор, а не намерение.',choices:[
-   {label:'Был сделан конкретный шаг к выбранному результату',code:'step_toward_goal',agency:'voluntary'},
-   {label:'Были сохранены прежние условия или привычный порядок',code:'kept_current',agency:'voluntary'},
-   {label:'От возможности отказались или решение отложили',code:'declined_or_postponed',agency:'voluntary'},
-   {label:'На решение в основном повлияли обстоятельства или другие люди',code:'circumstances',agency:'constrained'},
-   {label:'За этот период не было подходящего случая или значимого решения',code:'no_episode',agency:'no_example'}
-  ]},
-  {id:'resourceAllocation',title:'Куда уходят ресурсы',question:'На что ты регулярно направляешь время, силы или деньги в сфере «'+sphere+'», даже если из-за этого выбранный результат отодвигается?',sub:'Выбери то, что точнее описывает реальное распределение ресурсов.',choices:[
-   {label:'На обязательства и договоренности в этой сфере, которые нельзя отложить',code:'obligations'},
-   {label:'На сохранение устойчивости и привычного порядка в этой сфере',code:'security'},
-   {label:'На поддержку и заботу о людях, связанных с этой сферой',code:'care_for_others'},
-   {label:'На восстановление сил, чтобы оставаться включенным(ой) в эту сферу',code:'recovery'},
-   {label:'На обучение и подготовку, необходимые для изменений в этой сфере',code:'preparation'},
-   {label:'На конкретные действия в сторону выбранного результата в этой сфере',code:'goal_actions'},
-   {label:'На срочные дела и обстоятельства, которые возникают вокруг этой сферы',code:'urgent_external'}
-  ]},
-  {id:'currentPattern',title:'Что поддерживают действия',question:'Если смотреть не на намерения, а на твои действия за последние недели, что они сейчас поддерживают?',sub:'Соотнеси ответ с выбранной целью: «'+state.goal+'».',choices:[
-   {label:'Постепенное движение к этому результату',code:'supports_goal'},
-   {label:'Подготовку и сбор условий, но пока без заметного шага',code:'preparation_without_step'},
-   {label:'Прежний уклад, в котором цель остается на потом',code:'supports_old_pattern'},
-   {label:'Попытки двигаться, которые останавливаются при напряжении или препятствиях',code:'starts_then_stops'},
-   {label:'Внешние обстоятельства сейчас не оставляют реальной возможности действовать',code:'external_constraint'},
-   {label:'Пока не могу оценить, куда ведут мои действия',code:'unclear'}
-  ]},
-  {id:'choicePrice',title:'Цена другого выбора',question:'Что тебе было бы труднее всего потерять, если ради результата в сфере «'+sphere+'» пришлось бы изменить привычный способ жизни?',sub:'Выбери не самое правильное, а то, что действительно ощущается ценным или уязвимым.',choices:[
-   {label:'Предсказуемость и устойчивость привычного формата в этой сфере',code:'security'},
-   {label:'Близость, взаимность и поддержка людей, связанных с этой сферой',code:'connection'},
-   {label:'Свободу выбора и личные границы в этой сфере',code:'autonomy'},
-   {label:'Возможность сохранять силы и бережный ритм в этой сфере',code:'recovery'},
-   {label:'Уважение, признание и привычное положение в этой сфере',code:'recognition'},
-   {label:'Ощущение контроля и уверенность, что ситуация в этой сфере управляемая',code:'control'},
-   {label:'Привычный образ себя и свою роль в этой сфере',code:'identity'},
-   {label:'Не считаю, что ради этой цели обязательно нужно что-то терять: можно найти формат, где важное сочетается',code:'no_loss_required'},
-   {label:'Пока не понимаю, что именно было бы труднее отпустить',code:'unclear'}
-  ]}
- ];
-}
-function renderEvidence(){
+  const sphere=SPHERES[state.goalSphere].name.toLowerCase();
+  return [
+   {id:'realDecision',title:'Реальное решение',question:'Какое решение было принято тобой за последние 6–12 месяцев в сфере «'+sphere+'»?',sub:'Вспомни конкретный поступок или выбор, а не намерение.',choices:[
+    {label:'Сделал(а) конкретный шаг к желаемому результату',code:'step_toward_goal',agency:'voluntary'},
+    {label:'Решил(а) пока оставить все как есть',code:'kept_current',agency:'voluntary'},
+    {label:'Отказался(ась) от возможности или отложил(а) решение',code:'declined_or_postponed',agency:'voluntary'},
+    {label:'Решение зависело в основном от обстоятельств или других людей',code:'circumstances',agency:'constrained'},
+    {label:'Не было подходящего случая или важного решения',code:'no_episode',agency:'no_example'}
+   ]},
+   {id:'resourceAllocation',title:'На что уходят силы',question:'На что сейчас чаще всего уходят твои время и силы в сфере «'+sphere+'»?',sub:'Выбери то, на что у тебя действительно уходит больше всего ресурсов.',choices:[
+    {label:'На действия, которые приближают меня к желаемому',code:'goal_actions'},
+    {label:'На поддержание того, что уже есть',code:'security'},
+    {label:'На обязательства и текущие дела',code:'obligations'},
+    {label:'На заботу о близких и помощь другим',code:'care_for_others'},
+    {label:'На отдых и восстановление сил',code:'recovery'},
+    {label:'На обучение и подготовку к переменам',code:'preparation'},
+    {label:'На срочные проблемы и непредвиденные обстоятельства',code:'urgent_external'},
+    {label:'Примерно поровну на разные задачи',code:'distributed'},
+    {label:'Пока не могу определить',code:'unclear'}
+   ]},
+   {id:'currentPattern',title:'К чему ведут действия',question:'Если посмотреть на твои действия в последние недели, к чему они в основном приводят в сфере «'+sphere+'»?',sub:'Ориентируйся на то, что происходит на деле, а не на планы.',choices:[
+    {label:'Я постепенно приближаюсь к желаемому результату',code:'supports_goal'},
+    {label:'Я готовлюсь, но пока почти не перехожу к действиям',code:'preparation_without_step'},
+    {label:'В основном все остается по-прежнему',code:'supports_old_pattern'},
+    {label:'Начинаю действовать, но часто останавливаюсь',code:'starts_then_stops'},
+    {label:'Мне мешают обстоятельства, которые я пока не могу изменить',code:'external_constraint'},
+    {label:'Пока не могу понять, к чему приводят мои действия',code:'unclear'}
+   ]},
+   {id:'choicePrice',title:'Что важно сохранить',question:'Что тебе особенно важно сохранить, даже если ты начнешь менять привычный уклад в сфере «'+sphere+'»?',sub:'Выбери то, что действительно имеет для тебя значение. Здесь нет правильного ответа.',choices:[
+    {label:'Привычную стабильность и чувство безопасности',code:'security'},
+    {label:'Близость и поддержку важных для меня людей',code:'connection'},
+    {label:'Свободу выбора и личные границы',code:'autonomy'},
+    {label:'Силы, здоровье и возможность отдыхать',code:'recovery'},
+    {label:'Уважение, признание и свое положение',code:'recognition'},
+    {label:'Ощущение, что я контролирую ситуацию',code:'control'},
+    {label:'Привычную роль и представление о себе',code:'identity'},
+    {label:'Ничего из этого: я готов(а) к переменам и не чувствую, что должен(на) чем-то жертвовать',code:'no_loss_required'},
+    {label:'Пока не понимаю, что для меня важнее всего сохранить',code:'unclear'}
+   ]}
+  ];
+ }
+ function renderEvidence(){
  const qs=evidenceQuestions(),i=state.evidenceIndex||0,q=qs[i];let detailField=null;
  if(!q){state.step='result';save();renderResult();return;}
  renderQuestion(q.title,q.question,q.sub,q.choices.map(x=>x.label),function(index){
