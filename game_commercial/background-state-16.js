@@ -166,7 +166,7 @@ function mount(box){
   var top=fs.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'&&Number(x.points||0)>0}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)||Number(b.picks||0)-Number(a.picks||0)||Number((b.spheres||[]).length)-Number((a.spheres||[]).length)||a.id.localeCompare(b.id)}).slice(0,3);
   if(!top.length)return '';
   var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2>';
-  top.forEach(function(x){var pct=intensityPercent(x.id,x.points,x.maxPoints);html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
+  top.forEach(function(x){var pct=Math.max(0,Math.min(100,Number(x.intensity)||0));html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
   return html+'</section>';
  }
  function fullStateMapHtml(r){
