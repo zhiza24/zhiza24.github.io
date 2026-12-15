@@ -764,13 +764,13 @@ function centerView(){
     return '<div class="choice-item"><span class="choice-number">'+(i+1)+'</span><span class="choice-text">'+esc(labelOf(w))+'</span><button type="button" class="choice-edit" data-edit="'+esc(w.id)+'" aria-label="Изменить целевое желание '+(i+1)+'">✎</button></div>';
   }).join('');
   var quantum=W.big.text||W.big.raw||'';
-  shell('<div class="choice-review">'+
-    '<p class="kicker">Точка Б · твой выбор</p><h2>Проверь свои четыре желания</h2>'+
+  shell('<div class="choice-review quantum-final">'+
+    '<p class="kicker">Точка Б · твой выбор</p><h2>Твое квантовое желание</h2>'+
     '<div class="choice-list">'+rows+
-      '<div class="choice-item quantum-item"><span class="choice-number">✦</span><span class="choice-text"><small>Твое квантовое желание</small>'+esc(quantum)+'</span><button type="button" class="choice-edit" id="editQuantum" aria-label="Изменить квантовое желание">✎</button></div>'+
+      '<div class="choice-item quantum-item quantum-hero"><span class="choice-number">✦</span><span class="choice-text"><small>Квантовое желание</small>'+esc(quantum)+'</span><button type="button" class="choice-edit" id="editQuantum" aria-label="Изменить квантовое желание">✎</button></div>'+
     '</div>'+
-    '<p class="line mute">Если захочешь уточнить формулировку, нажми на карандаш. После подтверждения все четыре желания сохранятся в трекере.</p>'+
-    '<button class="go" id="confirmAll">Подтвердить все желания и перейти в трекер</button>'+
+    '<p class="line mute">Проверь три целевых желания и квантовое желание. Если нужно, измени формулировку карандашом.</p>'+
+    '<button class="go" id="confirmAll">Подтвердить выбор</button>'+
     '</div>','choice-review');
 
   document.querySelectorAll('.choice-edit[data-edit]').forEach(function(b){
