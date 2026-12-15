@@ -149,7 +149,7 @@ function build(P){
   var hero={summary:'',pattern:'',support:'',tension:'',confidence:count>=3?'Вывод собран из сохраненных результатов нескольких исследований.':'Вывод показывает только те результаты, которые действительно сохранены в учетной таблице.'};
   if(protective.length)hero.pattern='Три ведущих фоновых состояния по убыванию: '+protective.map(function(x,i){return (i+1)+'. '+x.name+' — '+x.percent+'%'}).join('; ')+'.';
   if(resources.length)hero.support='Ресурсные состояния, на которые можно опереться: '+resources.map(function(x){return x.name}).join(', ')+'.';
-  if(innerRows.length)hero.tension='Бессознательные ценности, выявленные по повторяющимся выборам: '+innerRows.slice(0,3).map(function(x){return x.name+' ('+x.count+')'}).join(', ')+'.';
+  if(innerRows.length)hero.tension='Повторяющиеся ценностные приоритеты в ответах по разным сферам: '+innerRows.slice(0,3).map(function(x){return x.name+' ('+x.count+')'}).join(', ')+'.';
   if(benefitLinks.length)hero.tension+=' При этом вторичная выгода «'+benefitLinks[0].signal.name+'» может удерживать привычный сценарий и гасить движение к осознанной цели «'+(vraw.goal||'')+'».';
   else if(brep.length)hero.tension+=' В исследовании вторичных выгод повторились: '+brep.map(function(x){return x.name||x.key}).join(', ')+'. Это показывает, что привычная ситуация может сохранять для тебя важные условия, даже когда ты хочешь перемен.';
   var pieces=[];
@@ -157,7 +157,11 @@ function build(P){
   if(innerRows.length)pieces.push('выборы вне цели показали повторяющиеся приоритеты: '+innerRows.slice(0,3).map(function(x){return x.name}).join(', '));
   if(brep.length)pieces.push('вторичные выгоды показывают, что привычный сценарий помогает сохранять: '+brep.map(function(x){return x.name||x.key}).join(', '));
   if(vraw.goal||braw.goal)pieces.push('исследуемая цель: «'+(braw.goal||vraw.goal)+'»');
-  hero.summary=pieces.length?'Твои исследования показывают, что происходит за пределами сознательного намерения: '+pieces.join('; ')+'. Вместе эти результаты помогают увидеть, почему желание может не переходить в результат и какое внутреннее условие продолжает удерживать прежний ход событий.':'Здесь появятся персональные выводы после сохранения результатов исследований.';
+  if(vDecision.label)pieces.push('реальное решение за последние 6–12 месяцев: '+vDecision.label);
+  if(vAllocation.label)pieces.push('куда регулярно направляются ресурсы: '+vAllocation.label);
+  if(vPattern.label)pieces.push('что поддерживают текущие действия: '+vPattern.label);
+  if(vPrice.label)pieces.push('цена другого выбора: '+vPrice.label);
+  hero.summary=pieces.length?'Собранные исследования показывают, как заявленные цели, повторяющиеся приоритеты, реальные действия и защитные функции соотносятся между собой: '+pieces.join('; ')+'. Вместе эти результаты помогают увидеть, почему желание может не переходить в результат и какое внутреннее условие продолжает удерживать прежний ход событий.':'Здесь появятся персональные выводы после сохранения результатов исследований.';
   var firstMove=null;
   if(benefitLinks.length)firstMove={title:'Измени условие, которое удерживает прежний сценарий',action:'Твоя цель — «'+(vraw.goal||braw.goal||'')+'». В исследовании повторилась функция «'+benefitLinks[0].signal.name+'». Найди способ учесть эту потребность или защиту, не отказываясь от самой цели: '+(benefitLinks[0].signal.way||benefitLinks[0].signal.protection||'определи безопасный небольшой шаг к результату')+'.',basis:'Система ценностей + Вторичные выгоды · '+benefitLinks[0].goalName+' / '+benefitLinks[0].signal.name};
   else if(protective.length&&resources.length)firstMove={title:'Используй ресурс в момент включения фонового состояния',action:'Когда узнаешь знакомое финальное ощущение, назови состояние, которое сейчас включилось: '+protective[0].name+'. Затем сознательно обратись к своей ресурсной опоре: '+resources[0].name+'. Сделай один поступок из этого ресурсного состояния.',basis:'Три ведущих фоновых состояния и ресурсные результаты'};
