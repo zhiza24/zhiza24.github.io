@@ -25,10 +25,10 @@ function build(P){
  var external=!!(reality&&(reality.signal==='external_limits'||/external|outside|limit/i.test(String(reality.signal||''))));
  var hasAxisEvidence=axisRows.some(function(x){return x.status!=='insufficient'&&x.status!=='unknown'});
  var categories={
- profile:{label:'Профиль реагирования',status:hasAxisEvidence||leading.length||imFamilies.length||assessmentRows.length?'emerging':'insufficient',summary:hasAxisEvidence?'Собраны предпочтения по четырем осям взаимодействия. Это рабочий профиль способов выбора, не фиксированный психотип.':leading.length||assessmentRows.length||imFamilies.length?'Есть отдельные карты реакций, ответственности, рассуждения и самоценности. Их нужно сопоставлять по конкретным ситуациям, не сводя к одному ярлыку.':'Пока недостаточно результатов для сводного профиля.',axes:axisRows,assessments:assessmentRows.map(function(x){return {label:x.label,status:x.data.status||'saved',leading:x.data.leadingScales||[],answered:x.data.answeredCount||0}}),firstSettings:leading,innerMechanisms:imFamilies.map(function(x){return {id:x.id,name:x.name,kind:x.kind,answered:x.answered,score:x.score}}),evidence:['Профиль взаимодействия','Первые настройки','Зазеркалье'].filter(function(n){return n==='Профиль взаимодействия'&&hasAxisEvidence||n==='Первые настройки'&&leading.length||n==='Зазеркалье'&&imFamilies.length}).concat(assessmentRows.map(function(x){return x.label}))},
- background:{label:'Ведущее фоновое состояние',status:protective.length?'supported':'insufficient',summary:protective.length?'Чаще проявлялись: '+protective.map(function(x){return x.name}).join(', ')+'. Ресурсные опоры: '+(resources.map(function(x){return x.name}).join(', ')||'пока не выделены')+'.':'Исследование фоновых состояний пока не собрано или не содержит достаточных данных.',leading:protective,resources:resources,evidence:protective.length?['Ведущее фоновое состояние']:[]},
- values:{label:'Приоритеты ценностей',status:(vr.raw&&Object.keys(vr.raw).length)||vprior.length?'supported':'insufficient',summary:vr.raw&&Object.keys(vr.raw).length?'Осознанный ориентир: '+(vraw.goal||'не указан')+'. Повторяющиеся приоритеты вне выбранной сферы: '+(vprior.join(', ')||'пока не выделены')+'.':vprior.length?'Ранее сохраненные ориентиры: '+vprior.join(', ')+'. Новая карта ценностей еще не собрана.':'Исследование системы ценностей пока не сохранено.',goal:vraw.goal||'',sphere:vraw.goalSphere==null?'':vraw.goalSphere,goalTags:arr(vres.goalTags),priorities:vprior,evidence:vr.raw?['Система ценностей']:[]},
- benefits:{label:'Вторичные выгоды и защитные функции',status:br.raw&&Object.keys(br.raw).length?'emerging':'insufficient',summary:!(br.raw&&Object.keys(br.raw).length)?'Исследование вторичных выгод пока не сохранено.':brep.length?'В нескольких группах потребностей повторились возможные защитные функции: '+brep.map(function(x){return x.name||x.key}).join(', ')+'. Это гипотезы для проверки, а не доказанные причины поведения.':'Ответы собраны, но устойчивого повторения одной защитной функции в разных группах потребностей пока не выявлено.',needs:arr(bres.needs),branches:bbranches,repeated:brep,externalLimits:external,reality:reality?{signal:reality.signal,answer:reality.answer||''}:null,evidence:br.raw?['Вторичные выгоды']:[]}
+ profile:{label:'Профиль реагирования',status:hasAxisEvidence||leading.length||imFamilies.length||assessmentRows.length?'emerging':'insufficient',summary:hasAxisEvidence?'В ответах проявились особенности того, как ты выбираешь, взаимодействуешь и реагируешь. Это не постоянный тип личности: в разных обстоятельствах твой способ действовать может меняться.':leading.length||assessmentRows.length||imFamilies.length?'Есть отдельные карты реакций, ответственности, рассуждения и самоценности. Их нужно сопоставлять по конкретным ситуациям, не сводя к одному ярлыку.':'Пока недостаточно результатов для сводного профиля.',axes:axisRows,assessments:assessmentRows.map(function(x){return {label:x.label,status:x.data.status||'saved',leading:x.data.leadingScales||[],answered:x.data.answeredCount||0}}),firstSettings:leading,innerMechanisms:imFamilies.map(function(x){return {id:x.id,name:x.name,kind:x.kind,answered:x.answered,score:x.score}}),evidence:['Профиль взаимодействия','Первые настройки','Зазеркалье'].filter(function(n){return n==='Профиль взаимодействия'&&hasAxisEvidence||n==='Первые настройки'&&leading.length||n==='Зазеркалье'&&imFamilies.length}).concat(assessmentRows.map(function(x){return x.label}))},
+ background:{label:'Ведущее фоновое состояние',status:protective.length?'supported':'insufficient',summary:protective.length?'В твоих ответах чаще других повторились темы: '+protective.map(function(x){return x.name}).join(', ')+'. При этом рядом есть ресурсные опоры: '+(resources.map(function(x){return x.name}).join(', ')||'они пока не проявились достаточно отчетливо')+'. Это не весь ты, а рисунок реакций, который стоит замечать в конкретных ситуациях.':'Исследование фоновых состояний пока не собрано или не содержит достаточных данных.',leading:protective,resources:resources,evidence:protective.length?['Ведущее фоновое состояние']:[]},
+ values:{label:'Приоритеты ценностей',status:(vr.raw&&Object.keys(vr.raw).length)||vprior.length?'supported':'insufficient',summary:vr.raw&&Object.keys(vr.raw).length?'Ты обозначил(а) ориентир: '+(vraw.goal||'он пока не указан')+'. Среди важных для тебя тем повторяются: '+(vprior.join(', ')||'приоритеты пока не выделены')+'. Это точки, на которые можно опираться при выборе, а не список того, что ты обязан(а) делать.':vprior.length?'Ранее сохраненные ориентиры: '+vprior.join(', ')+'. Новая карта ценностей еще не собрана.':'Исследование системы ценностей пока не сохранено.',goal:vraw.goal||'',sphere:vraw.goalSphere==null?'':vraw.goalSphere,goalTags:arr(vres.goalTags),priorities:vprior,evidence:vr.raw?['Система ценностей']:[]},
+ benefits:{label:'Вторичные выгоды и защитные функции',status:br.raw&&Object.keys(br.raw).length?'emerging':'insufficient',summary:!(br.raw&&Object.keys(br.raw).length)?'Исследование вторичных выгод пока не сохранено.':brep.length?'В нескольких группах ответов повторились темы: '+brep.map(function(x){return x.name||x.key}).join(', ')+'. Возможно, привычный сценарий помогает тебе что-то сохранить или избежать. Это гипотеза для бережной проверки, не установленная причина.':'Ответы собраны, но устойчивого повторения одной защитной функции в разных группах потребностей пока не выявлено.',needs:arr(bres.needs),branches:bbranches,repeated:brep,externalLimits:external,reality:reality?{signal:reality.signal,answer:reality.answer||''}:null,evidence:br.raw?['Вторичные выгоды']:[]}
  };
  var cross=[];if(categories.background.status==='supported'&&categories.profile.status!=='insufficient')cross.push({label:'Фон и реакции',status:'compared',text:'Обе карты доступны для сопоставления. Совпадение не трактуется как доказательство причины.'});
  if(categories.values.status==='supported'&&categories.benefits.status!=='insufficient')cross.push({label:'Ценности и потребности',status:'compared',text:'Осознанные ориентиры и потребности цели собраны отдельно; конфликт не объявляется без прямого смыслового соответствия.'});
@@ -39,25 +39,25 @@ function build(P){
   recommendations.push({id:id,title:title,basis:basis,meaning:meaning,action:action,confidence:confidence||'по ответам исследования'});
  }
  if(protective.length){
-  recommend('background-pattern','Что повторяется в твоих реакциях',
+  recommend('background-pattern','Заметь свой повторяющийся сценарий',
    'Ведущее фоновое состояние · '+protective.map(function(x){return x.name}).join(', '),
    'Эти способы реагирования чаще других проявились в ответах. Это описание повторяющегося рисунка, а не характеристика личности и не объяснение всех ситуаций.',
    'В течение недели отмечай один конкретный эпизод: что произошло, что ты почувствовал(а), как отреагировал(а) и какие факты были вокруг. Отдельно замечай ситуации, где привычная реакция не включилась.');
  }
  if(resources.length){
-  recommend('resources','На что ты уже можешь опираться',
+  recommend('resources','Твои уже существующие опоры',
    'Ведущее фоновое состояние · ресурсные опоры: '+resources.map(function(x){return x.name}).join(', '),
    'В ответах есть повторяющиеся ресурсные темы. Их можно использовать как доступные способы поддержать себя, а не ждать, пока появится идеальное состояние.',
    'Выбери одну ресурсную тему и запланируй на ближайшие три дня по одному небольшому действию, в котором она проявляется.');
  }
  if(vprior.length){
-  recommend('values','Что для тебя действительно важно',
+  recommend('values','Твои настоящие ориентиры',
    'Система ценностей'+(vr.raw?' · сохраненная карта':' · ранее сохраненные ориентиры'),
    'В приоритетах выделяются: '+vprior.join(', ')+'. Эти ориентиры могут служить критерием выбора, когда несколько вариантов кажутся одинаково привлекательными.',
    'Перед важным решением спроси себя: какой вариант лучше согласуется с этими ориентирами и какую небольшую проверку можно сделать без необратимых обязательств?');
  }
  if(brep.length){
-  recommend('benefits','Что может удерживать привычный способ действий',
+  recommend('benefits','Что привычный сценарий может для тебя сохранять',
    'Вторичные выгоды · повторяющиеся темы: '+brep.map(function(x){return x.name||x.key}).join(', '),
    'В нескольких группах ответов повторились возможные защитные функции. Это гипотезы о том, что привычный способ может сохранять; они не доказывают причину поведения.',
    'Возьми один недавний эпизод и проверь: что этот способ помог сохранить, какая потребность за ним стояла и каким безопасным другим способом можно удовлетворить эту потребность?');
@@ -89,7 +89,7 @@ function build(P){
  var wheelNames=['Здоровье и энергия','Финансы','Работа и дело','Отношения','Семья','Друзья и окружение','Развитие','Отдых'];
  if(life.length===8&&realAnswers.length){
   var changed=realAnswers.filter(function(a){return a&&((a.changed===true)||(a.change&&a.change!=='нет')||(a.status==='changed'))});
-  recommend('reality-gap','Где твое ощущение жизни расходится с фактами',
+  recommend('reality-gap','Где важно сверить ощущение с реальностью',
    'Колесо жизненного баланса + «Как на самом деле»',
    'Ты отдельно оценил(а) сферы жизни и рассмотрел(а) реальные ситуации. Важны не только цифры, но и конкретные эпизоды: они помогают отличить общее впечатление от того, что действительно происходит.',
    'Выбери одну сферу с низкой оценкой или отмеченным изменением. Запиши один факт, который подтверждает оценку, один факт, который ее уточняет, и действие, которое находится в твоей зоне влияния.');
@@ -105,7 +105,7 @@ function build(P){
  var betrayal=profileOf('selfBetrayal'),betray= obj(betrayal.betray||betrayal.betrayWheel);
  var picked=arr(betray.picked),betrayItems=arr(betray.items||betray.answers);
  if(picked.length||betrayItems.length){
-  recommend('self-alignment','Где ты отодвигаешь собственные интересы',
+  recommend('self-alignment','Где ты теряешь связь со своими желаниями',
    'Круг тени и опоры · отмеченные ситуации: '+(picked.length?picked.join(', '):betrayItems.length+' ответов'),
    'Это отмеченные тобой ситуации, а не вывод о характере. Они показывают места, где полезно проверить, совпадает ли твое действие с тем, что для тебя важно.',
    'Выбери один недавний эпизод. Что ты хотел(а), что в итоге сделал(а), чего пытался(ась) избежать и какой небольшой вариант позволил бы учесть и себя, и реальные обстоятельства?');
