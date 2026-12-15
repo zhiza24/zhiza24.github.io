@@ -163,7 +163,7 @@ function mount(box){
   var fs=r.groups&&r.groups.protective&&r.groups.protective.families||[],total=fs.reduce(function(s,x){return s+Math.max(0,Number(x&&x.points||0))},0);
   var top=fs.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'&&Number(x.points||0)>0}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)||Number(b.picks||0)-Number(a.picks||0)||Number((b.spheres||[]).length)-Number((a.spheres||[]).length)||a.id.localeCompare(b.id)}).slice(0,3);
   if(!top.length)return '';
-  var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2><p class="bg16-score-intro">Процент показывает долю каждого состояния среди баллов по шести основным состояниям. Это исходная карта, она не меняется от выполнения практик.</p>';
+  var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2><p class="bg16-score-intro">Процент показывает долю баллов внутри своей группы.</p>';
   top.forEach(function(x){var pct=total?Math.round(Number(x.points||0)/total*100):0;html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
   return html+'</section>';
  }
@@ -185,12 +185,12 @@ function mount(box){
   var main=ordered('protective'),resource=ordered('resource');
   var mainTotal=main.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
   var resourceTotal=resource.reduce(function(s,id){return s+Math.max(0,Number((byId[id]||{}).points||0))},0);
-  return '<section class="bg16-card"><h2>Полная карта состояний</h2><p class="bg16-muted">Каждая группа считается отдельно. Процент показывает долю баллов внутри своей группы, а не вероятность и не долю всех ответов.</p><h3 class="bg16-mapc">Основные фоновые состояния</h3>'+rows(main,'protective',mainTotal)+'<h3 class="bg16-mapc">Ресурсные состояния</h3>'+rows(resource,'resource',resourceTotal)+(resourceTotal?'':'<p class="bg16-muted">Ресурсные реакции пока не проявились в ответах. Это не означает, что у тебя нет ресурсов.</p>')+'</section>';
+  return '<section class="bg16-card"><h2>Полная карта состояний</h2><p class="bg16-muted">Процент показывает долю баллов внутри своей группы.</p><h3 class="bg16-mapc">Основные фоновые состояния</h3>'+rows(main,'protective',mainTotal)+'<h3 class="bg16-mapc">Ресурсные состояния</h3>'+rows(resource,'resource',resourceTotal)+(resourceTotal?'':'<p class="bg16-muted">Ресурсные реакции пока не проявились в ответах. Это не означает, что у тебя нет ресурсов.</p>')+'</section>';
  }
  function result(){
   stage='result';var r=saved||E.calculate(draft.answers,draft.followup,{startedAt:draft.startedAt,seed:draft.seed});
   var html='<span class="tag">Точка 0 · Результат</span><div class="bg16-kicker">Карта фоновых состояний</div><h1>Твое ведущее фоновое состояние</h1>'+
-   '<div class="bg16-card"><b>Что удалось заметить</b><p>Твои первые мысли в разных жизненных ситуациях помогают увидеть, к каким внутренним состояниям ты чаще возвращаешься.</p>'+(r.coverage.answered<12?'<p><b>Картина пока неполная.</b> Если захочешь, ответь еще на несколько ситуаций — так наблюдение станет точнее.</p>':'')+'<p class="bg16-muted">Это повод присмотреться к себе, а не окончательный вывод о тебе.</p></div>'+
+   '<div class="bg16-card"><b>Что удалось заметить</b><p>Твои первые мысли в разных жизненных ситуациях помогают увидеть, к каким внутренним состояниям ты чаще возвращаешься.</p>'+(r.coverage.answered<12?'<p><b>Картина пока неполная.</b> Если захочешь, ответь еще на несколько ситуаций — так наблюдение станет точнее.</p>':'')+'</div>'+
    topStatesHtml(r)+fullStateMapHtml(r)+groupResult(r,'protective','Главное, что показали ответы')+stratHtml(r)+deepHtml(r)+
    groupResult(r,'resource','Твой ресурс');
   var st=r.style;if(st){var T=D.STYLE_TXT;html+='<section class="bg16-card"><h2>Как ты восстанавливаешь силы</h2><p><b>'+esc(T[st.social].t)+'.</b> '+esc(T[st.social].x)+'</p>'+(st.channel?'<p><b>'+esc(T[st.channel].t)+'.</b> '+esc(T[st.channel].x)+(st.second?' Также тебе подходит: '+esc(T[st.second].t.toLowerCase())+'.':'')+'</p>':'')+'</section>'}
