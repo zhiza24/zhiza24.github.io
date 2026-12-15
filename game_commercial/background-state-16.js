@@ -178,7 +178,7 @@ function mount(box){
   function rows(ids,group,total){
    if(!ids.length)return '<p class="bg16-muted">Пока нет данных.</p>';
    return ids.map(function(id,i){
-    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=Math.max(0,Math.min(100,Number(f.intensity!=null?f.intensity:(f.maxPoints?Math.round(pts/Number(f.maxPoints)*100):0))));
+    var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=Math.max(0,Math.min(100,Number(f.intensity!=null?f.intensity:(f.maxPoints?Math.round(pts/Number(f.maxPoints)*100):0)))));
     var lead=group==='protective'&&i<3;
     var details=group==='protective'?subsHtml(id):'';
     return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
