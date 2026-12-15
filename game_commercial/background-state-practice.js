@@ -27,7 +27,7 @@ fs.forEach(function(x){if(x&&STATES[x.id])map[x.id]=x});
 ds.forEach(function(x){if(x&&STATES[x.id]){dm[x.id]=x;if(!map[x.id]&&x.group==='protective')map[x.id]=x}});
 var protectiveTotal=fs.reduce(function(n,x){return n+Math.max(0,Number(x&&x.points||x&&x.weight||0))},0);
 var source=bp.statePractice&&bp.statePractice.source;
-if(!source||Number(source.version)<5||Number(source.completedAt||0)!==Number(b.completedAt||b.at||0)){
+if(!source||Number(source.version)<6||Number(source.completedAt||0)!==Number(b.completedAt||b.at||0)){
  var sourceFamilies=fs.filter(function(z){return z&&STATES[z.id]});
  if(sourceFamilies.length){
   var sd=stateData(p);
