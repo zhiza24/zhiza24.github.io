@@ -19,13 +19,14 @@ assert.match(profile.personalSynthesis.categories.background.summary,/финал
 
 ledger.recordLab('valuesMain',
  {goal:'Своя мастерская',goalSphere:2,answers:[{tag:'autonomy'}],evidence:{
-  realDecision:{code:'kept_current',label:'Сохранил(а) прежние условия'},
+  realDecision:{code:'kept_current',label:'Сохранил(а) прежние условия',details:'Отложил(а) запуск проекта'},
   resourceAllocation:{code:'obligations',label:'На обязательства и задачи'},
   currentPattern:{code:'supports_old_pattern',label:'Прежний уклад остается на потом'},
   choicePrice:{code:'security',label:'Безопасность и предсказуемость'}
  }},
  {inner:[{value:'autonomy',name:'Самостоятельность',count:4}],goalTags:['achievement'],goalName:'достижение и результат',innerNames:'Самостоятельность'});
 assert.equal(profile.personalSynthesis.categories.values.realDecision.code,'kept_current');
+assert.match(profile.personalSynthesis.categories.values.summary,/Отложил\(а\) запуск проекта/);
 assert.equal(profile.personalSynthesis.categories.values.currentPattern.code,'supports_old_pattern');
 assert.match(profile.personalSynthesis.categories.values.summary,/Безопасность и предсказуемость/);
 
