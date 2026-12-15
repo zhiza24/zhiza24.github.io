@@ -202,7 +202,7 @@ function render(){
    var central=synthesis.hero&&synthesis.hero.summary?synthesis.hero.summary:'';
    var completed=(synthesis.coverage&&synthesis.coverage.completed)||0,total=(synthesis.coverage&&synthesis.coverage.total)||0;
    h+='<section class="personal-map">';
-   h+='<div class="map-topline"><span>ТВОЯ ИТОГОВАЯ КАРТА ИССЛЕДОВАНИЙ</span></div>';
+   h+='<div class="map-topline"><span>Сводная карта персонального анализа</span></div>';
    if(central){var hero=synthesis.hero||{};h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>Что показали твои исследования</h2><p>'+esc(central)+'</p>'+(hero.pattern?'<p class="map-copy"><b>Что проявилось в результатах:</b> '+esc(hero.pattern)+'</p>':'')+(hero.support?'<p class="map-copy"><b>На что ты можешь опереться:</b> '+esc(hero.support)+'</p>':'')+(hero.tension?'<p class="map-copy"><b>Важное совпадение и его смысл:</b> '+esc(hero.tension)+'</p>':'')+'<div class="map-center-note">'+esc(hero.confidence||'Выводы основаны на сохраненных исследованиях.')+'</div></div>';}
    h+='<div class="map-branches">';
    if(prof.status!=='insufficient')h+=mapNode('profile','Твои привычные реакции','Как ты выбираешь и действуешь в разных ситуациях',categoryBody(prof,'Способы реагирования')+(prof.innerMechanisms&&prof.innerMechanisms.length?'<p class="map-copy"><b>Внутренние механизмы:</b> '+esc(prof.innerMechanisms.map(function(x){return x.name}).join(', '))+'</p>':''));
