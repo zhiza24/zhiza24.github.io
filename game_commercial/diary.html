@@ -191,13 +191,13 @@ function render(){
    var cats=synthesis.categories||{},recs=synthesis.recommendations||[],cross=synthesis.crossChecks||[];
    var statusText={supported:'',emerging:'',insufficient:''};
    function mapEvidence(x){return (x&&x.evidence&&x.evidence.length)?x.evidence.join(' · '):''}
-   function mapNode(id,title,sub,body,status){
-    return '<details class="map-node"><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-status">'+esc(status||'Изучить')+'</span></summary><div class="map-node-body">'+body+'</div></details>';
+   function mapNode(id,title,sub,body){
+    if(!body||!String(body).trim())return '';
+    return '<details class="map-node"><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-open">Подробнее　＋</span></summary><div class="map-node-body">'+body+'</div></details>';
    }
    function categoryBody(x){
-    x=x||{};var out='<p class="map-copy">'+esc(x.summary||'Пока недостаточно данных для вывода.')+'</p>';
-    out+='<p class="map-evidence"><b>Основание:</b> '+esc(mapEvidence(x))+'</p>';
-    return out;
+    x=x||{};if(!x.summary||x.status==='insufficient')return '';
+    return '<p class="map-copy">'+esc(x.summary)+'</p>';
    }
    var bg=cats.background||{},prof=cats.profile||{},vals=cats.values||{},benefits=cats.benefits||{};
    var central=[bg,prof,vals,benefits].filter(function(x){return x&&x.status!=='insufficient'&&x.summary})[0];central=central?central.summary:'';
@@ -210,27 +210,19 @@ function render(){
    if(bg.status!=='insufficient')h+=mapNode('background','Твой эмоциональный фон','Какие реакции проявляются чаще',categoryBody(bg)+(bg.leading&&bg.leading.length?'<p class="map-copy"><b>Повторяющиеся темы:</b> '+esc(bg.leading.map(function(x){return x.name}).join(', '))+'</p>':'')+(bg.resources&&bg.resources.length?'<p class="map-copy"><b>Ресурсные опоры:</b> '+esc(bg.resources.map(function(x){return x.name}).join(', '))+'</p>':''));
    if(vals.status!=='insufficient')h+=mapNode('values','Твои настоящие ориентиры','Что для тебя действительно важно',categoryBody(vals)+(vals.priorities&&vals.priorities.length?'<p class="map-copy"><b>Приоритеты:</b> '+esc(vals.priorities.join(', '))+'</p>':''));
    if(benefits.status!=='insufficient')h+=mapNode('benefits','Что может стоять за привычным сценарием','Какие потребности он может защищать',categoryBody(benefits)+(benefits.repeated&&benefits.repeated.length?'<p class="map-copy"><b>Повторившиеся гипотезы:</b> '+esc(benefits.repeated.map(function(x){return x.name||x.key}).join(', '))+'</p>':'')+(benefits.externalLimits?'<p class="map-copy"><b>Важно:</b> в ответах также отмечены внешние ограничения. Не все препятствия объясняются внутренними реакциями.</p>':''));
-   var contradictionBody=cross.length?cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join(''):'<p class="map-copy">Для сопоставления пока недостаточно одновременно собранных исследований. Когда появятся данные из нескольких источников, здесь отобразятся совпадения и расхождения. Совпадение не будет автоматически считаться причиной.</p>';
-   h+=mapNode('cross','Что в тебе просит внимания','Где разные результаты важно сопоставить',contradictionBody,cross.length?'Есть сопоставления':'Ожидает данных');
+   if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Что в тебе просит внимания','Связи между разными результатами',contradictionBody);}
    h+='</div>';
-   h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
-   h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Это не универсальные советы. Каждый шаг вырос из твоих ответов. Посмотри, что именно он предлагает заметить и попробовать.</p></div>';
-   if(recs.length){
-    recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Открыть</span></summary><div class="map-switch-body"><p><b>На чем основано:</b> '+esc(r.basis)+'</p><p>'+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p><div class="map-confidence">'+esc(r.confidence||'По сохраненным ответам')+'</div></div></details>'});
-   }else{
-    h+='<div class="map-empty">Пока недостаточно данных для персональных переключателей. Пройди основные исследования маршрута. Система не будет додумывать ответы за тебя.</div>';
-   }
+   if(recs.length)h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
+   if(recs.length){h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Каждый шаг вырос из твоих ответов. Выбери тот, который сейчас особенно откликается.</p></div>';
+    recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Открыть</span></summary><div class="map-switch-body"><p>'+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p></div></details>'});
+    h+='</section>';}
    h+='</section>';
-   h+='<section class="map-route"><div class="map-kicker">ТВОЯ ТОЧКА ПЕРЕХОДА</div><h3>Начни с одного небольшого выбора</h3><p>Не нужно менять всю жизнь сразу. Выбери действие, которое возвращает тебе влияние в одной конкретной ситуации.</p>';
-   if(recs.length){h+='<ol>'+recs.slice(0,3).map(function(r){return '<li><b>'+esc(r.title)+'</b><span>'+esc(r.action)+'</span></li>'}).join('')+'</ol>'}
-   
+   if(recs.length){h+='<section class="map-route"><div class="map-kicker">ТВОЯ ТОЧКА ПЕРЕХОДА</div><h3>Начни с одного небольшого выбора</h3><p>Не нужно менять все сразу. Выбери действие, которое возвращает тебе влияние в одной конкретной ситуации.</p><ol>'+recs.slice(0,3).map(function(r){return '<li><b>'+esc(r.title)+'</b><span>'+esc(r.action)+'</span></li>'}).join('')+'</ol></section>';}
    h+='</section>';
    
    h+='</section>';
   }
-  h+='<!-- source details intentionally hidden from the player view -->';\n  /*<p class="research-intro">Здесь можно посмотреть исходные ответы и увидеть, какие исследования использованы для каждого вывода.</p><div class="research-wrap"><table class="research-table"><thead><tr><th>Шаг</th><th>Что собираем</th><th>Ответы и результат игрока</th><th>С чем сопоставляем</th><th>Где учитываем дальше</th></tr></thead><tbody>';
-  defs.forEach(function(d){var r=rows[d.id],has=!!(r&&r.raw&&Object.keys(r.raw).length);var raw=has?JSON.stringify(r.raw,null,2):'';var result=has&&r.result?JSON.stringify(r.result,null,2):'';h+='<tr><td><b>'+esc(d.title)+'</b><div class="research-status">'+(has?(d.active===false?'СОБРАНО РАНЕЕ · НЕ В ТЕКУЩЕМ МАРШРУТЕ':'СОБРАНО'):d.active===false?'НЕ ВХОДИТ В ТЕКУЩИЙ МАРШРУТ':'ОЖИДАЕТ ПРОХОЖДЕНИЯ')+'</div></td><td>'+esc(d.collect)+'</td><td>'+(has?'<details><summary>Данные исследования ('+Object.keys(r.raw).length+' разделов)</summary><pre>'+esc(raw)+'</pre></details>'+(result?'<details><summary>Результат анализа</summary><pre>'+esc(result)+'</pre></details>':''):'—')+'</td><td>'+esc(d.compare)+'</td><td>'+esc(d.use)+'</td></tr>'});
-  h+='</tbody></table></div></details>*/;
+  
  }
  else if(cur==='ins'||cur==='q'){
   var L=P.diary[cur];
