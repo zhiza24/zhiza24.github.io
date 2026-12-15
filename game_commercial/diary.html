@@ -181,7 +181,7 @@ function render(){
   if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
   var ledger=P.researchLedger||{},rows=ledger.rows||{},defs=window.GResearchLedger?GResearchLedger.definitions():[];
   var synthesis=window.GPersonalSynthesis?GPersonalSynthesis.refresh(P):null;if(synthesis)save();
-  h='<p class="research-intro">Это не отчет о том, какие тесты ты прошел(а). Это попытка увидеть общую картину: какие реакции повторяются, на что ты можешь опереться, что для тебя важно и какие новые решения уже доступны. Открывай разделы карты — у каждого вывода есть основание в твоих ответах и шаг, который можно проверить в жизни.</p>';
+  h='<p class="research-intro">Здесь собраны главные выводы твоего пути: <b>фоновое состояние</b>, привычные реакции, <b>внутренние механизмы</b>, <b>ценности</b> и возможные причины, которые удерживают привычный сценарий. В каждом разделе сначала показано главное, затем — что это может значить и что можно попробовать.</p>';
   if(synthesis){
    var cats=synthesis.categories||{},recs=synthesis.recommendations||[],cross=synthesis.crossChecks||[];
    var statusText={supported:'Подтверждается ответами',emerging:'Предварительное наблюдение',insufficient:'Пока нет данных'};
@@ -190,31 +190,31 @@ function render(){
     if(!body||!String(body).trim())return '';
     return '<details class="map-node"><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-open">Подробнее　＋</span></summary><div class="map-node-body">'+body+'</div></details>';
    }
-   function categoryBody(x){
+   function categoryBody(x,label){
     x=x||{};if(!x.summary||x.status==='insufficient')return '';
-    return '<p class="map-copy">'+esc(x.summary)+'</p>';
+    return (label?'<p class="map-copy"><b>'+esc(label)+':</b></p>':'')+'<p class="map-copy">'+esc(x.summary)+'</p>';
    }
    var bg=cats.background||{},prof=cats.profile||{},vals=cats.values||{},benefits=cats.benefits||{};
    var central=[bg,prof,vals,benefits].filter(function(x){return x&&x.status!=='insufficient'&&x.summary})[0];central=central?central.summary:'';
    var completed=(synthesis.coverage&&synthesis.coverage.completed)||0,total=(synthesis.coverage&&synthesis.coverage.total)||0;
    h+='<section class="personal-map">';
    h+='<div class="map-topline"><span>ТВОЯ ЛИЧНАЯ КАРТА ПУТИ</span></div>';
-   if(central)h+='<div class="map-center"><div class="map-kicker">ТВОЯ ТОЧКА СБОРКИ</div><h2>Вот что складывается в одну картину</h2><p>'+esc(central)+'</p></div>';
+   if(central)h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ В ТВОИХ РЕЗУЛЬТАТАХ</div><h2>Что важно увидеть о себе</h2><p><b>Главный вывод:</b> '+esc(central)+'</p></div>';
    h+='<div class="map-branches">';
-   if(prof.status!=='insufficient')h+=mapNode('profile','Как ты действуешь в разных ситуациях','Твои способы выбора и реакции',categoryBody(prof));
-   if(bg.status!=='insufficient')h+=mapNode('background','Твой эмоциональный фон','Какие реакции проявляются чаще',categoryBody(bg)+(bg.leading&&bg.leading.length?'<p class="map-copy"><b>Повторяющиеся темы:</b> '+esc(bg.leading.map(function(x){return x.name}).join(', '))+'</p>':'')+(bg.resources&&bg.resources.length?'<p class="map-copy"><b>Ресурсные опоры:</b> '+esc(bg.resources.map(function(x){return x.name}).join(', '))+'</p>':''));
-   if(vals.status!=='insufficient')h+=mapNode('values','Твои настоящие ориентиры','Что для тебя действительно важно',categoryBody(vals)+(vals.priorities&&vals.priorities.length?'<p class="map-copy"><b>Приоритеты:</b> '+esc(vals.priorities.join(', '))+'</p>':''));
-   if(benefits.status!=='insufficient')h+=mapNode('benefits','Что может стоять за привычным сценарием','Какие потребности он может защищать',categoryBody(benefits)+(benefits.repeated&&benefits.repeated.length?'<p class="map-copy"><b>Повторившиеся гипотезы:</b> '+esc(benefits.repeated.map(function(x){return x.name||x.key}).join(', '))+'</p>':'')+(benefits.externalLimits?'<p class="map-copy"><b>Важно:</b> в ответах также отмечены внешние ограничения. Не все препятствия объясняются внутренними реакциями.</p>':''));
-   if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Что в тебе просит внимания','Связи между разными результатами',contradictionBody);}
+   if(prof.status!=='insufficient')h+=mapNode('profile','Твои привычные реакции','Как ты выбираешь и действуешь в разных ситуациях',categoryBody(prof,'Способы реагирования')+(prof.innerMechanisms&&prof.innerMechanisms.length?'<p class="map-copy"><b>Внутренние механизмы:</b> '+esc(prof.innerMechanisms.map(function(x){return x.name}).join(', '))+'</p>':''));
+   if(bg.status!=='insufficient')h+=mapNode('background','Твое фоновое состояние','Какой внутренний настрой чаще влияет на восприятие событий',categoryBody(bg,'Фоновое состояние')+(bg.leading&&bg.leading.length?'<p class="map-copy"><b>Повторяющиеся реакции:</b> '+esc(bg.leading.map(function(x){return x.name}).join(', '))+'</p>':'')+(bg.resources&&bg.resources.length?'<p class="map-copy"><b>Ресурсные опоры:</b> '+esc(bg.resources.map(function(x){return x.name}).join(', '))+'</p>':''));
+   if(vals.status!=='insufficient')h+=mapNode('values','Твои ценности и ориентиры','Что для тебя действительно важно и на что ты хочешь опираться',categoryBody(vals,'Главные ценности')+(vals.priorities&&vals.priorities.length?'<p class="map-copy"><b>Приоритеты:</b> '+esc(vals.priorities.join(', '))+'</p>':''));
+   if(benefits.status!=='insufficient')h+=mapNode('benefits','Что удерживает в привычном сценарии','Возможные вторичные выгоды, потребности и внешние ограничения',categoryBody(benefits,'Вторичные выгоды и защитные функции')+(benefits.repeated&&benefits.repeated.length?'<p class="map-copy"><b>Что повторилось в ответах:</b> '+esc(benefits.repeated.map(function(x){return x.name||x.key}).join(', '))+'</p>':'')+(benefits.needs&&benefits.needs.length?'<p class="map-copy"><b>Важные потребности:</b> '+esc(benefits.needs.join(', '))+'</p>':'')+(benefits.externalLimits?'<p class="map-copy"><b>Внешние ограничения:</b> в ответах также отмечены обстоятельства, которые важно учитывать. Не все препятствия связаны с внутренними реакциями.</p>':''));
+   if(cross.length){var contradictionBody=cross.map(function(x){return '<div class="map-cross"><b>'+esc(x.label)+'</b><p>'+esc(x.text)+'</p></div>'}).join('');h+=mapNode('cross','Как связаны твои результаты','Что можно увидеть при сопоставлении разных ответов',contradictionBody);}
    h+='</div>';
    h+='<div class="map-link-down"><span></span><b>ОТ ПОНИМАНИЯ К ПЕРЕМЕНАМ</b><span></span></div>';
    h+='<section class="map-action-node"><div class="map-action-head"><div class="map-kicker">ТВОИ ВОЗМОЖНОСТИ</div><h3>Где ты можешь изменить привычный ход событий</h3><p>Это не универсальные советы. Каждый шаг вырос из твоих ответов. Посмотри, что именно он предлагает заметить и попробовать.</p></div>';
    if(recs.length){
-    recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Открыть</span></summary><div class="map-switch-body"><p><b>На чем основано:</b> '+esc(r.basis)+'</p><p>'+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p><div class="map-confidence">'+esc(r.confidence||'По сохраненным ответам')+'</div></div></details>'});
+    recs.forEach(function(r,i){h+='<details class="map-switch"><summary><span class="map-switch-num">'+(i+1)+'</span><span>'+esc(r.title)+'</span><span class="map-open">Подробнее</span></summary><div class="map-switch-body"><p><b>Основание:</b> '+esc(r.basis)+'</p><p><b>Что это может значить:</b> '+esc(r.meaning)+'</p><p><b>Что попробовать:</b> '+esc(r.action)+'</p></div></details>'});
    }
    h+='</section>';
-   h+='<section class="map-route"><div class="map-kicker">ТВОЯ ТОЧКА ПЕРЕХОДА</div><h3>Начни с одного небольшого выбора</h3><p>Не нужно менять всю жизнь сразу. Выбери действие, которое возвращает тебе влияние в одной конкретной ситуации.</p>';
-   if(recs.length){h+='<ol>'+recs.slice(0,3).map(function(r){return '<li><b>'+esc(r.title)+'</b><span>'+esc(r.action)+'</span></li>'}).join('')+'</ol>'}
+   h+='<section class="map-route"><div class="map-kicker">С ЧЕГО НАЧАТЬ</div><h3>Выбери один следующий шаг</h3><p>Не нужно менять все сразу. Начни с одного действия, которое можно выполнить в ближайшей реальной ситуации.</p>';
+   if(recs.length){h+='<ol><li><b>'+esc(recs[0].title)+'</b><span>'+esc(recs[0].action)+'</span></li></ol>'}
    
    h+='</section>';
 
