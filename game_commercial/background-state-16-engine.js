@@ -53,7 +53,7 @@ function maxDeepFor(id){var dp=root.GBGS16Deep,n=0;if(dp&&Array.isArray(dp.Q))dp
  var protective=group(PROT),resource=group(RES),strategy=group(SIDS),cats={};
  Object.keys(D.CATS).forEach(function(c){cats[c]=round(PROT.concat(RES).filter(function(id){return fam[id].cat===c}).reduce(function(s,id){return s+fam[id].points},0))});
  var list=Object.keys(fam).map(function(k){return fam[k]});
- return {version:5,algoVersion:6,scoreVersion:7,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
+ return {version:5,algoVersion:6,scoreVersion:8,type:'background-state',status:x.answered>=12?'reviewable':'preliminary',at:Date.now(),completedAt:Date.now(),startedAt:meta.startedAt||null,seed:meta.seed||null,
   answers:Object.assign({},answers),followup:Object.assign({},followup,{protectiveContext:followup.context||null,protectiveRecovery:followup.recovery||null}),
   coverage:{answered:x.answered,total:D.Q.length,skipped:x.skipped,spheres:Object.keys(x.sph).length,sphereAnswers:x.sph},
   groups:{protective:protective,resource:resource,strategy:strategy},stratTo:stratTo,cats:cats,style:style(followup),families:list,evidence:x.ev,
