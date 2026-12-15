@@ -81,7 +81,8 @@ function reportGate(){
  var done=(P.flow&&P.flow.completed)||{},rows=(P.researchLedger&&P.researchLedger.rows)||{};
  var count=defs.filter(function(d){var r=rows[d.id];return !!(done[d.step]&&r&&r.raw&&Object.keys(r.raw).length)}).length;
  var finished=!!(window.GRoute&&GRoute.state(P).finished);
- return {count:count,total:defs.length,open:!!(defs.length&&finished)};
+ /* Разбор открывается после всех обязательных исследований, не после 28-дневного трекера и финального замера. */
+ return {count:count,total:defs.length,finished:finished,open:!!(defs.length&&count===defs.length)};
 }
 function render(){
  if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
