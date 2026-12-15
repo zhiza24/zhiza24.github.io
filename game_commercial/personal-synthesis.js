@@ -105,7 +105,7 @@ function build(P){
  var betrayal=profileOf('selfBetrayal'),betray= obj(betrayal.betray||betrayal.betrayWheel);
  var picked=arr(betray.picked),betrayItems=arr(betray.items||betray.answers);
  if(picked.length||betrayItems.length){
-  recommend('self-alignment','Где ты теряешь связь со своими желаниями',
+  recommend('self-alignment','В каких ситуациях ты отодвигаешь свои желания на второй план',
    'Круг тени и опоры · отмеченные ситуации: '+(picked.length?picked.join(', '):betrayItems.length+' ответов'),
    'Это отмеченные тобой ситуации, а не вывод о характере. Они показывают места, где полезно проверить, совпадает ли твое действие с тем, что для тебя важно.',
    'Выбери один недавний эпизод. Что ты хотел(а), что в итоге сделал(а), чего пытался(ась) избежать и какой небольшой вариант позволил бы учесть и себя, и реальные обстоятельства?');
