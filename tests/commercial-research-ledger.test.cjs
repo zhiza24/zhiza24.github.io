@@ -11,7 +11,7 @@ w.eval(fs.readFileSync(path.join(root,'game_commercial/research-ledger.js'),'utf
 const ledger=w.GResearchLedger;
 ledger.captureStep('slot.html?id=bg16',profile);
 assert.ok(profile.researchLedger.rows.background,'BG16 result is written to the research ledger');
-assert.equal(JSON.stringify(profile.researchLedger.rows.background.raw.backgroundProfile.backgroundState),JSON.stringify(profile.backgroundProfile.backgroundState));
+assert.equal(JSON.stringify(profile.researchLedger.rows.background.raw.profile.backgroundProfile.backgroundState),JSON.stringify(profile.backgroundProfile.backgroundState));
 profile.backgroundProfile.backgroundState={version:6,completedAt:2,lead:'RZ'};
 ledger.captureStep('slot.html?id=bg16',profile);
 assert.equal(profile.researchLedger.rows.background.raw.backgroundProfile.backgroundState.lead,'RZ','retest updates the current result');
