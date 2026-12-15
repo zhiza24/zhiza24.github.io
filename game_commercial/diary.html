@@ -185,37 +185,32 @@ function render(){
  if(cur!=='book'&&window.GBook)GBook.close();
 
  if(cur==='research'){
-  /* Сводная карта персонального анализа: сохраненное имя экрана для совместимости регрессионных проверок. */
+  /* Сводный художественный разбор по данным учетной таблицы. */
   if(window.GResearchLedger){GResearchLedger.captureAll(P);save();}
   var ledger=P.researchLedger||{},rows=ledger.rows||{},defs=window.GResearchLedger?GResearchLedger.definitions():[];
   var synthesis=window.GPersonalSynthesis?GPersonalSynthesis.refresh(P):null;if(synthesis)save();
   var story=synthesis&&synthesis.story||{};
   h='<section class="personal-map">';
-  h+='<div class="map-topline"><span>ТВОЯ КАРТА ПОСЛЕ ПУТИ АЛХИМИКА</span></div>';
-  h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>Ты увидел(а), как складывается твой сценарий</h2><p>'+esc(story.opening||'Здесь собраны только те выводы, для которых в учетной таблице уже есть сохраненные результаты исследований.')+'</p><div class="map-center-note">Это не оценка личности и не диагноз. Это персональная интерпретация твоих ответов и их связей.</div></div>';
+  h+='<div class="map-topline"><span>ТВОЯ ВНУТРЕННЯЯ КАРТА</span></div>';
+  h+='<div class="map-center"><div class="map-kicker">ГЛАВНОЕ ОТКРЫТИЕ</div><h2>Почему желаемое может не складываться</h2><p>'+esc(story.opening||'Здесь появится сопоставление фоновых состояний, ценностей и вторичных выгод по мере сохранения результатов.')+'</p></div>';
   function storyNode(title,sub,items){
    if(!items||!items.length)return '';
    var body=items.map(function(x){return '<div class="map-cross"><p>'+esc(x)+'</p></div>'}).join('');
    return '<details class="map-node" open><summary><span class="map-node-title">'+esc(title)+'</span><span class="map-node-sub">'+esc(sub||'')+'</span><span class="map-node-open">Свернуть　−</span></summary><div class="map-node-body">'+body+'</div></details>';
   }
   h+='<div class="map-branches">';
-  h+=storyNode('Три ведущих фоновых состояния','Какой внутренний фон сильнее других окрашивает переживание ситуаций',story.background);
-  h+=storyNode('Как включается привычная реакция','Какие темы проявились в механизмах и обстоятельствах',story.mechanism);
-  h+=storyNode('Что для тебя действительно важно','Твое желание, повторяющиеся ценности и реальные решения',story.desire);
-  if(story.tension)h+=storyNode('Где возникает внутреннее противоречие','Что тянет к переменам и что удерживает знакомый сценарий',[story.tension]);
-  if(story.external)h+=storyNode('Что нельзя списывать на внутренние настройки','Реальные обстоятельства и внешние ограничения',[story.external]);
-  h+=storyNode('Твои точки опоры','Ресурсы, которые уже проявились в ответах',story.support);
-  h+='</div>';
-  if(story.switch){
-   h+='<div class="map-link-down"><span></span><b>ТОЧКА ПЕРЕКЛЮЧЕНИЯ</b><span></span></div>';
-   h+='<section class="map-route"><div class="map-kicker">ТВОЙ СЛЕДУЮЩИЙ ХОД</div><h3>'+esc(story.switch.title)+'</h3><div class="map-first-move"><b>ПОПРОБУЙ</b><p>'+esc(story.switch.action)+'</p></div></section>';
-  }
-  h+='</section>';
-  h+='<details class="map-source-details"><summary>На чем основан твой разбор · учетная таблица исследований</summary><p class="research-intro">Здесь можно проверить, какие исследования сохранены и какие данные используются для персональных выводов.</p><div class="research-wrap"><table class="research-table"><thead><tr><th>Исследование</th><th>Что собирается</th><th>Сохраненные данные</th><th>С чем сопоставляется</th></tr></thead><tbody>';
+  h+=storyNode('Три ведущих фоновых состояния','Из какого внутреннего фона проживаются ситуации',story.background);
+  h+=storyNode('Ценности и желаемое','Что действительно важно и к чему направлено движение',story.values);
+  h+=storyNode('Что может удерживать','Какие защитные функции привычного сценария проявились в ответах',story.brakes);
+  h+=storyNode('Где возникает столкновение','Как ценности и вторичные выгоды могут тянуть в разные стороны',story.connections);
+  h+=storyNode('Что поддерживает движение','Какие ресурсы и способы действия согласуются с ценностями',story.supports);
+  h+=storyNode('На что обратить внимание','Важные оговорки по интерпретации результатов',story.attention);
+  if(story.closing)h+='<div class="map-center-note">'+esc(story.closing)+'</div>';
+  h+='</div></section>';
+  h+='<details class="map-source-details"><summary>Какие исследования легли в основу разбора</summary><p class="research-intro">В интерпретацию включаются только результаты, сохраненные в учетной таблице.</p><ul>';
   var used=defs.filter(function(d){var r=rows[d.id];return !!(r&&r.raw&&Object.keys(r.raw).length)});
-  h+='<div class="research-wrap"><p class="research-intro">В персональную интерпретацию вошли результаты этих исследований:</p><ul>';
-  used.forEach(function(d){h+='<li><b>'+esc(d.title)+'</b><br>'+esc(d.compare)+'</li>'});
-  h+='</ul></div></details>';
+  used.forEach(function(d){h+='<li><b>'+esc(d.title)+'</b></li>'});
+  h+='</ul></details>';
  }
  else if(cur==='ins'||cur==='q'){
   var L=P.diary[cur];
