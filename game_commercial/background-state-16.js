@@ -166,7 +166,7 @@ function mount(box){
   var top=fs.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'&&Number(x.points||0)>0}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)||Number(b.picks||0)-Number(a.picks||0)||Number((b.spheres||[]).length)-Number((a.spheres||[]).length)||a.id.localeCompare(b.id)}).slice(0,3);
   if(!top.length)return '';
   var html='<section class="bg16-card"><h2>Три основных состояния по результатам теста</h2><p class="bg16-score-intro">Выраженность каждого состояния рассчитывается отдельно по набранным баллам. Проценты не делят между собой общие 100%.</p>';
-  top.forEach(function(x){var pct=intensityPercent(x.id,x.points,x.maxPoints);html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
+  top.forEach(function(x){var pct=intensityPercent(x.id,x.points,x.maxPoints);html+='<div class="bg16-score"><div class="bg16-scorehead"><b>'+esc(tx(D.PROFILES[x.id].title))+'</b><strong>'+pct+'%</strong></div><p class="bg16-score-intro">Повторяется в '+Number(x.sphereCount||0)+' из '+D.SPHERES.length+' сфер жизни</p><div class="bg16-scoretrack" style="--pct:'+pct+'%"><i></i><b></b></div></div>'});
   return html+'</section>';
  }
  function fullStateMapHtml(r){
@@ -181,7 +181,7 @@ function mount(box){
     var p=D.PROFILES[id],f=byId[id]||{},pts=Math.max(0,Number(f.points||0)),pct=intensityPercent(id,pts,f.maxPoints);
     var lead=group==='protective'&&i<3;
     var details=group==='protective'?subsHtml(id):'';
-    return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')+'</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
+    return '<div class="bg16-maprow'+(pts?'':' z')+(lead?' on':'')+'"><div class="bg16-maphead"><b>'+ (i+1)+'. '+esc(tx(p.title))+'</b><small>'+pct+'%'+(lead?' · топ-3':'')+' · '+Number(f.sphereCount||0)+' из '+D.SPHERES.length+' сфер</small></div><i><b style="width:'+pct+'%"></b></i>'+details+'</div>';
    }).join('');
   }
   var main=ordered('protective'),resource=ordered('resource');
