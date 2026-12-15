@@ -2,8 +2,8 @@
 'use strict';
 var KEY='alch_v5_profile',index=0,selected='',reflectionMode=new URLSearchParams(location.search).get('reflection')==='1';
 var $=function(id){return document.getElementById(id)};
-function read(){try{if(window.GProfile&&GProfile.load)return GProfile.load();return JSON.parse(localStorage.getItem('alch_commercial_profile')||localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
-function write(P){try{if(window.GProfile&&GProfile.save){GProfile.save(P);return true}localStorage.setItem('alch_commercial_profile',JSON.stringify(P));return true}catch(e){return false}}
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
+function write(P){try{localStorage.setItem(KEY,JSON.stringify(P));return true}catch(e){return false}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function gx(s){var f=read().gender==='f';return String(s||'').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,function(_,m,w){return f?w:m})}
 function arr(x){return Array.isArray(x)?x:[]}
@@ -39,27 +39,13 @@ function innerData(P){
  triggerRows.sort(function(a,b){return b.value-a.value});resourceRows.sort(function(a,b){return b.value-a.value});costRows.sort(function(a,b){return b.value-a.value});
  return {families:rows,triggers:triggers,resources:resourceRows,costs:costRows,protective:rows.filter(function(x){return x.kind==='protective'}),answered:answered,total:60,episodes:S.episodes||{}};
 }
-
-function synthesis(P){try{return window.GPersonalSynthesis&&GPersonalSynthesis.build?GPersonalSynthesis.build(P):P.personalSynthesis||{}}catch(e){return P.personalSynthesis||{}}}
-function storyCard(title,body,kind){if(!body)return '';return '<div class="data-card '+(kind||'')+'"><h3>'+esc(title)+'</h3>'+body+'</div>'}
 function stateHtml(P){
- var st=synthesis(P).story||{},parts=[];
- if(st.opening)parts.push('<p>'+esc(gx(st.opening))+'</p>');
- arr(st.background).forEach(function(x){parts.push('<p>'+esc(gx(x))+'</p>')});
- return parts.length?storyCard('Твой внутренний фон',parts.join(''),'story-card'):'<div class="empty">Когда в таблице появятся результаты исследования фоновых состояний, здесь сложится их персональная расшифровка.</div>';
-}
-function reactionHtml(P){
- var st=synthesis(P).story||{},parts=[];
- arr(st.mechanism).forEach(function(x){parts.push('<p>'+esc(gx(x))+'</p>')});
- arr(st.desire).forEach(function(x){parts.push('<p>'+esc(gx(x))+'</p>')});
- return parts.length?storyCard('Как ты отвечаешь на происходящее',parts.join(''),'story-card'):'<div class="empty">Здесь появится описание твоих способов реагирования и выбора, когда соответствующие исследования будут сохранены.</div>';
-}
-function routeHtml(P){
- var st=synthesis(P).story||{},out='';
- if(st.tension)out+=storyCard('Где сталкиваются желание и привычный сценарий','<p>'+esc(gx(st.tension))+'</p>','story-card tension-card');
- if(st.support&&st.support.length)out+=storyCard('Что уже может стать твоей опорой','<p>'+esc(gx('В результатах проявились ресурсы: '+st.support.join('; ')+'. Их не нужно создавать с нуля — важно начать пользоваться ими в конкретных ситуациях.'))+'</p>','story-card');
- if(st.switch)out+=storyCard(st.switch.title,'<p>'+esc(gx(st.switch.action))+'</p>','story-card switch-card');
- return out||'<div class="empty">Для цельного сопоставления пока недостаточно сохраненных результатов. Отдельные ответы не будут выдаваться за доказанную закономерность.</div>';
+ var d=stateData(P),max=d.leaders.length?Math.max.apply(null,d.leaders.map(function(x){return x.points||0})):1;
+ if(!d.leaders.length)return '<div class="empty">В сохраненной карте пока нет итогового результата. Но остальные исследования ниже все равно будут использованы.</div>';
+ return '<div class="data-card"><span class="meta">Карта фоновых состояний · '+d.answered+' из '+d.total+' ситуаций</span><h3>Три наиболее выраженных состояния</h3><p>Это не три черты характера, а состояния, которые чаще проявлялись в твоих ответах. Они могут включаться в разных обстоятельствах.</p>'+d.leaders.map(function(x,i){
+  var subs=Object.keys(x.subs||{}).sort(function(a,b){return x.subs[b]-x.subs[a]}).slice(0,3);
+  return '<div class="rank"><b>'+(i+1)+'</b><div class="bar"><i style="width:'+Math.max(3,Math.round((x.points||0)/max*100))+'%"></i></div><small>'+Math.round(x.points||0)+'</small></div><h3>'+esc(gx(x.title||x.id))+'</h3><p>'+esc(gx(x.summary||x.description||''))+'</p>'+(x.formula?'<p class="note">'+esc(gx(x.formula))+'</p>':'')+(subs.length?'<div class="pills">'+subs.map(function(k){return '<span class="pill">'+esc(gx(k))+(x.subs[k]>1?' · '+x.subs[k]:'')+'</span>'}).join('')+'</div>':'')+(x.spheres&&x.spheres.length?'<p class="note">Сферы проявления: '+esc(x.spheres.join(', '))+'.</p>':'');
+ }).join('')+'</div>';
 }
 var AFTER={relief:'на короткое время становится легче: не нужно рисковать и проверять, получится ли',calm:'сохраняется привычный порядок, в котором пока все понятно',nofail:'не приходится сталкиваться с возможной неудачей',time:'освобождается время для других дел, а решение можно отложить',support:'сохраняется участие и поддержка близких',dream:'можно оставаться в приятном ожидании, не проверяя желание реальностью',none:'решение просто переносится, хотя заметного облегчения не возникает',act:'ты переходишь к действию, даже если не все заранее ясно'};
 var INNER={fear:'страх, что не получится',how:'неясно, с чего начать',eval:'чужая оценка',change:'необходимость менять привычное',unsure:'сомнение, действительно ли это твое желание',free:'ты не видишь внутреннего препятствия'};
