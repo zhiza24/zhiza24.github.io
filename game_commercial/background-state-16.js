@@ -25,6 +25,20 @@ function mount(box){
  var G=root.GTests||{},preview=!!G.preview,retake=!!G.retakeMode;
  var P=root.GProfile?root.GProfile.load():(G.load?G.load():{}),bp=P.backgroundProfile&&typeof P.backgroundProfile==='object'?P.backgroundProfile:{};
  var saved=bp.backgroundState&&bp.backgroundState.algoVersion>=6?bp.backgroundState:null;
+ /* Пересчет сохраненной карты из исходных ответов без изменения дневника и прогресса практик. */
+ if(saved&&saved.answers&&Number(saved.scoreVersion||0)<7){
+  var migrated=E.calculate(saved.answers,saved.followup||{},{startedAt:saved.startedAt,seed:saved.seed});
+  migrated.completedAt=saved.completedAt||saved.at||Date.now();migrated.at=migrated.completedAt;
+  var mp=root.GProfile?GProfile.load():(G.load?G.load():{}),mb=mp.backgroundProfile&&typeof mp.backgroundProfile==='object'?mp.backgroundProfile:{};
+  mb.backgroundState=migrated;mb.algoVersion=6;
+  mb.statePractice=mb.statePractice||{version:1,records:[],progressByState:{}};
+  mb.statePractice.records=arr(mb.statePractice.records);mb.statePractice.progressByState=mb.statePractice.progressByState||{};
+  var mfs=migrated.groups.protective.families;
+  mb.statePractice.source={version:4,completedAt:migrated.completedAt,totalPoints:mfs.reduce(function(s,x){return s+Math.max(0,Number(x.points||0))},0),states:mfs.slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)}).map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Number(x.intensity||0),maxPoints:Number(x.maxPoints||0),rank:i+1}})};
+  mp.backgroundProfile=mb;if(mp.modules&&mp.modules.backgroundProfile){mp.modules.backgroundProfile.result=JSON.parse(JSON.stringify(mb));mp.modules.backgroundProfile.updatedAt=Date.now()}
+  if(root.GProfile)GProfile.save(mp);else localStorage.setItem('alch_v5_profile',JSON.stringify(mp));
+  saved=migrated;bp=mb;P=mp;
+ }
  var legacyResult=bp.backgroundState&&bp.backgroundState.version<4?bp.backgroundState:null;
  var legacyDraft=bp.backgroundStateDraft16&&bp.backgroundStateDraft16.version!==4?bp.backgroundStateDraft16:null;
  var draft=bp.backgroundStateDraft16&&bp.backgroundStateDraft16.version===5?bp.backgroundStateDraft16:null;
@@ -58,7 +72,7 @@ function mount(box){
    var ordered=pf.filter(function(x){return x&&D.PROFILES[x.id]&&D.PROFILES[x.id].group==='protective'}).slice().sort(function(a,b){return Number(b.points||0)-Number(a.points||0)});
    b.statePractice=b.statePractice||{version:1,records:[],progressByState:{}};
    b.statePractice.records=arr(b.statePractice.records);b.statePractice.progressByState=b.statePractice.progressByState||{};
-   b.statePractice.source={version:3,completedAt:r.completedAt,totalPoints:pTotal,states:ordered.map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Math.max(0,Math.min(100,Number(x.intensity!=null?x.intensity:(x.maxPoints?Number(x.points||0)/Number(x.maxPoints)*100:0))||0)),maxPoints:Number(x.maxPoints||INTENSITY_MAX[x.id]||0),rank:i+1}})};
+   b.statePractice.source={version:4,completedAt:r.completedAt,totalPoints:pTotal,states:ordered.map(function(x,i){return {id:x.id,title:D.PROFILES[x.id].title,points:Number(x.points||0),percent:Math.max(0,Math.min(100,Number(x.intensity!=null?x.intensity:(x.maxPoints?Number(x.points||0)/Number(x.maxPoints)*100:0))||0)),maxPoints:Number(x.maxPoints||INTENSITY_MAX[x.id]||0),rank:i+1}})};
    p.backgroundProfile=b;
   if(root.GProfile)GProfile.saveResult('backgroundProfile',b,null,{profile:p,save:true});else localStorage.setItem('alch_v5_profile',JSON.stringify(p));
   if(root.GTests&&GTests.reactorIn){var current=root.GProfile?GProfile.load():JSON.parse(localStorage.getItem('alch_v5_profile')||'{}');current.reactorIn=GTests.reactorIn(current);if(root.GProfile)GProfile.save(current);else localStorage.setItem('alch_v5_profile',JSON.stringify(current));p=current;b=current.backgroundProfile||b}
