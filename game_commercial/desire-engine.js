@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var KEY='alch_commercial_profile',DATA_KEY='desireEngine';
-function load(){try{var p=window.GProfile&&GProfile.load?GProfile.load():JSON.parse(localStorage.getItem(KEY)||'{}');p=p||{};if(!p[DATA_KEY])p[DATA_KEY]={version:1,wish:'',why:[],whyStarted:false,activities:[],peaks:[]};var d=p[DATA_KEY];d.activities=Array.isArray(d.activities)?d.activities:[];d.peaks=Array.isArray(d.peaks)?d.peaks:[];d.why=Array.isArray(d.why)?d.why:[];return {p:p,d:d}}catch(e){return {p:{},d:{version:1,wish:'',why:[],whyStarted:false,activities:[],peaks:[]}}}}
+function load(){try{var p=window.GProfile&&GProfile.load?GProfile.load():JSON.parse(localStorage.getItem(KEY)||'{}');p=p||{};if(!p[DATA_KEY])p[DATA_KEY]={version:2,wish:'',why:[],whyStarted:false,activities:[],peaks:[],attractions:[]};var d=p[DATA_KEY];d.activities=Array.isArray(d.activities)?d.activities:[];d.peaks=Array.isArray(d.peaks)?d.peaks:[];d.why=Array.isArray(d.why)?d.why:[];d.attractions=Array.isArray(d.attractions)?d.attractions:[];d.version=2;return {p:p,d:d}}catch(e){return {p:{},d:{version:2,wish:'',why:[],whyStarted:false,activities:[],peaks:[],attractions:[]}}}}
 var state=load(),p=state.p,d=state.d;
 function save(){try{if(window.GProfile&&GProfile.save)GProfile.save(p);else localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){alert('Не удалось сохранить запись. Проверь свободное место в памяти браузера.');return false}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -29,6 +29,31 @@ function renderActivities(){var host=$('activityList');host.replaceChildren();$(
 $('verbChoices').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){selectedVerb=b.dataset.v;$('verbChoices').querySelectorAll('button').forEach(function(x){x.classList.toggle('selected',x===b)})})});
 $('savePeak').addEventListener('click',function(){var event=$('peakEvent').value.trim(),feeling=$('peakFeeling').value.trim(),context=$('peakContext').value.trim();if(!event){alert('Опиши конкретный эпизод.');$('peakEvent').focus();return}if(!selectedVerb){alert('Выбери действие, которое лучше всего описывает твою роль.');return}d.peaks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),event:event,verb:selectedVerb,feeling:feeling,context:context,at:Date.now()});if(d.peaks.length>7)d.peaks=d.peaks.slice(-7);save();$('peakEvent').value='';$('peakFeeling').value='';$('peakContext').value='';selectedVerb='';$('verbChoices').querySelectorAll('button').forEach(function(b){b.classList.remove('selected')});renderPeaks()});
 function renderPeaks(){var host=$('peakList');host.replaceChildren();$('peakCount').textContent=d.peaks.length+' из 7';if(!d.peaks.length){host.innerHTML='<div class="de-empty">Здесь появятся эпизоды, в которых ты чувствовал себя особенно живым и на своем месте.</div>';return}d.peaks.slice().reverse().forEach(function(r){var box=document.createElement('article');box.className='de-record';box.innerHTML='<strong>'+esc(r.verb)+'</strong><p>'+esc(r.event)+'</p><p class="de-date">'+new Date(r.at).toLocaleDateString('ru-RU')+'</p>'+(r.feeling?'<p>Состояние: '+esc(r.feeling)+'</p>':'')+(r.context?'<p>Контекст: '+esc(r.context)+'</p>':'')+'<button type="button" data-remove="'+esc(r.id)+'">Удалить эпизод</button>';host.append(box)});host.querySelectorAll('[data-remove]').forEach(function(b){b.addEventListener('click',function(){d.peaks=d.peaks.filter(function(x){return x.id!==b.dataset.remove});save();renderPeaks()})})}
+
+// Attraction / envy and admiration: structured choices, with free text only for the concrete scene.
+var selectedAspects=new Set(),selectedChange='',selectedNeed='';
+function bindMulti(id,set){$(id).querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){var v=b.dataset.v;if(set.has(v))set.delete(v);else set.add(v);b.classList.toggle('selected',set.has(v))})})}
+function bindSingle(id,get,set){$(id).querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.v===get()?'':b.dataset.v);$(id).querySelectorAll('button').forEach(function(x){x.classList.toggle('selected',x.dataset.v===get())})})})}
+bindMulti('attractionAspects',selectedAspects);
+bindSingle('attractionChanges',function(){return selectedChange},function(v){selectedChange=v});
+bindSingle('attractionNeeds',function(){return selectedNeed},function(v){selectedNeed=v});
+$('saveAttraction').addEventListener('click',function(){
+ var scene=$('attractionScene').value.trim();
+ if(!scene){alert('Опиши ситуацию, которая тебя притянула.');$('attractionScene').focus();return}
+ if(!selectedAspects.size||!selectedChange||!selectedNeed){alert('Выбери, что именно тебя притянуло, что изменилось бы в твоей жизни и какую потребность это могло бы удовлетворить.');return}
+ d.attractions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),scene:scene,aspects:Array.from(selectedAspects),change:selectedChange,need:selectedNeed,at:Date.now()});
+ if(d.attractions.length>5)d.attractions=d.attractions.slice(-5);
+ save();$('attractionScene').value='';selectedAspects.clear();selectedChange='';selectedNeed='';
+ ['attractionAspects','attractionChanges','attractionNeeds'].forEach(function(id){$(id).querySelectorAll('button').forEach(function(b){b.classList.remove('selected')})});
+ renderAttractions();
+});
+function renderAttractions(){
+ var host=$('attractionList');host.replaceChildren();$('attractionCount').textContent=d.attractions.length+' из 5';
+ if(!d.attractions.length){host.innerHTML='<div class="de-empty">Добавь ситуации, которые вызвали зависть, восхищение или сильное желание иметь подобное.</div>';return}
+ d.attractions.slice().reverse().forEach(function(r){var box=document.createElement('article');box.className='de-record';box.innerHTML='<strong>'+esc(r.scene)+'</strong><p class="de-tags">'+r.aspects.map(esc).join(' · ')+'</p><p>Что изменилось бы: '+esc(r.change)+'</p><p>Потребность: <strong>'+esc(r.need)+'</strong></p><p class="de-date">'+new Date(r.at).toLocaleDateString('ru-RU')+'</p><button type="button" data-remove-attraction="'+esc(r.id)+'">Удалить наблюдение</button>';host.append(box)});
+ host.querySelectorAll('[data-remove-attraction]').forEach(function(b){b.addEventListener('click',function(){d.attractions=d.attractions.filter(function(x){return x.id!==b.dataset.removeAttraction});save();renderAttractions()})});
+}
+
 function tally(list,field){var o={};list.forEach(function(x){(x[field]||[]).forEach(function(v){o[v]=(o[v]||0)+1})});return Object.keys(o).map(function(k){return {name:k,count:o[k]}}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name,'ru')})}
 function renderResult(){
 var host=$('resultContent');host.replaceChildren();
@@ -39,9 +64,17 @@ if(d.engineState)card('Состояние, к которому ведет жел
 if(d.why.filter(Boolean).length){var why=document.createElement('div');d.why.forEach(function(v,i){if(v){var p=document.createElement('p');p.textContent=(i+1)+'. '+v;why.append(p)}});card('Как раскрывается его смысл',why)}else card('Глубинный мотив','Ответь на 3–5 вопросов «зачем?», чтобы проследить путь от объекта желания к состоянию, которое ты хочешь получить.');
 if(topVerbs.length){var v=document.createElement('div');topVerbs.forEach(function(x){var p=document.createElement('p');p.textContent=x.name+' — '+x.count+' '+plural(x.count,'эпизод','эпизода','эпизодов');var m=document.createElement('div');m.className='de-meter';var i=document.createElement('i');i.style.width=(x.count/d.peaks.length*100)+'%';m.append(i);v.append(p,m)});card('Повторяющиеся способы проявляться',v)}else card('Пиковый опыт','Добавь несколько эпизодов и выбери действие для каждого. Повторяющиеся глаголы покажут, какие способы проявляться часто встречаются в твоих лучших переживаниях.');
 if(out.length){var a=document.createElement('div'),positive=['Больше энергии','Спокойствие','Радость','Увлеченность','Наполненность','Удовлетворение','Ясность','Близость и связь'],negative=['Меньше энергии','Раздражение','Тревога','Опустошение','Усталость','Напряжение','Безразличие'];function group(title,names){var group=document.createElement('div'),head=document.createElement('p');head.innerHTML='<strong>'+title+'</strong>';group.append(head);var found=out.filter(function(x){return names.indexOf(x.name)>=0});if(!found.length){var p=document.createElement('p');p.textContent='Пока нет повторяющихся отметок.';group.append(p)}found.forEach(function(x){var p=document.createElement('p');p.textContent=x.name+' — '+x.count+' '+plural(x.count,'раз','раза','раз');var m=document.createElement('div');m.className='de-meter';var i=document.createElement('i');i.style.width=(x.count/d.activities.length*100)+'%';m.append(i);group.append(p,m)});a.append(group)}group('Что чаще поддерживает тебя',positive);group('Что чаще истощает или напрягает',negative);group('Смешанные реакции',out.filter(function(x){return positive.indexOf(x.name)<0&&negative.indexOf(x.name)<0}).map(function(x){return x.name}));card('Что чаще происходит после твоих действий',a)}else card('Энергетические закономерности','Добавь наблюдения во вкладке «Энергия». Несколько записей помогут увидеть повторяющиеся последствия.');
-var n=document.createElement('p');n.textContent='Наблюдений: '+d.activities.length+' · Эпизодов пикового опыта: '+d.peaks.length+' · Ответов «зачем?»: '+d.why.filter(Boolean).length;card('Основа этой карты',n);
+var needs={};d.attractions.forEach(function(x){needs[x.need]=(needs[x.need]||0)+1});var topNeeds=Object.keys(needs).map(function(k){return {name:k,count:needs[k]}}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name,'ru')});
+if(d.attractions.length){
+ var att=document.createElement('div');d.attractions.forEach(function(x,i){var p=document.createElement('p');p.textContent=(i+1)+'. '+x.scene+' — '+x.aspects.join(', ')+'. Запрос: '+x.need+'.';att.append(p)});card('Что притягивает в жизни других',att);
+ var needBox=document.createElement('div');topNeeds.forEach(function(x){var p=document.createElement('p');p.textContent=x.name+' — '+x.count+' '+plural(x.count,'ситуация','ситуации','ситуаций');needBox.append(p)});card('Повторяющиеся запросы',needBox);
+ var common=topNeeds.length?topNeeds[0].name:'';var declared=d.engineState||'';var compare=document.createElement('div');
+ var cp=document.createElement('p');cp.textContent='По цепочке желания ты выбрал(а): '+(declared||'пока не выделено')+'. По ситуациям зависти и восхищения чаще проявляется: '+(common||'пока не выделено')+'.';compare.append(cp);
+ var match=document.createElement('p');match.textContent=declared&&common?(declared===common?'Оба направления указывают на один и тот же запрос. Это совпадение стоит проверить через реальные действия и дальнейшие наблюдения.':'Запросы пока различаются. Возможно, один отражает осознанную цель, а другой — привлекательный для тебя образ жизни. Не нужно выбирать один как единственно верный.'):'Заполни оба направления, чтобы увидеть, совпадают ли ответы.';compare.append(match);card('Сопоставление двух направлений',compare);
+}else card('Что притягивает в жизни других','Добавь 3–5 ситуаций во вкладке «Что меня притягивает», чтобы проверить, какие внутренние запросы повторяются.');
+var n=document.createElement('p');n.textContent='Наблюдений об энергии: '+d.activities.length+' · Эпизодов пикового опыта: '+d.peaks.length+' · Ответов «зачем?»: '+d.why.filter(Boolean).length+' · Ситуаций зависти или восхищения: '+d.attractions.length;card('Основа этой карты',n);
 }
 $('refreshResult').addEventListener('click',renderResult);
-renderActivities();renderPeaks();renderResult();
-var tab=new URLSearchParams(location.search).get('tab');if(['goal','energy','peaks','result'].indexOf(tab)>=0)activate(tab);
+renderActivities();renderPeaks();renderAttractions();renderResult();
+var tab=new URLSearchParams(location.search).get('tab');if(['goal','energy','peaks','attraction','result'].indexOf(tab)>=0)activate(tab);
 })();
