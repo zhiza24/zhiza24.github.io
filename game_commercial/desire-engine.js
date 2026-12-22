@@ -69,7 +69,7 @@ function renderAttractions(){
 
 function tally(list,field){var o={};list.forEach(function(x){(x[field]||[]).forEach(function(v){o[v]=(o[v]||0)+1})});return Object.keys(o).map(function(k){return {name:k,count:o[k]}}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name,'ru')})}
 
-var VALUE_OPTIONS=['Свобода','Самостоятельность','Безопасность','Устойчивость','Творчество','Развитие','Любознательность','Признание','Значимость','Влияние','Близость','Принадлежность','Забота','Честность','Справедливость','Красота','Радость','Покой','Мастерство','Достижение','Исследование','Смелость','Ответственность','Щедрость'];
+var VALUE_OPTIONS=['Свобода','Самостоятельность','Безопасность','Устойчивость','Творчество','Рост','Признание','Значимость','Влияние','Близость','Принадлежность','Забота','Радость','Покой','Мастерство','Достижение','Исследование','Смелость'];
 var ACTION_OPTIONS=['Начал(а) дело без напоминания','Выделил(а) время и занимался(ась)','Регулярно практиковал(а) или тренировался(ась)','Завершил(а) важный этап','Сам(а) принял(а) решение','Отказался(ась) от неподходящего','Обозначил(а) личную границу','Освоил(а) новое и применил(а)','Создал(а) или воплотил(а) идею','Помог(ла) конкретным действием','Поддержал(а) близкого делом','Взял(а) ответственность','Защитил(а) важный принцип','Договорился(ась) и наладил(а) связь','Выступил(а) или показал(а) результат','Сделал(а) сложный, но нужный шаг','Навел(а) порядок или укрепил(а) устойчивость','Выбрал(а) отдых и восстановление','Вложил(а) деньги или ресурсы','Довел(а) начатое до результата'];
 var CORE_STATES=['Свобода','Самостоятельность','Безопасность','Устойчивость','Творчество','Рост','Признание','Значимость','Влияние','Близость','Принадлежность','Забота','Радость','Покой','Мастерство','Достижение','Исследование','Смелость'];
 var audit=d.valueAudit||{values:[],candidate:'',price:[],repeat:'',impact:[]};d.valueAudit=audit;
@@ -87,7 +87,7 @@ function renderAudit(){
   var box=document.createElement('div');box.className='de-record';
   var head=document.createElement('strong');head.textContent=item.value+' — выбери два реальных поступка за последние 30 дней';box.append(head);
   var grid=document.createElement('div');grid.className='de-choice-grid';
-  ACTION_OPTIONS.forEach(function(a){auditButton(grid,a,item.actions.indexOf(a)>=0,function(){toggleArray(item.actions,a);if(item.actions.length>2)item.actions.shift();save();renderAudit()})});
+  ACTION_OPTIONS.forEach(function(a){auditButton(grid,a,item.actions.indexOf(a)>=0,function(){if(item.actions.indexOf(a)<0&&item.actions.length>=2){alert('Для одной ценности достаточно двух поступков.');return}toggleArray(item.actions,a);save();renderAudit()})});
   box.append(grid);
   var count=document.createElement('p');count.className='de-hint';count.textContent='Подтверждающих поступков: '+item.actions.length+' из 2';box.append(count);detail.append(box);
  });
