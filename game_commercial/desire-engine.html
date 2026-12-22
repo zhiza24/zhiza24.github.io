@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0804"><title>Желание — двигатель</title>
-<link rel="stylesheet" href="nav.css?v=map1"><link rel="stylesheet" href="desire-engine.css?v=3">
+<link rel="stylesheet" href="nav.css?v=map1"><link rel="stylesheet" href="desire-engine.css?v=4">
 </head><body data-page="desire-engine">
 <main class="de-wrap" id="deApp">
   <a class="de-back" href="tasks.html">← К заданиям</a>
@@ -11,6 +11,7 @@
     <button type="button" class="active" data-tab="goal">Мое желание</button>
     <button type="button" data-tab="energy">Энергия</button>
     <button type="button" data-tab="peaks">Пиковый опыт</button>
+    <button type="button" data-tab="attraction">Что меня притягивает</button>
     <button type="button" data-tab="result">Моя карта</button>
   </nav>
   <section class="de-panel" id="panel-goal">
@@ -70,8 +71,54 @@
     <div class="de-list-head"><h3>Мои эпизоды</h3><span id="peakCount">0 из 7</span></div><div id="peakList" class="de-records"></div>
     <p class="de-hint">Повторяющийся глагол — не готовый диагноз и не тип личности. Это подсказка о том, через какие действия тебе часто удается чувствовать себя живым.</p>
   </section>
+  <section class="de-panel" id="panel-attraction" hidden>
+    <div class="de-step">04 · ЗАВИСТЬ И ВОСХИЩЕНИЕ</div><h2>Что меня притягивает?</h2>
+    <p>Вспомни 3–5 ситуаций, когда ты завидовал кому-то, восхищался человеком или особенно хотел иметь то, что есть у него. Здесь мы ищем не чужую жизнь, а твой собственный запрос.</p>
+    <label class="de-label" for="attractionScene">Кому или чему ты позавидовал или чем восхитился?</label>
+    <textarea id="attractionScene" rows="2" maxlength="300" placeholder="Например: знакомая создала собственную студию и сама выбирает, с кем работать"></textarea>
+    <div class="de-label">Что именно тебя притянуло? Можно выбрать несколько вариантов.</div>
+    <div class="de-choice-grid" id="attractionAspects">
+      <button type="button" data-v="Результат и достижения">Результат и достижения</button>
+      <button type="button" data-v="Сам процесс деятельности">Сам процесс деятельности</button>
+      <button type="button" data-v="Свобода выбора">Свобода выбора</button>
+      <button type="button" data-v="Самостоятельность">Самостоятельность</button>
+      <button type="button" data-v="Деньги и возможности">Деньги и возможности</button>
+      <button type="button" data-v="Признание и внимание">Признание и внимание</button>
+      <button type="button" data-v="Уверенность в себе">Уверенность в себе</button>
+      <button type="button" data-v="Любимое дело и творчество">Любимое дело и творчество</button>
+      <button type="button" data-v="Отношения и близость">Отношения и близость</button>
+      <button type="button" data-v="Образ жизни и впечатления">Образ жизни и впечатления</button>
+      <button type="button" data-v="Влияние и возможности менять">Влияние и возможности менять</button>
+      <button type="button" data-v="Смелость действовать">Смелость действовать</button>
+    </div>
+    <div class="de-label">Если бы это появилось в твоей жизни, что изменилось бы?</div>
+    <div class="de-choice-grid" id="attractionChanges">
+      <button type="button" data-v="Я мог бы сам выбирать и решать">Я мог бы сам выбирать и решать</button>
+      <button type="button" data-v="Я чувствовал бы безопасность и устойчивость">Я чувствовал бы безопасность и устойчивость</button>
+      <button type="button" data-v="Я ощущал бы свою значимость">Я ощущал бы свою значимость</button>
+      <button type="button" data-v="Я мог бы создавать и воплощать идеи">Я мог бы создавать и воплощать идеи</button>
+      <button type="button" data-v="Я чувствовал бы близость и поддержку">Я чувствовал бы близость и поддержку</button>
+      <button type="button" data-v="Я развивался бы и открывал новое">Я развивался бы и открывал новое</button>
+      <button type="button" data-v="В моей жизни стало бы больше покоя">В моей жизни стало бы больше покоя</button>
+      <button type="button" data-v="Я мог бы влиять на свою жизнь и обстоятельства">Я мог бы влиять на свою жизнь и обстоятельства</button>
+      <button type="button" data-v="Я чаще испытывал бы радость и интерес">Я чаще испытывал бы радость и интерес</button>
+    </div>
+    <div class="de-label">Какую внутреннюю потребность это могло бы удовлетворить?</div>
+    <div class="de-choice-grid" id="attractionNeeds">
+      <button type="button" data-v="Свобода">Свобода</button><button type="button" data-v="Безопасность">Безопасность</button>
+      <button type="button" data-v="Самостоятельность">Самостоятельность</button><button type="button" data-v="Значимость">Значимость</button>
+      <button type="button" data-v="Творчество">Творчество</button><button type="button" data-v="Близость">Близость</button>
+      <button type="button" data-v="Рост">Рост</button><button type="button" data-v="Покой">Покой</button>
+      <button type="button" data-v="Признание">Признание</button><button type="button" data-v="Радость">Радость</button>
+      <button type="button" data-v="Влияние">Влияние</button><button type="button" data-v="Принадлежность">Принадлежность</button>
+    </div>
+    <div class="de-actions"><button type="button" class="de-primary" id="saveAttraction">Сохранить наблюдение</button></div>
+    <div class="de-list-head"><h3>Что меня притягивает</h3><span id="attractionCount">0 из 5</span></div>
+    <div id="attractionList" class="de-records"></div>
+    <p class="de-hint">Зависть и восхищение — не доказательство скрытого желания. Мы проверяем, повторяется ли один и тот же внутренний запрос в разных ситуациях и совпадает ли он с другими твоими ответами.</p>
+  </section>
   <section class="de-panel" id="panel-result" hidden>
-    <div class="de-step">04 · СОПОСТАВЛЕНИЕ</div><h2>Твоя карта внутреннего двигателя</h2>
+    <div class="de-step">05 · СОПОСТАВЛЕНИЕ</div><h2>Твоя карта внутреннего двигателя</h2>
     <p>По мере заполнения разделов здесь собираются повторяющиеся мотивы и наблюдения. Итог можно обновлять в любой момент.</p>
     <div id="resultContent" class="de-result"></div>
     <div class="de-actions"><button type="button" class="de-primary" id="refreshResult">Обновить карту</button></div>
@@ -79,5 +126,5 @@
   </section>
 </main>
 <script src="flow.js?v=m13"></script><script src="route.js?v=m9"></script><script src="profile-layer.js?v=art1"></script>
-<script src="desire-engine.js?v=4"></script><script src="nav.js?v=map1"></script>
+<script src="desire-engine.js?v=5"></script><script src="nav.js?v=map1"></script>
 </body></html>
