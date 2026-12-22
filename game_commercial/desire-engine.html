@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0804"><title>Желание — двигатель</title>
+<link rel="stylesheet" href="nav.css?v=map1"><link rel="stylesheet" href="desire-engine.css?v=1">
+</head><body data-page="desire-engine">
+<main class="de-wrap" id="deApp">
+  <a class="de-back" href="tasks.html">← К заданиям</a>
+  <header class="de-head"><div class="de-kicker">ИССЛЕДОВАНИЕ · ДОСТУПНО В ЛЮБОЙ МОМЕНТ</div><h1>Желание — двигатель</h1><p>Разберись, какое внутреннее состояние стоит за твоими желаниями, какие действия наполняют тебя и через что тебе естественнее всего проявляться.</p></header>
+  <nav class="de-tabs" aria-label="Разделы исследования">
+    <button type="button" class="active" data-tab="goal">Мое желание</button>
+    <button type="button" data-tab="energy">Энергия</button>
+    <button type="button" data-tab="peaks">Пиковый опыт</button>
+    <button type="button" data-tab="result">Моя карта</button>
+  </nav>
+  <section class="de-panel" id="panel-goal">
+    <div class="de-step">01 · ОТ ЖЕЛАНИЯ К МОТИВУ</div><h2>Чего ты хочешь?</h2>
+    <p>Запиши конкретное желание. Это может быть покупка, переезд, новая работа, отношения или перемена в образе жизни.</p>
+    <label class="de-label" for="deWish">Мое желание</label><textarea id="deWish" rows="3" placeholder="Например: хочу купить собственную квартиру"></textarea>
+    <div id="whyFlow" class="de-why"></div>
+    <div class="de-actions"><button type="button" class="de-primary" id="startWhy">Исследовать, что за этим стоит</button></div>
+    <p class="de-hint">На каждом шаге спроси себя: «Зачем мне это? Что изменится, если желание исполнится?» Не ищи красивый ответ — записывай тот, который действительно откликается.</p>
+    <div id="whySummary" class="de-saved"></div>
+  </section>
+  <section class="de-panel" id="panel-energy" hidden>
+    <div class="de-step">02 · НАБЛЮДЕНИЕ ЗА СОБОЙ</div><h2>Что происходит с твоей энергией?</h2>
+    <p>Записывай конкретные действия или ситуации и отмечай, что ты почувствовал после них. Можно добавить несколько состояний одновременно.</p>
+    <label class="de-label" for="activity">Что произошло или что ты делал?</label><input id="activity" type="text" maxlength="180" placeholder="Например: поговорил с подругой">
+    <div class="de-label">Что было после?</div>
+    <div class="de-choice-grid" id="outcomeChoices">
+      <button type="button" data-v="Больше энергии" data-kind="plus">Больше энергии</button>
+      <button type="button" data-v="Меньше энергии" data-kind="minus">Меньше энергии</button>
+      <button type="button" data-v="Спокойствие" data-kind="plus">Спокойствие</button>
+      <button type="button" data-v="Радость" data-kind="plus">Радость</button>
+      <button type="button" data-v="Увлеченность" data-kind="plus">Увлеченность</button>
+      <button type="button" data-v="Наполненность" data-kind="plus">Наполненность</button>
+      <button type="button" data-v="Удовлетворение" data-kind="plus">Удовлетворение</button>
+      <button type="button" data-v="Ясность" data-kind="plus">Ясность</button>
+      <button type="button" data-v="Близость и связь" data-kind="plus">Близость и связь</button>
+      <button type="button" data-v="Раздражение" data-kind="minus">Раздражение</button>
+      <button type="button" data-v="Тревога" data-kind="minus">Тревога</button>
+      <button type="button" data-v="Опустошение" data-kind="minus">Опустошение</button>
+      <button type="button" data-v="Усталость" data-kind="minus">Усталость</button>
+      <button type="button" data-v="Напряжение" data-kind="minus">Напряжение</button>
+      <button type="button" data-v="Безразличие" data-kind="minus">Безразличие</button>
+      <button type="button" data-v="Смешанные чувства" data-kind="mixed">Смешанные чувства</button>
+    </div>
+    <label class="de-label" for="activityNote">Если хочешь, добавь подробность</label><textarea id="activityNote" rows="2" placeholder="Что именно в этой ситуации повлияло на состояние?"></textarea>
+    <div class="de-actions"><button type="button" class="de-primary" id="saveActivity">Сохранить наблюдение</button></div>
+    <div class="de-list-head"><h3>Мои наблюдения</h3><span id="activityCount">0 записей</span></div><div id="activityList" class="de-records"></div>
+    <p class="de-hint">Не делай вывод по одному случаю. Важны повторяющиеся закономерности: одно и то же действие может по-разному влиять на тебя в разных обстоятельствах.</p>
+  </section>
+  <section class="de-panel" id="panel-peaks" hidden>
+    <div class="de-step">03 · ПИКОВЫЙ ОПЫТ</div><h2>Когда ты чувствовал себя особенно живым?</h2>
+    <p>Вспомни 5–7 эпизодов за последние 2–3 года, когда ты был увлечен, ощущал себя на своем месте или особенно ясно чувствовал: «Вот это — моя жизнь».</p>
+    <label class="de-label" for="peakEvent">Что происходило?</label><textarea id="peakEvent" rows="3" placeholder="Опиши конкретный момент: что ты делал, где был, кто был рядом?"></textarea>
+    <div class="de-label">Какое действие точнее всего описывает твою роль?</div>
+    <div class="de-choice-grid de-verbs" id="verbChoices">
+      <button type="button" data-v="Создавал">Создавал</button><button type="button" data-v="Объяснял">Объяснял</button>
+      <button type="button" data-v="Помогал">Помогал</button><button type="button" data-v="Исследовал">Исследовал</button>
+      <button type="button" data-v="Соединял людей">Соединял людей</button><button type="button" data-v="Организовывал">Организовывал</button>
+      <button type="button" data-v="Побеждал">Побеждал</button><button type="button" data-v="Заботился">Заботился</button>
+      <button type="button" data-v="Учился и открывал">Учился и открывал</button><button type="button" data-v="Защищал">Защищал</button>
+      <button type="button" data-v="Исцелял и поддерживал">Исцелял и поддерживал</button><button type="button" data-v="Руководил">Руководил</button>
+      <button type="button" data-v="Выступал и проявлялся">Выступал и проявлялся</button><button type="button" data-v="Другое">Другое</button>
+    </div>
+    <label class="de-label" for="peakFeeling">Что ты чувствовал внутри?</label><input id="peakFeeling" type="text" maxlength="180" placeholder="Например: свободу, азарт, близость, ясность">
+    <label class="de-label" for="peakContext">Что в обстоятельствах помогло этому состоянию?</label><textarea id="peakContext" rows="2" placeholder="Люди, место, самостоятельность, задача, возможность выбирать..."></textarea>
+    <div class="de-actions"><button type="button" class="de-primary" id="savePeak">Добавить эпизод</button></div>
+    <div class="de-list-head"><h3>Мои эпизоды</h3><span id="peakCount">0 из 7</span></div><div id="peakList" class="de-records"></div>
+    <p class="de-hint">Повторяющийся глагол — не готовый диагноз и не тип личности. Это подсказка о том, через какие действия тебе часто удается чувствовать себя живым.</p>
+  </section>
+  <section class="de-panel" id="panel-result" hidden>
+    <div class="de-step">04 · СОПОСТАВЛЕНИЕ</div><h2>Твоя карта внутреннего двигателя</h2>
+    <p>По мере заполнения разделов здесь собираются повторяющиеся мотивы и наблюдения. Итог можно обновлять в любой момент.</p>
+    <div id="resultContent" class="de-result"></div>
+    <div class="de-actions"><button type="button" class="de-primary" id="refreshResult">Обновить карту</button></div>
+    <p class="de-hint">Карта строится по твоим записям и выбранным ответам. Она помогает увидеть тенденции, но не заменяет личного осмысления: количество отметок не доказывает причину и не определяет тебя раз и навсегда.</p>
+  </section>
+</main>
+<script src="flow.js?v=m13"></script><script src="route.js?v=m9"></script><script src="profile-layer.js?v=art1"></script>
+<script src="desire-engine.js?v=1"></script><script src="nav.js?v=map1"></script>
+</body></html>
