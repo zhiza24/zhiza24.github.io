@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var KEY='alch_commercial_profile',DATA_KEY='desireEngine';
-function load(){try{var p=window.GProfile&&GProfile.load?GProfile.load():JSON.parse(localStorage.getItem(KEY)||'{}');p=p||{};if(!p[DATA_KEY])p[DATA_KEY]={version:2,wish:'',why:[],whyStarted:false,activities:[],peaks:[],attractions:[]};var d=p[DATA_KEY];d.activities=Array.isArray(d.activities)?d.activities:[];d.peaks=Array.isArray(d.peaks)?d.peaks:[];d.why=Array.isArray(d.why)?d.why:[];d.attractions=Array.isArray(d.attractions)?d.attractions:[];d.version=2;return {p:p,d:d}}catch(e){return {p:{},d:{version:2,wish:'',why:[],whyStarted:false,activities:[],peaks:[],attractions:[]}}}}
+function load(){try{var p=window.GProfile&&GProfile.load?GProfile.load():JSON.parse(localStorage.getItem(KEY)||'{}');p=p||{};if(!p[DATA_KEY])p[DATA_KEY]={version:3,wish:'',why:[],whyStarted:false,activities:[],peaks:[],attractions:[]};var d=p[DATA_KEY];d.activities=Array.isArray(d.activities)?d.activities:[];d.peaks=Array.isArray(d.peaks)?d.peaks:[];d.why=Array.isArray(d.why)?d.why:[];d.attractions=Array.isArray(d.attractions)?d.attractions:[];d.version=3;return {p:p,d:d}}catch(e){return {p:{},d:{version:2,wish:'',why:[],whyStarted:false,activities:[],peaks:[],attractions:[]}}}}
 var state=load(),p=state.p,d=state.d;
 function save(){try{if(window.GProfile&&GProfile.save)GProfile.save(p);else localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){alert('Не удалось сохранить запись. Проверь свободное место в памяти браузера.');return false}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -68,6 +68,38 @@ function renderAttractions(){
 }
 
 function tally(list,field){var o={};list.forEach(function(x){(x[field]||[]).forEach(function(v){o[v]=(o[v]||0)+1})});return Object.keys(o).map(function(k){return {name:k,count:o[k]}}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name,'ru')})}
+
+var VALUE_OPTIONS=['Свобода','Самостоятельность','Безопасность','Устойчивость','Творчество','Развитие','Любознательность','Признание','Значимость','Влияние','Близость','Принадлежность','Забота','Честность','Справедливость','Красота','Радость','Покой','Мастерство','Достижение','Исследование','Смелость','Ответственность','Щедрость'];
+var ACTION_OPTIONS=['Начал(а) дело без напоминания','Выделил(а) время и занимался(ась)','Регулярно практиковал(а) или тренировался(ась)','Завершил(а) важный этап','Сам(а) принял(а) решение','Отказался(ась) от неподходящего','Обозначил(а) личную границу','Освоил(а) новое и применил(а)','Создал(а) или воплотил(а) идею','Помог(ла) конкретным действием','Поддержал(а) близкого делом','Взял(а) ответственность','Защитил(а) важный принцип','Договорился(ась) и наладил(а) связь','Выступил(а) или показал(а) результат','Сделал(а) сложный, но нужный шаг','Навел(а) порядок или укрепил(а) устойчивость','Выбрал(а) отдых и восстановление','Вложил(а) деньги или ресурсы','Довел(а) начатое до результата'];
+var CORE_STATES=['Свобода','Самостоятельность','Безопасность','Устойчивость','Творчество','Рост','Признание','Значимость','Влияние','Близость','Принадлежность','Забота','Радость','Покой','Мастерство','Достижение','Исследование','Смелость'];
+var audit=d.valueAudit||{values:[],candidate:'',price:[],repeat:'',impact:[]};d.valueAudit=audit;
+function toggleArray(arr,v){var i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v)}
+function auditButton(host,v,selected,fn){var b=document.createElement('button');b.type='button';b.textContent=v;b.classList.toggle('selected',selected);b.addEventListener('click',fn);host.append(b)}
+function renderAudit(){
+ var root=$('auditValues');root.replaceChildren();
+ VALUE_OPTIONS.forEach(function(v){auditButton(root,v,audit.values.some(function(x){return x.value===v}),function(){
+  var ix=audit.values.findIndex(function(x){return x.value===v});
+  if(ix>=0)audit.values.splice(ix,1);else if(audit.values.length<5)audit.values.push({value:v,actions:[]});else alert('Можно выбрать не более пяти ценностей.');
+  save();renderAudit();
+ })});
+ var detail=document.createElement('div');root.append(detail);
+ audit.values.forEach(function(item){
+  var box=document.createElement('div');box.className='de-record';
+  var head=document.createElement('strong');head.textContent=item.value+' — выбери два реальных поступка за последние 30 дней';box.append(head);
+  var grid=document.createElement('div');grid.className='de-choice-grid';
+  ACTION_OPTIONS.forEach(function(a){auditButton(grid,a,item.actions.indexOf(a)>=0,function(){toggleArray(item.actions,a);if(item.actions.length>2)item.actions.shift();save();renderAudit()})});
+  box.append(grid);
+  var count=document.createElement('p');count.className='de-hint';count.textContent='Подтверждающих поступков: '+item.actions.length+' из 2';box.append(count);detail.append(box);
+ });
+ var cand=$('auditCandidate');cand.replaceChildren();CORE_STATES.forEach(function(v){auditButton(cand,v,audit.candidate===v,function(){audit.candidate=audit.candidate===v?'':v;save();renderAudit()})});
+ var price=$('auditPrice');price.replaceChildren();['Время','Усилия','Дискомфорт и выход из привычного','Регулярность','Деньги или другие ресурсы'].forEach(function(v){auditButton(price,v,audit.price.indexOf(v)>=0,function(){toggleArray(audit.price,v);save();renderAudit()})});
+ var repeat=$('auditRepeat');repeat.replaceChildren();['Возвращается почти ежедневно','Возникает каждую неделю','Возвращается волнами, но регулярно','Было ярким эпизодом, пока не повторялось','Пока не могу определить'].forEach(function(v){auditButton(repeat,v,audit.repeat===v,function(){audit.repeat=v;save();renderAudit()})});
+ var impact=$('auditImpact');impact.replaceChildren();['Работа и дело','Деньги и возможности','Отношения и близкие','Здоровье и энергия','Самореализация и творчество','Свобода и образ жизни','Дом и безопасность','Обучение и развитие','Вклад в других'].forEach(function(v){auditButton(impact,v,audit.impact.indexOf(v)>=0,function(){toggleArray(audit.impact,v);save();renderAudit()})});
+ var verified=audit.values.filter(function(x){return x.actions.length>=2}).length;
+ $('auditSummary').textContent='Ценности с двумя подтверждающими поступками: '+verified+' из '+audit.values.length+'. Проверка двигателя: '+(audit.candidate?'выбрано состояние «'+audit.candidate+'»':'состояние пока не выбрано')+'; цена — '+audit.price.length+' отмет.; повторяемость — '+(audit.repeat||'не проверена')+'; возможные сферы изменений — '+audit.impact.length+'.';
+}
+renderAudit();
+
 function renderResult(){
 var host=$('resultContent');host.replaceChildren();
 var out=tally(d.activities,'outcomes'),verbs={};d.peaks.forEach(function(x){verbs[x.verb]=(verbs[x.verb]||0)+1});var topVerbs=Object.keys(verbs).map(function(k){return {name:k,count:verbs[k]}}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name,'ru')});
@@ -85,7 +117,14 @@ if(d.attractions.length){
  var cp=document.createElement('p');cp.textContent='По цепочке «Зачем?» ты выбрал(а): '+(whyTop.length?whyTop.join(' → '):'пока нет ответов')+'. Итоговое состояние: '+(declared||'пока не выделено')+'. По ситуациям зависти и восхищения чаще проявляется: '+(common||'пока не выделено')+'.';compare.append(cp);
  var match=document.createElement('p');match.textContent=declared&&common?(declared===common?'Оба направления указывают на один и тот же запрос. Это совпадение стоит проверить через реальные действия и дальнейшие наблюдения.':'Запросы пока различаются. Возможно, один отражает осознанную цель, а другой — привлекательный для тебя образ жизни. Не нужно выбирать один как единственно верный.'):'Заполни оба направления, чтобы увидеть, совпадают ли ответы.';compare.append(match);card('Сопоставление двух направлений',compare);
 }else card('Что притягивает в жизни других','Добавь 3–5 ситуаций во вкладке «Что меня притягивает», чтобы проверить, какие внутренние запросы повторяются.');
-var n=document.createElement('p');n.textContent='Наблюдений об энергии: '+d.activities.length+' · Эпизодов пикового опыта: '+d.peaks.length+' · Ответов «зачем?»: '+d.why.filter(Boolean).length+' · Ситуаций зависти или восхищения: '+d.attractions.length;card('Основа этой карты',n);
+var auditVerified=audit.values.filter(function(x){return x.actions.length>=2});
+var auditBox=document.createElement('div');
+var av=document.createElement('p');av.textContent='Подтвержденные поступками ценности: '+(auditVerified.length?auditVerified.map(function(x){return x.value}).join(', '):'пока нет ценностей с двумя отмеченными поступками')+'.';auditBox.append(av);
+var priceLine=document.createElement('p');priceLine.textContent='Проверка цены: '+(audit.price.length?audit.price.join(', '):'не отмечена')+'. Повторяемость: '+(audit.repeat||'не проверена')+'. Возможные изменения в сферах: '+(audit.impact.length?audit.impact.join(', '):'пока не выбраны')+'.';auditBox.append(priceLine);
+var repeats={};auditVerified.forEach(function(x){x.actions.forEach(function(a){repeats[a]=(repeats[a]||0)+1})});
+var actLine=document.createElement('p');actLine.textContent='Отмеченные поступки: '+auditVerified.reduce(function(n,x){return n+x.actions.length},0)+'. Повторяющиеся формулировки поступков: '+Object.keys(repeats).filter(function(k){return repeats[k]>1}).join(', ');auditBox.append(actLine);
+card('Проверка ценностей и двигателя',auditBox);
+var n=document.createElement('p');n.textContent='Наблюдений об энергии: '+d.activities.length+' · Эпизодов пикового опыта: '+d.peaks.length+' · Ответов «зачем?»: '+d.why.filter(Boolean).length+' · Ситуаций зависти или восхищения: '+d.attractions.length+' · Ценностей проверено: '+audit.values.length;card('Основа этой карты',n);
 }
 $('refreshResult').addEventListener('click',renderResult);
 renderActivities();renderPeaks();renderAttractions();renderResult();
