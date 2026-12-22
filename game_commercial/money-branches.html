@@ -45,7 +45,8 @@ const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function selected(id){return Array.from($(id).querySelectorAll('button.selected')).map(b=>b.dataset.v)}
 function setupChoices(id,multi){$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;if(!multi)$(id).querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.toggle('selected')})}
-['feelings','attitude','branchFeelings'].forEach(id=>setupChoices(id,true));\n['sourceCategory','receiptType'].forEach(id=>setupChoices(id,false));
+['feelings','attitude','branchFeelings'].forEach(id=>setupChoices(id,true));
+['sourceCategory','receiptType'].forEach(id=>setupChoices(id,false));
 function setChoices(id,values){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('selected',(values||[]).includes(b.dataset.v)))}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function moneyRender(){
