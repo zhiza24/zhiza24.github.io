@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0804"><title>Базовая безопасность</title><link rel="stylesheet" href="nav.css?v=map1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0804;color:#f4ecdf;font:16px/1.55 Manrope,system-ui,sans-serif}.wrap{max-width:760px;margin:auto;padding:22px 15px 100px}.back{display:inline-block;color:#d9b56d;text-decoration:none;font-weight:700;margin-bottom:16px}.hero,.panel{border:1px solid rgba(217,181,109,.34);border-radius:18px;background:linear-gradient(150deg,#21180f,#15100b);padding:19px 16px;margin-bottom:15px}.kicker{font-size:11px;font-weight:800;letter-spacing:.13em;color:#c99a55}.hero h1{font:600 32px/1.12 Georgia,serif;color:#f0d69e;margin:10px 0}.hero p,.panel>p{color:#cbbda4;margin:0}.panel h2{font:600 25px/1.2 Georgia,serif;color:#f0d69e;margin:8px 0}.panel h3{font:600 19px Georgia,serif;color:#efd08d;margin:18px 0 7px}.intro{font-size:14px;color:#d4c4a4;margin:8px 0 0}.dimension{border:1px solid #5c482b;border-radius:14px;padding:14px;margin:12px 0;background:#17120c}.dimension p{font-size:14px;color:#cbbda4;margin:5px 0 10px}.choices{display:grid;grid-template-columns:1fr;gap:7px}.choices button,.action{border:1px solid #66502f;border-radius:10px;background:#1c160f;color:#e5d3ad;padding:11px 12px;text-align:left;font:600 14px/1.35 Manrope,sans-serif;min-height:44px}.choices button.selected{background:linear-gradient(#f2d18e,#c18b42);color:#281908;border-color:#f3d99b}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.primary{min-height:46px;padding:11px 17px;border:1px solid #f2d18d;border-radius:11px;background:linear-gradient(#f4d99d,#c18a40);color:#2a1907;font:800 14px Manrope,sans-serif}.secondary{border:1px solid #705832;border-radius:10px;background:#24190d;color:#e8d3a7;padding:10px 13px;font:600 13px Manrope,sans-serif}.result{border-left:2px solid #c18b42;padding:10px 13px;background:#21180f;border-radius:0 10px 10px 0;margin:12px 0}.result strong{color:#f0d69e}.muted{color:#b9a17a;font-size:13px}.hidden{display:none!important}.step{color:#c99a55;font-size:12px;font-weight:800;letter-spacing:.1em}.saved{color:#d9bd80;font-size:13px;margin-top:10px}@media(max-width:390px){.wrap{padding-left:11px;padding-right:11px}.hero h1{font-size:28px}.panel{padding:15px 12px}}
+</style></head><body><main class="wrap"><a class="back" href="tasks.html">← К заданиям</a>
+<section class="hero"><div class="kicker">ИССЛЕДОВАНИЕ · ДОСТУПНО В ЛЮБОЙ МОМЕНТ</div><h1>Как создать базовую безопасность?</h1><p>Начнем не с поиска правильного ответа, а с понимания, из чего складывается ощущение безопасности и какая опора сейчас нужнее всего.</p></section>
+<section class="panel"><h2>Что такое базовая безопасность</h2><p>Это не гарантия, что ничего плохого не случится. Это ощущение, что у тебя есть хотя бы некоторые опоры и понятные действия на случай трудностей.</p><p class="intro">Безопасность может складываться из нескольких областей. Не нужно сразу менять все. Сначала отметь, что сейчас устойчиво, а где не хватает опоры.</p></section>
+<section class="panel"><div class="step">ШАГ 1 · РАСПОЗНАТЬ</div><h2>Из чего складывается твоя опора</h2><p>В каждой области выбери ответ, который ближе к твоей ситуации. Можно пропустить любой пункт или изменить выбор позже.</p>
+<div id="questions"></div>
+<div class="actions"><button class="primary" id="show">Посмотреть, что может помочь</button><button class="secondary" id="reset">Сбросить выбор</button></div>
+<div id="result" class="hidden"></div><div id="saved" class="saved"></div></section>
+<section class="panel"><div class="step">ШАГ 2 · НЕБОЛЬШОЕ ДЕЙСТВИЕ</div><h2>Выбери посильный шаг</h2><p>Не нужно придумывать его самостоятельно. Выбери то, что сейчас выполнимо. Если ни один вариант не подходит, можно пока остановиться на наблюдении.</p><div id="actionsList" class="choices"></div><div class="actions"><button class="primary" id="save">Сохранить мой выбор</button></div><div id="savedAction" class="saved"></div></section>
+</main>
+<script>
+(function(){
+'use strict';
+const KEY='alch_safety_research_v1';
+const items=[
+{ id:'physical',title:'Физическая безопасность',desc:'Место, тело и базовые условия, в которых можно расслабиться.',q:'Что ближе к тому, как ты живешь сейчас?',a:['У меня есть место, где я могу спокойно отдыхать.','Место есть, но я не всегда чувствую себя спокойно.','Мне не хватает комфортного или безопасного пространства.','Я часто настороже и с трудом расслабляюсь.'],help:'Начать можно с одного небольшого участка пространства или времени, где не нужно быть настороже.'},
+{ id:'material',title:'Материальная опора',desc:'Понимание, как закрываются основные потребности и откуда берутся ресурсы.',q:'Что сейчас больше всего похоже на твою ситуацию?',a:['Основные расходы понятны и в целом покрываются.','Деньги есть, но я не знаю, насколько их хватит.','Доход нестабилен, и это постоянно тревожит.','Сейчас не хватает на важные основные потребности.'],help:'Полезно сначала увидеть картину: ближайшие обязательные расходы, доступные средства и возможные источники помощи или дохода.'},
+{ id:'predictability',title:'Предсказуемость',desc:'Понимание ближайшего будущего и наличие хотя бы нескольких устойчивых ориентиров.',q:'Как ощущается ближайшее будущее?',a:['Я примерно понимаю, что будет происходить.','Есть план, но многое может внезапно измениться.','Я живу от одной срочной задачи к другой.','Будущее кажется совершенно непонятным.'],help:'Не нужно планировать всю жизнь. Достаточно обозначить ближайшие сутки или несколько дней и одну следующую задачу.'},
+{ id:'self',title:'Опора на себя',desc:'Доверие к тому, что ты можешь принимать решения и поддерживать себя в небольших делах.',q:'Что происходит, когда возникает трудность?',a:['Я обычно могу решить, что делать дальше.','Мне нужна пауза или совет, но потом я действую.','Я долго сомневаюсь и боюсь ошибиться.','Я теряюсь и не понимаю, с чего начать.'],help:'Начни с очень небольшого решения, которое можно принять самостоятельно, и простого действия, которое реально выполнить.'},
+{ id:'people',title:'Люди и отношения',desc:'Возможность обратиться за помощью, быть собой и не ожидать постоянного осуждения.',q:'Как сейчас обстоят дела с поддержкой?',a:['Есть люди, к которым я могу обратиться.','Поддержка есть, но просить о ней трудно.','Рядом есть люди, но я не могу быть с ними собой.','Сейчас мне практически не на кого опереться.'],help:'Поддержка не обязательно должна быть большой. Это может быть один конкретный и безопасный запрос к человеку, которому ты доверяешь.'},
+{ id:'boundaries',title:'Границы и возможность выбора',desc:'Право отказываться, прекращать неприятное взаимодействие и выбирать приемлемые условия.',q:'Насколько тебе доступно это право?',a:['Я могу сказать «нет» и обозначить свои условия.','Иногда могу, но часто испытываю вину или страх.','Мне трудно отказать, даже когда мне не подходит.','Я не чувствую, что у меня есть возможность выбирать.'],help:'Можно начать с одного небольшого предпочтения или отказа в ситуации, где это безопасно. Не нужно вступать в рискованное противостояние.'}
+];
+const actions=[
+'Составить список обязательных расходов на ближайшие дни.',
+'Выбрать одно место дома и сделать его удобнее для отдыха.',
+'Наметить простой план только на ближайшие сутки.',
+'Написать человеку, которому можно доверять, с конкретной просьбой.',
+'Выбрать одно небольшое решение и выполнить его.',
+'Отложить неприятный разговор или дело, если сейчас нет сил и это можно безопасно перенести.',
+'Определить одну границу, которую я могу спокойно обозначить.',
+'Пока ничего не менять, а понаблюдать, в какие моменты тревога усиливается.'
+];
+let state={answers:{},action:''};
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&old.answers)state=old}catch(e){}
+const $=id=>document.getElementById(id);
+function render(){
+ const root=$('questions');root.innerHTML='';
+ items.forEach(item=>{
+  const box=document.createElement('article');box.className='dimension';
+  const h=document.createElement('h3');h.textContent=item.title;box.append(h);
+  const d=document.createElement('p');d.textContent=item.desc;box.append(d);
+  const q=document.createElement('p');q.textContent=item.q;box.append(q);
+  const opts=document.createElement('div');opts.className='choices';
+  item.a.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.classList.toggle('selected',state.answers[item.id]===i);b.setAttribute('aria-pressed',String(state.answers[item.id]===i));b.addEventListener('click',()=>{state.answers[item.id]=i;render();});opts.append(b)});
+  box.append(opts);root.append(box);
+ });
+ const list=$('actionsList');list.innerHTML='';
+ actions.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.classList.toggle('selected',state.action===v);b.setAttribute('aria-pressed',String(state.action===v));b.addEventListener('click',()=>{state.action=v;renderAction()});list.append(b)});
+ $('savedAction').textContent=state.action?'Выбран шаг: '+state.action:'';
+}
+function renderAction(){const list=$('actionsList');[...list.children].forEach(b=>{const on=b.textContent===state.action;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});$('savedAction').textContent=state.action?'Выбран шаг: '+state.action:''}
+$('show').addEventListener('click',()=>{
+ const chosen=items.filter(x=>state.answers[x.id]!==undefined);
+ const box=$('result');box.classList.remove('hidden');box.innerHTML='';
+ if(!chosen.length){box.textContent='Пока не выбрано ни одной области. Можно начать с любого пункта выше.';return}
+ const intro=document.createElement('p');intro.textContent='Вот области, на которые сейчас стоит обратить внимание. Это не оценка и не диагноз, а ориентир для выбора первого шага.';box.append(intro);
+ chosen.forEach(x=>{const r=document.createElement('div');r.className='result';const strong=document.createElement('strong');strong.textContent=x.title;const p=document.createElement('p');p.textContent=x.a[state.answers[x.id]];const h=document.createElement('p');h.textContent=x.help;r.append(strong,p,h);box.append(r)});
+ const note=document.createElement('p');note.className='muted';note.textContent='Не обязательно прорабатывать все области сразу. Выбери один небольшой шаг ниже.';box.append(note);
+});
+$('reset').addEventListener('click',()=>{state={answers:{},action:''};$('result').classList.add('hidden');$('result').innerHTML='';$('saved').textContent='';render()});
+$('save').addEventListener('click',()=>{try{localStorage.setItem(KEY,JSON.stringify({...state,savedAt:new Date().toISOString()}));$('saved').textContent='Выбор сохранен на этом устройстве. К нему можно вернуться позже.'}catch(e){$('saved').textContent='Не удалось сохранить выбор в этом браузере.'}});
+render();
+})();
+</script></body></html>
