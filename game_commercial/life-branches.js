@@ -109,8 +109,8 @@ function renderMap(){
   ];
   var best=null,bestScore=Infinity;
   candidates.forEach(function(c){
-   var left=c.anchor==='start'?c.x:c.anchor==='end'?c.x-width/2:c.x-width/2;
-   var right=c.anchor==='start'?c.x+width:c.anchor==='end'?c.x+width/2:c.x+width/2;
+   var left=c.anchor==='start'?c.x:c.anchor==='end'?c.x-width:c.x-width/2;
+   var right=c.anchor==='start'?c.x+width:c.anchor==='end'?c.x:c.x+width/2;
    var top=c.y-fontSize*.82,bottom=top+height;
    var overflow=Math.max(0,8-left)+Math.max(0,right-992)+Math.max(0,8-top)+Math.max(0,bottom-752);
    var score=overflow*100;
