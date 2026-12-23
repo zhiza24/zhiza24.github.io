@@ -77,27 +77,27 @@ function renderMap(){
    var pts=route.map(function(p){return[p[0]+(Math.abs(p[0]-cx)<1?shift:0),p[1]+(Math.abs(p[1]-cy)<1?shift:0)]});
    var d=pathD(pts),width=term==='month'?9:4;
    graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width+8,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.08'}));
-   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity:term==='month'?'1':'.72'}));
+   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity:term==='month'?'1':'.96','stroke-dasharray':term==='year'?'9 6':'none'}));
    list.forEach(function(item,j){
     var p=pointAt(pts,(j+1)/(list.length+1)),r=term==='month'?10:7;
     graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r+4,fill:'#19140e',opacity:'.9'}));
     graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r,fill:'#19140e',stroke:color,'stroke-width':term==='month'?5:2.5}));
-    var label=svg('text',{x:p[0]+(p[0]<cx?-15:15),y:p[1]-13,'text-anchor':p[0]<cx?'end':'start',fill:'#f3e7d0','font-size':'12','font-weight':term==='month'?'700':'500'});label.textContent=item.text;label.style.pointerEvents='none';graphic.append(label);
+    var label=svg('text',{x:p[0]+(p[0]<cx?-15:15),y:p[1]-13,'text-anchor':p[0]<cx?'end':'start',fill:'#f3e7d0','font-size':'15','font-weight':term==='month'?'800':'650','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=item.text;label.style.pointerEvents='none';graphic.append(label);
    });
   }
   if(month.length&&year.length){drawTrack(month,'month',-5);drawTrack(year,'year',5)}
   else drawTrack(items,items[0]&&items[0].term||'year',0);
   var end=route[route.length-1],left=end[0]<cx,anchor=left?'end':'start',tx=end[0]+(left?-17:17),ty=end[1]-12;
-  var station=svg('circle',{cx:end[0],cy:end[1],r:12,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
-  var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'16','font-weight':'700'});label.textContent=b.title||'Без названия';graphic.append(label);
-  var termLabel=svg('text',{x:tx,y:ty+17,'text-anchor':anchor,fill:'#bca982','font-size':'10'});termLabel.textContent=(month.length?'МЕСЯЦ':'')+(month.length&&year.length?'  /  ':'')+(year.length?'ГОД':'')||'СВОЯ ВЕТКА';graphic.append(termLabel);
+  var station=svg('circle',{cx:end[0],cy:end[1],r:16,fill:'#19160f',stroke:color,'stroke-width':'5'});graphic.append(station);
+  var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'18','font-weight':'800','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=b.title||'Без названия';graphic.append(label);
+  var termLabel=svg('text',{x:tx,y:ty+17,'text-anchor':anchor,fill:'#bca982','font-size':'13','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'4'});termLabel.textContent=(month.length?'МЕСЯЦ':'')+(month.length&&year.length?'  /  ':'')+(year.length?'ГОД':'')||'СВОЯ ВЕТКА';graphic.append(termLabel);
   var hit=svg('circle',{cx:end[0],cy:end[1],r:25,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть ветку '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
  });
- graphic.append(svg('circle',{cx,cy,r:53,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
- var t=svg('text',{x:cx,y:cy-3,'text-anchor':'middle',fill:'#f8e7bf','font-size':'15','font-weight':'700'});t.textContent='Я СЕЙЧАС';graphic.append(t);
+ graphic.append(svg('circle',{cx,cy,r:58,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
+ var t=svg('text',{x:cx,y:cy-3,'text-anchor':'middle',fill:'#f8e7bf','font-size':'17','font-weight':'800'});t.textContent='Я СЕЙЧАС';graphic.append(t);
  var sub=svg('text',{x:cx,y:cy+15,'text-anchor':'middle',fill:'#cdbb98','font-size':'10'});sub.textContent='ТОЧКА ОТСЧЕТА';graphic.append(sub);
  var legendY=cy+76;
- [{label:'В течение месяца',width:9,y:legendY},{label:'В течение года',width:4,y:legendY+23}].forEach(function(x){graphic.append(svg('path',{d:'M435 '+x.y+' h40',stroke:'#d9b66f','stroke-width':x.width,'stroke-linecap':'round'}));var l=svg('text',{x:485,y:x.y+4,fill:'#d6c6a9','font-size':'11'});l.textContent=x.label;graphic.append(l)});
+ [{label:'В течение месяца',width:9,y:legendY},{label:'В течение года',width:4,y:legendY+23}].forEach(function(x){graphic.append(svg('path',{d:'M435 '+x.y+' h40',stroke:'#d9b66f','stroke-width':x.width,'stroke-linecap':'round','stroke-dasharray':x.width===5?'8 5':'none'}));var l=svg('text',{x:485,y:x.y+4,fill:'#d6c6a9','font-size':'14','font-weight':'700'});l.textContent=x.label;graphic.append(l)});
  map.append(graphic);
  if(!data.branches.length)map.append(el('p','lb-empty','Заполни Колесо жизненного баланса или добавь первую ветку — и здесь появится твоя карта маршрутов.'));
 }
