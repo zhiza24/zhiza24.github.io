@@ -28,7 +28,7 @@ function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cl
 function btn(txt,cls,fn){var b=el('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b}
 function getStatus(id){return STATUS.find(s=>s.id===id)||STATUS[3]}
 var section=el('section','task-block life-branches');section.id='life-branches';
-var head=el('div','lb-head');head.append(el('p','lb-kicker','ТВОЯ КАРТА ИЗМЕНЕНИЙ'),el('h2','','Схема'),el('p','lb-intro','Ты — в центре. Отсюда расходятся направления, которые можно менять, сохранять или исследовать. Нажми на станцию, чтобы открыть маршрут.'));
+var head=el('div','lb-head');head.append(el('p','lb-kicker','ТВОЯ КАРТА ИЗМЕНЕНИЙ'),el('h2','','Схема'));
 var map=el('div','lb-map');map.setAttribute('role','group');map.setAttribute('aria-label','Карта жизненных направлений');
 var modal=el('div','lb-modal');modal.setAttribute('aria-hidden','true');var dialog=el('section','lb-modal-dialog');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Редактирование маршрута');var modalHead=el('div','lb-modal-top');var modalTitle=el('strong','lb-modal-title','Маршрут');var closeModal=btn('×','lb-modal-close',hideDetail);modalHead.append(modalTitle,closeModal);var detail=el('div','lb-detail');dialog.append(modalHead,detail);modal.append(dialog);document.body.append(modal);modal.addEventListener('click',function(e){if(e.target===modal)hideDetail()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('is-open'))hideDetail()});var toolbar=el('div','lb-toolbar');
 toolbar.append(btn('+ Добавить свою ветку','lb-add',function(){var t=prompt('Название новой ветки');t=clean(t,90);if(!t)return;data.branches.push(addBranch(null,t,'later','custom'));save();render()}));
@@ -106,8 +106,8 @@ function renderMap(){
   if(month.length&&year.length){drawTrack(month,'month',-5);drawTrack(year,'year',5)}
   else drawTrack(items,items[0]&&items[0].term||'year',0);
   var end=route[route.length-1],left=end[0]<cx,anchor=left?'end':'start',tx=end[0]+(left?-17:17),ty=end[1]-12;
-  var station=svg('circle',{cx:end[0],cy:end[1],r:16,fill:'#19160f',stroke:color,'stroke-width':'5'});graphic.append(station);
-  graphic.append(svg('circle',{cx:end[0],cy:end[1],r:4,fill:color,stroke:'#19160f','stroke-width':'1'}));
+  var station=svg('circle',{cx:end[0],cy:end[1],r:17,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
+  var endIcon=svg('path',{d:'M0 -10 L2.7 -3 L10 0 L2.7 3 L0 10 L-2.7 3 L-10 0 L-2.7 -3 Z',transform:'translate('+end[0]+' '+end[1]+')',fill:color,stroke:'#19160f','stroke-width':'1.2','stroke-linejoin':'round','aria-hidden':'true'});graphic.append(endIcon);
   var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'18','font-weight':'800','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=b.title||'Без названия';graphic.append(label);
   var termLabel=svg('text',{x:tx,y:ty+17,'text-anchor':anchor,fill:'#bca982','font-size':'13','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'4'});termLabel.textContent=(month.length?'МЕСЯЦ':'')+(month.length&&year.length?'  /  ':'')+(year.length?'ГОД':'')||'СВОЯ ВЕТКА';graphic.append(termLabel);
   var hit=svg('circle',{cx:end[0],cy:end[1],r:25,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть ветку '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
