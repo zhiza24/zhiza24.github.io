@@ -105,12 +105,7 @@ function render(){renderMap();detail.textContent=''}
 function hideDetail(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('lb-modal-open')}
 function showDetail(b,focusStep){
  detail.textContent='';modalTitle.textContent=b.title||'Маршрут';
- var card=el('article','lb-route-detail'),top=el('div','lb-route-head');
- var name=el('input','lb-input');name.value=b.title;name.maxLength=90;
- name.addEventListener('change',function(){b.title=clean(name.value,90);modalTitle.textContent=b.title||'Маршрут';save();renderMap()});
- var status=el('select','lb-status');STATUS.forEach(function(s){var o=el('option','',s.label);o.value=s.id;status.append(o)});status.value=b.status;
- status.addEventListener('change',function(){b.status=status.value;save();renderMap();showDetail(b)});
- top.append(name,status,btn('Удалить ветку','lb-remove',function(){if(confirm('Удалить ветку и все ее станции?')){data.branches=data.branches.filter(function(x){return x.id!==b.id});save();render();hideDetail()}}));card.append(top);
+ var card=el('article','lb-route-detail');
  var line=el('div','lb-stations'),suggestions=el('div','lb-suggestions');
  b.steps=arr(b.steps);
  b.steps.forEach(function(step,i){
