@@ -56,11 +56,11 @@ function renderMap(){
   var d=points.map(function(p,q){return(q?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}).join(' ');
   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'13','stroke-linecap':'round','stroke-linejoin':'round',opacity:'.13'}));
   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'5','stroke-linecap':'round','stroke-linejoin':'round'}));
-  var steps=arr(b.steps).filter(function(step){return !!clean(step.text)}),stepCount=steps.length,total=0;
+  var steps=arr(b.steps).filter(function(step){return !!clean(step.text)&&!(step.suggested&&!step.open)}),stepCount=steps.length,total=0;
   for(var q=1;q<points.length;q++)total+=Math.hypot(points[q].x-points[q-1].x,points[q].y-points[q-1].y);
   steps.forEach(function(step,j){
    var pos=atDistance(points,total*(j+1)/(steps.length+1)),sx=pos.x,sy=pos.y,stepIndex=b.steps.indexOf(step);
-   var node=svg('circle',{cx:sx,cy:sy,r:13,fill:step.color||STEP_COLORS[j%STEP_COLORS.length],stroke:'#f4e7cf','stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть шаг '+step.text+' в ветке '+b.title});
+   var node=svg('circle',{cx:sx,cy:sy,r:13,fill:step.color||STEP_COLORS[b.steps.indexOf(step)%STEP_COLORS.length],stroke:'#f4e7cf','stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть шаг '+step.text+' в ветке '+b.title});
    node.style.cursor='pointer';node.addEventListener('click',function(e){e.stopPropagation();showDetail(b,stepIndex)});node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,stepIndex)}});graphic.append(node);
   });
   var station=svg('circle',{cx:ex,cy:ey,r:14,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
