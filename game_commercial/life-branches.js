@@ -3,6 +3,7 @@
 var host=document.getElementById('tasks');if(!host||new URLSearchParams(location.search).has('review'))return;
 var KEY='alch_v5_profile',FIELD='lifeBranches';
 var STATUS=[{id:'quick',label:'Быстро изменить',color:'#d9a441'},{id:'gradual',label:'Менять постепенно',color:'#63a58c'},{id:'keep',label:'Не трогать',color:'#8d9b91'},{id:'later',label:'Вернуться позже',color:'#a38eb8'}];
+var STEP_COLORS=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75'];
 var uid=function(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
 var obj=function(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}},arr=function(x){return Array.isArray(x)?x:[]},clean=function(x,n){return String(x||'').trim().slice(0,n||220)};
 function load(){try{return obj(JSON.parse(localStorage.getItem(KEY)))}catch(e){return {}}}
@@ -34,8 +35,8 @@ toolbar.append(btn('+ Добавить свою ветку','lb-add',function(){
 section.append(head,map,toolbar,notice,el('p','lb-foot','Схема не задает обязательный порядок жизни. Это твоя карта: можно менять линии, станции и последовательность шагов.'));
 host.append(section);
 function svg(tag,attrs){var n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(k=>n.setAttribute(k,attrs[k]));return n}
-function render(){
- map.textContent='';detail.textContent='';
+function renderMap(){
+ map.textContent='';
  var count=data.branches.length,w=1000,h=760,cx=500,cy=380;
  var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Карта маршрутов в стиле схемы метро'});
  var defs=svg('defs',{}),filter=svg('filter',{id:'softglow',x:'-50%',y:'-50%',width:'200%',height:'200%'});filter.append(svg('feGaussianBlur',{stdDeviation:'3',result:'blur'}));defs.append(filter);graphic.append(defs);
@@ -55,13 +56,12 @@ function render(){
   var d=points.map(function(p,q){return(q?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}).join(' ');
   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'13','stroke-linecap':'round','stroke-linejoin':'round',opacity:'.13'}));
   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'5','stroke-linecap':'round','stroke-linejoin':'round'}));
-  var steps=arr(b.steps),stepCount=steps.length,total=0;
+  var steps=arr(b.steps).filter(function(step){return !!clean(step.text)}),stepCount=steps.length,total=0;
   for(var q=1;q<points.length;q++)total+=Math.hypot(points[q].x-points[q-1].x,points[q].y-points[q-1].y);
   steps.forEach(function(step,j){
-   var pos=atDistance(points,total*(j+1)/(steps.length+1)),sx=pos.x,sy=pos.y;
-   var node=svg('circle',{cx:sx,cy:sy,r:12,fill:step.done?'#d9b66f':'#21190f',stroke:color,'stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть пункт '+(j+1)+' в ветке '+b.title});
-   node.style.cursor='pointer';node.addEventListener('click',function(e){e.stopPropagation();showDetail(b,j)});node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,j)}});graphic.append(node);
-   var sn=svg('text',{x:sx,y:sy+3,'text-anchor':'middle',fill:'#f7e8ca','font-size':'9','font-weight':'700'});sn.textContent=String(j+1);sn.style.pointerEvents='none';graphic.append(sn);
+   var pos=atDistance(points,total*(j+1)/(steps.length+1)),sx=pos.x,sy=pos.y,stepIndex=b.steps.indexOf(step);
+   var node=svg('circle',{cx:sx,cy:sy,r:13,fill:step.color||color,stroke:'#f4e7cf','stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть шаг '+step.text+' в ветке '+b.title});
+   node.style.cursor='pointer';node.addEventListener('click',function(e){e.stopPropagation();showDetail(b,stepIndex)});node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,stepIndex)}});graphic.append(node);
   });
   var station=svg('circle',{cx:ex,cy:ey,r:14,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
   var anchor=ux>0.28?'start':ux<-.28?'end':'middle',tx=ex+(anchor==='start'?22:anchor==='end'?-22:0),ty=ey+(uy<-.55?-19:uy>.55?29:5);
@@ -75,36 +75,54 @@ function render(){
  map.append(graphic);
  if(!data.branches.length)map.append(el('p','lb-empty','Заполни Колесо жизненного баланса или добавь первую ветку — и здесь появится твоя карта маршрутов.'));
 }
+function render(){renderMap();detail.textContent=''}
 function hideDetail(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('lb-modal-open')}
 function showDetail(b,focusStep){
- detail.textContent='';modalTitle.textContent=b.title||'Маршрут';var st=getStatus(b.status),card=el('article','lb-route-detail');var top=el('div','lb-route-head');
- var name=el('input','lb-input');name.value=b.title;name.maxLength=90;name.addEventListener('change',()=>{b.title=clean(name.value,90);save();render();showDetail(b)});
- var status=el('select','lb-status');STATUS.forEach(s=>{var o=el('option','',s.label);o.value=s.id;status.append(o)});status.value=b.status;status.addEventListener('change',()=>{b.status=status.value;save();render();showDetail(b)});
- top.append(name,status,btn('Удалить ветку','lb-remove',()=>{if(confirm('Удалить ветку и все ее станции?')){data.branches=data.branches.filter(x=>x.id!==b.id);save();render()}}));card.append(top);
- card.append(el('p','lb-route-caption','МАРШРУТ · СТАНЦИИ ПО ПОРЯДКУ'));
+ detail.textContent='';modalTitle.textContent=b.title||'Маршрут';
+ var card=el('article','lb-route-detail'),top=el('div','lb-route-head');
+ var name=el('input','lb-input');name.value=b.title;name.maxLength=90;
+ name.addEventListener('change',function(){b.title=clean(name.value,90);modalTitle.textContent=b.title||'Маршрут';save();renderMap()});
+ var status=el('select','lb-status');STATUS.forEach(function(s){var o=el('option','',s.label);o.value=s.id;status.append(o)});status.value=b.status;
+ status.addEventListener('change',function(){b.status=status.value;save();renderMap();showDetail(b)});
+ top.append(name,status,btn('Удалить ветку','lb-remove',function(){if(confirm('Удалить ветку и все ее станции?')){data.branches=data.branches.filter(function(x){return x.id!==b.id});save();render();hideDetail()}}));card.append(top);
+ card.append(el('p','lb-route-caption','МАРШРУТ · ШАГИ'));
  var line=el('div','lb-stations'),suggestions=el('div','lb-suggestions');
  b.steps=arr(b.steps);
- var defaults=stepsFor(b.status);
- b.steps.forEach(function(s,i){
-  if(s.suggested===undefined)s.suggested=defaults.indexOf(s.text)>=0;
-  if(s.open===undefined)s.open=!s.suggested;
-  if(s.suggested&&!s.open){
-   var chip=btn('＋ '+(s.text||'Подсказка'),'lb-suggestion',function(){s.open=true;save();showDetail(b,i)});
-   suggestions.append(chip);return;
+ b.steps.forEach(function(step,i){
+  if(step.suggested===undefined)step.suggested=stepsFor(b.status).indexOf(step.text)>=0;
+  if(step.open===undefined)step.open=!step.suggested;
+  if(step.suggested&&!step.open){
+   suggestions.append(btn('＋ '+(step.text||'Подсказка'),'lb-suggestion',function(){step.suggested=false;step.open=true;save();renderMap();showDetail(b,i)}));
+   return;
   }
-  var row=el('div','lb-station'+(s.done?' is-done':'')),dot=el('span','lb-station-dot',String(i+1)),check=el('input','lb-check');check.type='checkbox';check.checked=!!s.done;
-  check.addEventListener('change',function(){s.done=check.checked;save();row.classList.toggle('is-done',s.done)});
-  var label=el('span','lb-step-name',s.text||'Новый шаг'),editing=false,input=null;
-  if(!s.text){input=el('input','lb-input');input.placeholder='Название шага';input.maxLength=220;label=input;editing=true}
-  var edit=btn(editing?'✓':'✎','lb-step-edit',function(){
-   if(!editing){input=el('input','lb-input');input.value=s.text||'';input.maxLength=220;label.replaceWith(input);editing=true;edit.textContent='✓';input.focus();input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();edit.click()}})}
-   else{s.text=clean(input.value,220);s.suggested=false;s.open=true;save();showDetail(b,i)}
+  var row=el('div','lb-station'),dot=btn('','lb-color-dot',function(){picker.classList.toggle('is-open')});
+  dot.style.backgroundColor=step.color||STEP_COLORS[i%STEP_COLORS.length];
+  dot.setAttribute('aria-label','Выбрать цвет шага');
+  var label=el('span','lb-step-name',step.text||'');
+  var input=null;
+  function startEditing(){
+   if(input)return;
+   input=el('input','lb-input');input.placeholder='Название шага';input.maxLength=220;input.value=step.text||'';
+   label.replaceWith(input);input.focus();
+   input.addEventListener('input',function(){step.text=clean(input.value,220);step.suggested=false;step.open=true;save();renderMap()});
+   input.addEventListener('blur',function(){step.text=clean(input.value,220);save();if(step.text){var next=el('span','lb-step-name',step.text);input.replaceWith(next);label=next;input=null}});
+   input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();input.blur()}});
+  }
+  var picker=el('div','lb-color-picker');
+  STEP_COLORS.forEach(function(color){
+   var swatch=btn('','lb-color-swatch',function(){step.color=color;save();renderMap();dot.style.backgroundColor=color;picker.classList.remove('is-open')});
+   swatch.style.backgroundColor=color;swatch.setAttribute('aria-label','Цвет '+color);picker.append(swatch);
   });
-  row.append(dot,check,label,edit,btn('×','lb-step-delete',function(){b.steps=b.steps.filter(function(x){return x.id!==s.id});save();showDetail(b)}));line.append(row);
+  var edit=btn('✎','lb-step-edit',startEditing);
+  var del=btn('×','lb-step-delete',function(){b.steps=b.steps.filter(function(x){return x.id!==step.id});save();renderMap();showDetail(b)});
+  row.append(dot,label,edit,del);
+  var wrap=el('div','lb-step-wrap');wrap.append(row,picker);line.append(wrap);
+  if(!step.text){startEditing()}
  });
- if(suggestions.childNodes.length){card.append(el('p','lb-route-caption','ПОДСКАЗКИ — НАЖМИ, ЧТОБЫ ДОБАВИТЬ ШАГ'));card.append(suggestions)}
- card.append(line,btn('+ Добавить свой шаг','lb-add-step',function(){var s={id:uid(),text:'',done:false,suggested:false,open:true};b.steps.push(s);save();showDetail(b,b.steps.length-1)}));
- detail.append(card);modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('lb-modal-open');closeModal.focus();if(Number.isInteger(focusStep)){var target=detail.querySelectorAll('.lb-station .lb-input')[focusStep];if(target)target.focus()}
+ if(suggestions.childNodes.length){card.append(el('p','lb-route-caption','ДОПОЛНИТЕЛЬНЫЕ ШАГИ'));card.append(suggestions)}
+ card.append(line,btn('+ Добавить шаг','lb-add-step',function(){var step={id:uid(),text:'',color:STEP_COLORS[0],suggested:false,open:true};b.steps.push(step);save();showDetail(b,b.steps.length-1)}));
+ detail.append(card);modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('lb-modal-open');closeModal.focus();
+ if(Number.isInteger(focusStep)){var inputs=detail.querySelectorAll('.lb-station .lb-input');if(inputs.length){inputs[inputs.length-1].focus()}}
 }
 save();render();
 })();
