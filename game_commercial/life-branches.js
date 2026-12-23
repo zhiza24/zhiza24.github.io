@@ -40,6 +40,11 @@ function renderMap(){
  var w=1000,h=760,cx=500,cy=380;
  var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Карта изменений в стиле схемы метро'});
  var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75'];
+ /* Четыре кольца — четыре недели; внешний контур отделяет месячный горизонт от более дальних целей. */
+ [90,120,150,180].forEach(function(r,i){
+  graphic.append(svg('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:i===3?'#d9b66f':'#9a8057','stroke-width':i===3?2.4:1.35,opacity:i===3?'.88':'.42'}));
+  var week=svg('text',{x:cx+7,y:cy-r+13,'text-anchor':'start',fill:'#c7ad7b','font-size':'10','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'3'});week.textContent=(i+1)+' НЕДЕЛЯ';graphic.append(week);
+ });
  /* Восемь ортогональных маршрутов: повороты и параллельные участки вместо лучей. */
  var routes=[
   [[475,340],[475,260],[390,260],[390,105],[220,105]],
@@ -54,6 +59,16 @@ function renderMap(){
  function pathD(points){return points.map(function(p,i){return(i?'L':'M')+p[0]+' '+p[1]}).join(' ')}
  function pointAt(points,t){var lens=[],sum=0;for(var i=1;i<points.length;i++){var n=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);lens.push(n);sum+=n}var left=sum*t;for(var j=0;j<lens.length;j++){if(left<=lens[j]){var f=left/(lens[j]||1);return[points[j][0]+(points[j+1][0]-points[j][0])*f,points[j][1]+(points[j+1][1]-points[j][1])*f]}left-=lens[j]}return points[points.length-1]}
  function textOf(v){return v&&typeof v==='object'?(v.f||v.m||''):String(v||'')}
+ function pointAtRadius(points,radius){
+  for(var i=1;i<points.length;i++){
+   var ax=points[i-1][0]-cx,ay=points[i-1][1]-cy,dx=points[i][0]-points[i-1][0],dy=points[i][1]-points[i-1][1];
+   var A=dx*dx+dy*dy,B=2*(ax*dx+ay*dy),C=ax*ax+ay*ay-radius*radius,disc=B*B-4*A*C;
+   if(disc<0||!A)continue;
+   var roots=[(-B-Math.sqrt(disc))/(2*A),(-B+Math.sqrt(disc))/(2*A)];
+   for(var q=0;q<roots.length;q++){var t=roots[q];if(t>=0&&t<=1)return[points[i-1][0]+dx*t,points[i-1][1]+dy*t]}
+  }
+  return pointAt(points,.55);
+ }
  function wheelItems(b){
   if(b.source!=='wheel'||!b.sphereId)return [];
   var idx=Number(String(b.sphereId).replace('wheel-','')),s=arr(wheel.spheres)[idx];if(!s)return [];
@@ -62,7 +77,7 @@ function renderMap(){
    if(im.change!=='yes')return;
    var question=arr((window.WHEEL_QUESTIONS||[])[idx]&&WHEEL_QUESTIONS[idx].questions)[q];
    var urgency=String(im.urgency||'');
-   items.push({text:question?textOf(question.text):'Изменение '+(q+1),term:urgency.indexOf('месяц')>=0?'month':'year',strength:im.strength||0});
+   items.push({text:question?textOf(question.text):'Изменение '+(q+1),term:urgency.indexOf('месяц')>=0?'month':'year',urgency:urgency,strength:im.strength||0});
   });
   return items;
  }
@@ -79,10 +94,13 @@ function renderMap(){
    graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width+8,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.08'}));
    graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity:term==='month'?'1':'.96','stroke-dasharray':term==='year'?'9 6':'none'}));
    list.forEach(function(item,j){
-    var p=pointAt(pts,(j+1)/(list.length+1)),r=term==='month'?12:9;
-    graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r+4,fill:'#19140e',opacity:'.9'}));
-    graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r,fill:'#19140e',stroke:color,'stroke-width':term==='month'?5:2.5}));
-    var label=svg('text',{x:p[0]+(p[0]<cx?-15:15),y:p[1]-13,'text-anchor':p[0]<cx?'end':'start',fill:'#f3e7d0','font-size':'15','font-weight':term==='month'?'800':'650','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=item.text;label.style.pointerEvents='none';graphic.append(label);
+    /* Месячные желания стоят на внешнем контуре; все более дальние — за ним. */
+    var spread=(j-(list.length-1)/2)*9,target=term==='month'?180+spread:240+spread;
+    var p=pointAtRadius(pts,target),r=term==='month'?12:10;
+    graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r+4,fill:'#19140e',opacity:'.94'}));
+    graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r,fill:'#19140e',stroke:color,'stroke-width':term==='month'?5:3,'stroke-dasharray':term==='year'?'3 2':'none'}));
+    var side=p[0]<cx?-1:1;
+    var label=svg('text',{x:p[0]+side*16,y:p[1]-13,'text-anchor':side<0?'end':'start',fill:'#fff0d3','font-size':'14','font-weight':term==='month'?'800':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=item.text;label.style.pointerEvents='none';graphic.append(label);
    });
   }
   if(month.length&&year.length){drawTrack(month,'month',-5);drawTrack(year,'year',5)}
