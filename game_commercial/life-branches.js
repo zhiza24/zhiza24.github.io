@@ -37,41 +37,67 @@ host.append(section);
 function svg(tag,attrs){var n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(k=>n.setAttribute(k,attrs[k]));return n}
 function renderMap(){
  map.textContent='';
- var count=data.branches.length,w=1000,h=760,cx=500,cy=380;
- var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Карта маршрутов в стиле схемы метро'});
- var defs=svg('defs',{}),filter=svg('filter',{id:'softglow',x:'-50%',y:'-50%',width:'200%',height:'200%'});filter.append(svg('feGaussianBlur',{stdDeviation:'3',result:'blur'}));defs.append(filter);graphic.append(defs);
- var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75','#c18cdb','#6da9a0','#d17f63','#8fa7d8'];
- function atDistance(points,distance){var left=distance;for(var q=1;q<points.length;q++){var a=points[q-1],z=points[q],len=Math.hypot(z.x-a.x,z.y-a.y);if(left<=len){var f=len?left/len:0;return{x:a.x+(z.x-a.x)*f,y:a.y+(z.y-a.y)*f}}left-=len}return points[points.length-1]}
- data.branches.forEach(function(b,i){
-  var angle=(-Math.PI/2)+(Math.PI*2*i/Math.max(count,1)),ux=Math.cos(angle),uy=Math.sin(angle),px=-uy,py=ux;
-  var ex=cx+ux*405,ey=cy+uy*285,st=getStatus(b.status),color=palette[i%palette.length],side=(i%2===0?1:-1),bend=54+(i%3)*15;
-  /* У каждой линии свой маршрут с несколькими поворотами, а не прямой луч от центра. */
-  var points=[
-   {x:cx+ux*55,y:cy+uy*55},
-   {x:cx+ux*150,y:cy+uy*105},
-   {x:cx+ux*220+px*bend*side,y:cy+uy*165+py*bend*side},
-   {x:cx+ux*315+px*bend*side,y:cy+uy*230+py*bend*side},
-   {x:ex,y:ey}
-  ];
-  var d=points.map(function(p,q){return(q?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}).join(' ');
-  graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'13','stroke-linecap':'round','stroke-linejoin':'round',opacity:'.13'}));
-  graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'5','stroke-linecap':'round','stroke-linejoin':'round'}));
-  var steps=arr(b.steps).filter(function(step){return !!clean(step.text)&&!(step.suggested&&!step.open)}),stepCount=steps.length,total=0;
-  for(var q=1;q<points.length;q++)total+=Math.hypot(points[q].x-points[q-1].x,points[q].y-points[q-1].y);
-  steps.forEach(function(step,j){
-   var pos=atDistance(points,total*(j+1)/(steps.length+1)),sx=pos.x,sy=pos.y,stepIndex=b.steps.indexOf(step);
-   var node=svg('circle',{cx:sx,cy:sy,r:13,fill:step.color||STEP_COLORS[b.steps.indexOf(step)%STEP_COLORS.length],stroke:'#f4e7cf','stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть шаг '+step.text+' в ветке '+b.title});
-   node.style.cursor='pointer';node.addEventListener('click',function(e){e.stopPropagation();showDetail(b,stepIndex)});node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,stepIndex)}});graphic.append(node);
+ var w=1000,h=760,cx=500,cy=380;
+ var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Карта изменений в стиле схемы метро'});
+ var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75'];
+ /* Восемь ортогональных маршрутов: повороты и параллельные участки вместо лучей. */
+ var routes=[
+  [[475,340],[475,260],[390,260],[390,105],[220,105]],
+  [[525,340],[525,220],[620,220],[620,95],[800,95]],
+  [[550,365],[700,365],[700,270],[910,270]],
+  [[550,395],[730,395],[730,500],[910,500]],
+  [[525,420],[525,545],[620,545],[620,665],[800,665]],
+  [[475,420],[475,565],[380,565],[380,665],[200,665]],
+  [[450,395],[290,395],[290,500],[90,500]],
+  [[450,365],[270,365],[270,270],[90,270]]
+ ];
+ function pathD(points){return points.map(function(p,i){return(i?'L':'M')+p[0]+' '+p[1]}).join(' ')}
+ function pointAt(points,t){var lens=[],sum=0;for(var i=1;i<points.length;i++){var n=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);lens.push(n);sum+=n}var left=sum*t;for(var j=0;j<lens.length;j++){if(left<=lens[j]){var f=left/(lens[j]||1);return[points[j][0]+(points[j+1][0]-points[j][0])*f,points[j][1]+(points[j+1][1]-points[j][1])*f]}left-=lens[j]}return points[points.length-1]}
+ function textOf(v){return v&&typeof v==='object'?(v.f||v.m||''):String(v||'')}
+ function wheelItems(b){
+  if(b.source!=='wheel'||!b.sphereId)return [];
+  var idx=Number(String(b.sphereId).replace('wheel-','')),s=arr(wheel.spheres)[idx];if(!s)return [];
+  var items=[];
+  arr(s.improvements).forEach(function(im,q){
+   if(im.change!=='yes')return;
+   var question=arr((window.WHEEL_QUESTIONS||[])[idx]&&WHEEL_QUESTIONS[idx].questions)[q];
+   var urgency=String(im.urgency||'');
+   items.push({text:question?textOf(question.text):'Изменение '+(q+1),term:urgency.indexOf('месяц')>=0?'month':'year',strength:im.strength||0});
   });
-  var station=svg('circle',{cx:ex,cy:ey,r:14,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
-  var anchor=ux>0.28?'start':ux<-.28?'end':'middle',tx=ex+(anchor==='start'?22:anchor==='end'?-22:0),ty=ey+(uy<-.55?-19:uy>.55?29:5);
-  var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'16','font-weight':'700'});label.textContent=b.title||'Без названия';label.style.pointerEvents='none';graphic.append(label);
-  var countLabel=svg('text',{x:tx,y:ty+18,'text-anchor':anchor,fill:'#bca982','font-size':'11'});countLabel.textContent=stepCount+' шагов · '+st.label.toLowerCase();countLabel.style.pointerEvents='none';graphic.append(countLabel);
-  var hit=svg('circle',{cx:ex,cy:ey,r:25,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть ветку '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
+  return items;
+ }
+ data.branches.forEach(function(b,i){
+  var color=palette[i%palette.length],route=routes[i%routes.length],items=wheelItems(b);
+  var month=items.filter(function(x){return x.term==='month'}),year=items.filter(function(x){return x.term==='year'});
+  /* Для веток, добавленных вручную, сохраняем станции из редактора. */
+  if(!items.length)items=arr(b.steps).filter(function(s){return clean(s.text)&&!(s.suggested&&!s.open)}).map(function(s){return{text:s.text,term:b.status==='quick'?'month':'year'}});
+  var offset=items.length>1?[-7,7]:[0];
+  function drawTrack(list,term,shift){
+   if(!list.length)return;
+   var pts=route.map(function(p){return[p[0]+(Math.abs(p[0]-cx)<1?shift:0),p[1]+(Math.abs(p[1]-cy)<1?shift:0)]});
+   var d=pathD(pts),width=term==='month'?9:4;
+   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width+8,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.08'}));
+   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity:term==='month'?'1':'.72'}));
+   list.forEach(function(item,j){
+    var p=pointAt(pts,(j+1)/(list.length+1)),r=term==='month'?10:7;
+    graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r+4,fill:'#19140e',opacity:'.9'}));
+    graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r,fill:'#19140e',stroke:color,'stroke-width':term==='month'?5:2.5}));
+    var label=svg('text',{x:p[0]+(p[0]<cx?-15:15),y:p[1]-13,'text-anchor':p[0]<cx?'end':'start',fill:'#f3e7d0','font-size':'12','font-weight':term==='month'?'700':'500'});label.textContent=item.text;label.style.pointerEvents='none';graphic.append(label);
+   });
+  }
+  if(month.length&&year.length){drawTrack(month,'month',-5);drawTrack(year,'year',5)}
+  else drawTrack(items,items[0]&&items[0].term||'year',0);
+  var end=route[route.length-1],left=end[0]<cx,anchor=left?'end':'start',tx=end[0]+(left?-17:17),ty=end[1]-12;
+  var station=svg('circle',{cx:end[0],cy:end[1],r:12,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
+  var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'16','font-weight':'700'});label.textContent=b.title||'Без названия';graphic.append(label);
+  var termLabel=svg('text',{x:tx,y:ty+17,'text-anchor':anchor,fill:'#bca982','font-size':'10'});termLabel.textContent=(month.length?'МЕСЯЦ':'')+(month.length&&year.length?'  /  ':'')+(year.length?'ГОД':'')||'СВОЯ ВЕТКА';graphic.append(termLabel);
+  var hit=svg('circle',{cx:end[0],cy:end[1],r:25,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть ветку '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
  });
- graphic.append(svg('circle',{cx,cy,r:49,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
+ graphic.append(svg('circle',{cx,cy,r:53,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
  var t=svg('text',{x:cx,y:cy-3,'text-anchor':'middle',fill:'#f8e7bf','font-size':'15','font-weight':'700'});t.textContent='Я СЕЙЧАС';graphic.append(t);
  var sub=svg('text',{x:cx,y:cy+15,'text-anchor':'middle',fill:'#cdbb98','font-size':'10'});sub.textContent='ТОЧКА ОТСЧЕТА';graphic.append(sub);
+ var legendY=cy+76;
+ [{label:'В течение месяца',width:9,y:legendY},{label:'В течение года',width:4,y:legendY+23}].forEach(function(x){graphic.append(svg('path',{d:'M435 '+x.y+' h40',stroke:'#d9b66f','stroke-width':x.width,'stroke-linecap':'round'}));var l=svg('text',{x:485,y:x.y+4,fill:'#d6c6a9','font-size':'11'});l.textContent=x.label;graphic.append(l)});
  map.append(graphic);
  if(!data.branches.length)map.append(el('p','lb-empty','Заполни Колесо жизненного баланса или добавь первую ветку — и здесь появится твоя карта маршрутов.'));
 }
