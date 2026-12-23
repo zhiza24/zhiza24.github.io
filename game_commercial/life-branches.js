@@ -60,7 +60,7 @@ function renderMap(){
   for(var q=1;q<points.length;q++)total+=Math.hypot(points[q].x-points[q-1].x,points[q].y-points[q-1].y);
   steps.forEach(function(step,j){
    var pos=atDistance(points,total*(j+1)/(steps.length+1)),sx=pos.x,sy=pos.y,stepIndex=b.steps.indexOf(step);
-   var node=svg('circle',{cx:sx,cy:sy,r:13,fill:step.color||color,stroke:'#f4e7cf','stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть шаг '+step.text+' в ветке '+b.title});
+   var node=svg('circle',{cx:sx,cy:sy,r:13,fill:step.color||STEP_COLORS[j%STEP_COLORS.length],stroke:'#f4e7cf','stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть шаг '+step.text+' в ветке '+b.title});
    node.style.cursor='pointer';node.addEventListener('click',function(e){e.stopPropagation();showDetail(b,stepIndex)});node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,stepIndex)}});graphic.append(node);
   });
   var station=svg('circle',{cx:ex,cy:ey,r:14,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
@@ -85,7 +85,6 @@ function showDetail(b,focusStep){
  var status=el('select','lb-status');STATUS.forEach(function(s){var o=el('option','',s.label);o.value=s.id;status.append(o)});status.value=b.status;
  status.addEventListener('change',function(){b.status=status.value;save();renderMap();showDetail(b)});
  top.append(name,status,btn('Удалить ветку','lb-remove',function(){if(confirm('Удалить ветку и все ее станции?')){data.branches=data.branches.filter(function(x){return x.id!==b.id});save();render();hideDetail()}}));card.append(top);
- card.append(el('p','lb-route-caption','МАРШРУТ · ШАГИ'));
  var line=el('div','lb-stations'),suggestions=el('div','lb-suggestions');
  b.steps=arr(b.steps);
  b.steps.forEach(function(step,i){
