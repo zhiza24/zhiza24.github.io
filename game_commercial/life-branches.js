@@ -55,13 +55,10 @@ function renderMap(){
  var desktop=window.matchMedia('(min-width: 700px)').matches;var graphic=svg('svg',{viewBox:desktop?'0 0 1000 760':'0 0 450 342',role:'img','aria-label':'Карта направлений и последовательных шагов'});var layer=svg('g',desktop?{}:{transform:'translate(225 171) scale(.45) translate(-500 -380)'});
  var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75'];
  var sphereIcons=['✚','₽','✧','♡','⌂','♧','↗','☼'];
- /* Четыре широких кольца обозначают четыре недели. Подписи вынесены с линий маршрутов. */
+ /* Широкие кольца остаются без текстовых подписей. */
  var rings=[75,135,195,255];
  rings.forEach(function(r,i){
   layer.append(svg('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:i===3?'#d9b66f':'#a88a5b','stroke-width':i===3?3:2,opacity:i===3?'.95':'.58'}));
-  var lx=cx+10,ly=cy-r-7,txt=(i+1)+' НЕДЕЛЯ',tw=78;
-  layer.append(svg('rect',{x:lx-5,y:ly-15,width:tw,height:22,rx:9,fill:'#21180f',stroke:'#927447','stroke-width':'1',opacity:'.98'}));
-  var week=svg('text',{x:lx+tw/2-5,y:ly,'text-anchor':'middle',fill:'#f0d7a5','font-size':'21','font-weight':'800'});week.textContent=txt;layer.append(week);
  });
  var routes=[
   [[475,340],[475,260],[390,260],[390,105],[220,105]],
