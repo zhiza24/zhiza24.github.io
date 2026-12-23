@@ -94,10 +94,10 @@ function showDetail(b,focusStep){
   }
   var row=el('div','lb-station'+(s.done?' is-done':'')),dot=el('span','lb-station-dot',String(i+1)),check=el('input','lb-check');check.type='checkbox';check.checked=!!s.done;
   check.addEventListener('change',function(){s.done=check.checked;save();row.classList.toggle('is-done',s.done)});
-  var label=el('span','lb-step-name',s.text||'Новый шаг');
+  var label=el('span','lb-step-name',s.text||'Новый шаг'),editing=false,input=null;
   var edit=btn('✎','lb-step-edit',function(){
-   var input=el('input','lb-input');input.value=s.text||'';input.maxLength=220;label.replaceWith(input);input.focus();edit.textContent='✓';edit.onclick=function(){s.text=clean(input.value,220);s.suggested=false;s.open=true;save();showDetail(b,i)};
-   input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();edit.click()}});
+   if(!editing){input=el('input','lb-input');input.value=s.text||'';input.maxLength=220;label.replaceWith(input);editing=true;edit.textContent='✓';input.focus();input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();edit.click()}})}
+   else{s.text=clean(input.value,220);s.suggested=false;s.open=true;save();showDetail(b,i)}
   });
   row.append(dot,check,label,edit,btn('×','lb-step-delete',function(){b.steps=b.steps.filter(function(x){return x.id!==s.id});save();showDetail(b)}));line.append(row);
  });
