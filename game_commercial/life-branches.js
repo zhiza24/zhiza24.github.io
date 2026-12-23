@@ -43,7 +43,7 @@ function wheelItems(b){
   im=obj(im);if(im.change!=='yes')return;
   var question=arr(questionSet.questions)[q],saved=arr(b.wheelEdits).find(function(x){return x.questionIndex===q});
   var urgency=String(im.urgency||'');
-  var label=question&&question.text!==undefined?textOf(question.text):'Шаг '+(q+1);
+  var rawText=question&&question.text!==undefined?question.text:'';var label=rawText&&typeof rawText==='object'?(rawText.f||rawText.m||'Шаг '+(q+1)):String(rawText||'Шаг '+(q+1));
   items.push({text:saved&&saved.text!==undefined?saved.text:label,term:urgency.indexOf('В течение месяца')===0?'month':'year',urgency:urgency,strength:im.strength||0,questionIndex:q});
  });
  return items;
