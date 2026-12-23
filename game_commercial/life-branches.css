@@ -97,3 +97,17 @@
 .lb-map svg{display:block;width:100%!important;min-width:0!important;max-width:100%;height:auto;aspect-ratio:25/19}
 .lb-map svg text{font-family:Arial,sans-serif}
 @media(max-width:600px){.lb-map{overflow:hidden!important}.lb-map svg{width:100%!important;min-width:0!important}}
+
+/* Компоновка карты: широкие недельные кольца и крупные читаемые подписи. */
+.lb-head h2{margin:4px auto 14px;max-width:760px;font-size:clamp(17px,3.8vw,25px);line-height:1.28;letter-spacing:.035em;text-transform:uppercase}
+.lb-map{overflow:hidden!important;padding:0!important}
+.lb-map svg{display:block;width:100%!important;min-width:0!important;max-width:100%;height:auto;aspect-ratio:25/19}
+.lb-map svg text{font-family:Arial,sans-serif}
+.lb-modal .lb-wheel-edit{display:block;width:100%;min-height:110px;box-sizing:border-box;padding:12px;border:1px solid #d5c6a9;border-radius:12px;background:#fffdf8;color:#29251f;font:16px/1.45 Arial,sans-serif;resize:vertical;margin:8px 0 14px}
+.lb-modal .lb-route-caption{color:#8a6c38}
+.lb-modal .lb-add-step{display:block;width:100%;margin:12px 0 4px}
+.lb-modal .lb-suggestions{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.lb-modal .lb-suggestion{display:block;width:100%;min-height:42px!important;white-space:normal;text-align:left;line-height:1.35}
+.lb-modal .lb-station{grid-template-columns:26px minmax(0,1fr) 42px 38px;gap:10px;margin:10px 0}
+.lb-modal .lb-step-edit,.lb-modal .lb-step-delete{width:38px!important;min-width:38px!important;min-height:38px!important;margin:0!important;justify-self:center}
+@media(max-width:520px){.lb-map svg{width:100%!important;min-width:0!important}.lb-head h2{font-size:17px}.lb-modal .lb-station{grid-template-columns:25px minmax(0,1fr) 40px 36px;gap:8px}}
