@@ -1,126 +1,63 @@
 (function(){
 'use strict';
-var host=document.getElementById('tasks');
-if(!host||new URLSearchParams(location.search).has('review'))return;
+var host=document.getElementById('tasks');if(!host||new URLSearchParams(location.search).has('review'))return;
 var KEY='alch_v5_profile',FIELD='lifeBranches';
-var SPHERES=[
- ['health','Здоровье и энергия'],['money','Деньги'],['work','Работа и реализация'],
- ['relationships','Отношения'],['family','Семья'],['friends','Окружение'],
- ['home','Дом и пространство'],['growth','Развитие и обучение']
-];
-var STATUS=[
- {id:'quick',label:'Быстро изменить',hint:'Есть желание заняться этим в первую очередь.'},
- {id:'gradual',label:'Менять постепенно',hint:'Нужно время, подготовка или несколько этапов.'},
- {id:'keep',label:'Не трогать',hint:'Сейчас здесь все устраивает. Сохраняю то, что работает.'},
- {id:'later',label:'Вернуться позже',hint:'Пока не принимаю решение.'}
-];
+var STATUS=[{id:'quick',label:'Быстро изменить',color:'#d9a441'},{id:'gradual',label:'Менять постепенно',color:'#63a58c'},{id:'keep',label:'Не трогать',color:'#8d9b91'},{id:'later',label:'Вернуться позже',color:'#a38eb8'}];
 var uid=function(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
-function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
-function arr(x){return Array.isArray(x)?x:[]}
-function clean(x,n){return String(x==null?'':x).trim().slice(0,n||300)}
+var obj=function(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}},arr=function(x){return Array.isArray(x)?x:[]},clean=function(x,n){return String(x||'').trim().slice(0,n||220)};
 function load(){try{return obj(JSON.parse(localStorage.getItem(KEY)))}catch(e){return {}}}
-function save(data){
- try{var p=load();p[FIELD]=data;localStorage.setItem(KEY,JSON.stringify(p));return true}
- catch(e){return false}
-}
-function statusFor(s){
- if(s.attitude==='ok')return 'keep';
- if(s.attitude==='improve')return s.term==='month'?'quick':'gradual';
- var im=arr(s.improvements).filter(Boolean);
- if(im.some(function(x){return x.change==='no'}))return 'keep';
- if(im.some(function(x){return x.change==='yes'})){
-  var u=im.map(function(x){return x.urgency}).filter(Boolean)[0];
-  return u==='soon'?'quick':'gradual';
- }
- return 'later';
-}
-function defaultSteps(status){
- if(status==='keep')return ['Что в этой сфере уже работает?','Что важно сохранить?'];
- if(status==='later')return ['Что мне нужно понять, чтобы принять решение?','Когда я вернусь к этому вопросу?'];
- return ['Что именно я хочу изменить?','Какой результат будет для меня заметным?','Что уже есть и на что можно опереться?','Чего пока не хватает?','Какой первый реальный шаг я могу сделать?','Как я пойму, что продвинулся?'];
-}
-function makeBranch(id,name,status,source){
- return {id:uid(),sphereId:id||null,title:clean(name,100),status:status||'later',source:source||'custom',steps:defaultSteps(status||'later').map(function(t){return {id:uid(),text:t,done:false}}),createdAt:Date.now()};
-}
-var profile=load(),data=obj(profile[FIELD]);
-if(!Array.isArray(data.branches))data.branches=[];
-data.branches=arr(data.branches);
-var wheel=obj(profile.wheelTest),wheelSpheres=arr(wheel.spheres);
-if(wheelSpheres.length){
- wheelSpheres.forEach(function(s){
-  s=obj(s);var id=clean(s.id,40),name=clean(s.name,100);
-  if(!name)return;
-  var found=data.branches.some(function(b){return b&&b.sphereId===id&&id});
-  if(!found)data.branches.push(makeBranch(id,name,statusFor(s),'wheel'));
- });
-}
-if(!data.version)data.version=1;
-if(!data.createdAt)data.createdAt=Date.now();
-save(data);
-function node(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
-function button(txt,cls,fn){var b=node('button',cls||'',txt);b.type='button';b.addEventListener('click',fn);return b}
-function field(value,placeholder,max){
- var i=node('input','lb-input');i.type='text';i.maxLength=max||220;i.value=value||'';i.placeholder=placeholder||'';return i
-}
-function persist(){data.updatedAt=Date.now();if(!save(data)){notice.textContent='Не удалось сохранить изменения. Проверь доступность хранилища браузера.';notice.classList.add('error')}else{notice.textContent='Сохранено на этом устройстве';notice.classList.remove('error')}}
-var section=node('section','task-block life-branches');section.id='life-branches';
-var head=node('div','lb-head');
-head.append(node('p','lb-kicker','ТВОЯ КАРТА ИЗМЕНЕНИЙ'),node('h2','', 'Схема'));
-head.append(node('p','lb-intro','Отметь, что хочешь изменить, что сохранить, а к чему вернуться позже. Из каждого выбранного направления можно собрать собственную последовательность шагов.'));
-var hub=node('div','lb-hub');hub.append(node('span','lb-hub-caption','ТВОЯ ТЕКУЩАЯ ТОЧКА'),node('strong','lb-hub-title','Ты сейчас'),node('span','lb-hub-sub','Отсюда расходятся возможные пути'));
-var diagram=node('div','lb-diagram');diagram.append(hub);
-var branchesWrap=node('div','lb-branches');
-var toolbar=node('div','lb-toolbar');
-var addBranch=button('+ Добавить свою ветку','lb-add',function(){
- var title=prompt('Как назовем новое направление?');title=clean(title,100);if(!title)return;
- data.branches.push(makeBranch(null,title,'later','custom'));persist();render();
-});
-toolbar.append(addBranch);
-var notice=node('p','lb-notice','Изменения сохраняются только на этом устройстве.');
-var foot=node('p','lb-foot','Это твоя рабочая карта: ветки и пункты можно менять, дополнять, удалять и пересобирать по мере изменения приоритетов.');
-section.append(head,diagram,branchesWrap,toolbar,notice,foot);
+var profile=load(),data=obj(profile[FIELD]);data.branches=arr(data.branches);
+function save(){try{var p=load();p[FIELD]=data;localStorage.setItem(KEY,JSON.stringify(p));notice.textContent='Сохранено на этом устройстве'}catch(e){notice.textContent='Не удалось сохранить изменения'}}
+function statusFor(s){if(s.attitude==='ok')return 'keep';if(s.attitude==='improve')return s.term==='month'?'quick':'gradual';var a=arr(s.improvements);if(a.some(x=>x.change==='no'))return 'keep';if(a.some(x=>x.change==='yes'))return a.some(x=>x.urgency==='soon')?'quick':'gradual';return 'later'}
+function stepsFor(st){return st==='keep'?['Что здесь уже работает?','Что важно сохранить?']:st==='later'?['Что мне нужно понять?','Когда я вернусь к этому вопросу?']:['Что именно я хочу изменить?','Какой результат мне нужен?','Что у меня уже есть?','Чего не хватает?','Какой первый шаг?','Как я пойму, что продвинулся?']}
+function addBranch(id,name,status,source){return {id:uid(),sphereId:id||null,title:clean(name,90),status:status||'later',source:source||'custom',steps:stepsFor(status||'later').map(t=>({id:uid(),text:t,done:false}))}}
+var wheel=obj(profile.wheelTest);arr(wheel.spheres).forEach(function(s){s=obj(s);if(!s.name)return;if(!data.branches.some(b=>b.sphereId&&b.sphereId===s.id))data.branches.push(addBranch(s.id,s.name,statusFor(s),'wheel'))});
+function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+function btn(txt,cls,fn){var b=el('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b}
+function getStatus(id){return STATUS.find(s=>s.id===id)||STATUS[3]}
+var section=el('section','task-block life-branches');section.id='life-branches';
+var head=el('div','lb-head');head.append(el('p','lb-kicker','ТВОЯ КАРТА ИЗМЕНЕНИЙ'),el('h2','','Схема'),el('p','lb-intro','Ты — в центре. Отсюда расходятся направления, которые можно менять, сохранять или исследовать. Нажми на станцию, чтобы открыть маршрут.'));
+var map=el('div','lb-map');map.setAttribute('role','group');map.setAttribute('aria-label','Карта жизненных направлений');
+var detail=el('div','lb-detail');var toolbar=el('div','lb-toolbar');var notice=el('p','lb-notice','Ветки и пункты можно менять. Изменения хранятся на этом устройстве.');
+toolbar.append(btn('+ Добавить свою ветку','lb-add',function(){var t=prompt('Название новой ветки');t=clean(t,90);if(!t)return;data.branches.push(addBranch(null,t,'later','custom'));save();render()}));
+section.append(head,map,detail,toolbar,notice,el('p','lb-foot','Схема не задает обязательный порядок жизни. Это твоя карта: можно менять линии, станции и последовательность шагов.'));
 host.append(section);
-function getStatus(id){return STATUS.filter(function(s){return s.id===id})[0]||STATUS[3]}
+function svg(tag,attrs){var n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(k=>n.setAttribute(k,attrs[k]));return n}
 function render(){
- branchesWrap.textContent='';
- if(!data.branches.length){
-  var empty=node('div','lb-empty','Пока нет веток. Добавь свое направление или сначала заполни Колесо жизненного баланса — отмеченные там сферы появятся здесь.');
-  branchesWrap.append(empty);
- }
- data.branches.forEach(function(branch,index){
-  branch=obj(branch);branch.steps=arr(branch.steps);
-  var card=node('article','lb-branch');
-  var top=node('div','lb-branch-top');
-  var num=node('span','lb-num',String(index+1).padStart(2,'0'));
-  var title=field(branch.title,'Название направления',100);title.setAttribute('aria-label','Название ветки');
-  title.addEventListener('change',function(){branch.title=clean(title.value,100)||'Новое направление';persist();title.value=branch.title});
-  var remove=button('Удалить','lb-remove',function(){if(!confirm('Удалить эту ветку вместе с ее пунктами?'))return;data.branches=data.branches.filter(function(x){return x.id!==branch.id});persist();render()});
-  top.append(num,title,remove);
-  var meta=node('div','lb-meta');
-  var select=node('select','lb-status');
-  STATUS.forEach(function(s){var o=node('option','',s.label);o.value=s.id;select.append(o)});
-  select.value=branch.status||'later';
-  select.addEventListener('change',function(){branch.status=select.value;persist();render()});
-  meta.append(select,node('span','lb-status-hint',getStatus(branch.status).hint));
-  var path=node('div','lb-path');
-  path.append(node('div','lb-path-origin','НАПРАВЛЕНИЕ'));
-  branch.steps.forEach(function(step,si){
-   step=obj(step);
-   var row=node('div','lb-step'+(step.done?' is-done':''));
-   var marker=node('span','lb-step-dot',String(si+1));
-   var check=node('input','lb-check');check.type='checkbox';check.checked=!!step.done;check.setAttribute('aria-label','Отметить пункт выполненным');
-   check.addEventListener('change',function(){step.done=check.checked;persist();row.classList.toggle('is-done',step.done)});
-   var txt=field(step.text,'Следующий шаг',220);txt.addEventListener('change',function(){step.text=clean(txt.value,220);persist()});
-   var del=button('×','lb-step-delete',function(){branch.steps=branch.steps.filter(function(x){return x.id!==step.id});persist();render()});del.setAttribute('aria-label','Удалить пункт');
-   row.append(marker,check,txt,del);path.append(row);
-  });
-  var addStep=button('+ Добавить пункт','lb-add-step',function(){var value=prompt('Какой следующий шаг добавить?');value=clean(value,220);if(!value)return;branch.steps.push({id:uid(),text:value,done:false});persist();render()});
-  var custom=node('div','lb-custom');
-  if(branch.source==='wheel')custom.append(node('span','lb-source','Из Колеса жизненного баланса'));
-  else custom.append(node('span','lb-source','Своя ветка'));
-  card.append(top,meta,path,addStep,custom);
-  branchesWrap.append(card);
+ map.textContent='';detail.textContent='';
+ var w=680,rowH=94,top=45,h=Math.max(300,top+data.branches.length*rowH+30);
+ var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Схема метро жизненных направлений'});
+ var defs=svg('defs',{}),filter=svg('filter',{id:'softglow',x:'-50%',y:'-50%',width:'200%',height:'200%'});filter.append(svg('feGaussianBlur',{stdDeviation:'3',result:'blur'}));defs.append(filter);graphic.append(defs);
+ var cx=340,cy=h/2;
+ // Центральная станция и магистральная развязка
+ graphic.append(svg('path',{d:'M'+cx+' '+(cy-25)+' V'+(cy+25),stroke:'#d7b56e','stroke-width':'5','stroke-linecap':'round',fill:'none'}));
+ data.branches.forEach(function(b,i){
+  var y=top+i*rowH+25,st=getStatus(b.status),left=i%2===0,edge=left?65:615,join=left?cx-34:cx+34;
+  var d='M'+cx+' '+cy+' '+(left?'H'+join+' Q'+edge+' '+cy+' '+edge+' '+(cy+((y>cy)?30:-30))+' V'+y:'H'+join+' Q'+edge+' '+cy+' '+edge+' '+(cy+((y>cy)?30:-30))+' V'+y);
+  graphic.append(svg('path',{d:d,fill:'none',stroke:st.color,'stroke-width':'9','stroke-linecap':'round','stroke-linejoin':'round',opacity:'.16'}));
+  graphic.append(svg('path',{d:d,fill:'none',stroke:st.color,'stroke-width':'3.5','stroke-linecap':'round','stroke-linejoin':'round'}));
+  var x=left?edge:edge;
+  graphic.append(svg('circle',{cx:x,cy:y,r:12,fill:'#19160f',stroke:st.color,'stroke-width':'4'}));
+  var label=svg('text',{x:left?x+22:x-22,y:y+5,'text-anchor':left?'start':'end',fill:'#f3e7d0','font-size':'15','font-weight':'600'});label.textContent=b.title||'Без названия';graphic.append(label);
+  var count=svg('text',{x:left?x+22:x-22,y:y+23,'text-anchor':left?'start':'end',fill:'#bca982','font-size':'10'});count.textContent=(b.steps||[]).length+' станций · '+st.label.toLowerCase();graphic.append(count);
+  var hit=svg('circle',{cx:x,cy:y,r:22,fill:'transparent',stroke:'transparent','stroke-width':'2',tabindex:'0',role:'button','aria-label':'Открыть ветку '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',()=>showDetail(b));hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b)}});graphic.append(hit);
  });
+ graphic.append(svg('circle',{cx,cy,r:47,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}),svg('circle',{cx,cy,r:38,fill:'none',stroke:'#d8b46c','stroke-width':'1',opacity:'.6'}));
+ var t=svg('text',{x:cx,y:cy-3,'text-anchor':'middle',fill:'#f8e7bf','font-size':'15','font-weight':'700'});t.textContent='ТЫ СЕЙЧАС';graphic.append(t);
+ var sub=svg('text',{x:cx,y:cy+15,'text-anchor':'middle',fill:'#cdbb98','font-size':'10'});sub.textContent='ТОЧКА ОТСЧЕТА';graphic.append(sub);
+ map.append(graphic);
+ if(!data.branches.length)map.append(el('p','lb-empty','Заполни Колесо жизненного баланса или добавь первую ветку — и здесь появится твоя карта маршрутов.'));
 }
-render();
+function showDetail(b){
+ detail.textContent='';var st=getStatus(b.status),card=el('article','lb-route-detail');var top=el('div','lb-route-head');
+ var name=el('input','lb-input');name.value=b.title;name.maxLength=90;name.addEventListener('change',()=>{b.title=clean(name.value,90);save();render();showDetail(b)});
+ var status=el('select','lb-status');STATUS.forEach(s=>{var o=el('option','',s.label);o.value=s.id;status.append(o)});status.value=b.status;status.addEventListener('change',()=>{b.status=status.value;save();render();showDetail(b)});
+ top.append(name,status,btn('Удалить ветку','lb-remove',()=>{if(confirm('Удалить ветку и все ее станции?')){data.branches=data.branches.filter(x=>x.id!==b.id);save();render()}}));card.append(top);
+ card.append(el('p','lb-route-caption','МАРШРУТ · СТАНЦИИ ПО ПОРЯДКУ'));
+ var line=el('div','lb-stations');
+ b.steps=arr(b.steps);b.steps.forEach((s,i)=>{var row=el('div','lb-station'+(s.done?' is-done':''));var dot=el('span','lb-station-dot',String(i+1));var check=el('input','lb-check');check.type='checkbox';check.checked=!!s.done;check.addEventListener('change',()=>{s.done=check.checked;save();row.classList.toggle('is-done',s.done)});var input=el('input','lb-input');input.value=s.text;input.maxLength=220;input.addEventListener('change',()=>{s.text=clean(input.value);save()});row.append(dot,check,input,btn('×','lb-step-delete',()=>{b.steps=b.steps.filter(x=>x.id!==s.id);save();showDetail(b)}));line.append(row)});
+ card.append(line,btn('+ Добавить станцию','lb-add-step',()=>{var t=clean(prompt('Название следующего шага'),220);if(!t)return;b.steps.push({id:uid(),text:t,done:false});save();showDetail(b)}));
+ detail.append(card);card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+save();render();
 })();
