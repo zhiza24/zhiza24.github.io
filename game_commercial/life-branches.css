@@ -66,3 +66,16 @@
 .lb-modal .lb-route-caption{color:#8a7042}
 .lb-modal .lb-add-step{background:#e9dfcc!important;color:#4b3b20!important;border-color:#cbb88f!important}
 @media(max-width:520px){.lb-modal{padding:9px}.lb-modal-dialog{max-height:91dvh;border-radius:18px}.lb-modal-top{padding:12px 13px}.lb-modal .lb-detail{padding:10px 12px 14px}}
+
+/* Схема занимает больше места; служебные подписи под кнопкой убраны из разметки. */
+.tasks-wrap:has(.life-branches){max-width:1120px;padding-left:12px;padding-right:12px}
+.life-branches{padding:18px 8px}
+.lb-head h2{font-size:29px}
+.lb-map{width:100%;margin:0 auto}
+.lb-map svg{width:100%;min-width:0;max-width:100%;height:auto;aspect-ratio:25/19}
+@media(max-width:600px){
+  .tasks-wrap:has(.life-branches){padding-left:6px;padding-right:6px}
+  .life-branches{padding:14px 2px}
+  .lb-map{width:100%;border-radius:12px}
+  .lb-map svg{width:100%;min-width:0;aspect-ratio:25/19}
+}
