@@ -79,3 +79,15 @@
   .lb-map{width:100%;border-radius:12px}
   .lb-map svg{width:100%;min-width:0;aspect-ratio:25/19}
 }
+
+/* Схема всегда целиком в ширине экрана: никакой горизонтальной прокрутки. */
+.lb-map{width:100%;max-width:100%;overflow:hidden!important;padding:0}
+.lb-map svg{display:block;width:100%!important;min-width:0!important;max-width:100%;height:auto;max-height:none;aspect-ratio:25/19}
+.lb-map svg text{font-family:Arial,sans-serif}
+.lb-toolbar{margin-bottom:0}
+@media(max-width:600px){
+ .tasks-wrap:has(.life-branches){padding-left:4px;padding-right:4px}
+ .life-branches{padding-left:4px;padding-right:4px}
+ .lb-map{overflow:hidden!important}
+ .lb-map svg{width:100%!important;min-width:0!important}
+}
