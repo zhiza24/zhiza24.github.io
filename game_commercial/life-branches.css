@@ -14,3 +14,13 @@
 @media(max-width:420px){.lb-modal{padding:9px}.lb-modal-dialog{max-height:90dvh;padding:11px}.lb-modal-top{margin:-11px -11px 10px;padding:10px 11px}.lb-modal .lb-route-head{grid-template-columns:minmax(0,1fr)}.lb-modal .lb-status{max-width:none;width:100%}}
 
 .lb-modal{z-index:2147483000;pointer-events:none}.lb-modal.is-open{pointer-events:auto}.lb-modal-open{overflow:hidden!important;overscroll-behavior:none}
+
+/* Единая композиция схемы на телефоне и ноутбуке. */
+.lb-map{overflow:hidden;padding:0}
+.lb-map svg{width:100%;min-width:0;max-height:none;height:auto;aspect-ratio:25/19}
+.lb-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.lb-suggestion{min-height:36px!important;padding:6px 11px!important;border:1px dashed #9b7a46!important;border-radius:18px!important;background:#2b2114!important;color:#ead6ac!important;font-size:12px!important;text-align:left}
+.lb-step-name{min-width:0;overflow-wrap:anywhere;color:#f1e4cb;font-size:13px;line-height:1.35}
+.lb-step-edit{min-width:36px!important;min-height:36px!important;padding:3px!important;border:1px solid #80633b!important;border-radius:9px!important;background:#2b2114!important;color:#e8c987!important;font-size:19px!important}
+.lb-station{grid-template-columns:24px 20px minmax(0,1fr) 36px 32px}
+@media(max-width:520px){.lb-map svg{width:100%;min-width:0}.lb-map{border-radius:14px}.lb-station{grid-template-columns:22px 18px minmax(0,1fr) 34px 28px;gap:4px}.lb-step-name{font-size:12px}}
