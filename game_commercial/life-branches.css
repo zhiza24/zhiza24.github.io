@@ -91,3 +91,9 @@
  .lb-map{overflow:hidden!important}
  .lb-map svg{width:100%!important;min-width:0!important}
 }
+
+/* Финальная читаемость карты: крупные подписи станций без горизонтального скролла. */
+.lb-map{overflow:hidden!important;width:100%;max-width:100%}
+.lb-map svg{display:block;width:100%!important;min-width:0!important;max-width:100%;height:auto;aspect-ratio:25/19}
+.lb-map svg text{font-family:Arial,sans-serif}
+@media(max-width:600px){.lb-map{overflow:hidden!important}.lb-map svg{width:100%!important;min-width:0!important}}
