@@ -34,6 +34,20 @@ var modal=el('div','lb-modal');modal.setAttribute('aria-hidden','true');var dial
 toolbar.append(btn('+ Добавить свою ветку','lb-add',function(){var t=prompt('Название новой ветки');t=clean(t,90);if(!t)return;data.branches.push(addBranch(null,t,'later','custom'));save();render()}));
 section.append(head,map,toolbar);
 host.append(section);
+function wheelItems(b){
+ if(!b||b.source!=='wheel'||!b.sphereId)return [];
+ var idx=Number(String(b.sphereId).replace('wheel-','')),sphere=arr(wheel.spheres)[idx];
+ if(!sphere)return [];
+ var questions=window.WHEEL_QUESTIONS||[],questionSet=questions[idx]||{},items=[];
+ arr(sphere.improvements).forEach(function(im,q){
+  im=obj(im);if(im.change!=='yes')return;
+  var question=arr(questionSet.questions)[q],saved=arr(b.wheelEdits).find(function(x){return x.questionIndex===q});
+  var urgency=String(im.urgency||'');
+  var label=question&&question.text!==undefined?textOf(question.text):'Шаг '+(q+1);
+  items.push({text:saved&&saved.text!==undefined?saved.text:label,term:urgency.indexOf('В течение месяца')===0?'month':'year',urgency:urgency,strength:im.strength||0,questionIndex:q});
+ });
+ return items;
+}
 function svg(tag,attrs){var n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(k=>n.setAttribute(k,attrs[k]));return n}
 function renderMap(){
  map.textContent='';
