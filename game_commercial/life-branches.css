@@ -40,3 +40,9 @@
 .lb-station-dot,.lb-check{display:none!important}
 .lb-station.is-done .lb-step-name{text-decoration:none;opacity:1}
 .lb-add-step{margin-top:8px}
+
+/* Схема метро: читаемые подписи и единая пропорция на разных экранах. */
+.lb-map{overflow-x:auto;overflow-y:hidden;padding:0}
+.lb-map svg{display:block;width:100%;min-width:560px;height:auto;aspect-ratio:25/19;max-height:none}
+.lb-map svg text{font-family:Arial,sans-serif}
+@media(min-width:700px){.lb-map svg{min-width:0}}
