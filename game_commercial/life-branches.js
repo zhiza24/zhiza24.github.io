@@ -10,7 +10,7 @@ var profile=load(),data=obj(profile[FIELD]);data.branches=arr(data.branches);
 function save(){try{var p=load();p[FIELD]=data;localStorage.setItem(KEY,JSON.stringify(p));notice.textContent='Сохранено на этом устройстве'}catch(e){notice.textContent='Не удалось сохранить изменения'}}
 function statusFor(s){if(s.attitude==='ok')return 'keep';if(s.attitude==='improve')return s.term==='month'?'quick':'gradual';var a=arr(s.improvements);if(a.some(x=>x.change==='no'))return 'keep';if(a.some(x=>x.change==='yes'))return a.some(x=>x.urgency==='soon')?'quick':'gradual';return 'later'}
 function stepsFor(st){return st==='keep'?['Что здесь уже работает?','Что важно сохранить?']:st==='later'?['Что мне нужно понять?','Когда я вернусь к этому вопросу?']:['Что именно я хочу изменить?','Какой результат мне нужен?','Что у меня уже есть?','Чего не хватает?','Какой первый шаг?','Как я пойму, что продвинулся?']}
-function addBranch(id,name,status,source){return {id:uid(),sphereId:id||null,title:clean(name,90),status:status||'later',source:source||'custom',steps:stepsFor(status||'later').map(t=>({id:uid(),text:t,done:false}))}}
+function addBranch(id,name,status,source){return {id:uid(),sphereId:id||null,title:clean(name,90),status:status||'later',source:source||'custom',steps:stepsFor(status||'later').map(t=>({id:uid(),text:t,done:false,suggested:true,open:false}))}}
 var wheel=obj(profile.wheelTest);
 function normTitle(x){return clean(x,90).toLocaleLowerCase('ru').replace(/[\\s/]+/g,' ').trim()}
 var imported={};
@@ -36,29 +36,38 @@ host.append(section);
 function svg(tag,attrs){var n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs||{}).forEach(k=>n.setAttribute(k,attrs[k]));return n}
 function render(){
  map.textContent='';detail.textContent='';
- var count=data.branches.length,w=760,h=Math.max(520, count>8?count*82:520),cx=w/2,cy=h/2;
- var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Отдельная ветка для каждого желания или направления'});
+ var count=data.branches.length,w=1000,h=760,cx=500,cy=380;
+ var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Карта маршрутов в стиле схемы метро'});
  var defs=svg('defs',{}),filter=svg('filter',{id:'softglow',x:'-50%',y:'-50%',width:'200%',height:'200%'});filter.append(svg('feGaussianBlur',{stdDeviation:'3',result:'blur'}));defs.append(filter);graphic.append(defs);
  var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75','#c18cdb','#6da9a0','#d17f63','#8fa7d8'];
+ function atDistance(points,distance){var left=distance;for(var q=1;q<points.length;q++){var a=points[q-1],z=points[q],len=Math.hypot(z.x-a.x,z.y-a.y);if(left<=len){var f=len?left/len:0;return{x:a.x+(z.x-a.x)*f,y:a.y+(z.y-a.y)*f}}left-=len}return points[points.length-1]}
  data.branches.forEach(function(b,i){
-  var angle=(-Math.PI/2)+(Math.PI*2*i/Math.max(count,1)),ux=Math.cos(angle),uy=Math.sin(angle);
-  var ex=cx+ux*250,ey=cy+uy*190,st=getStatus(b.status),color=palette[i%palette.length];
-  var mx=cx+ux*115,my=cy+uy*86;
-  var d='M'+(cx+ux*49)+' '+(cy+uy*38)+' L'+mx+' '+my+' L'+ex+' '+ey;
-  graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'9','stroke-linecap':'round','stroke-linejoin':'round',opacity:'.16'}));
-  graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'3.5','stroke-linecap':'round','stroke-linejoin':'round'}));
-  var steps=arr(b.steps),stepCount=steps.length;
-  /* Центр — общий узел карты, а не станция ветки. У ветки одна конечная станция; ее шаги лежат промежуточными узлами на линии. */
+  var angle=(-Math.PI/2)+(Math.PI*2*i/Math.max(count,1)),ux=Math.cos(angle),uy=Math.sin(angle),px=-uy,py=ux;
+  var ex=cx+ux*405,ey=cy+uy*285,st=getStatus(b.status),color=palette[i%palette.length],side=(i%2===0?1:-1),bend=54+(i%3)*15;
+  /* У каждой линии свой маршрут с несколькими поворотами, а не прямой луч от центра. */
+  var points=[
+   {x:cx+ux*55,y:cy+uy*55},
+   {x:cx+ux*150,y:cy+uy*105},
+   {x:cx+ux*220+px*bend*side,y:cy+uy*165+py*bend*side},
+   {x:cx+ux*315+px*bend*side,y:cy+uy*230+py*bend*side},
+   {x:ex,y:ey}
+  ];
+  var d=points.map(function(p,q){return(q?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}).join(' ');
+  graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'13','stroke-linecap':'round','stroke-linejoin':'round',opacity:'.13'}));
+  graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'5','stroke-linecap':'round','stroke-linejoin':'round'}));
+  var steps=arr(b.steps),stepCount=steps.length,total=0;
+  for(var q=1;q<points.length;q++)total+=Math.hypot(points[q].x-points[q-1].x,points[q].y-points[q-1].y);
   steps.forEach(function(step,j){
-   var f=(j+1)/(steps.length+1),sx=cx+ux*(49+(250-49)*f),sy=cy+uy*(38+(190-38)*f);
-   var stepNode=svg('circle',{cx:sx,cy:sy,r:11,fill:step.done?'#d9b66f':'#21190f',stroke:color,'stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть пункт '+(j+1)+' в ветке '+b.title});stepNode.style.cursor='pointer';stepNode.style.pointerEvents='all';stepNode.addEventListener('click',function(e){e.stopPropagation();showDetail(b,j)});stepNode.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,j)}});graphic.append(stepNode);
-   var sn=svg('text',{x:sx,y:sy+3,'text-anchor':'middle',fill:'#f7e8ca','font-size':'9','font-weight':'700'});sn.textContent=String(j+1);graphic.append(sn);
+   var pos=atDistance(points,total*(j+1)/(steps.length+1)),sx=pos.x,sy=pos.y;
+   var node=svg('circle',{cx:sx,cy:sy,r:12,fill:step.done?'#d9b66f':'#21190f',stroke:color,'stroke-width':'3',tabindex:'0',role:'button','aria-label':'Открыть пункт '+(j+1)+' в ветке '+b.title});
+   node.style.cursor='pointer';node.addEventListener('click',function(e){e.stopPropagation();showDetail(b,j)});node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,j)}});graphic.append(node);
+   var sn=svg('text',{x:sx,y:sy+3,'text-anchor':'middle',fill:'#f7e8ca','font-size':'9','font-weight':'700'});sn.textContent=String(j+1);sn.style.pointerEvents='none';graphic.append(sn);
   });
-  var station=svg('circle',{cx:ex,cy:ey,r:13,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
-  var anchor=ux>0.28?'start':ux<-.28?'end':'middle',tx=ex+(anchor==='start'?20:anchor==='end'?-20:0),ty=ey+(uy<-.55?-16:uy>.55?26:5);
-  var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'15','font-weight':'700'});label.textContent=b.title||'Без названия';graphic.append(label);
-  var countLabel=svg('text',{x:tx,y:ty+17,'text-anchor':anchor,fill:'#bca982','font-size':'10'});countLabel.textContent=stepCount+' шагов · '+st.label.toLowerCase();graphic.append(countLabel);
-  var hit=svg('circle',{cx:ex,cy:ey,r:24,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть конечную станцию ветки '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',()=>showDetail(b,null));hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
+  var station=svg('circle',{cx:ex,cy:ey,r:14,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
+  var anchor=ux>0.28?'start':ux<-.28?'end':'middle',tx=ex+(anchor==='start'?22:anchor==='end'?-22:0),ty=ey+(uy<-.55?-19:uy>.55?29:5);
+  var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'16','font-weight':'700'});label.textContent=b.title||'Без названия';label.style.pointerEvents='none';graphic.append(label);
+  var countLabel=svg('text',{x:tx,y:ty+18,'text-anchor':anchor,fill:'#bca982','font-size':'11'});countLabel.textContent=stepCount+' шагов · '+st.label.toLowerCase();countLabel.style.pointerEvents='none';graphic.append(countLabel);
+  var hit=svg('circle',{cx:ex,cy:ey,r:25,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть ветку '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
  });
  graphic.append(svg('circle',{cx,cy,r:49,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
  var t=svg('text',{x:cx,y:cy-3,'text-anchor':'middle',fill:'#f8e7bf','font-size':'15','font-weight':'700'});t.textContent='Я СЕЙЧАС';graphic.append(t);
@@ -73,9 +82,27 @@ function showDetail(b,focusStep){
  var status=el('select','lb-status');STATUS.forEach(s=>{var o=el('option','',s.label);o.value=s.id;status.append(o)});status.value=b.status;status.addEventListener('change',()=>{b.status=status.value;save();render();showDetail(b)});
  top.append(name,status,btn('Удалить ветку','lb-remove',()=>{if(confirm('Удалить ветку и все ее станции?')){data.branches=data.branches.filter(x=>x.id!==b.id);save();render()}}));card.append(top);
  card.append(el('p','lb-route-caption','МАРШРУТ · СТАНЦИИ ПО ПОРЯДКУ'));
- var line=el('div','lb-stations');
- b.steps=arr(b.steps);b.steps.forEach((s,i)=>{var row=el('div','lb-station'+(s.done?' is-done':''));var dot=el('span','lb-station-dot',String(i+1));var check=el('input','lb-check');check.type='checkbox';check.checked=!!s.done;check.addEventListener('change',()=>{s.done=check.checked;save();row.classList.toggle('is-done',s.done)});var input=el('input','lb-input');input.value=s.text;input.maxLength=220;input.addEventListener('change',()=>{s.text=clean(input.value);save()});row.append(dot,check,input,btn('×','lb-step-delete',()=>{b.steps=b.steps.filter(x=>x.id!==s.id);save();showDetail(b)}));line.append(row)});
- card.append(line,btn('+ Добавить станцию','lb-add-step',()=>{var t=clean(prompt('Название следующего шага'),220);if(!t)return;b.steps.push({id:uid(),text:t,done:false});save();showDetail(b)}));
+ var line=el('div','lb-stations'),suggestions=el('div','lb-suggestions');
+ b.steps=arr(b.steps);
+ var defaults=stepsFor(b.status);
+ b.steps.forEach(function(s,i){
+  if(s.suggested===undefined)s.suggested=defaults.indexOf(s.text)>=0;
+  if(s.open===undefined)s.open=!s.suggested;
+  if(s.suggested&&!s.open){
+   var chip=btn('＋ '+(s.text||'Подсказка'),'lb-suggestion',function(){s.open=true;save();showDetail(b,i)});
+   suggestions.append(chip);return;
+  }
+  var row=el('div','lb-station'+(s.done?' is-done':'')),dot=el('span','lb-station-dot',String(i+1)),check=el('input','lb-check');check.type='checkbox';check.checked=!!s.done;
+  check.addEventListener('change',function(){s.done=check.checked;save();row.classList.toggle('is-done',s.done)});
+  var label=el('span','lb-step-name',s.text||'Новый шаг');
+  var edit=btn('✎','lb-step-edit',function(){
+   var input=el('input','lb-input');input.value=s.text||'';input.maxLength=220;label.replaceWith(input);input.focus();edit.textContent='✓';edit.onclick=function(){s.text=clean(input.value,220);s.suggested=false;s.open=true;save();showDetail(b,i)};
+   input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();edit.click()}});
+  });
+  row.append(dot,check,label,edit,btn('×','lb-step-delete',function(){b.steps=b.steps.filter(function(x){return x.id!==s.id});save();showDetail(b)}));line.append(row);
+ });
+ if(suggestions.childNodes.length){card.append(el('p','lb-route-caption','ПОДСКАЗКИ — НАЖМИ, ЧТОБЫ ДОБАВИТЬ ШАГ'));card.append(suggestions)}
+ card.append(line,btn('+ Добавить свой шаг','lb-add-step',function(){var s={id:uid(),text:'',done:false,suggested:false,open:true};b.steps.push(s);save();showDetail(b,b.steps.length-1)}));
  detail.append(card);modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('lb-modal-open');closeModal.focus();if(Number.isInteger(focusStep)){var target=detail.querySelectorAll('.lb-station .lb-input')[focusStep];if(target)target.focus()}
 }
 save();render();
