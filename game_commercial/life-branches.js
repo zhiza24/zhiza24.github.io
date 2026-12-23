@@ -100,16 +100,14 @@ function renderMap(){
     graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r+4,fill:'#19140e',opacity:'.94'}));
     graphic.append(svg('circle',{cx:p[0],cy:p[1],r:r,fill:'#19140e',stroke:color,'stroke-width':term==='month'?5:3,'stroke-dasharray':term==='year'?'3 2':'none'}));
     var side=p[0]<cx?-1:1;
-    var label=svg('text',{x:p[0]+side*16,y:p[1]-13,'text-anchor':side<0?'end':'start',fill:'#fff0d3','font-size':'14','font-weight':term==='month'?'800':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=item.text;label.style.pointerEvents='none';graphic.append(label);
+    var label=svg('text',{x:p[0]+side*16,y:p[1]-13,'text-anchor':side<0?'end':'start',fill:'#fff0d3','font-size':'27','font-weight':term==='month'?'800':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=item.text;label.style.pointerEvents='none';graphic.append(label);
    });
   }
   if(month.length&&year.length){drawTrack(month,'month',-5);drawTrack(year,'year',5)}
   else drawTrack(items,items[0]&&items[0].term||'year',0);
-  var end=route[route.length-1],left=end[0]<cx,anchor=left?'end':'start',tx=end[0]+(left?-17:17),ty=end[1]-12;
+  var end=route[route.length-1];
   var station=svg('circle',{cx:end[0],cy:end[1],r:17,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
   var endIcon=svg('path',{d:'M0 -10 L2.7 -3 L10 0 L2.7 3 L0 10 L-2.7 3 L-10 0 L-2.7 -3 Z',transform:'translate('+end[0]+' '+end[1]+')',fill:color,stroke:'#19160f','stroke-width':'1.2','stroke-linejoin':'round','aria-hidden':'true'});graphic.append(endIcon);
-  var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'18','font-weight':'800','paint-order':'stroke','stroke':'#21180f','stroke-width':'5','stroke-linejoin':'round'});label.textContent=b.title||'Без названия';graphic.append(label);
-  var termLabel=svg('text',{x:tx,y:ty+17,'text-anchor':anchor,fill:'#bca982','font-size':'13','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'4'});termLabel.textContent=(month.length?'МЕСЯЦ':'')+(month.length&&year.length?'  /  ':'')+(year.length?'ГОД':'')||'СВОЯ ВЕТКА';graphic.append(termLabel);
   var hit=svg('circle',{cx:end[0],cy:end[1],r:25,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть ветку '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
  });
  graphic.append(svg('circle',{cx,cy,r:58,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
