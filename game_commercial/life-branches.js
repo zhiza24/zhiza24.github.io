@@ -87,7 +87,7 @@ function renderMap(){
   var label=svg('text',{x:tx,y:p[1]-10,'text-anchor':anchor,fill:'#fff4df','font-size':'26','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'4','stroke-linejoin':'round'});
   lines.forEach(function(line,j){var span=svg('tspan',{x:tx,dy:j===0?0:29});span.textContent=line;label.append(span)});
   g.append(label);
-  function open(){showWheelEdit(b,item)}
+  function open(){if(item.questionIndex===undefined)showDetail(b,null);else showWheelEdit(b,item)}
   g.addEventListener('click',open);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   layer.append(g);
  }
@@ -103,8 +103,8 @@ function renderMap(){
    layer.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.98','stroke-dasharray':term==='year'?'10 8':'none'}));
    list.forEach(function(item,j){
     var radius=term==='month'?[105,165,225,225][j]:[285,315,345,345][j];
-    var p=pointAtRadius(pts,radius);
-    addEditablePoint(p,item,b,color,term,j);
+    var p=pointAtRadius(pts,radius),dotColor=STEP_COLORS[(i*3+j)%STEP_COLORS.length];
+    addEditablePoint(p,item,b,dotColor,term,j);
    });
   }
   if(month.length&&year.length){drawTrack(month,'month',-5);drawTrack(year,'year',5)}
