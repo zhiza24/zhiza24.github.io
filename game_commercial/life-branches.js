@@ -38,16 +38,16 @@ function svg(tag,attrs){var n=document.createElementNS('http://www.w3.org/2000/s
 function renderMap(){
  map.textContent='';
  var w=1000,h=760,cx=500,cy=380;
- var graphic=svg('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':'Карта направлений и последовательных шагов'});
+ var graphic=svg('svg',{viewBox:'0 0 450 342',role:'img','aria-label':'Карта направлений и последовательных шагов'});var layer=svg('g',{transform:'translate(225 171) scale(.55) translate(-500 -380)'});
  var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75'];
  var sphereIcons=['✚','₽','✧','♡','⌂','♧','↗','☼'];
  /* Четыре широких кольца обозначают четыре недели. Подписи вынесены с линий маршрутов. */
  var rings=[75,135,195,255];
  rings.forEach(function(r,i){
-  graphic.append(svg('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:i===3?'#d9b66f':'#a88a5b','stroke-width':i===3?3:2,opacity:i===3?'.95':'.58'}));
+  layer.append(svg('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:i===3?'#d9b66f':'#a88a5b','stroke-width':i===3?3:2,opacity:i===3?'.95':'.58'}));
   var lx=cx+10,ly=cy-r-7,txt=(i+1)+' НЕДЕЛЯ',tw=78;
-  graphic.append(svg('rect',{x:lx-5,y:ly-15,width:tw,height:22,rx:9,fill:'#21180f',stroke:'#927447','stroke-width':'1',opacity:'.98'}));
-  var week=svg('text',{x:lx+tw/2-5,y:ly,'text-anchor':'middle',fill:'#f0d7a5','font-size':'12','font-weight':'800'});week.textContent=txt;graphic.append(week);
+  layer.append(svg('rect',{x:lx-5,y:ly-15,width:tw,height:22,rx:9,fill:'#21180f',stroke:'#927447','stroke-width':'1',opacity:'.98'}));
+  var week=svg('text',{x:lx+tw/2-5,y:ly,'text-anchor':'middle',fill:'#f0d7a5','font-size':'21','font-weight':'800'});week.textContent=txt;layer.append(week);
  });
  var routes=[
   [[475,340],[475,260],[390,260],[390,105],[220,105]],
@@ -83,13 +83,13 @@ function renderMap(){
   var r=term==='month'?11:9;
   g.append(svg('circle',{cx:p[0],cy:p[1],r:r+6,fill:'#17120d',stroke:color,'stroke-width':'2',opacity:'.98'}));
   g.append(svg('circle',{cx:p[0],cy:p[1],r:r,fill:color,stroke:'#fff0d3','stroke-width':'2'}));
-  var side=p[0]<cx?-1:1,lines=shortLines(item.text),tx=p[0]+side*18,anchor=side<0?'end':'start';
-  var label=svg('text',{x:tx,y:p[1]-10,'text-anchor':anchor,fill:'#fff4df','font-size':'16','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'4','stroke-linejoin':'round'});
-  lines.forEach(function(line,j){var span=svg('tspan',{x:tx,dy:j===0?0:18});span.textContent=line;label.append(span)});
+  var side=p[0]<cx?1:-1,lines=shortLines(item.text),tx=p[0]+side*18,anchor=side<0?'end':'start';
+  var label=svg('text',{x:tx,y:p[1]-10,'text-anchor':anchor,fill:'#fff4df','font-size':'26','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'4','stroke-linejoin':'round'});
+  lines.forEach(function(line,j){var span=svg('tspan',{x:tx,dy:j===0?0:29});span.textContent=line;label.append(span)});
   g.append(label);
   function open(){showWheelEdit(b,item)}
   g.addEventListener('click',open);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
-  graphic.append(g);
+  layer.append(g);
  }
  data.branches.forEach(function(b,i){
   var color=palette[i%palette.length],route=routes[i%routes.length],items=wheelItems(b);
@@ -99,8 +99,8 @@ function renderMap(){
    if(!list.length)return;
    var pts=route.map(function(p){return[p[0]+(Math.abs(p[0]-cx)<1?shift:0),p[1]+(Math.abs(p[1]-cy)<1?shift:0)]});
    var d=pathD(pts),width=term==='month'?13:5;
-   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width+9,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.10'}));
-   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.98','stroke-dasharray':term==='year'?'10 8':'none'}));
+   layer.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width+9,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.10'}));
+   layer.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity:'.98','stroke-dasharray':term==='year'?'10 8':'none'}));
    list.forEach(function(item,j){
     var radius=term==='month'?[105,165,225,225][j]:[285,315,345,345][j];
     var p=pointAtRadius(pts,radius);
@@ -110,15 +110,15 @@ function renderMap(){
   if(month.length&&year.length){drawTrack(month,'month',-5);drawTrack(year,'year',5)}
   else drawTrack(items,items[0]&&items[0].term||'year',0);
   var end=route[route.length-1];
-  graphic.append(svg('circle',{cx:end[0],cy:end[1],r:23,fill:'#19160f',stroke:color,'stroke-width':'4'}));
-  var icon=svg('text',{x:end[0],y:end[1]+7,'text-anchor':'middle',fill:color,'font-size':'25','font-weight':'800'});icon.textContent=sphereIcons[i%8];graphic.append(icon);
-  var hit=svg('circle',{cx:end[0],cy:end[1],r:27,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть сферу'});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
+  layer.append(svg('circle',{cx:end[0],cy:end[1],r:23,fill:'#19160f',stroke:color,'stroke-width':'4'}));
+  var icon=svg('text',{x:end[0],y:end[1]+7,'text-anchor':'middle',fill:color,'font-size':'46','font-weight':'800'});icon.textContent=sphereIcons[i%8];layer.append(icon);
+  var hit=svg('circle',{cx:end[0],cy:end[1],r:27,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть сферу'});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});layer.append(hit);
  });
- graphic.append(svg('circle',{cx,cy,r:59,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
- var t1=svg('text',{x:cx,y:cy-17,'text-anchor':'middle',fill:'#f8e7bf','font-size':'18','font-weight':'800'});t1.textContent='Я';graphic.append(t1);
- var t2=svg('text',{x:cx,y:cy+5,'text-anchor':'middle',fill:'#f8e7bf','font-size':'18','font-weight':'800'});t2.textContent='СЕЙЧАС';graphic.append(t2);
- var t3=svg('text',{x:cx,y:cy+27,'text-anchor':'middle',fill:'#cdbb98','font-size':'10','font-weight':'700'});t3.textContent='ТОЧКА ОТСЧЕТА';graphic.append(t3);
- map.append(graphic);
+ layer.append(svg('circle',{cx,cy,r:59,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
+ var t1=svg('text',{x:cx,y:cy-17,'text-anchor':'middle',fill:'#f8e7bf','font-size':'32','font-weight':'800'});t1.textContent='Я';layer.append(t1);
+ var t2=svg('text',{x:cx,y:cy+5,'text-anchor':'middle',fill:'#f8e7bf','font-size':'18','font-weight':'800'});t2.textContent='СЕЙЧАС';layer.append(t2);
+ var t3=svg('text',{x:cx,y:cy+27,'text-anchor':'middle',fill:'#cdbb98','font-size':'18','font-weight':'700'});t3.textContent='ТОЧКА ОТСЧЕТА';layer.append(t3);
+ graphic.append(layer);map.append(graphic);
  if(!data.branches.length)map.append(el('p','lb-empty','Заполни Колесо жизненного баланса или добавь первую ветку — и здесь появится твоя карта маршрутов.'));
 }
 function showWheelEdit(b,item){
@@ -131,7 +131,7 @@ function showWheelEdit(b,item){
 }
 
 function render(){renderMap();detail.textContent=''}
-function hideDetail(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('lb-modal-open')}
+function hideDetail(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('lb-modal-open');renderMap()}
 function showDetail(b,focusStep){
  detail.textContent='';modalTitle.textContent=b.title||'Маршрут';
  var card=el('article','lb-route-detail');
