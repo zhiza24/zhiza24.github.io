@@ -92,7 +92,7 @@ function renderMap(){
   layer.append(g);
  }
  data.branches.forEach(function(b,i){
-  var color=palette[i%palette.length],route=routes[i%routes.length],items=wheelItems(b);
+  var sphereIndex=b.source==='wheel'?Number(String(b.sphereId||'').replace('wheel-','')):i%8;var color=palette[sphereIndex%palette.length],route=routes[sphereIndex%routes.length],items=wheelItems(b);
   var month=items.filter(function(x){return x.term==='month'}),year=items.filter(function(x){return x.term==='year'});
   if(!items.length)items=arr(b.steps).filter(function(s){return clean(s.text)&&!(s.suggested&&!s.open)}).map(function(s){return{text:s.text,term:b.status==='quick'?'month':'year'}});
   function drawTrack(list,term,shift){
@@ -111,7 +111,7 @@ function renderMap(){
   else drawTrack(items,items[0]&&items[0].term||'year',0);
   var end=route[route.length-1];
   layer.append(svg('circle',{cx:end[0],cy:end[1],r:23,fill:'#19160f',stroke:color,'stroke-width':'4'}));
-  var icon=svg('text',{x:end[0],y:end[1]+7,'text-anchor':'middle',fill:color,'font-size':'46','font-weight':'800'});icon.textContent=sphereIcons[i%8];layer.append(icon);
+  var icon=svg('text',{x:end[0],y:end[1]+7,'text-anchor':'middle',fill:color,'font-size':'46','font-weight':'800'});icon.textContent=sphereIcons[sphereIndex%8];layer.append(icon);
   var hit=svg('circle',{cx:end[0],cy:end[1],r:27,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть сферу'});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});layer.append(hit);
  });
  layer.append(svg('circle',{cx,cy,r:59,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
