@@ -52,7 +52,7 @@ function svg(tag,attrs){var n=document.createElementNS('http://www.w3.org/2000/s
 function renderMap(){
  map.textContent='';
  var w=1000,h=760,cx=500,cy=380;
- var graphic=svg('svg',{viewBox:'0 0 450 342',role:'img','aria-label':'Карта направлений и последовательных шагов'});var layer=svg('g',{transform:'translate(225 171) scale(.55) translate(-500 -380)'});
+ var desktop=window.matchMedia('(min-width: 700px)').matches;var graphic=svg('svg',{viewBox:desktop?'0 0 1000 760':'0 0 450 342',role:'img','aria-label':'Карта направлений и последовательных шагов'});var layer=svg('g',desktop?{}:{transform:'translate(225 171) scale(.45) translate(-500 -380)'});
  var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75'];
  var sphereIcons=['✚','₽','✧','♡','⌂','♧','↗','☼'];
  /* Четыре широких кольца обозначают четыре недели. Подписи вынесены с линий маршрутов. */
