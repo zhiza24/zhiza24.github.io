@@ -61,7 +61,7 @@ function render(){
   var countLabel=svg('text',{x:tx,y:ty+17,'text-anchor':anchor,fill:'#bca982','font-size':'10'});countLabel.textContent=stepCount+' шагов · '+st.label.toLowerCase();graphic.append(countLabel);
   var hit=svg('circle',{cx:ex,cy:ey,r:24,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть конечную станцию ветки '+b.title});hit.style.cursor='pointer';hit.addEventListener('click',()=>showDetail(b,null));hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});graphic.append(hit);
  });
- graphic.append(svg('circle',{cx,cy,r:49,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}),svg('circle',{cx,cy,r:40,fill:'none',stroke:'#d8b46c','stroke-width':'1',opacity:'.6'}));
+ graphic.append(svg('circle',{cx,cy,r:49,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
  var t=svg('text',{x:cx,y:cy-3,'text-anchor':'middle',fill:'#f8e7bf','font-size':'15','font-weight':'700'});t.textContent='Я СЕЙЧАС';graphic.append(t);
  var sub=svg('text',{x:cx,y:cy+15,'text-anchor':'middle',fill:'#cdbb98','font-size':'10'});sub.textContent='ТОЧКА ОТСЧЕТА';graphic.append(sub);
  map.append(graphic);
