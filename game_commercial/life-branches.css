@@ -46,3 +46,23 @@
 .lb-map svg{display:block;width:100%;min-width:560px;height:auto;aspect-ratio:25/19;max-height:none}
 .lb-map svg text{font-family:Arial,sans-serif}
 @media(min-width:700px){.lb-map svg{min-width:0}}
+
+/* Обновленное всплывающее окно станции: отдельная светлая карточка поверх карты. */
+.lb-modal{padding:14px;background:rgba(13,12,10,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.lb-modal-dialog{width:min(100%,560px);max-height:88dvh;padding:0;overflow:auto;border:1px solid #d5bd8d;border-radius:22px;background:#f6f1e7;color:#29251f;box-shadow:0 24px 90px rgba(0,0,0,.48)}
+.lb-modal-top{position:sticky;top:0;margin:0;padding:15px 17px;background:#f6f1e7;border-bottom:1px solid #e1d5bf}
+.lb-modal-title{font-size:17px;color:#332b20;font-weight:700}
+.lb-modal-close{flex-basis:40px;width:40px;min-height:40px!important;border:1px solid #cbb88f!important;background:#fffaf0!important;color:#6b542d!important;font-size:26px!important}
+.lb-modal .lb-detail{padding:13px 16px 17px}
+.lb-modal .lb-route-detail{padding:0;border:0;background:transparent}
+.lb-modal .lb-stations{max-height:55dvh;margin:0 0 12px 10px;border-left-color:#c5a56c}
+.lb-modal .lb-station:before{background:#c5a56c}
+.lb-modal .lb-step-name{color:#302b24;font-size:14px}
+.lb-modal .lb-input{background:#fffdf8;color:#29251f;border-color:#d5c6a9}
+.lb-modal .lb-step-edit{background:#fffaf0!important;color:#826735!important;border-color:#d5c6a9!important}
+.lb-modal .lb-step-delete{background:#fffaf0!important;color:#826735!important;border-color:#d5c6a9!important}
+.lb-modal .lb-color-picker{background:#fffdf8;border-color:#dfd1b8}
+.lb-modal .lb-suggestion{background:#fffaf0!important;color:#655333!important;border-color:#cbb88f!important}
+.lb-modal .lb-route-caption{color:#8a7042}
+.lb-modal .lb-add-step{background:#e9dfcc!important;color:#4b3b20!important;border-color:#cbb88f!important}
+@media(max-width:520px){.lb-modal{padding:9px}.lb-modal-dialog{max-height:91dvh;border-radius:18px}.lb-modal-top{padding:12px 13px}.lb-modal .lb-detail{padding:10px 12px 14px}}
