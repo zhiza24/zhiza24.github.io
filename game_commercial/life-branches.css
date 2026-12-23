@@ -12,3 +12,5 @@
 .lb-modal .lb-route-head .lb-remove{grid-column:1/-1;justify-self:start}
 .lb-modal .lb-stations{max-height:48dvh;overflow:auto;padding-top:2px;padding-bottom:2px}
 @media(max-width:420px){.lb-modal{padding:9px}.lb-modal-dialog{max-height:90dvh;padding:11px}.lb-modal-top{margin:-11px -11px 10px;padding:10px 11px}.lb-modal .lb-route-head{grid-template-columns:minmax(0,1fr)}.lb-modal .lb-status{max-width:none;width:100%}}
+
+.lb-modal{z-index:2147483000;pointer-events:none}.lb-modal.is-open{pointer-events:auto}.lb-modal-open{overflow:hidden!important;overscroll-behavior:none}
