@@ -47,8 +47,13 @@ function render(){
   var d='M'+(cx+ux*49)+' '+(cy+uy*38)+' L'+mx+' '+my+' L'+ex+' '+ey;
   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'9','stroke-linecap':'round','stroke-linejoin':'round',opacity:'.16'}));
   graphic.append(svg('path',{d:d,fill:'none',stroke:color,'stroke-width':'3.5','stroke-linecap':'round','stroke-linejoin':'round'}));
-  var stepCount=arr(b.steps).length;
-  /* У каждой ветки собственная станция; промежуточные шаги остаются внутри ее маршрута. */
+  var steps=arr(b.steps),stepCount=steps.length;
+  /* Центр — общий узел карты, а не станция ветки. У ветки одна конечная станция; ее шаги лежат промежуточными узлами на линии. */
+  steps.forEach(function(step,j){
+   var f=(j+1)/(steps.length+1),sx=cx+ux*(49+(250-49)*f),sy=cy+uy*(38+(190-38)*f);
+   graphic.append(svg('circle',{cx:sx,cy:sy,r:8,fill:'#21190f',stroke:color,'stroke-width':'2.5'}));
+   var sn=svg('text',{x:sx,y:sy+3,'text-anchor':'middle',fill:'#f7e8ca','font-size':'9','font-weight':'700'});sn.textContent=String(j+1);graphic.append(sn);
+  });
   var station=svg('circle',{cx:ex,cy:ey,r:13,fill:'#19160f',stroke:color,'stroke-width':'4'});graphic.append(station);
   var anchor=ux>0.28?'start':ux<-.28?'end':'middle',tx=ex+(anchor==='start'?20:anchor==='end'?-20:0),ty=ey+(uy<-.55?-16:uy>.55?26:5);
   var label=svg('text',{x:tx,y:ty,'text-anchor':anchor,fill:'#f3e7d0','font-size':'15','font-weight':'700'});label.textContent=b.title||'Без названия';graphic.append(label);
