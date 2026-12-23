@@ -91,15 +91,39 @@ function renderMap(){
   words.forEach(function(word){var next=line?line+' '+word:word;if(next.length>21&&line){lines.push(line);line=word}else line=next});
   if(line)lines.push(line);if(lines.length>3)lines=lines.slice(0,3),lines[2]=lines[2].slice(0,18)+'…';return lines;
  }
+ var labelBoxes=[];
  function addEditablePoint(p,item,b,color,term,index){
   var g=svg('g',{tabindex:'0',role:'button','aria-label':'Изменить шаг: '+item.text});
   g.style.cursor='pointer';
   var r=term==='month'?11:9;
   g.append(svg('circle',{cx:p[0],cy:p[1],r:r+6,fill:'#17120d',stroke:color,'stroke-width':'2',opacity:'.98'}));
   g.append(svg('circle',{cx:p[0],cy:p[1],r:r,fill:color,stroke:'#fff0d3','stroke-width':'2'}));
-  var side=p[0]<cx?1:-1,lines=shortLines(item.text),tx=p[0]+side*18,anchor=side<0?'end':'start';
-  var label=svg('text',{x:tx,y:p[1]-10,'text-anchor':anchor,fill:'#fff4df','font-size':'26','font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':'4','stroke-linejoin':'round'});
-  lines.forEach(function(line,j){var span=svg('tspan',{x:tx,dy:j===0?0:29});span.textContent=line;label.append(span)});
+  var lines=shortLines(item.text),fontSize=desktop?20:30,lineHeight=desktop?24:34;
+  var width=Math.max.apply(null,lines.map(function(x){return x.length})) * fontSize * .59;
+  var height=fontSize+(lines.length-1)*lineHeight, gap=12;
+  var candidates=[
+   {x:p[0]+20,y:p[1]-height/2+fontSize*.8,anchor:'start',side:'right'},
+   {x:p[0]-20,y:p[1]-height/2+fontSize*.8,anchor:'end',side:'left'},
+   {x:p[0],y:p[1]-r-15,anchor:'middle',side:'above'},
+   {x:p[0],y:p[1]+r+fontSize+12,anchor:'middle',side:'below'}
+  ];
+  var best=null,bestScore=Infinity;
+  candidates.forEach(function(c){
+   var left=c.anchor==='start'?c.x:c.anchor==='end'?c.x-width/2:c.x-width/2;
+   var right=c.anchor==='start'?c.x+width:c.anchor==='end'?c.x+width/2:c.x+width/2;
+   var top=c.y-fontSize*.82,bottom=top+height;
+   var overflow=Math.max(0,8-left)+Math.max(0,right-992)+Math.max(0,8-top)+Math.max(0,bottom-752);
+   var score=overflow*100;
+   labelBoxes.forEach(function(box){
+    var ox=Math.max(0,Math.min(right,box.right+gap)-Math.max(left,box.left-gap));
+    var oy=Math.max(0,Math.min(bottom,box.bottom+gap)-Math.max(top,box.top-gap));
+    score+=ox*oy;
+   });
+   if(score<bestScore){bestScore=score;best={x:c.x,y:c.y,anchor:c.anchor,left:left,right:right,top:top,bottom:bottom}}
+  });
+  labelBoxes.push({left:best.left,right:best.right,top:best.top,bottom:best.bottom});
+  var label=svg('text',{x:best.x,y:best.y,'text-anchor':best.anchor,'dominant-baseline':'auto',fill:'#fff4df','font-size':fontSize,'font-weight':'700','paint-order':'stroke','stroke':'#21180f','stroke-width':desktop?'5':'6','stroke-linejoin':'round'});
+  lines.forEach(function(line,j){var span=svg('tspan',{x:best.x,dy:j===0?0:lineHeight});span.textContent=line;label.append(span)});
   g.append(label);
   function open(){if(item.questionIndex===undefined)showDetail(b,null);else showWheelEdit(b,item)}
   g.addEventListener('click',open);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
@@ -125,7 +149,7 @@ function renderMap(){
   else drawTrack(items,items[0]&&items[0].term||'year',0);
   var end=route[route.length-1];
   layer.append(svg('circle',{cx:end[0],cy:end[1],r:23,fill:'#19160f',stroke:color,'stroke-width':'4'}));
-  var icon=svg('text',{x:end[0],y:end[1]+7,'text-anchor':'middle',fill:color,'font-size':'46','font-weight':'800'});icon.textContent=sphereIcons[sphereIndex%8];layer.append(icon);
+  var icon=svg('text',{x:end[0],y:end[1],'text-anchor':'middle','dominant-baseline':'central',fill:color,'font-size':'38','font-weight':'800'});icon.textContent=sphereIcons[sphereIndex%8];layer.append(icon);
   var hit=svg('circle',{cx:end[0],cy:end[1],r:27,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть сферу'});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});layer.append(hit);
  });
  layer.append(svg('circle',{cx,cy,r:59,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
