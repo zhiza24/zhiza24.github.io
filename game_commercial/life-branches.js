@@ -56,7 +56,7 @@ function renderMap(){
  var palette=['#d9a441','#63a58c','#77a9d3','#d48eaa','#b69bd6','#dfab77','#79c1bf','#a8bb75'];
  var sphereIcons=['✚','₽','✧','♡','⌂','♧','↗','☼'];
  /* Широкие кольца остаются без текстовых подписей. */
- var rings=[75,135,195,255];
+ var rings=[100,160,220,280];
  rings.forEach(function(r,i){
   layer.append(svg('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:i===3?'#d9b66f':'#a88a5b','stroke-width':i===3?3:2,opacity:i===3?'.95':'.58'}));
  });
