@@ -208,3 +208,7 @@ body[data-ws="quantum"] .wsc{
 
 /* Глубокое звездное небо и созвездия */
 #wsky{background:#050b1b}
+
+/* Центральная звезда неба: золотая капсула общих кнопок не должна превращать ее в овал */
+#mapBig.star{background:none!important;border:0!important;border-radius:0!important;min-height:0!important;box-shadow:none!important;height:38px!important}
+#mapBig.star .cap{width:90px}

@@ -155,7 +155,7 @@ R.leverage_go=function(){var L=GLead().lead,ta=document.getElementById('leverNot
 var TX={source:'SOURCE',pa_end:'POINT_A_RESULT',pb_intro:'POINT_B_INTRO',mirage:'DESERT_OF_MIRAGES',pc_intro:'POINT_C_INTRO'};
 Object.keys(TX).forEach(function(k){R[k]=function(){var x=GScr(TX[k]),i=gIdx(),pt=i>=0?GFLOW[i].pt:'';return '<span class="tag">'+(pt==='Финал'?'Финал':'Точка '+pt)+'</span>'+GScrHTML(x)+'<button class="next" id="nx">'+GT(x.button)+'</button>'};
  R[k+'_go']=function(){nx.onclick=function(){if(window.GReview){location.href='tasks.html';return}save(GT(GScr(TX[k]).title),'пройдено');location.href=GRoute.advance()}}});
-var INTRO_BG={pb_intro:'img/scene_point_b.jpg',pc_intro:'img/scene_point_c.jpg'};
+var INTRO_BG={pb_intro:'img/scene_point_b2.jpg',pc_intro:'img/scene_point_c.jpg'};
 Object.keys(INTRO_BG).forEach(function(k){var orig=R[k];R[k]=function(){return '<div class="scene-hero"><img src="'+INTRO_BG[k]+'" alt=""></div>'+orig()}});
 
 R.dialog=function(){var d=GTXT.dialogue;return '<span class="tag">Точка 0</span><span class="tag">Диалог</span>'+GScrHTML(d)+'<div id="dl"></div>'};
