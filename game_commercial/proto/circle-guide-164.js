@@ -659,19 +659,21 @@ function statePoints(k){
  return out.sort(function(a,b){return a.at-b.at});
 }
 function stateHistoryGraphs(){
- var items=statePoints(cur);
- var W=340,H=150,left=25,right=330,top=12,bottom=116,count=Math.max(1,items.length);
+ var items=statePoints(cur),W=340,H=150,left=25,right=330,top=12,bottom=116,count=Math.max(1,items.length);
  function X(n){return left+(right-left)*(count===1?.5:n/(count-1))}
  function Y(v){return bottom-(bottom-top)*(Math.max(1,Math.min(12,+v))-1)/11}
- var label=dayLabel(cur),o='<div class="state-history"><h3>Динамика состояний</h3><div class="state-chart"><div class="state-chart-title"><b>Энергия и эмоции</b><small>'+label+'</small></div><svg viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="График энергии и эмоций за '+label+'">';
+ var label=dayLabel(cur),o='<div class="state-history"><h3>Динамика состояний</h3><div class="state-chart"><div class="state-chart-title"><button type="button" data-state-nav="-1" aria-label="Предыдущий день" title="Предыдущий день">‹</button><b>Энергия и эмоции</b><small>'+label+'</small><button type="button" data-state-nav="1" aria-label="Следующий день" title="Следующий день" '+(cur>=TODAY?'disabled':'')+'>›</button></div><svg viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="График энергии и эмоций за '+label+'">';
  [1,4,7,10,12].forEach(function(v){var y=Y(v);o+='<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="#493a26" stroke-width="1"/><text x="2" y="'+(y+3)+'" font-size="9" fill="#9f8c6b">'+v+'</text>'});
- var energy=[],emotion=[];
- items.forEach(function(a,i){var tm=new Date(a.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});energy.push({x:X(i),y:Y(a.e),label:tm+' · энергия '+a.e});if(+a.f>0)emotion.push({x:X(i),y:Y(a.f),label:tm+' · '+EMO[a.f]})});
- function line(points,color){if(points.length>1)o+='<polyline points="'+points.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';points.forEach(function(p){o+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.8" fill="'+color+'" stroke="#17110b" stroke-width="1"><title>'+p.label+'</title></circle>'})}
- line(energy,'#F6C768');line(emotion,'#8FC3D9');
+ var energy=[],emotion=[],counts={};
+ items.forEach(function(a,i){var tm=new Date(a.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});energy.push({x:X(i),y:Y(a.e),label:tm+' · энергия '+a.e});if(+a.f>0){emotion.push({x:X(i),y:Y(a.f),label:tm+' · '+EMO[a.f],color:ECOL[a.f]||'#8FC3D9',f:+a.f});counts[a.f]=(counts[a.f]||0)+1}});
+ function line(points,color,emotionLine){if(points.length>1)o+='<polyline points="'+points.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';points.forEach(function(p){var c=emotionLine?p.color:color;o+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(emotionLine?5:3.8)+'" fill="'+c+'" stroke="#17110b" stroke-width="1.2"><title>'+p.label+'</title></circle>'})}
+ line(energy,'#F6C768',false);line(emotion,'#8FC3D9',true);
  if(items.length){items.forEach(function(a,i){if(items.length<=8||i===0||i===items.length-1||i%Math.ceil(items.length/5)===0){var tm=new Date(a.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});o+='<text x="'+X(i)+'" y="137" text-anchor="middle" font-size="8" fill="#b09b78">'+tm+'</text>'}})}
- o+='</svg><div class="state-legend"><span><i class="energy"></i>Энергия</span><span><i class="emotion"></i>Эмоции</span></div>'+(items.length?'':'<p class="state-chart-foot">В этот день пока нет отметок</p>')+'</div><div class="state-day-nav"><button type="button" data-state-nav="-1" aria-label="Предыдущий день">‹</button><span>'+label+'</span><button type="button" data-state-nav="1" aria-label="Следующий день" '+(cur>=TODAY?'disabled':'')+'>›</button></div></div>';
- return o
+ var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]});
+ o+='</svg><div class="state-legend"><span><i class="energy"></i>Энергия</span><span><i class="emotion"></i>Линия эмоций</span><span class="emotion-hint">Цветные точки — эмоции</span></div>';
+ if(keys.length)o+='<div class="emotion-key">'+keys.map(function(k){return '<span><i style="background:'+(ECOL[k]||'#8FC3D9')+'"></i>'+esc(EMO[k])+' <small>×'+counts[k]+'</small></span>'}).join('')+'</div>';
+ if(!items.length)o+='<p class="state-chart-foot">В этот день пока нет отметок</p>';
+ o+='</div></div>';return o
 }
 function nameSheet(i,cb){var bg=sheet('<h3>Свое дело</h3><p class="mute">Напиши, что значит этот цвет. Если стереть, плитка снова станет пустой.</p><div class="nmrow"><i style="background:'+CUC[i]+'"></i><input class="cname" maxlength="22" placeholder="Например, бассейн" value="'+esc(S.custom[i]||'')+'"></div><button class="capsule" data-nok="1">Сохранить</button>'+(S.custom[i]?'<button class="ghost" style="margin-top:10px" data-ndel="1">Стереть</button>':''));bg.classList.add('top');var inp=bg.querySelector('.cname');setTimeout(function(){inp.focus()},60);
  function done(v){S.custom[i]=v;save();bg.remove();render();cb&&cb()}
