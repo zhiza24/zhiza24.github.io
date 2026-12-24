@@ -1158,3 +1158,8 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .wheel-col>small{display:none!important}
 .time-wheel{scroll-snap-stop:always!important;-webkit-overflow-scrolling:auto!important;overscroll-behavior:contain!important}
 .wheel-value{scroll-snap-stop:always!important}
+
+
+/* Natural iOS-style wheel: keep momentum and let every value snap into place. */
+.time-wheel{-webkit-overflow-scrolling:touch!important;scroll-snap-type:y mandatory!important;scroll-snap-stop:normal!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important}
+.wheel-value{scroll-snap-align:start!important;scroll-snap-stop:normal!important}
