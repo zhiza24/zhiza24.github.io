@@ -1251,3 +1251,25 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .state-day-nav{display:flex;align-items:center;justify-content:center;gap:22px;margin:8px auto 2px}.state-day-nav button{width:36px;height:34px;border:1px solid #80663e;border-radius:10px;background:#21180e;color:#f6c768;font-size:25px;line-height:1}.state-day-nav button:disabled{opacity:.3}.state-day-nav span{min-width:104px;text-align:center;color:#e8d5b3;font-size:13px;font-variant-numeric:tabular-nums}
 
 .state-chart-title{display:grid;grid-template-columns:34px 1fr auto 34px;align-items:center;gap:7px}.state-chart-title b{font-size:14px}.state-chart-title small{text-align:right;white-space:nowrap}.state-chart-title button{display:flex;align-items:center;justify-content:center;width:32px;height:30px;border:1px solid #80663e;border-radius:9px;background:#21180e;color:#f6c768;font-size:23px;line-height:1;cursor:pointer}.state-chart-title button:disabled{opacity:.28;cursor:default}.state-day-nav{display:none!important}.state-legend{flex-wrap:wrap;gap:8px 14px}.state-legend .emotion-hint{color:#d9b8c5;font-size:10px}.emotion-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 11px;margin:9px 2px 2px}.emotion-key span{display:inline-flex;align-items:center;gap:5px;color:#d9c8ac;font-size:10px}.emotion-key i{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}.emotion-key small{color:#a99476;font-size:9px}
+
+/* GB44: барабаны выбора времени и веса */
+.drum{position:relative;display:block;height:120px;overflow:hidden;border-radius:12px;border:1px solid #9a783f;background:linear-gradient(180deg,#120d08,#241a0f 50%,#120d08);touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;outline:none;box-shadow:inset 0 0 12px #0008}
+.drum:focus-visible{box-shadow:0 0 0 2px #f6c76888}
+.drum-band{position:absolute;left:0;right:0;top:40px;height:40px;pointer-events:none;border-top:1px solid #f6c768;border-bottom:1px solid #f6c768;background:#f6c7681f;box-shadow:0 0 12px #f6c76833;z-index:0}
+.drum-item{position:relative;z-index:1;height:40px;display:flex;align-items:center;justify-content:center;font:700 17px/1 Manrope,sans-serif;color:#a8906a;cursor:pointer;transition:color .12s}
+.drum-item.on{color:#ffe0a0;font-weight:800;font-size:24px;text-shadow:0 0 8px #f6c76855;cursor:default}
+.drum-step{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:40px;padding:0;border:1px solid #80663d;border-radius:9px;background:linear-gradient(180deg,#302313,#19120b);color:#f2d18d;font:700 22px/1 Manrope,sans-serif;cursor:pointer;touch-action:manipulation}
+.drum-step:active{background:#5b4321;transform:scale(.96)}
+.exact-time-picker .time-unit .drum.time-drum{width:100%!important;min-width:44px}
+.exact-time-picker .time-step.drum-step{flex:0 0 26px!important;width:26px!important;min-width:26px!important;height:40px!important;min-height:40px!important;font-size:22px!important}
+.exact-time-picker .time-drum .drum-item{font-size:16px}
+.exact-time-picker .time-drum .drum-item.on{font-size:23px}
+.drum-pick{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:2px 0 4px}
+.drum-unit{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.drum-lb{font:800 11px Manrope,sans-serif;letter-spacing:.09em;color:#c9a65a;white-space:nowrap}
+.drum-row{display:flex;align-items:center;gap:5px}
+.weight-drums .drum{width:74px}
+.weight-drums .drum-item.on{font-size:26px}
+.drum-sep{align-self:flex-end;padding-bottom:44px;color:#f6c768;font:800 28px/1 Manrope,sans-serif}
+@media(max-width:390px){.exact-time-picker .time-step.drum-step{flex-basis:22px!important;width:22px!important;min-width:22px!important}.weight-drums .drum{width:66px}.drum-step{width:32px}.drum-row{gap:4px}.drum-pick{gap:5px}}
+@media(max-width:360px){.weight-drums .drum{width:58px}.drum-step{width:30px}.weight-drums .drum-item.on{font-size:23px}}
