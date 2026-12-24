@@ -150,9 +150,9 @@ function renderMap(){
   var hit=svg('circle',{cx:end[0],cy:end[1],r:27,fill:'transparent',stroke:'transparent',tabindex:'0',role:'button','aria-label':'Открыть сферу'});hit.style.cursor='pointer';hit.addEventListener('click',function(){showDetail(b,null)});hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(b,null)}});layer.append(hit);
  });
  layer.append(svg('circle',{cx,cy,r:59,fill:'#322516',stroke:'#d8b46c','stroke-width':'3'}));
- var t1=svg('text',{x:cx,y:cy-17,'text-anchor':'middle',fill:'#f8e7bf','font-size':'32','font-weight':'800'});t1.textContent='Я';layer.append(t1);
- var t2=svg('text',{x:cx,y:cy+5,'text-anchor':'middle',fill:'#f8e7bf','font-size':'30','font-weight':'800'});t2.textContent='СЕЙЧАС';layer.append(t2);
- var t3=svg('text',{x:cx,y:cy+27,'text-anchor':'middle',fill:'#cdbb98','font-size':'22','font-weight':'700'});t3.textContent='ТОЧКА ОТСЧЕТА';layer.append(t3);
+ var t1=svg('text',{x:cx,y:cy-15,'text-anchor':'middle',fill:'#f8e7bf','font-size':'22','font-weight':'800'});t1.textContent='Я';layer.append(t1);
+ var t2=svg('text',{x:cx,y:cy+7,'text-anchor':'middle',fill:'#f8e7bf','font-size':'20','font-weight':'800'});t2.textContent='СЕЙЧАС';layer.append(t2);
+ var t3=svg('text',{x:cx,y:cy+25,'text-anchor':'middle',fill:'#cdbb98','font-size':'12','font-weight':'700'});t3.textContent='ТОЧКА ОТСЧЕТА';layer.append(t3);
  graphic.append(layer);map.append(graphic);
  if(!data.branches.length)map.append(el('p','lb-empty','Заполни Колесо жизненного баланса или добавь первую ветку — и здесь появится твоя карта маршрутов.'));
 }
