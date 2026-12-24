@@ -1273,3 +1273,6 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .drum-sep{align-self:flex-end;padding-bottom:44px;color:#f6c768;font:800 28px/1 Manrope,sans-serif}
 @media(max-width:390px){.exact-time-picker .time-step.drum-step{flex-basis:22px!important;width:22px!important;min-width:22px!important}.weight-drums .drum{width:66px}.drum-step{width:32px}.drum-row{gap:4px}.drum-pick{gap:5px}}
 @media(max-width:360px){.weight-drums .drum{width:58px}.drum-step{width:30px}.weight-drums .drum-item.on{font-size:23px}}
+
+/* Текущий день цели в списке «Все шаги» */
+.gall .gst.cur{color:#fff6dc;font-weight:800;background:rgba(246,199,104,.16);border-radius:10px;box-shadow:inset 3px 0 0 #f6c768,inset 0 0 0 1px rgba(246,199,104,.55);padding-left:8px}.gall .gst.cur i{border-color:#f6c768;color:#fff6dc;box-shadow:0 0 0 2px rgba(246,199,104,.4)}
