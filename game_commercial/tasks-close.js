@@ -25,7 +25,8 @@ window.GTaskClose=function(){
  location.replace('tasks.html');
 };
 function bind(btn){
- if(!btn||btn.dataset.taskCloseBound==='1')return;
+ /* Встроенная практика сама закрывает свою панель и остается на странице-источнике (например, в трекере). */
+ if(!btn||btn.classList.contains('sp-close')||btn.dataset.taskCloseBound==='1')return;
  btn.dataset.taskCloseBound='1';btn.classList.add('task-close');
  btn.addEventListener('click',function(e){e.preventDefault();window.GTaskClose()});
 }
