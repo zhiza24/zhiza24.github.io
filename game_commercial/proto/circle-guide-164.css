@@ -544,7 +544,22 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 
 /* Unified daily and weekly planner */
-.plan-launch{display:flex;justify-content:flex-end;align-items:center;margin:2px 10px 4px}
+.plan-launch{display:flex;justify-content:space-between;align-items:center;margin:2px 10px 4px}
+.rhythm-launch{width:58px;min-height:58px;border:1px solid #80663d;border-radius:50%;background:radial-gradient(circle at 35% 25%,#302313,#17110b 72%);color:#bda985;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 0 10px rgba(0,0,0,.2);font:800 9px Manrope;cursor:pointer}
+.rhythm-launch b{font-size:15px;line-height:16px;color:#a8957a}
+.rhythm-launch small{font-size:10px;line-height:12px;color:#9f8c6b}
+.rhythm-launch.ready{border-color:#9b7944}
+.rhythm-launch.done{border-color:#f6c768;color:#f6c768;box-shadow:0 0 15px rgba(246,199,104,.24);background:radial-gradient(circle at 35% 25%,#4b3517,#21170c 72%)}
+.rhythm-launch.done b,.rhythm-launch.done small{color:#f6c768}
+.rhythm-progress{margin:8px 0 12px;padding:8px 11px;border:1px solid #5d482b;border-radius:12px;color:#f6c768;font-size:13px;font-weight:800;text-align:center}
+.rh-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;margin:6px 0;padding:8px 12px;border:1px solid #55432a;border-radius:13px;background:#1a140d;color:#ead6b0;text-align:left;font:700 15px Manrope;cursor:pointer}
+.rh-row span{flex:1}
+.rh-row b{font-size:18px;color:#9f8c6b}
+.rh-row .rh-dot{width:13px;height:13px;flex:none;border:1.5px solid #9a7948;border-radius:4px;background:transparent}
+.rh-row.asc .rh-dot{border-radius:50%;border-color:#b08c58}
+.rh-row.on{border-color:#c9a65a;background:#2a1e10}
+.rh-row.on .rh-dot{background:#f6c768;border-color:#f6c768;box-shadow:0 0 9px rgba(246,199,104,.3)}
+.rh-row.on b{color:#f6c768}
 .plan-launch button{width:72px;min-height:72px;border:1px solid #c9a65a;border-radius:50%;background:radial-gradient(circle at 35% 25%,#59401b,#21170c 72%);color:#f6c768;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 16px rgba(246,199,104,.22);font:800 10px Manrope;letter-spacing:.03em;cursor:pointer}
 .plan-launch button svg{filter:drop-shadow(0 0 5px rgba(246,199,104,.35))}
 .sheet-bg:has(.planner-shell){align-items:stretch;background:#120c07}
