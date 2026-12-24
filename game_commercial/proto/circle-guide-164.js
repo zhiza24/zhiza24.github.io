@@ -449,7 +449,7 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},
   for(var r=0;r*3<main.length||r<cus.length;r++){g+=(main[r*3]||'<span></span>')+(main[r*3+1]||'<span></span>')+(main[r*3+2]||'<span></span>')+(cus[r]||'<span></span>')}
   o+='</div><div class="icons4">'+g+'</div>';
   o+='<button class="ghost" style="margin-top:14px" data-pst="1">Мое состояние сейчас</button>';
-  bg.querySelector('#ps').innerHTML=o}
+  bg.querySelector('#ps').innerHTML=o;var hs=bg.querySelector('.hscroll');if(hs)hs.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();hs.scrollLeft+=e.deltaY}},{passive:false})}
  draw();
  bg.addEventListener('input',function(e){if(e.target.dataset.cn){S.custom[+pk[1]]=e.target.value.trim();save();return}if(e.target.dataset.tr){t=+e.target.value;bg.querySelector('[data-pset]').textContent='На '+hh(t);bg.querySelector('.tl').textContent=lab(t)}});
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
