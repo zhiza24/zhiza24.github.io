@@ -1094,3 +1094,26 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .rhythm-plan-row .rh-tile.asc{border-color:#5d4a2d!important;background:#15100a!important;color:var(--rh-color)!important}
 .rhythm-plan-row .rh-tile.asc.on{border-color:#f6c768!important;background:linear-gradient(140deg,#f6c768,#c98a35)!important;color:#2a1a08!important;box-shadow:0 0 0 1px #f6dc9a66!important}
 @media(max-width:560px){.rhythm-plan-row .rhythm-tiles{gap:3px!important}.rhythm-plan-row .rh-tile{flex-basis:clamp(17px,5.45vw,26px)!important;width:clamp(17px,5.45vw,26px)!important;border-radius:4px!important}.rhythm-plan-row .rh-tile .rh-icon{width:58%!important;height:58%!important}}
+
+
+/* Keep habit and ascetic mini-squares on one shared baseline. */
+.rhythm-plan-row .rhythm-tiles{
+  display:grid!important;
+  grid-template-columns:repeat(7,clamp(17px,5.45vw,26px))!important;
+  grid-auto-rows:clamp(17px,5.45vw,26px)!important;
+  align-items:stretch!important;
+  align-content:start!important;
+  justify-content:start!important;
+  flex:0 0 auto!important;
+  flex-wrap:initial!important;
+  gap:3px!important;
+  min-height:clamp(17px,5.45vw,26px)!important;
+}
+.rhythm-plan-row .rh-tile{
+  width:clamp(17px,5.45vw,26px)!important;
+  height:clamp(17px,5.45vw,26px)!important;
+  min-height:clamp(17px,5.45vw,26px)!important;
+  max-height:clamp(17px,5.45vw,26px)!important;
+  align-self:start!important;
+  margin:0!important;
+}
