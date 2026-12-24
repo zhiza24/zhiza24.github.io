@@ -60,7 +60,7 @@ var STATE_DRAFT=null;
 function eqSheet(){
  eq.f=1;var bg=sheet('<div class="manw"><div id="man">'+manHtml(stNow(),1)+'</div><div class="hsl" aria-label="Выбор героя">'+HEROES.map(function(k){return '<button data-hsw="'+k+'"'+(k===hero()?' class="on"':'')+'><img src="proto/hero/'+k+'3.webp?v=67" alt=""></button>'}).join('')+'</div></div><div id="eqs">'+eq()+'</div><button class="capsule state-confirm" data-state-confirm="1">Подтвердить состояние</button>'+'<div id="state-history-root">'+stateHistoryGraphs()+'</div>');
  var eqNode=bg.querySelector('.eq'),h=eqNode?+eqNode.dataset.eqh:nowH(),D=day(cur),base=D.st[h]||(function(){var hs=Object.keys(D.st).map(Number).sort(function(a,b){return a-b});return hs.length?D.st[hs[hs.length-1]]:{e:5,m:5,f:0,z:5}})();
- STATE_DRAFT={h:h,data:Object.assign({},base),dirty:false};heroPre();bg.classList.add('top');bg.querySelector('.sheet').classList.add('eqsh');
+ if(!D.st[h]){base=Object.assign({},base);base.f=0}STATE_DRAFT={h:h,data:Object.assign({},base),dirty:false};heroPre();bg.classList.add('top');bg.querySelector('.sheet').classList.add('eqsh');
  bg.addEventListener('click',function(e){
   var hs=e.target.closest('[data-hsw]');if(hs){S.hero=hs.dataset.hsw;save();heroPre();bg.querySelectorAll('[data-hsw]').forEach(function(x){x.classList.toggle('on',x.dataset.hsw===S.hero)});manUpd();return}
   if(e.target.closest('[data-state-confirm]')){if(STATE_DRAFT){var D=day(cur);D.st[STATE_DRAFT.h]=Object.assign({},STATE_DRAFT.data);save();STATE_DRAFT={h:STATE_DRAFT.h,data:Object.assign({},D.st[STATE_DRAFT.h]),dirty:false};var gh=bg.querySelector('#state-history-root');if(gh)gh.innerHTML=stateHistoryGraphs()}toast('Отметка сохранена. Графики обновлены')}
