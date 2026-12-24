@@ -74,9 +74,18 @@ if(hist.length)html+='<div class="sp-history"><b>Последние действ
 html+='</div></details>'});}
 pane.innerHTML=html;[].forEach.call(pane.querySelectorAll('[data-range]'),applyKnob);
 }
-function show(){original.hidden=true;pane.hidden=false;render();window.scrollTo(0,0)}
+function closePane(){
+ pane.hidden=true;original.hidden=false;
+ var oldUrl=location.pathname+location.search+location.hash,newUrl=location.pathname+location.search;
+ if(location.hash==='#background-practice'){
+  try{history.replaceState(history.state,'',newUrl)}catch(e){}
+  try{var h=JSON.parse(sessionStorage.getItem('alch_page_history_v1')||'null');if(h&&Array.isArray(h.items)&&typeof h.index==='number'&&h.items[h.index]===oldUrl){h.items[h.index]=newUrl;sessionStorage.setItem('alch_page_history_v1',JSON.stringify(h))}}catch(e){}
+ }
+ window.scrollTo(0,0);
+}
+function show(){original.hidden=true;pane.hidden=false;render();var close=document.createElement('button');close.type='button';close.className='task-close sp-close';close.textContent='×';close.setAttribute('aria-label','Закрыть практику');close.title='Закрыть';close.addEventListener('click',closePane);pane.append(close);window.scrollTo(0,0)}
 a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();show()});
-/* Прямая ссылка открывает карту действий; закрытие выполняется круглым крестиком навигации. */
+/* Прямая ссылка открывает карту действий; крестик возвращает к списку заданий. */
 if(location.hash==='#background-practice')show();
 pane.addEventListener('click',function(e){
 var b=e.target.closest('[data-done]');if(!b)return;
