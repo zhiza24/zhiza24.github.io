@@ -1117,3 +1117,22 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
   align-self:start!important;
   margin:0!important;
 }
+
+
+/* iPhone-style independent scroll drums for hour and minute selection. */
+.exact-time-picker{gap:4px!important;flex:1 1 0!important;min-width:0!important}
+.wheel-col{width:64px!important;flex:0 0 64px!important;gap:5px!important}
+.time-wheel{width:64px!important;height:126px!important;overflow-y:auto!important;scroll-snap-type:y mandatory!important;overscroll-behavior:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+.wheel-pad{height:42px!important;min-height:42px!important;flex:0 0 42px!important}
+.wheel-value{height:42px!important;min-height:42px!important;scroll-snap-align:start!important;pointer-events:none!important}
+.wheel-arrows{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;flex:0 0 12px!important;margin-top:12px!important;color:#e9bd69!important;font:800 10px/1 Manrope,sans-serif!important;text-shadow:0 0 7px #dca94d55!important}
+@media(max-width:390px){
+ .wheel-col{width:60px!important;flex-basis:60px!important}
+ .time-wheel{width:60px!important}
+ .exact-time-picker{gap:3px!important}
+ .wheel-arrows{flex-basis:10px!important;font-size:9px!important}
+}
+@media(max-width:360px){
+ .wheel-col{width:58px!important;flex-basis:58px!important}
+ .time-wheel{width:58px!important}
+}
