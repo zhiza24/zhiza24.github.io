@@ -740,45 +740,70 @@ function reviewView(){
   document.querySelectorAll('.choice-edit[data-edit]').forEach(function(b){
     b.onclick=function(){editChoiceText(b.getAttribute('data-edit'),false,function(){reviewView()})};
   });
-  document.getElementById('addQuantum').onclick=function(){setScene('center')};
+  document.getElementById('addQuantum').onclick=function(){setScene('quantum')};
   window.gBack=function(){setScene('pick3');return true};
 }
-function centerView(){
+function quantumView(){
   var P=ensure(), W=P.wishMod;
   drawStars({pick:W.confirmed||W.pick||[],hideCaps:true});
   shell('<div class="wbot">'+
     '<p class="kicker">Точка Б · последнее желание</p><h2>Квантовое желание</h2>'+
     '<p class="line mute">'+gx('Масштабное, самое заветное — то, о чем ты {мечтал|мечтала} давно. Напиши его.')+'</p>'+
-    '<div class="composer quantum-composer"><label for="btx">Я хочу...</label><div class="row"><input id="btx" type="text" maxlength="240" placeholder="самое заветное желание" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" enterkeyhint="done"><button class="send" id="ignite" type="button" aria-label="Подтвердить квантовое желание">✦</button></div></div>'+
-    '<button class="go" id="confirmQuantum">Подтвердить квантовое желание</button>'+
+    '<div class="composer quantum-composer"><label for="btx">Я хочу...</label><div class="row"><input id="btx" type="text" maxlength="240" placeholder="самое заветное желание" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" enterkeyhint="done"><button class="send" id="ignite" type="button" aria-label="Сохранить квантовое желание">✦</button></div></div>'+
+    '<button class="go" id="confirmQuantum">Продолжить</button>'+
     '</div>','choice-review');
   var inp=document.getElementById('btx');if(!inp)return;
-  inp.value=W.bigDraft||'';
+  inp.value=W.bigDraft||(W.big&&(W.big.text||W.big.raw))||'';
   inp.addEventListener('input',function(){P=ensure();P.wishMod.bigDraft=inp.value;try{save(P)}catch(e){}});
   function ignite(e){
     if(e){e.preventDefault();e.stopPropagation()}
     var value=(inp.value||'').trim();if(!value){inp.focus();return}
-    P=ensure();
-    P.wishMod.bigDraft=value;
-    P.wishMod.big={id:(P.wishMod.big&&P.wishMod.big.id)||uid(),text:value,raw:value,at:now()};
-    try{
-      P.wishMod.confirmed=(P.wishMod.pick||P.wishMod.confirmed||[]).slice(0,3);
-      writeDirections(P);writeDeclared(P);save(P);
-      P.wishMod.scene='map';save(P);
-      if(window.GRoute&&GRoute.complete){
-        GRoute.complete('wish.html',P);
-        GRoute.complete('after-sky.html',P);
-      }
-      location.href='reactor.html';
-    }catch(err){
-      if(window.console&&console.error)console.error('Не удалось сохранить выбор желаний',err);
-      if(window.alert)alert('Не удалось сохранить выбор. Попробуй еще раз.');
-    }
+    P=ensure();W=P.wishMod;
+    W.bigDraft=value;
+    W.big={id:(W.big&&W.big.id)||uid(),text:value,raw:value,at:now()};
+    save(P);setScene('center');
   }
   document.getElementById('ignite').onclick=ignite;
   document.getElementById('confirmQuantum').onclick=ignite;
   inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ignite(e)}};
   window.gBack=function(){setScene('review');return true};
+}
+
+function centerView(){
+  var P=ensure(), W=P.wishMod;
+  var ids=(W.confirmed&&W.confirmed.length?W.confirmed:W.pick)||[];
+  var selected=ids.map(function(id){return wishById(P,id)}).filter(function(w){return w&&!w.done});
+  drawStars({pick:ids,hideCaps:true});
+  var rows=selected.map(function(w,i){
+    return '<div class="choice-item"><span class="choice-number">'+(i+1)+'</span><span class="choice-text">'+esc(labelOf(w))+'</span><button type="button" class="choice-edit" data-edit="'+esc(w.id)+'" aria-label="Изменить целевое желание '+(i+1)+'">✎</button></div>';
+  }).join('');
+  var quantum=W.big&&(W.big.text||W.big.raw)||'';
+  shell('<div class="choice-review quantum-final">'+
+    '<p class="kicker">Точка Б · твой выбор</p><h2>Проверь свои желания</h2>'+
+    '<div class="choice-list">'+rows+
+      '<div class="choice-item quantum-item quantum-hero"><span class="choice-number">✦</span><span class="choice-text"><small>Квантовое желание</small>'+esc(quantum)+'</span><button type="button" class="choice-edit" id="editQuantum" aria-label="Изменить квантовое желание">✎</button></div>'+
+    '</div>'+
+    '<p class="line mute">Проверь формулировки. Если захочешь что-то уточнить, нажми на карандаш.</p>'+
+    '<button class="go" id="confirmAll">Подтвердить выбор</button>'+
+    '</div>','choice-review');
+  document.querySelectorAll('.choice-edit[data-edit]').forEach(function(b){
+    b.onclick=function(){editChoiceText(b.getAttribute('data-edit'),false,function(){centerView()})};
+  });
+  document.getElementById('editQuantum').onclick=function(){editChoiceText(null,true,function(){centerView()})};
+  document.getElementById('confirmAll').onclick=function(){
+    P=ensure();W=P.wishMod;
+    var finalIds=(W.confirmed&&W.confirmed.length?W.confirmed:W.pick)||[];
+    if(finalIds.length!==3||!(W.big&&(W.big.text||W.big.raw)))return;
+    W.confirmed=finalIds.slice(0,3);W.pick=finalIds.slice(0,3);
+    writeDirections(P);writeDeclared(P);save(P);
+    if(window.GRoute&&GRoute.complete){
+      GRoute.complete('wish.html',P);
+      GRoute.complete('after-sky.html',P);
+    }
+    W.scene='map';save(P);
+    location.href='reactor.html';
+  };
+  window.gBack=function(){setScene('quantum');return true};
 }
 
 function acceptedView(){
@@ -802,7 +827,7 @@ function mapView(){
     b.type='button'; b.className='star gold front'; b.id='mapBig';
     b.style.left=mid.x+'px'; b.style.top=mid.y+'px';
     b.innerHTML=starSvg()+'<span class="cap cap-center">'+esc((big.text||big.raw).slice(0,28))+'</span>';
-    b.onclick=function(){setScene('center')};
+    b.onclick=function(){setScene('quantum')};
     if(starsLayer)starsLayer.appendChild(b);
   }
   /* Карта звезд остается визуальным экраном. Убираем нижнюю всплывающую панель
@@ -831,7 +856,7 @@ function render(){
 var q=new URLSearchParams(location.search);
 if(q.get('change')==='1'){
   try{sessionStorage.setItem('alch_v5_wishChange','1')}catch(e){}
-  var P0=ensure(),oldBig=P0.wishMod.big||{};P0.wishMod.bigDraft=oldBig.text||oldBig.raw||P0.wishMod.bigDraft||'';delete P0.wishMod.big;P0.wishMod.scene='center';save(P0);
+  var P0=ensure(),oldBig=P0.wishMod.big||{};P0.wishMod.bigDraft=oldBig.text||oldBig.raw||P0.wishMod.bigDraft||'';delete P0.wishMod.big;P0.wishMod.scene='quantum';save(P0);
   history.replaceState(null,'','wish.html'+(q.get('u')?'?u='+encodeURIComponent(q.get('u')):''));
 }
 if(q.get('sky')==='1'){window.__wSky=1;var Ps=ensure();Ps.wishMod.scene='sky';save(Ps)}
@@ -850,6 +875,6 @@ if(q.get('pick')==='1'){
 }
 
 drawSky();
-window.addEventListener('resize',function(){drawSky();var P=ensure();if(['sky','map','center','compare','pick3','check','accepted'].indexOf(P.wishMod.scene)>=0)render()});
+window.addEventListener('resize',function(){drawSky();var P=ensure();if(['sky','map','center','quantum','compare','pick3','check','accepted'].indexOf(P.wishMod.scene)>=0)render()});
 render();
 })();
