@@ -111,3 +111,14 @@
 .lb-modal .lb-station{grid-template-columns:26px minmax(0,1fr) 42px 38px;gap:10px;margin:10px 0}
 .lb-modal .lb-step-edit,.lb-modal .lb-step-delete{width:38px!important;min-width:38px!important;min-height:38px!important;margin:0!important;justify-self:center}
 @media(max-width:520px){.lb-map svg{width:100%!important;min-width:0!important}.lb-head h2{font-size:17px}.lb-modal .lb-station{grid-template-columns:25px minmax(0,1fr) 40px 36px;gap:8px}}
+
+
+/* Ясные действия в окне редактирования шага. */
+.lb-modal .lb-wheel-edit-head{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.lb-modal .lb-wheel-edit-head .lb-route-caption{flex:1;margin:0;font-size:13px;line-height:1.35}
+.lb-modal .lb-wheel-pencil{flex:0 0 38px;width:38px;min-width:38px!important;min-height:38px!important;padding:0!important;border:1px solid #d5c6a9!important;border-radius:10px!important;background:#fffaf0!important;color:#826735!important;font-size:20px!important}
+.lb-modal .lb-color-control{display:flex!important;align-items:center;justify-content:center;gap:6px;width:74px!important;min-width:74px!important;min-height:36px!important;padding:4px 7px!important;border:1px solid #d5c6a9!important;border-radius:10px!important;background:#fffaf0!important;color:#655333!important;font-size:12px!important}
+.lb-modal .lb-color-mark{display:inline-block;width:14px;height:14px;flex:0 0 14px;border:1px solid rgba(80,60,30,.4);border-radius:50%}
+.lb-modal .lb-color-picker{align-items:center}
+.lb-modal .lb-color-picker-title{width:100%;color:#655333;font-size:12px;font-weight:700}
+@media(max-width:520px){.lb-modal .lb-color-control{width:68px!important;min-width:68px!important}}
