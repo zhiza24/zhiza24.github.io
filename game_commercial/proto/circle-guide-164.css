@@ -1276,3 +1276,6 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 /* Текущий день цели в списке «Все шаги» */
 .gall .gst.cur{color:#fff6dc;font-weight:800;background:rgba(246,199,104,.16);border-radius:10px;box-shadow:inset 3px 0 0 #f6c768,inset 0 0 0 1px rgba(246,199,104,.55);padding-left:8px}.gall .gst.cur i{border-color:#f6c768;color:#fff6dc;box-shadow:0 0 0 2px rgba(246,199,104,.4)}
+
+/* Текущий вес по центру блока */
+.body-weight{justify-content:center;text-align:center}.body-weight>div{align-items:center}
