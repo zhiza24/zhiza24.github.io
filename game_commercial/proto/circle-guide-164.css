@@ -1163,3 +1163,14 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 /* Natural iOS-style wheel: keep momentum and let every value snap into place. */
 .time-wheel{-webkit-overflow-scrolling:touch!important;scroll-snap-type:y mandatory!important;scroll-snap-stop:normal!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important}
 .wheel-value{scroll-snap-align:start!important;scroll-snap-stop:normal!important}
+
+
+/* Hybrid time picker: retain scroll wheels and add one-step mechanical controls. */
+.time-unit{display:flex!important;align-items:center!important;gap:3px!important;flex:0 0 auto!important}
+.time-unit .wheel-col{width:54px!important;flex:0 0 54px!important}
+.time-unit .time-wheel{width:54px!important}
+.time-step{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 25px!important;width:25px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid #80663d!important;border-radius:7px!important;background:linear-gradient(180deg,#302313,#19120b)!important;color:#f2d18d!important;font:700 19px/1 Manrope,sans-serif!important;box-shadow:inset 0 1px 0 #ffffff12!important;touch-action:manipulation!important}
+.time-step:active{background:#5b4321!important;transform:scale(.96)}
+.time-dots{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 9px!important;width:9px!important;color:#e8c477!important;font:900 19px/1 Manrope,sans-serif!important;letter-spacing:-2px!important;padding-right:2px!important}
+.exact-time-picker{gap:2px!important}
+@media(max-width:390px){.time-unit{gap:2px!important}.time-unit .wheel-col{width:45px!important;flex-basis:45px!important}.time-unit .time-wheel{width:45px!important}.time-step{flex-basis:22px!important;width:22px!important;height:30px!important}.time-dots{flex-basis:7px!important;width:7px!important}}
