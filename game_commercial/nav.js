@@ -151,7 +151,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* Закрытие вкладки «Задания»: возврат к исходному игровому экрану. */
 (function(){
- if(!document.body||document.body.dataset.page!=='tasks')return;
+ if(!document.body||document.body.dataset.page!=='tasks'||(location.pathname.split('/').pop()||'')!=='tasks.html')return;
  function install(){
   var raw=null;
   try{raw=sessionStorage.getItem('alch_menu_return')}catch(e){}
