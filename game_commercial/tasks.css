@@ -4,3 +4,8 @@
 /* If an old review URL appears during recovery, keep its explanations readable. */
 .tasks-wrap .task-review p,.tasks-wrap .task-review li,.tasks-wrap .task-review details,.tasks-wrap .task-review summary{font-size:16px!important;line-height:1.6!important}
 .tasks-wrap .task-review summary{font-weight:700}
+
+/* Close button on the Tasks page matches the calm close control used in the practices. */
+#tasks #gTasksClose{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;border:1px solid rgba(214,174,103,.58)!important;border-radius:50%!important;background:linear-gradient(145deg,rgba(55,39,20,.96),rgba(17,12,8,.96))!important;color:#f2d18e!important;font:400 25px/1 Manrope,Arial,sans-serif!important;box-shadow:0 3px 12px rgba(0,0,0,.25)!important;opacity:1!important;visibility:visible!important}
+#tasks #gTasksClose:hover{border-color:#e0b65f!important;background:rgba(55,38,18,.96)!important}
+#tasks #gTasksClose:focus-visible{outline:2px solid #e0b65f!important;outline-offset:3px!important}
