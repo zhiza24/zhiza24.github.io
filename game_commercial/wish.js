@@ -837,7 +837,7 @@ function mapView(){
 }
 
 var VIEWS={
-  invite:inviteView, sky:skyView, compare:compareView, pick3:pick3View, review:reviewView,
+  invite:inviteView, sky:skyView, compare:compareView, pick3:pick3View, review:reviewView, quantum:quantumView,
   check:checkView, center:centerView, accepted:acceptedView, map:mapView
 };
 
