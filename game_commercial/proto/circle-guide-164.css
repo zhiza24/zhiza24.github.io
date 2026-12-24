@@ -968,3 +968,27 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .ptop .hch.on{background:linear-gradient(110deg,#f6c768,#d98a2b)!important;border-color:#f6c768!important;color:#2a1a08!important;box-shadow:0 0 9px #f6c76833}
 .ptop .hch.has{border-color:#9c7945;color:#d9bd87}
 @media(max-width:560px){.ptop .time-shift{flex-basis:26px;width:26px;height:35px}.ptop .time-strip{gap:4px}}
+
+
+/* Привычки и аскезы отмечаются прямо на главном экране трекера. */
+.rhythm-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;width:100%;margin:12px 0 8px}
+.rh-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;padding:6px 3px;border:1px solid color-mix(in srgb,var(--rh-color) 48%,#59452b);border-radius:11px;background:#1a140d;color:#e8d8ba;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
+.rh-tile i{display:flex;align-items:center;justify-content:center;width:25px;height:25px;font:700 19px/1 Manrope,system-ui,sans-serif;font-style:normal;color:var(--rh-color)}
+.rh-tile span{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font:600 10px/1.2 Manrope,system-ui,sans-serif;color:#d9c9aa}
+.rh-tile.asc{border-color:#9c7945}
+.rh-tile.asc i{color:#f6c768}
+.rh-tile.on{border-color:var(--rh-color);background:color-mix(in srgb,var(--rh-color) 24%,#21170c);box-shadow:inset 0 0 0 1px var(--rh-color),0 0 9px color-mix(in srgb,var(--rh-color) 25%,transparent)}
+.rh-tile.on span{color:#fff0d0}
+.rh-tile.asc.on{background:linear-gradient(145deg,#5b421c,#2a1c0c);border-color:#f6c768;box-shadow:inset 0 0 0 1px #f6c768,0 0 10px #f6c76844}
+@media(max-width:620px){.rhythm-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rh-tile{min-height:54px}}
+@media(min-width:621px) and (max-width:900px){.rhythm-tiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.rh-tile{min-height:54px}}
+
+/* Временная лента: стрелки всегда видимы, часы прокручиваются отдельно. */
+.ptop .time-strip{display:flex!important;align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important;overflow:visible!important}
+.ptop .time-strip .time-shift{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:38px!important}
+.ptop .time-strip .hscroll{display:flex!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:calc(100% - 82px)!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;scrollbar-color:#b08b4c #21170c!important;overscroll-behavior-x:contain!important;cursor:grab}
+.ptop .time-strip .hscroll:active{cursor:grabbing}
+.ptop .time-strip .hscroll::-webkit-scrollbar{height:9px}
+.ptop .time-strip .hscroll::-webkit-scrollbar-track{background:#21170c;border-radius:8px}
+.ptop .time-strip .hscroll::-webkit-scrollbar-thumb{background:#80663d;border:2px solid #21170c;border-radius:8px}
+@media(max-width:560px){.ptop .time-strip .time-shift{flex-basis:29px!important;width:29px!important;min-width:29px!important;height:36px!important}.ptop .time-strip .hscroll{max-width:calc(100% - 72px)!important}}
