@@ -257,7 +257,8 @@ function todayCard(){if(cur!==TODAY)return '';var v=S.sleepQ[TODAY],w=dayNo(TODA
  return o+'</div>'}
 function dayTab(){var D=day(cur),w=dayNo(cur),hs=Object.keys(day(TODAY).st).map(Number).sort(function(a,b){return a-b}),ls=hs.length?day(TODAY).st[hs[hs.length-1]]:null,pr=(day(TODAY).pr||[]).length,sd=S.wishes.filter(function(x){return x.done[dayNo(TODAY)]}).length;
  var o='<div class="card big">'+stBtn()+'<div class="daynav"><button data-nav="-1">‹</button><div>'+dayLabel(cur)+'<small>'+(cur===TODAY?'СЕГОДНЯ':'')+'</small></div><button data-nav="1"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>›</button></div>'+wbars()+ring();
- o+='<div class="plan-launch"><button data-plan="1" aria-label="Открыть мой план"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h3M8 16h7"/></svg><span>Мой план</span></button></div><button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button><button class="capsule q2" data-qs="1">'+ico('heart',18,'currentColor',2.2)+' ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</button>'+(cur===TODAY?'<button class="capsule q2 q3" data-gls="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg> МОИ ЦЕЛИ</button>':'')+'<p class="hint">Обычные дела, то, что наполняет, и шаги к желаниям</p></div>';
+ var rhythmAll=(S.habits||[]).concat(S.ascetics||[]),rhythmDone=rhythmAll.filter(function(x){return !!(x.on&&x.on[TODAY])}).length;
+ o+='<div class="plan-launch"><button class="rhythm-launch'+(rhythmAll.length?' ready':'')+(rhythmDone?' done':'')+'" data-quick-habits="1" aria-label="Отметить привычки и аскезы"><b>✦</b><span>Ритм</span><small>'+rhythmDone+'/'+rhythmAll.length+'</small></button><button data-plan="1" aria-label="Открыть мой план"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h3M8 16h7"/></svg><span>Мой план</span></button></div><button class="capsule main" data-center="1">'+(cur===TODAY?'✦ УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ':'Отметить, что было')+'</button><button class="capsule q2" data-qs="1">'+ico('heart',18,'currentColor',2.2)+' ДЕЛАЮ ТО, ЧТО НРАВИТСЯ</button>'+(cur===TODAY?'<button class="capsule q2 q3" data-gls="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg> МОИ ЦЕЛИ</button>':'')+'<p class="hint">Обычные дела, то, что наполняет, и шаги к желаниям</p></div>';
 
  if(cur===TODAY){o+='<div class="rounds"><button class="rb" data-habits="1"><b>'+ico('heart',30)+'</b><span>Привычки и аскезы</span><small>'+S.habits.length+' привычек</small></button><button class="rb'+(S.open==='steps'?' act':'')+(sd?' on':'')+'" data-open="steps"><b>'+ico('move',30)+'</b><span>Шаги к желаниям</span><small>'+sd+' из '+S.wishes.length+'</small></button></div>';
   if(S.open==='steps')o+='<div class="card"><h2>День '+w+'</h2>'+S.wishes.map(function(x,i){var d=!!x.done[w];return '<button class="tick'+(d?' on':'')+'" data-ws="'+i+'"><i></i><span><em class="who">'+esc(x.id||x.t)+'</em>'+esc(x.steps[w-1]||'')+'</span></button>'}).join('')+'</div>'}
@@ -592,6 +593,19 @@ function likeSheet(){var D=day(cur),N=cur===TODAY?nowH():12,editId=null,section=
   else if(b.dataset.st){bg.remove();stateSheet(h);return}
   else return;
   save();bg.remove();render()})}
+function quickHabitSheet(){S.ascetics=S.ascetics||[];var bg=sheet('<div id="qhs"></div>');
+ function draw(){var items=[];(S.habits||[]).forEach(function(x,i){items.push({kind:'habit',i:i,item:x})});(S.ascetics||[]).forEach(function(x,i){items.push({kind:'asc',i:i,item:x})});
+  var done=items.filter(function(x){return !!(x.item.on&&x.item.on[TODAY])}).length;
+  var o='<h3>Сегодняшний ритм</h3><p class="mute" style="margin:3px 0 13px">Коснись пункта, когда выполнишь его. Отметки сохраняются в календаре на 28 дней.</p><div class="rhythm-progress">'+done+' из '+items.length+' выполнено</div>';
+  if(!items.length)o+='<p class="mute">Пока здесь пусто. Добавь привычку или аскезу в разделе «Привычки и аскезы».</p>';
+  items.forEach(function(x){var on=!!(x.item.on&&x.item.on[TODAY]),asc=x.kind==='asc';o+='<button class="rh-row '+(on?'on':'')+(asc?' asc':'')+'" data-rh-kind="'+x.kind+'" data-rh-i="'+x.i+'"><i class="rh-dot"></i><span>'+esc(x.item.t)+'</span><b>'+(on?'✓':'○')+'</b></button>'});
+  o+='<button class="ghost" data-open-habit-settings="1">Настроить привычки и аскезы</button>';bg.querySelector('#qhs').innerHTML=o}
+ draw();
+ bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.openHabitSettings){bg.remove();habitSheet();return}
+  if(d.rhKind){var arr=d.rhKind==='habit'?S.habits:S.ascetics,x=arr[+d.rhI];if(!x)return;x.on=x.on||{};if(x.on[TODAY])delete x.on[TODAY];else{x.on[TODAY]=1;if(d.rhKind==='habit'){var D=day(TODAY);D.auto=D.auto||[];if(!D.auto.some(function(a){return a.tr==='habit'&&a.h===nowH()}))D.auto.push({tr:'habit',h:nowH()})}}
+   save();render();draw();return}
+ })()}
 function habitSheet(){S.ascetics=S.ascetics||[];var editingHabit=-1,editingAsc=-1;
  var bg=sheet('<div id="hbs"></div>');
  function cubes(on,from,n,tag){var c='',k,i,dn=0;for(i=0;i<n;i++){k=shift(from,i);if(on[k])dn++;c+='<button class="cube'+(on[k]?' on':'')+(k===TODAY?' today':'')+(k>TODAY?' fut':'')+'" '+tag+' data-k="'+k+'">'+(i+1)+'</button>'}return [c,dn]}
@@ -662,7 +676,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t.closest('.she
 document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))return;var t=e.target.closest('button,[data-h],[data-center],[data-qw]');if(!t)return;var D=day(cur),ds=t.dataset;
  if(ds.guide){GUIDE_OPEN=GUIDE_OPEN===ds.guide?'':ds.guide;render();return}if(ds.guideClose){GUIDE_OPEN='';render();return}if(ds.plan){plannerSheet();return}if(ds.heroStart){S.hero=ds.heroStart;save();render();return}if(ds.heroConfirm){S.heroChosen=1;save();render();return}if(ds.stb){eqSheet();return}if(ds.tab){S.tab=ds.tab;save();render();scrollTo(0,0);return}
  if(ds.go){cur=ds.go;render();return}
- if(ds.habits){habitSheet();return}if(ds.qs){likeSheet();return}
+ if(ds.habits){habitSheet();return}if(ds.quickHabits){quickHabitSheet();return}if(ds.qs){likeSheet();return}
  if(ds.center){if(cur===TODAY)planSheet();else hourSheet(12);return}
  if(ds.h!=null){hourSheet(+ds.h);return}
  if(ds.nav){var n=shift(cur,+ds.nav);if(n<=TODAY){cur=n;render()}return}
