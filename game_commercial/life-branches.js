@@ -158,11 +158,13 @@ function renderMap(){
 }
 function showWheelEdit(b,item){
  detail.textContent='';modalTitle.textContent=b.title||'Шаг';
- var card=el('article','lb-route-detail'),caption=el('p','lb-route-caption','РЕДАКТИРОВАНИЕ ШАГА');
+ var card=el('article','lb-route-detail'),head=el('div','lb-wheel-edit-head'),caption=el('p','lb-route-caption',item.text||'Что важно сохранить?');
  var input=el('textarea','lb-wheel-edit');input.value=item.text||'';input.maxLength=220;input.rows=3;input.setAttribute('aria-label','Текст шага');
- input.addEventListener('input',function(){b.wheelEdits=arr(b.wheelEdits);var saved=b.wheelEdits.find(function(x){return x.questionIndex===item.questionIndex});if(!saved){saved={questionIndex:item.questionIndex,text:''};b.wheelEdits.push(saved)}saved.text=clean(input.value,220);item.text=saved.text;save()});
+ var pencil=btn('✎','lb-wheel-pencil',function(){input.focus()});pencil.setAttribute('aria-label','Изменить формулировку');
+ head.append(caption,pencil);
+ input.addEventListener('input',function(){b.wheelEdits=arr(b.wheelEdits);var saved=b.wheelEdits.find(function(x){return x.questionIndex===item.questionIndex});if(!saved){saved={questionIndex:item.questionIndex,text:''};b.wheelEdits.push(saved)}saved.text=clean(input.value,220);item.text=saved.text;caption.textContent=saved.text;save()});
  var done=btn('Готово','lb-add-step',hideDetail);
- card.append(caption,input,done);detail.append(card);modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('lb-modal-open');input.focus();
+ card.append(head,input,done);detail.append(card);modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('lb-modal-open');input.focus();
 }
 
 function render(){renderMap();detail.textContent=''}
@@ -179,8 +181,8 @@ function showDetail(b,focusStep){
    suggestions.append(btn('＋ '+(step.text||'Подсказка'),'lb-suggestion',function(){step.suggested=false;step.open=true;save();renderMap();showDetail(b,i)}));
    return;
   }
-  var row=el('div','lb-station'),dot=btn('','lb-color-dot',function(){picker.classList.toggle('is-open')});
-  dot.style.backgroundColor=step.color||STEP_COLORS[i%STEP_COLORS.length];
+  var row=el('div','lb-station'),dot=btn('Цвет','lb-color-control',function(){picker.classList.toggle('is-open')});
+  var colorMark=el('span','lb-color-mark');colorMark.style.backgroundColor=step.color||STEP_COLORS[i%STEP_COLORS.length];dot.prepend(colorMark);
   dot.setAttribute('aria-label','Выбрать цвет шага');
   var label=el('span','lb-step-name',step.text||'');
   var input=null;
@@ -192,9 +194,9 @@ function showDetail(b,focusStep){
    input.addEventListener('blur',function(){step.text=clean(input.value,220);save();if(step.text){var next=el('span','lb-step-name',step.text);input.replaceWith(next);label=next;input=null}});
    input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();input.blur()}});
   }
-  var picker=el('div','lb-color-picker');
+  var picker=el('div','lb-color-picker');picker.append(el('span','lb-color-picker-title','Выбери цвет шага'));
   STEP_COLORS.forEach(function(color){
-   var swatch=btn('','lb-color-swatch',function(){step.color=color;save();renderMap();dot.style.backgroundColor=color;picker.classList.remove('is-open')});
+   var swatch=btn('','lb-color-swatch',function(){step.color=color;save();renderMap();colorMark.style.backgroundColor=color;picker.classList.remove('is-open')});
    swatch.style.backgroundColor=color;swatch.setAttribute('aria-label','Цвет '+color);picker.append(swatch);
   });
   var edit=btn('✎','lb-step-edit',startEditing);
