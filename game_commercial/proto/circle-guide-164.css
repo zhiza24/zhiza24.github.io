@@ -1234,3 +1234,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .body-weight-controls>small{color:#bda779;font-size:11px;text-align:center}
 .body-weight-controls .capsule{min-height:40px;margin:0;font-size:13px}
 .weight-history svg{display:block;width:100%;height:auto}
+
+.rb .rb-cube-icon{display:grid!important;grid-template-columns:repeat(2,13px);grid-template-rows:repeat(2,13px);gap:4px;width:62px;height:62px;border-radius:50%;align-content:center;justify-content:center}
+.rb .rb-cube-icon i{display:block;width:13px;height:13px;border:1.5px solid #d5b66e;border-radius:3px;background:rgba(246,199,104,.10)}
+.rb[data-habits]:active .rb-cube-icon i{background:rgba(246,199,104,.28)}
