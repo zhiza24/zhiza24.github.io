@@ -375,7 +375,8 @@ function plannerSheet(){
   save();render();draw();
  });
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.prel){var RD=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});RD.plannerRelation=RD.plannerRelation||{};RD.plannerRelation[d.prelId]=d.prel;save();draw();return}\n  if(d.pmode){mode=d.pmode;pendingWish=null;view='active';draw();return}
+  if(d.prel){var RD=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});RD.plannerRelation=RD.plannerRelation||{};RD.plannerRelation[d.prelId]=d.prel;save();draw();return}
+  if(d.pmode){mode=d.pmode;pendingWish=null;view='active';draw();return}
   if(d.pview){view=d.pview;draw();return}
   if(d.ppraise){praiseSheet(selected,draw);return}
   if(d.pdate){selected=shift(selected,+d.pdate);view='active';draw();return}
