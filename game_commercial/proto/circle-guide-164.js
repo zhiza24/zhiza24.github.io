@@ -625,12 +625,12 @@ function habitSheet(){S.ascetics=S.ascetics||[];var editingHabit=-1,editingAsc=-
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.hedit!=null){editingHabit=+d.hedit;editingAsc=-1;draw();var inp=bg.querySelector('[data-edit-habit="'+editingHabit+'"]');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}return}
   if(d.hcancel){editingHabit=-1;draw();return}
-  if(d.hsave!=null){var i=+d.hsave,inp=bg.querySelector('[data-edit-habit="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название привычки');return}S.habits[i].t=v;editingHabit=-1;save();render();draw();toast('Привычка обновлена');return}
+  if(d.hsave!=null){var i=+d.hsave,inp=bg.querySelector('[data-edit-habit="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название привычки');return}S.habits[i].t=v.slice(0,18);editingHabit=-1;save();render();draw();toast('Привычка обновлена');return}
   if(d.hdel!=null){var i=+d.hdel;if(!confirm('Удалить привычку вместе с ее отметками?'))return;S.habits.splice(i,1);editingHabit=-1;save();render();draw();return}
   if(d.hadd){var inp=bg.querySelector('[data-new-habit]'),v=inp.value.trim();if(!v){toast('Сначала напиши привычку');inp.focus();return}if(S.habits.length+S.ascetics.length>=7){toast('На трекере можно разместить до 7 привычек и аскез вместе');return}S.habits.push({t:v.slice(0,18),on:{},from:TODAY});save();render();draw();toast('Новая привычка добавлена');return}
   if(d.aedit!=null){editingAsc=+d.aedit;editingHabit=-1;draw();var inp=bg.querySelector('[data-edit-asc="'+editingAsc+'"]');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}return}
   if(d.acancel){editingAsc=-1;draw();return}
-  if(d.asave!=null){var i=+d.asave,inp=bg.querySelector('[data-edit-asc="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название аскезы');return}S.ascetics[i].t=v;editingAsc=-1;save();render();draw();toast('Аскеза обновлена');return}
+  if(d.asave!=null){var i=+d.asave,inp=bg.querySelector('[data-edit-asc="'+i+'"]'),v=inp.value.trim();if(!v){toast('Напиши название аскезы');return}S.ascetics[i].t=v.slice(0,18);editingAsc=-1;save();render();draw();toast('Аскеза обновлена');return}
   if(d.adel!=null){var i=+d.adel;if(!confirm('Удалить аскезу вместе с ее отметками?'))return;S.ascetics.splice(i,1);editingAsc=-1;save();render();draw();return}
   if(d.aadd){var inp=bg.querySelector('[data-new-asc]'),v=inp.value.trim();if(!v){toast('Сначала напиши аскезу');inp.focus();return}if(S.habits.length+S.ascetics.length>=7){toast('На трекере можно разместить до 7 привычек и аскез вместе');return}S.ascetics.push({id:'asc-'+Date.now(),t:v.slice(0,18),on:{},from:TODAY});save();render();draw();toast('Новая аскеза добавлена на 28 дней');return}
   if(!d.k||d.k>TODAY)return;
@@ -698,7 +698,7 @@ document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))r
  if(ds.rhythmKind){var ra=ds.rhythmKind==='habit'?S.habits:S.ascetics,rx=ra[+ds.rhythmI];if(!rx)return;rx.on=rx.on||{};if(rx.on[TODAY])delete rx.on[TODAY];else rx.on[TODAY]=1;save();render();return}\n if(ds.hb){var hb=S.habits[+ds.hb],k=ds.k;if(k>TODAY)return;if(hb.on[k])delete hb.on[k];else{hb.on[k]=1;if(k===TODAY){day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Еще один кубик в твою копилку')}}save();render();return}
  if(ds.bdel){var a=ds.bdel.split(':'),L=S.base[a[0]];L.splice(L.indexOf(+a[1]),1);save();render();return}
  if(ds.hbdel!=null){S.habits.splice(+ds.hbdel,1);save();render();return}
- if(ds.hbadd){S.habits.push({t:'Новая привычка',on:{},from:TODAY});save();render();return}
+ if(ds.hbadd){if(S.habits.length+S.ascetics.length>=7){toast('На трекере можно разместить до 7 привычек и аскез вместе');return}S.habits.push({t:'Новая привычка',on:{},from:TODAY});save();render();return}
  if(ds.tpl){var we=wkend(cur),T0=tplOf(cur);if(ds.tpl==='today'){var T=day(TODAY),tt=tplOf(TODAY);for(var i=0;i<=nowH();i++)if(tt[i]&&T.h[i]===undefined)T.h[i]=tt[i];cur=TODAY;toast('Сегодняшние часы заполнены по обычному дню')}
   else if(ds.tpl==='make'){var nt={};for(var q=0;q<24;q++){var cx=cellIcon(D,q);if(cx)nt[q]=cx.id}if(we)S.tplW=nt;else S.tpl=nt;toast(we?'Это теперь твой обычный выходной':'Это теперь твой обычный будний день')}
   else{S.useTpl=!S.useTpl}save();render();return}
