@@ -936,7 +936,8 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .ptop .wd-all{flex:0 0 48px;min-height:34px;border:1px solid #80663d;border-radius:10px;background:#1a140d;color:#e6c98f;font:800 13px Manrope;cursor:pointer}
 .ptop .wd-all.on{background:linear-gradient(110deg,#f6c768,#d98a2b);border-color:#f6c768;color:#2a1a08;box-shadow:0 0 10px rgba(246,199,104,.28)}
 .ptop .rchips.wd{flex:1;min-width:0}
-.ptop .hscroll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;overflow:visible;padding:5px 0 8px}
-.ptop .hch{min-width:0;justify-content:center;padding:0 4px;white-space:nowrap}
-.ptop .hch-now{grid-column:1/-1;border-color:#c9a65a;color:#f6c768;background:#261b0e}
-@media(max-width:560px){.ptop .hscroll{grid-template-columns:repeat(4,minmax(0,1fr))}.ptop .wd-all{flex-basis:42px;font-size:12px}.ptop .rchips.wd .rc{font-size:13px}}
+.ptop .hscroll{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 9px;white-space:nowrap;scrollbar-width:thin;scrollbar-color:#80663d transparent;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.ptop .hch{flex:0 0 56px;min-width:56px;min-height:38px;justify-content:center;padding:0 5px;gap:3px;font-size:13px;white-space:nowrap}
+.ptop .hch-now{flex-basis:88px;min-width:88px;border-color:#c9a65a;color:#f6c768;background:#261b0e;font-size:12px}
+.ptop .hch i{font-size:10px}
+@media(max-width:560px){.ptop .hscroll{gap:5px;padding-bottom:8px}.ptop .hch{flex-basis:52px;min-width:52px;min-height:37px;font-size:12px}.ptop .hch-now{flex-basis:82px;min-width:82px}.ptop .wd-all{flex-basis:42px;font-size:12px}.ptop .rchips.wd .rc{font-size:13px}}
