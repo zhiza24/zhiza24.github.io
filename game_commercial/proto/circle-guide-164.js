@@ -691,7 +691,8 @@ document.addEventListener('click',function(e){if(e.target.closest('.sheet-bg'))r
   else if(ds.like){var li=D.like.indexOf(h);if(li<0){D.like.push(h);toast('Час для души отмечен сердечком')}else{D.like.splice(li,1);toast('Отметка снята')}}
   else{D.auto.push({tr:ds.auto,h:h});toast('Отметилось в '+hh(h))}
   save();render();return}
- if(ds.rhythmKind){var ra=ds.rhythmKind==='habit'?S.habits:S.ascetics,rx=ra[+ds.rhythmI];if(!rx)return;rx.on=rx.on||{};if(rx.on[TODAY])delete rx.on[TODAY];else rx.on[TODAY]=1;save();render();return}\n if(ds.hb){var hb=S.habits[+ds.hb],k=ds.k;if(k>TODAY)return;if(hb.on[k])delete hb.on[k];else{hb.on[k]=1;if(k===TODAY){day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Еще один кубик в твою копилку')}}save();render();return}
+ if(ds.rhythmKind){var ra=ds.rhythmKind==='habit'?S.habits:S.ascetics,rx=ra[+ds.rhythmI];if(!rx)return;rx.on=rx.on||{};if(rx.on[TODAY])delete rx.on[TODAY];else rx.on[TODAY]=1;save();render();return}
+ if(ds.hb){var hb=S.habits[+ds.hb],k=ds.k;if(k>TODAY)return;if(hb.on[k])delete hb.on[k];else{hb.on[k]=1;if(k===TODAY){day(TODAY).auto.push({tr:'habit',h:nowH()});toast('Еще один кубик в твою копилку')}}save();render();return}
  if(ds.bdel){var a=ds.bdel.split(':'),L=S.base[a[0]];L.splice(L.indexOf(+a[1]),1);save();render();return}
  if(ds.hbdel!=null){S.habits.splice(+ds.hbdel,1);save();render();return}
  if(ds.hbadd){if(S.habits.length+S.ascetics.length>=7){toast('На трекере можно разместить до 7 привычек и аскез вместе');return}S.habits.push({t:'Новая привычка',on:{},from:TODAY});save();render();return}
