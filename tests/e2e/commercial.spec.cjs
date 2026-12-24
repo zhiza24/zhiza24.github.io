@@ -213,7 +213,7 @@ test('Point B: review three wishes, edit the quantum wish and confirm the comple
 test('global menu stays clickable above every wish screen',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/wish.html?sky=1');
- const scenes=['invite','sky','compare','pick3','review','check','center','accepted','map'];
+ const scenes=['invite','sky','compare','pick3','review','quantum','check','center','accepted','map'];
  for(const scene of scenes){
   await page.evaluate(value=>document.body.setAttribute('data-ws',value),scene);
   const layers=await page.evaluate(()=>({
