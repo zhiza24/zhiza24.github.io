@@ -1029,3 +1029,7 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-relation button.on.want{border-color:#86bd91;background:#29402c;color:#e2ffe6;box-shadow:0 0 8px #6aa97933}
 .planner-relation button.on.need{border-color:#d0a451;background:#493417;color:#ffe1a0;box-shadow:0 0 8px #d0a45133}
 @media(max-width:390px){.exact-time-row{gap:7px;padding:9px}.hch-now-exact{flex-basis:64px;min-height:48px;font-size:12px}.time-wheel{width:58px}.exact-time-picker{gap:5px}.wheel-add{padding:7px 10px;font-size:11px}}
+
+.planner-week-motivation{display:flex;align-items:center;gap:3px;height:7px;margin:5px 0 7px;border-radius:99px;background:#302719;overflow:hidden}
+.planner-week-motivation>i{display:block;height:100%;min-width:0;border-radius:99px}
+.planner-week-motivation>small{margin-left:5px;color:#cbb995;font:600 9px Manrope,sans-serif;white-space:nowrap}
