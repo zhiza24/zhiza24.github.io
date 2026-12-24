@@ -1287,6 +1287,9 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .gall .gadd{margin:10px 0 2px;min-height:44px;border-color:#c9a65a;color:#f6c768;font-size:16px}
 .gall .gmore{display:block;margin:6px auto 2px;padding:6px 10px;border:0;background:none;color:#bda779;font:700 14px Manrope,sans-serif;text-decoration:underline;cursor:pointer}
 .tw-btn{margin:0 0 12px;border-color:#4ade80;color:#7ee8a4}
+.body-weight-actions{display:flex;align-items:stretch;gap:8px;width:100%}
+.body-weight-actions .tw-btn{display:flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;max-width:44%;min-height:44px;margin:0;padding:6px 11px;border-color:#4ade80;color:#7ee8a4;font-size:12px;line-height:1.15;text-align:center}
+.body-weight-actions .capsule{flex:1 1 auto;width:auto;min-width:0;min-height:44px;margin:0;padding:0 14px;font-size:14px;white-space:nowrap}
 
 /* Half-lit snack plate & planner filter buttons */
 .gl.snk .snq{fill:transparent;transition:fill .15s}.gl.snk.on .snq{fill:#f6c768}
