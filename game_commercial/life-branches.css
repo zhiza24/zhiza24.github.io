@@ -122,3 +122,6 @@
 .lb-modal .lb-color-picker{align-items:center}
 .lb-modal .lb-color-picker-title{width:100%;color:#655333;font-size:12px;font-weight:700}
 @media(max-width:520px){.lb-modal .lb-color-control{width:68px!important;min-width:68px!important}}
+
+.lb-modal .lb-station{grid-template-columns:74px minmax(0,1fr) 40px 36px}
+@media(max-width:520px){.lb-modal .lb-station{grid-template-columns:68px minmax(0,1fr) 38px 34px;gap:7px}}
