@@ -3,3 +3,5 @@
 .de-core-state{margin:16px 0 8px;padding:12px;border:1px solid #6a512d;border-radius:12px;background:#1c150d}.de-core-state>b{display:block;color:#e8c986;margin-bottom:9px;font-size:14px}
 
 .de-why-actions .go{flex:1;min-height:44px;white-space:normal;line-height:1.25}
+
+.de-progress{margin:16px 0;padding:12px 14px;border:1px solid rgba(217,181,109,.42);border-radius:12px;background:#1b140c;color:#e8c986;font-weight:800;font-size:14px}.de-stage-actions{display:flex;gap:10px;justify-content:space-between;align-items:stretch;margin-top:20px}.de-stage-actions button{flex:1;min-height:48px;white-space:normal;line-height:1.25}.de-secondary{padding:10px 16px;border:1px solid #705832;border-radius:12px;background:#24190d;color:#e8d3a7;font:700 14px Manrope,sans-serif}@media(max-width:390px){.de-stage-actions{gap:7px}.de-stage-actions button{font-size:13px;padding:9px 10px}}
