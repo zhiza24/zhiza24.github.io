@@ -1188,3 +1188,27 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .wheel-add.wheel-confirm{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;margin-left:2px!important;border-radius:8px!important;font-size:21px!important;line-height:1!important}
 .wheel-confirm span{display:block!important;transform:translateY(-1px)}
 @media(max-width:390px){.exact-time-row{gap:5px!important;padding:6px!important}.hch-now-exact{flex-basis:68px!important;width:68px!important;min-width:68px!important;max-width:68px!important;font-size:12px!important}.exact-time-picker{gap:2px!important;margin-left:1px!important}.time-unit{gap:1px!important}.time-unit .wheel-col{width:clamp(29px,9vw,38px)!important;flex-basis:clamp(29px,9vw,38px)!important}.time-step{flex-basis:18px!important;width:18px!important;min-width:18px!important;height:28px!important;min-height:28px!important;font-size:17px!important}.time-dots{flex-basis:6px!important;width:6px!important;min-width:6px!important;font-size:16px!important}.wheel-add.wheel-confirm{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;margin-left:0!important}}
+
+
+/* Split tracker shortcuts: personal state and body metrics. */
+.eqsh .sheet{max-height:92vh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.eqsh .manw{margin-bottom:10px!important}
+.eqsh .eq{margin:8px 0 10px!important}
+.eqsh .state-confirm{width:100%!important;margin:8px 0 14px!important;min-height:48px!important}
+.state-history{margin-top:14px;padding-top:12px;border-top:1px solid #493922}
+.state-history>h3{margin:0 0 5px!important;text-align:left!important;font-size:19px!important}
+.state-history>.mute{margin:0 0 10px!important;font-size:12px!important;line-height:1.45!important}
+.state-chart{margin:10px 0 12px;padding:12px 10px 8px;border:1px solid #5d4a2d;border-radius:14px;background:linear-gradient(145deg,#21180e,#15100a)}
+.state-chart-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;color:#f0dcb4}
+.state-chart-title b{font-size:15px}.state-chart-title small{color:#a8957a;font-size:11px}
+.state-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.state-chart-foot{margin:2px 0 0;color:#8f7d5f;font-size:10px;text-align:right}
+.body-sheet{max-height:92vh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.body-sheet .wfb{margin:10px 0 16px;padding:12px 10px;border:1px solid #5d4a2d;border-radius:14px;background:linear-gradient(145deg,#21180e,#15100a)}
+.body-sheet .wttl{color:#e8d5b3}.body-sheet .gls{justify-content:flex-start;gap:6px;flex-wrap:wrap}
+.body-sheet .gl{min-width:34px;min-height:42px}
+.body-weight{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:13px;border:1px solid #6f5734;border-radius:14px;background:#1b150d}
+.body-weight>div{display:flex;flex-direction:column;gap:4px}.body-weight small{color:#bda779;font-size:10px;font-weight:800;letter-spacing:.1em}.body-weight b{color:#f6c768;font-size:23px}
+.body-weight .capsule{width:auto;min-width:112px;margin:0;padding:0 12px;min-height:42px;font-size:12px}
+.body-sheet .card{margin-top:12px}
+.rounds.steps-only{grid-template-columns:1fr!important}
