@@ -1,0 +1,7 @@
+/* One quiet-luxury close control shared by all additional practices. */
+.task-close{position:fixed!important;z-index:90!important;top:calc(76px + env(safe-area-inset-top))!important;right:max(14px,calc((100vw - 760px)/2 + 14px))!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;display:grid!important;place-items:center!important;border:1px solid rgba(214,174,103,.58)!important;border-radius:50%!important;background:linear-gradient(145deg,rgba(55,39,20,.96),rgba(17,12,8,.96))!important;color:#f2d18e!important;font:400 25px/1 Manrope,Arial,sans-serif!important;cursor:pointer!important;box-shadow:0 3px 12px rgba(0,0,0,.25)!important;text-decoration:none!important}
+.task-close:hover{border-color:#e0b65f!important;background:rgba(55,38,18,.96)!important}
+.task-close:focus-visible{outline:2px solid #e0b65f!important;outline-offset:3px!important}
+body[data-page="samost"] .task-close,body[data-page="tasks"] .task-close{top:calc(12px + env(safe-area-inset-top))!important}
+.benefit-toolbar,.bl-toolbar,.vl-toolbar,.vl-intro-close-row{height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+@media(max-width:420px){.task-close{right:12px!important}}
