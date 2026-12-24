@@ -32,7 +32,7 @@ function bind(btn){
 function install(){
  var found=document.querySelectorAll('#benefitClose,#beliefClose,#samostClose,.benefit-close,.bl-close,.samost-close,.vl-close,.vl-intro-close');
  if(found.length){found.forEach(bind);return}
- if(document.getElementById('gPracticeClose'))return;
+ if(document.querySelector('.task-close')||document.getElementById('gPracticeClose'))return;
  var b=document.createElement('button');b.id='gPracticeClose';b.type='button';b.textContent='×';b.setAttribute('aria-label','Закрыть практику');b.title='Закрыть';document.body.appendChild(b);bind(b);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
