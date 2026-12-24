@@ -32,11 +32,7 @@ var NEEDS=[
  ['rest','Покой и восстановление','Иметь силы и возможность восстанавливаться']
 ];
 var closeButton=document.getElementById('benefitClose');
-if(closeButton)closeButton.addEventListener('click',function(){
- var ref=document.referrer;
- try{if(ref&&new URL(ref).origin===location.origin&&new URL(ref).pathname!==location.pathname&&history.length>1){history.back();return}}catch(e){}
- location.href='tasks.html';
-});
+if(closeButton)closeButton.classList.add('task-close');
 var state={v:6,sphere:null,goal:'',needs:[],primary:[],answers:[],stage:'intro',history:[]};
 function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(!x)return;var h=Array.isArray(x.history)?x.history:[];if(x.v===6){state=Object.assign(state,x);state.history=h;if(!Array.isArray(state.primary))state.primary=state.primary?[state.primary]:[];state.v=6}else{state={v:6,sphere:null,goal:'',needs:[],primary:[],answers:[],stage:'intro',history:h};save()}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
