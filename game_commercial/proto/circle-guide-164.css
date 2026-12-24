@@ -1247,3 +1247,5 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .state-day-nav button:disabled{opacity:.3;cursor:default}
 .state-day-nav span{flex:1;text-align:center;color:#ead6b0;font:600 14px Manrope;text-transform:capitalize}
 .state-history{padding-bottom:8px}
+
+.state-day-nav{display:flex;align-items:center;justify-content:center;gap:22px;margin:8px auto 2px}.state-day-nav button{width:36px;height:34px;border:1px solid #80663e;border-radius:10px;background:#21180e;color:#f6c768;font-size:25px;line-height:1}.state-day-nav button:disabled{opacity:.3}.state-day-nav span{min-width:104px;text-align:center;color:#e8d5b3;font-size:13px;font-variant-numeric:tabular-nums}
