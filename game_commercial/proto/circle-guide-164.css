@@ -1212,3 +1212,5 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .body-weight .capsule{width:auto;min-width:112px;margin:0;padding:0 12px;min-height:42px;font-size:12px}
 .body-sheet .card{margin-top:12px}
 .rounds.steps-only{grid-template-columns:1fr!important}
+
+.sheet.eqsh{max-height:92vh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
