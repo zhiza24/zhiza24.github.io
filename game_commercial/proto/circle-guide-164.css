@@ -1174,3 +1174,17 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .time-dots{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 9px!important;width:9px!important;color:#e8c477!important;font:900 19px/1 Manrope,sans-serif!important;letter-spacing:-2px!important;padding-right:2px!important}
 .exact-time-picker{gap:2px!important}
 @media(max-width:390px){.time-unit{gap:2px!important}.time-unit .wheel-col{width:45px!important;flex-basis:45px!important}.time-unit .time-wheel{width:45px!important}.time-step{flex-basis:22px!important;width:22px!important;height:30px!important}.time-dots{flex-basis:7px!important;width:7px!important}}
+
+
+/* Final compact alignment for the hybrid time picker. */
+.exact-time-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;overflow:hidden!important;padding:8px!important}
+.hch-now-exact{position:relative!important;z-index:2!important;flex:0 0 76px!important;width:76px!important;min-width:76px!important;max-width:76px!important}
+.exact-time-picker{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important;flex:1 1 0!important;min-width:0!important;margin-left:2px!important}
+.time-unit{display:flex!important;align-items:center!important;justify-content:center!important;gap:2px!important;flex:1 1 0!important;min-width:0!important}
+.time-unit .wheel-col{width:clamp(34px,4.2vw,52px)!important;flex:1 1 0!important;min-width:0!important}
+.time-unit .time-wheel{width:100%!important;min-width:0!important}
+.time-step{flex:0 0 21px!important;width:21px!important;min-width:21px!important;height:30px!important;min-height:30px!important}
+.time-dots{flex:0 0 8px!important;width:8px!important;min-width:8px!important;margin:0!important}
+.wheel-add.wheel-confirm{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;margin-left:2px!important;border-radius:8px!important;font-size:21px!important;line-height:1!important}
+.wheel-confirm span{display:block!important;transform:translateY(-1px)}
+@media(max-width:390px){.exact-time-row{gap:5px!important;padding:6px!important}.hch-now-exact{flex-basis:68px!important;width:68px!important;min-width:68px!important;max-width:68px!important;font-size:12px!important}.exact-time-picker{gap:2px!important;margin-left:1px!important}.time-unit{gap:1px!important}.time-unit .wheel-col{width:clamp(29px,9vw,38px)!important;flex-basis:clamp(29px,9vw,38px)!important}.time-step{flex-basis:18px!important;width:18px!important;min-width:18px!important;height:28px!important;min-height:28px!important;font-size:17px!important}.time-dots{flex-basis:6px!important;width:6px!important;min-width:6px!important;font-size:16px!important}.wheel-add.wheel-confirm{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;margin-left:0!important}}
