@@ -1149,3 +1149,12 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .wheel-col>small{font-size:9px!important;letter-spacing:.1em!important}
 @media(max-width:390px){.wheel-col{width:48px!important;flex-basis:48px!important}.time-wheel{width:48px!important}.exact-time-picker{gap:3px!important}}
 @media(max-width:360px){.wheel-col{width:44px!important;flex-basis:44px!important}.time-wheel{width:44px!important}.wheel-value{font-size:17px!important}}
+
+
+/* Compact one-line time controls and deliberate one-step wheel movement. */
+.exact-time-row{align-items:center!important}
+.exact-time-picker{align-items:center!important;align-self:center!important}
+.wheel-col{gap:0!important;justify-content:center!important;align-items:center!important}
+.wheel-col>small{display:none!important}
+.time-wheel{scroll-snap-stop:always!important;-webkit-overflow-scrolling:auto!important;overscroll-behavior:contain!important}
+.wheel-value{scroll-snap-stop:always!important}
