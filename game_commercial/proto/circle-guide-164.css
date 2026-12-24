@@ -1214,3 +1214,23 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .rounds.steps-only{grid-template-columns:1fr!important}
 
 .sheet.eqsh{max-height:92vh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+
+/* State panel: paired energy/emotion curves and compact confirmation. */
+.eqsh .state-confirm{display:block;width:auto!important;min-width:0!important;min-height:38px!important;margin:10px auto 12px!important;padding:0 20px!important;font-size:13px!important}
+.state-history{margin-top:12px;padding-top:10px;border-top:1px solid #493922}
+.state-chart{margin:9px 0 12px;padding:10px 9px 7px}
+.state-chart svg{width:100%;height:auto}
+.state-legend{display:flex;justify-content:center;gap:22px;margin-top:1px;color:#c8b38f;font-size:11px}
+.state-legend span{display:flex;align-items:center;gap:6px}
+.state-legend i{display:inline-block;width:15px;height:3px;border-radius:4px}
+.state-legend i.energy{background:#F6C768}.state-legend i.emotion{background:#8FC3D9}
+/* Direct weight controls stay open in the body panel; no intermediate sheet. */
+.body-weight{margin:12px 0 6px;padding:10px 13px}
+.body-weight-controls{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;padding:12px;border:1px solid #5d4a2d;border-radius:14px;background:#1b150d}
+.body-weight-controls label{display:flex;flex-direction:column;gap:7px;color:#e8d5b3;font-size:13px}
+.body-weight-controls label span{display:flex;justify-content:space-between;align-items:center}
+.body-weight-controls label b{color:#f6c768;font-size:17px}
+.body-weight-controls input[type=range]{display:block;width:100%;height:28px;margin:0;accent-color:#f6c768;touch-action:pan-x}
+.body-weight-controls>small{color:#bda779;font-size:11px;text-align:center}
+.body-weight-controls .capsule{min-height:40px;margin:0;font-size:13px}
+.weight-history svg{display:block;width:100%;height:auto}
