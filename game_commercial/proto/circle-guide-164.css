@@ -1136,3 +1136,16 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
  .wheel-col{width:58px!important;flex-basis:58px!important}
  .time-wheel{width:58px!important}
 }
+
+
+/* Один видимый элемент барабана; циклическая лента с тремя оборотами в DOM. */
+.exact-time-row{position:relative!important;z-index:1!important}
+.exact-time-picker{gap:4px!important;overflow:visible!important}
+.wheel-col{width:54px!important;flex:0 0 54px!important;gap:4px!important}
+.time-wheel{display:block!important;width:54px!important;height:42px!important;max-height:42px!important;overflow-y:auto!important;overflow-x:hidden!important;scroll-snap-type:y mandatory!important;scroll-behavior:auto!important;overscroll-behavior-y:contain!important;scrollbar-width:none!important;border-radius:7px!important;background:#17110b!important;border:1px solid #9a783f!important;touch-action:pan-y!important}
+.time-wheel::-webkit-scrollbar{display:none!important}
+.wheel-value{display:flex!important;width:100%!important;height:42px!important;min-height:42px!important;align-items:center!important;justify-content:center!important;scroll-snap-align:start!important;color:#ffe0a0!important;font:800 18px/1 Manrope,sans-serif!important}
+.wheel-arrows{margin-top:12px!important;gap:8px!important;flex:0 0 12px!important}
+.wheel-col>small{font-size:9px!important;letter-spacing:.1em!important}
+@media(max-width:390px){.wheel-col{width:48px!important;flex-basis:48px!important}.time-wheel{width:48px!important}.exact-time-picker{gap:3px!important}}
+@media(max-width:360px){.wheel-col{width:44px!important;flex-basis:44px!important}.time-wheel{width:44px!important}.wheel-value{font-size:17px!important}}
