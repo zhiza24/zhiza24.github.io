@@ -153,7 +153,7 @@ test('daily and weekly planner opens, adds a main action and stays inside a mobi
 });
 
 
-test('Point B: confirm three wishes, save quantum wish and go straight to the 28-day tracker',async({page})=>{
+test('Point B: review three wishes, edit the quantum wish and confirm the complete selection',async({page})=>{
  await page.goto('/map.html');
  const steps=await page.evaluate(()=>window.GFLOW.map(x=>x.u));
  const index=steps.indexOf('wish.html');
@@ -174,11 +174,18 @@ test('Point B: confirm three wishes, save quantum wish and go straight to the 28
  const next=page.getByRole('button',{name:'Продолжить'});
  await expect(next).toBeEnabled();
  await next.click();
- await expect(page.locator('body')).toHaveAttribute('data-ws','center');
+ await expect(page.locator('body')).toHaveAttribute('data-ws','review');
+ await expect(page.locator('.choice-list')).toContainText('Желание первое');
+ await expect(page.getByRole('button',{name:'Изменить целевое желание 1'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Изменить целевое желание 2'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Изменить целевое желание 3'})).toBeVisible();
+ await page.getByRole('button',{name:'Дальше: квантовое желание'}).click();
+ await expect(page.locator('body')).toHaveAttribute('data-ws','quantum');
  await expect(page.getByRole('heading',{name:'Квантовое желание'})).toBeVisible();
  await page.locator('#btx').fill('Мое большое квантовое желание');
  await page.locator('#ignite').click();
- await expect(page.getByRole('heading',{name:'Твое квантовое желание'})).toBeVisible();
+ await expect(page.locator('body')).toHaveAttribute('data-ws','center');
+ await expect(page.getByRole('heading',{name:'Проверь свои желания'})).toBeVisible();
  await expect(page.locator('.quantum-final .choice-list')).toContainText('Желание первое');
  await expect(page.locator('.choice-list')).toContainText('Желание второе');
  await expect(page.locator('.choice-list')).toContainText('Желание третье');
