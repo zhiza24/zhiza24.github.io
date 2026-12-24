@@ -75,6 +75,8 @@ html+='</div></details>'});}
 pane.innerHTML=html;[].forEach.call(pane.querySelectorAll('[data-range]'),applyKnob);
 }
 function closePane(){
+ /* Если практика открыта из трекера, крестик возвращает именно в трекер, а не в список заданий. */
+ if(new URLSearchParams(location.search).get('from')==='tracker'){location.replace('reactor.html');return;}
  document.body.classList.remove('sp-practice-open');pane.hidden=true;original.hidden=false;
  var oldUrl=location.pathname+location.search+location.hash,newUrl=location.pathname+location.search;
  if(location.hash==='#background-practice'){
