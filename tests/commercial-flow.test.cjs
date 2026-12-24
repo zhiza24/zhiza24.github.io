@@ -199,7 +199,8 @@ assert.ok(skyTransitionCss.includes('body[data-ws="sky"] .wsc.sky-sc') && skyTra
 assert.match(wishSource,/pick3-edit[\s\S]*?editChoiceText\(b\.getAttribute\('data-edit'\),false,function\(\)\{pick3View\(\)\}\)/,'each target wish can be edited on the three-wish selection screen without leaving it');
 assert.ok(read('wish.css').includes('.pick-option') && read('wish.css').includes('.pick3-edit'),'target-wish pencil controls have a dedicated aligned layout');
 
-assert.match(wishSource,/function pick3View[\s\S]*?setScene\('center'\)/,'three selected target wishes go straight to the quantum wish without a second target review');
-assert.match(wishSource,/function reviewView\([\s\S]*?centerView\(\)/,'legacy review state redirects to the single final review instead of repeating target editing');
-assert.match(wishSource,/function centerView\([\s\S]*?Твое квантовое желание[\s\S]*?id="editQuantum"[\s\S]*?id="confirmAll"[\s\S]*?writeDirections\(P\);writeDeclared\(P\);save\(P\)[\s\S]*?location\.href='reactor\.html'/,'the single final review lets the player edit the three targets and quantum wish, then saves all four and opens the tracker');
-assert.match(wishSource,/review:reviewView/,'old saved review state remains safely supported by redirecting to the unified review');
+assert.match(wishSource,/function pick3View[\s\S]*?setScene\('review'\)/,'three selected target wishes open their own review screen before the quantum wish');
+assert.match(wishSource,/function reviewView\([\s\S]*?choice-edit[\s\S]*?id="addQuantum"[\s\S]*?setScene\('quantum'\)/,'the selected-wishes review provides a pencil for each target and then opens the quantum wish');
+assert.match(wishSource,/function quantumView\([\s\S]*?id="btx"[\s\S]*?id="ignite"[\s\S]*?W\.big=\{[\s\S]*?setScene\('center'\)/,'the quantum wish is entered separately and proceeds to a final editable confirmation');
+assert.match(wishSource,/function centerView\([\s\S]*?id="editQuantum"[\s\S]*?id="confirmAll"[\s\S]*?writeDirections\(P\);writeDeclared\(P\);save\(P\)[\s\S]*?location\.href='reactor\.html'/,'the final review lets the player edit the three targets and quantum wish, then saves all four and opens the tracker');
+assert.match(wishSource,/review:reviewView[\s\S]*?quantum:quantumView/,'the separate review and quantum screens remain available for saved progress');
