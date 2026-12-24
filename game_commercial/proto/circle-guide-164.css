@@ -1279,3 +1279,11 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 
 /* Текущий вес по центру блока */
 .body-weight{justify-content:center;text-align:center}.body-weight>div{align-items:center}
+/* GB48: подписи «Привычка» / «Аскеза», компактный список шагов, кнопка желаемого веса */
+.hk-kind{display:block;margin:0 0 2px;font:800 11.5px Manrope,sans-serif;letter-spacing:.06em;color:#f0c97a;opacity:.95}
+.hk-kind.asc{color:#e3b8f0}
+.rh-row .hk-kind{font-size:11px}
+.habit-edit-head b{min-width:0}
+.gall .gadd{margin:10px 0 2px;min-height:44px;border-color:#c9a65a;color:#f6c768;font-size:16px}
+.gall .gmore{display:block;margin:6px auto 2px;padding:6px 10px;border:0;background:none;color:#bda779;font:700 14px Manrope,sans-serif;text-decoration:underline;cursor:pointer}
+.tw-btn{margin:0 0 12px;border-color:#4ade80;color:#7ee8a4}
