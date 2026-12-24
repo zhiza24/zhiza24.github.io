@@ -453,7 +453,7 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,P0={},own=[],wheelH=N,whe
  draw();
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.ren){nameSheet(+pk[1],function(){if(!S.custom[+pk[1]])pk=null;draw()});return}
-  if(d.pi){if(/^c\\d$/.test(d.pi)&&!S.custom[+d.pi[1]]){var ci=+d.pi[1];nameSheet(ci,function(){pk=S.custom[ci]?d.pi:null;draw()});return}pk=pk===d.pi?null:d.pi;draw();return}
+  if(d.pi){if(/^c\\d$/.test(d.pi)&&!S.custom[+d.pi[1]]){var ci=+d.pi[1];nameSheet(ci,function(){pk=S.custom[ci]?d.pi:null;draw()});return}if(pk===d.pi){pk=null;own=[]}else{pk=d.pi;var savedRep=(S.reps||[]).find(function(r){return r.id===pk&&r.from<=TODAY&&(!r.until||r.until>=TODAY)});own=savedRep?savedRep.days.slice():[]}draw();return}
   if(d.pxx){bg.remove();return}
   if(d.pst){bg.remove();stateSheet(N);return}
   if(d.wval!=null){var el=b.closest('[data-wheel]'),type=el&&el.dataset.wheel;if(type==='h')wheelH=+d.wval;else if(type==='m')wheelM=+d.wval;draw();return}
