@@ -659,25 +659,19 @@ function statePoints(k){
  return out.sort(function(a,b){return a.at-b.at});
 }
 function stateHistoryGraphs(){
- var daily=statePoints(cur),weekStart=shift(cur,-((new Date(cur+'T12:00:00').getDay()+6)%7)),week=[],month=[];
- for(var i=0;i<7;i++){var k=shift(weekStart,i),a=statePoints(k);week.push({k:k,s:a.length?a[a.length-1]:null})}
- for(var j=29;j>=0;j--){var mk=shift(cur,-j),ma=statePoints(mk);month.push({k:mk,s:ma.length?ma[ma.length-1]:null})}
- function chart(title,items,mode){
-  var W=340,H=150,left=25,right=330,top=12,bottom=116,range=12,count=Math.max(1,items.length);
-  function X(n){return left+(right-left)*(count===1?.5:n/(count-1))}
-  function Y(v){return bottom-(bottom-top)*(Math.max(1,Math.min(range,+v))-1)/(range-1)}
-  var o='<div class="state-chart"><div class="state-chart-title"><b>'+title+'</b><small>'+(mode==='day'?'каждая фиксация':'последнее состояние за день')+'</small></div><svg viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="'+title+'">';
-  [1,4,7,10,12].forEach(function(v){var y=Y(v);o+='<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="#493a26" stroke-width="1"/><text x="2" y="'+(y+3)+'" font-size="9" fill="#9f8c6b">'+v+'</text>'});
-  var energy=[],emotion=[];
-  items.forEach(function(a,i){var s=mode==='day'?a:a.s;if(!s)return;var label=mode==='day'?new Date(a.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):dayLabel(a.k);energy.push({x:X(i),y:Y(s.e),label:label+' · энергия '+s.e});if(+s.f>0)emotion.push({x:X(i),y:Y(s.f),label:label+' · '+EMO[s.f]})});
-  function line(points,color){if(points.length>1)o+='<polyline points="'+points.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';points.forEach(function(p){o+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.8" fill="'+color+'" stroke="#17110b" stroke-width="1"><title>'+p.label+'</title></circle>'})}
-  line(energy,'#F6C768');line(emotion,'#8FC3D9');
-  if(mode==='day'){items.forEach(function(a,i){if(items.length<=8||i===0||i===items.length-1||i%Math.ceil(items.length/5)===0){var x=X(i),lab=new Date(a.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});o+='<text x="'+x+'" y="137" text-anchor="middle" font-size="8" fill="#b09b78">'+lab+'</text>'}})}
-  else{items.forEach(function(a,i){if(mode==='week'||i%5===0||i===items.length-1){var lab=mode==='week'?['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][new Date(a.k+'T12:00:00').getDay()]:a.k.slice(8);o+='<text x="'+X(i)+'" y="137" text-anchor="middle" font-size="8" fill="#b09b78">'+lab+'</text>'}})}
-  o+='</svg><div class="state-legend"><span><i class="energy"></i>Энергия</span><span><i class="emotion"></i>Эмоции</span></div></div>';return o
- }
- var label=cur===TODAY?'Сегодня':dayLabel(cur),weekLabel=dayLabel(weekStart)+' — '+dayLabel(shift(weekStart,6));
- return '<div class="state-history"><h3>Динамика состояний</h3>'+chart('День · '+label,daily,'day')+chart('7 дней · '+label,week,'week')+chart('30 дней · '+label,month,'month')+'<div class="state-day-nav"><button type="button" data-state-nav="-1" aria-label="Предыдущий день">‹</button><span>'+label+'</span><button type="button" data-state-nav="1" aria-label="Следующий день" '+(cur>=TODAY?'disabled':'')+'>›</button></div></div>'
+ var items=statePoints(cur);
+ var W=340,H=150,left=25,right=330,top=12,bottom=116,count=Math.max(1,items.length);
+ function X(n){return left+(right-left)*(count===1?.5:n/(count-1))}
+ function Y(v){return bottom-(bottom-top)*(Math.max(1,Math.min(12,+v))-1)/11}
+ var label=dayLabel(cur),o='<div class="state-history"><h3>Динамика состояний</h3><div class="state-chart"><div class="state-chart-title"><b>Энергия и эмоции</b><small>'+label+'</small></div><svg viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="График энергии и эмоций за '+label+'">';
+ [1,4,7,10,12].forEach(function(v){var y=Y(v);o+='<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="#493a26" stroke-width="1"/><text x="2" y="'+(y+3)+'" font-size="9" fill="#9f8c6b">'+v+'</text>'});
+ var energy=[],emotion=[];
+ items.forEach(function(a,i){var tm=new Date(a.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});energy.push({x:X(i),y:Y(a.e),label:tm+' · энергия '+a.e});if(+a.f>0)emotion.push({x:X(i),y:Y(a.f),label:tm+' · '+EMO[a.f]})});
+ function line(points,color){if(points.length>1)o+='<polyline points="'+points.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';points.forEach(function(p){o+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.8" fill="'+color+'" stroke="#17110b" stroke-width="1"><title>'+p.label+'</title></circle>'})}
+ line(energy,'#F6C768');line(emotion,'#8FC3D9');
+ if(items.length){items.forEach(function(a,i){if(items.length<=8||i===0||i===items.length-1||i%Math.ceil(items.length/5)===0){var tm=new Date(a.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});o+='<text x="'+X(i)+'" y="137" text-anchor="middle" font-size="8" fill="#b09b78">'+tm+'</text>'}})}
+ o+='</svg><div class="state-legend"><span><i class="energy"></i>Энергия</span><span><i class="emotion"></i>Эмоции</span></div>'+(items.length?'':'<p class="state-chart-foot">В этот день пока нет отметок</p>')+'</div><div class="state-day-nav"><button type="button" data-state-nav="-1" aria-label="Предыдущий день">‹</button><span>'+label+'</span><button type="button" data-state-nav="1" aria-label="Следующий день" '+(cur>=TODAY?'disabled':'')+'>›</button></div></div>';
+ return o
 }
 function nameSheet(i,cb){var bg=sheet('<h3>Свое дело</h3><p class="mute">Напиши, что значит этот цвет. Если стереть, плитка снова станет пустой.</p><div class="nmrow"><i style="background:'+CUC[i]+'"></i><input class="cname" maxlength="22" placeholder="Например, бассейн" value="'+esc(S.custom[i]||'')+'"></div><button class="capsule" data-nok="1">Сохранить</button>'+(S.custom[i]?'<button class="ghost" style="margin-top:10px" data-ndel="1">Стереть</button>':''));bg.classList.add('top');var inp=bg.querySelector('.cname');setTimeout(function(){inp.focus()},60);
  function done(v){S.custom[i]=v;save();bg.remove();render();cb&&cb()}
