@@ -431,14 +431,15 @@ function icsRem(hs,id){if(!Array.isArray(hs))hs=[hs];var a=TODAY.split('-').join
 function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},dur=28,own=[];D.plan=D.plan||{};S.custom=S.custom||['','','','','',''];
  var bg=sheet('<div id="ps"></div>');bg.querySelector('.sheet').classList.add('psheet');
  function lab(h){var d=h-N;return d===1?'через час':d<5?'через '+d+' часа':'через '+d+' часов'}
- function times(id){var r=[];if(D.h[N]===id)r.push(N);Object.keys(P0).map(Number).filter(function(h){return h>N&&P0[h].id===id}).sort(function(a,b){return a-b}).forEach(function(h){r.push(h)});return r}
- function btn(x){var tm=times(x.id),cls='ic '+x.k+(pk===x.id?' sel':'')+(tm.length?' used':'');return '<button class="'+cls+'" data-pi="'+x.id+'"><b>'+ico(x.id,30)+'</b>'+x.t+(tm.length?'<small class="tms">'+tm.map(function(h){return h===N?'сейчас':hh(h)}).join(' · ')+'</small>':'')+'</button>'}
+ function times(id){var r=[];if(D.h[N]===id)r.push(N);Object.keys(P0).map(Number).filter(function(h){return P0[h].id===id}).sort(function(a,b){return a-b}).forEach(function(h){if(r.indexOf(h)<0)r.push(h)});return r}
+  function configured(id){return times(id).length>0||(S.reps||[]).some(function(x){return x.id===id&&x.from<=TODAY&&(!x.until||TODAY<=x.until)})}
+ function btn(x){var tm=times(x.id),cls='ic '+x.k+(pk===x.id?' sel':'')+(configured(x.id)?' used':'');return '<button class="'+cls+'" data-pi="'+x.id+'"><b>'+ico(x.id,30)+'</b>'+x.t+(tm.length?'<small class="tms">'+tm.map(function(h){return h===N?'сейчас':hh(h)}).join(' · ')+'</small>':'')+'</button>'}
  function rf(h){var k=own.slice().sort().join();return (S.reps||[]).findIndex(function(r){return r.id===pk&&r.h===h&&r.days.join()===k})}
  function draw(){P0=planOf(TODAY);var DN=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],cu=pk&&/^c\d$/.test(pk);
   var o='<div class="ptop"><h3 class="nowh">УПРАВЛЕНИЕ РЕАЛЬНОСТЬЮ</h3><p class="mute" style="text-align:center;margin:0 0 8px;font-size:13px">'+(pk?'<b style="color:#f6c768">'+esc(icon(pk).t)+'</b> · отметь часы. Дни — если нужен повтор':'Нажми значок, потом отметь часы')+'</p>';
-  o+='<div class="rchips wd">'+[1,2,3,4,5,6,0].map(function(d){return '<button class="rc'+(own.indexOf(d)>=0?' on':'')+(d===wdOf(TODAY)?' td':'')+'" data-wd="'+d+'">'+DN[d]+'</button>'}).join('')+'</div>';
-  o+='<div class="hscroll'+(pk?'':' dim')+'">'+(own.length?'':'<button class="hch'+(pk&&D.h[N]===pk?' on':'')+'" data-tg="'+N+'">Сейчас</button>');
-  for(var h=own.length?0:N+1;h<24;h++){var pl=P0[h],on=pk&&(own.length?rf(h)>=0:!!(pl&&pl.id===pk)),busy=!own.length&&pl&&!on;o+='<button class="hch'+(on?' on':'')+(busy?' has':'')+'" data-tg="'+h+'">'+hh(h)+(on&&(own.length||pl.rep!=null)?'<i class="rp">↻</i>':'')+(busy?'<i>'+ico(pl.id,13)+'</i>':'')+'</button>'}o+='</div>';
+  o+='<div class="wd-select"><button class="wd-all'+(own.length===7?' on':'')+'" data-wd-all="1" aria-pressed="'+(own.length===7?'true':'false')+'">Все</button><div class="rchips wd">'+[1,2,3,4,5,6,0].map(function(d){return '<button class="rc'+(own.indexOf(d)>=0?' on':'')+(d===wdOf(TODAY)?' td':'')+'" data-wd="'+d+'">'+DN[d]+'</button>'}).join('')+'</div></div>';
+  o+='<div class="hscroll'+(pk?'':' dim')+'"><button class="hch hch-now'+(pk&&D.h[N]===pk?' on':'')+'" data-tg="'+N+'">Сейчас · '+hh(N)+'</button>';
+  for(var h=0;h<24;h++){var pl=P0[h],on=pk&&(own.length?rf(h)>=0:!!(pl&&pl.id===pk)),busy=!own.length&&pl&&!on;o+='<button class="hch'+(on?' on':'')+(busy?' has':'')+'" data-tg="'+h+'">'+hh(h)+(on&&(own.length||pl.rep!=null)?'<i class="rp">↻</i>':'')+(busy?'<i>'+ico(pl.id,13)+'</i>':'')+'</button>'}o+='</div>';
   if(cu)o+='<button class="ren" data-ren="1">✎ Переименовать «'+esc(S.custom[+pk[1]])+'»</button>';
   if(pk){var reps=(S.reps||[]).map(function(r,i){return Object.assign({_i:i},r)}).filter(function(r){return r.id===pk});if(reps.length)o+='<div class="tset">'+reps.map(function(r){return '<span>↻ '+hh(r.h)+' · '+(r.days.length===7?'каждый день':r.days.join()==='1,2,3,4,5'?'по будням':r.days.map(function(d){return DN[d]}).join(' '))+'<button class="x" data-rdel="'+r._i+'">✕</button></span>'}).join('')+'</div>';
    var fut=times(pk).filter(function(h){return h>N});if(fut.length)o+='<button class="bellall" data-rem="1">Напомнить сигналом в календаре</button>'}
@@ -456,7 +457,8 @@ function planSheet(){var D=day(TODAY),N=nowH(),pk=null,t=Math.min(N+2,23),P0={},
   if(d.pclose){pk=null;draw();return}
 
   if(d.tg!=null){var h=+d.tg;if(!pk){toast('Сначала выбери значок');return}if(h===N&&!own.length){if(D.h[N]===pk)delete D.h[N];else D.h[N]=pk}else if(own.length){var ri=rf(h);if(ri>=0){S.reps.splice(ri,1);toast('Повтор снят')}else{S.reps=S.reps||[];S.reps.push({id:pk,h:h,days:own.slice().sort(),from:TODAY,until:shift(TODAY,27)});toast(hh(h)+' · повторяется')}}else{var cp=P0[h];if(cp&&cp.id===pk){if(cp.rep!=null){S.reps.splice(cp.rep,1);toast('Повтор снят')}else delete D.plan[h]}else if(!own.length)D.plan[h]={id:pk};else{S.reps=S.reps||[];delete D.plan[h];S.reps.push({id:pk,h:h,days:own.slice().sort(),from:TODAY,until:dur?shift(TODAY,dur-1):''});toast(hh(h)+' · повторяется')}}save();render();var sc=bg.querySelector('.hscroll').scrollLeft;draw();bg.querySelector('.hscroll').scrollLeft=sc;return}
-  if(d.wd!=null){var w=+d.wd,ii=own.indexOf(w);if(ii>=0)own.splice(ii,1);else own.push(w);var sc=bg.querySelector('.hscroll').scrollLeft;draw();if(own.length)bg.querySelector('.hscroll').scrollLeft=Math.max(0,N*70-120);return}
+  if(d.wdAll){own=own.length===7?[]:[0,1,2,3,4,5,6];draw();return}
+   if(d.wd!=null){var w=+d.wd,ii=own.indexOf(w);if(ii>=0)own.splice(ii,1);else own.push(w);draw();return}
   if(d.rdel!=null){S.reps.splice(+d.rdel,1);save();render();draw();return}
   if(d.rem){var hs=times(pk).filter(function(h){return h>N});icsRem(hs,pk);hs.forEach(function(h){if(D.plan[h])D.plan[h].rem=1});save();toast('Открываю календарь телефона');return}
   if(d.pnow){D.h[N]=pk;save();render();toast('Сейчас · '+icon(pk).t);draw();return}
