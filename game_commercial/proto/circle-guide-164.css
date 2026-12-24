@@ -1238,3 +1238,5 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .rb .rb-cube-icon{display:grid!important;grid-template-columns:repeat(2,13px);grid-template-rows:repeat(2,13px);gap:4px;width:62px;height:62px;border-radius:50%;align-content:center;justify-content:center}
 .rb .rb-cube-icon i{display:block;width:13px;height:13px;border:1.5px solid #d5b66e;border-radius:3px;background:rgba(246,199,104,.10)}
 .rb[data-habits]:active .rb-cube-icon i{background:rgba(246,199,104,.28)}
+
+.rounds:has([data-habits]){grid-template-columns:repeat(2,minmax(0,1fr))}
