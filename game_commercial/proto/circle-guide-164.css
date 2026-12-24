@@ -1033,3 +1033,17 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .planner-week-motivation{display:flex;align-items:center;gap:3px;height:7px;margin:5px 0 7px;border-radius:99px;background:#302719;overflow:hidden}
 .planner-week-motivation>i{display:block;height:100%;min-width:0;border-radius:99px}
 .planner-week-motivation>small{margin-left:5px;color:#cbb995;font:600 9px Manrope,sans-serif;white-space:nowrap}
+
+
+/* Компактная полоса привычек рядом с прежней кнопкой «Мой план». */
+.rhythm-plan-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 10px 8px;min-width:0}
+.rhythm-plan-row .rhythm-tiles{display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:5px;width:auto;min-width:0;margin:0}
+.rhythm-plan-row .rh-tile{display:flex;flex:0 0 38px;align-items:center;justify-content:center;width:38px;height:38px;min-height:38px;padding:0;border:1px solid color-mix(in srgb,var(--rh-color) 62%,#59452b);border-radius:9px;background:#1a140d;color:var(--rh-color);box-shadow:inset 0 1px 0 #ffffff0b}
+.rhythm-plan-row .rh-tile i{display:flex;align-items:center;justify-content:center;width:21px;height:21px;margin:0;color:var(--rh-color);font-size:0}
+.rhythm-plan-row .rh-icon{display:block;width:21px;height:21px}
+.rhythm-plan-row .rh-tile.asc{border-color:#b38d4c;color:#f0c66c}
+.rhythm-plan-row .rh-tile.on{background:color-mix(in srgb,var(--rh-color) 23%,#21170c);border-color:var(--rh-color);box-shadow:inset 0 0 0 1px var(--rh-color),0 0 7px color-mix(in srgb,var(--rh-color) 25%,transparent)}
+.rhythm-plan-row .rh-tile.asc.on{background:linear-gradient(145deg,#5b421c,#2a1c0c);border-color:#f6c768;box-shadow:inset 0 0 0 1px #f6c768,0 0 8px #f6c76844}
+.rhythm-plan-row .plan-launch{flex:0 0 72px;justify-content:flex-end;margin:0 0 0 auto}
+.rhythm-plan-row .plan-launch button{width:68px;min-height:68px}
+@media(max-width:560px){.rhythm-plan-row{gap:6px;margin-left:4px;margin-right:4px}.rhythm-plan-row .rh-tile{flex-basis:34px;width:34px;height:34px;min-height:34px;border-radius:8px}.rhythm-plan-row .rh-tile i,.rhythm-plan-row .rh-icon{width:19px;height:19px}.rhythm-plan-row .plan-launch{flex-basis:60px}.rhythm-plan-row .plan-launch button{width:58px;min-height:58px;font-size:9px}.rhythm-plan-row .plan-launch button svg{width:21px;height:21px}}
