@@ -205,3 +205,6 @@ body[data-ws="quantum"] .wsc{
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
 }
+
+/* Глубокое звездное небо и созвездия */
+#wsky{background:#050b1b}
