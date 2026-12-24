@@ -701,7 +701,7 @@ function praiseSheet(date,onDone){var praiseDate=date||TODAY,D=day(praiseDate),s
  var bg=sheet(o);bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.p!=null){var x=PRAISE[+b.dataset.p],i=sel.indexOf(x);if(i>=0)sel.splice(i,1);else sel.push(x);b.classList.toggle('on');return}
   if(b.dataset.pok){var add=sel.length>(D.pr||[]).length,prHour=praiseDate===TODAY?nowH():12;D.plannerReady=D.plannerReady||{};D.plannerReady['praise:'+praiseDate]=1;D.pr=sel;D.prh=D.prh||[];if(sel.length&&D.prh.indexOf(prHour)<0)D.prh.push(prHour);if(!sel.length)D.prh=[];save();bg.remove();render();if(typeof onDone==='function')onDone();if(sel.length)toast(add?'Это правда про тебя. Звездочка на круге':'Сохранено')}})}
-function twLabel(){return S.targetWeight?'Желаемый вес: '+fw(+S.targetWeight)+' кг':'Желаемый вес'}
+function twLabel(){return 'Желаемый вес'}
 function targetSheet(after){
  var v=+S.targetWeight||day(cur).w||lastW(cur)||65,kg=Math.floor(v+1e-6),g=Math.round((v-kg)*10);if(g>9){g=0;kg++}
  var bg=sheet('<h3 style="padding-right:40px">Желаемый вес</h3><p class="mute" style="margin:0 0 10px">Отметь вес, к которому ты идешь. На графике он появится зеленой линией.</p><div class="drum-pick weight-drums">'+drumUnit('tkg','КИЛОГРАММЫ','Меньше килограммов','Больше килограммов')+'<b class="drum-sep">,</b>'+drumUnit('tg','ГРАММЫ','Меньше граммов','Больше граммов')+'</div><button class="capsule" data-tw-save="1">Сохранить</button>'+(S.targetWeight?'<button class="ghost" data-tw-clear="1">Убрать</button>':''));
