@@ -1082,3 +1082,15 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .habit-mark svg{display:block;width:25px;height:25px}
 .habit-mark.on{border:2px solid var(--hm-color);background:color-mix(in srgb,var(--hm-color) 20%,#21170c);box-shadow:0 0 0 1px var(--hm-color),0 0 12px color-mix(in srgb,var(--hm-color) 42%,transparent)}
 @media(max-width:560px){.rhythm-plan-row .rhythm-tiles{gap:5px!important}.rhythm-plan-row .rh-tile{padding:3px!important}.habit-mark-picker{gap:5px}.habit-mark svg{width:22px;height:22px}}
+
+
+/* Под кругом: мини-кубики повторяют размер и оформление 28-дневной сетки (14 в ряд). */
+.rhythm-plan-row .rhythm-tiles{display:flex!important;flex:1 1 auto!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important;width:auto!important;min-width:0!important;margin:0!important}
+.rhythm-plan-row .rh-tile{display:flex!important;flex:0 0 clamp(17px,5.45vw,26px)!important;width:clamp(17px,5.45vw,26px)!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:1/1!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;padding:0!important;border:1px solid #5d4a2d!important;border-radius:4px!important;background:#15100a!important;color:var(--rh-color)!important;font:700 0/1 Manrope,sans-serif!important;box-shadow:none!important;transition:background .16s,border-color .16s,box-shadow .16s!important}
+.rhythm-plan-row .rh-tile i{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;margin:0!important;color:inherit!important;font-size:0!important}
+.rhythm-plan-row .rh-tile .rh-icon{display:block!important;width:58%!important;height:58%!important;max-width:15px!important;max-height:15px!important;color:inherit!important;stroke-width:1.8!important}
+.rhythm-plan-row .rh-tile.on{border-color:#f6c768!important;background:linear-gradient(140deg,#f6c768,#c98a35)!important;color:#2a1a08!important;box-shadow:0 0 0 1px #f6dc9a66!important}
+.rhythm-plan-row .rh-tile.on i{color:#2a1a08!important}
+.rhythm-plan-row .rh-tile.asc{border-color:#5d4a2d!important;background:#15100a!important;color:var(--rh-color)!important}
+.rhythm-plan-row .rh-tile.asc.on{border-color:#f6c768!important;background:linear-gradient(140deg,#f6c768,#c98a35)!important;color:#2a1a08!important;box-shadow:0 0 0 1px #f6dc9a66!important}
+@media(max-width:560px){.rhythm-plan-row .rhythm-tiles{gap:3px!important}.rhythm-plan-row .rh-tile{flex-basis:clamp(17px,5.45vw,26px)!important;width:clamp(17px,5.45vw,26px)!important;border-radius:4px!important}.rhythm-plan-row .rh-tile .rh-icon{width:58%!important;height:58%!important}}
