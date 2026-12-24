@@ -119,6 +119,7 @@ function bodySheet(){
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset,D=day(cur);
   if(d.wa!=null){var n=+d.wa;D.wa=(D.wa||0)===n?n-1:n;save();bg.querySelector('#wfx').innerHTML=wfBox();return}
   if(d.fd!=null){var c=foodC(D),f=c+(D.fx||0),n=+d.fd,t=f===n?n-1:n;if(t<c){toast('Этот прием пищи отмечен на круге');return}D.fx=t-c;save();bg.querySelector('#wfx').innerHTML=wfBox();return}
+  if(d.sn!=null){var n=+d.sn;D.sn=(D.sn||0)===n?n-1:n;save();bg.querySelector('#wfx').innerHTML=wfBox();return}
   if(d.twOpen){targetSheet(function(){var tb=bg.querySelector('.tw-btn');if(tb)tb.textContent=twLabel();var gr=bg.querySelector('.weight-history');if(gr)gr.outerHTML=wgraph()});return}
   if(d.weightSave){D.w=Math.round((kg+g/10)*10)/10;save();render();bg.querySelector('#body-weight-value').textContent=fw(D.w)+' кг';bg.querySelector('#body-weight-diff').textContent=wdiff(cur,D.w)||'Первая отметка';var gr=bg.querySelector('.weight-history');if(gr)gr.outerHTML=wgraph();toast('Вес сохранен')}
  });
@@ -161,10 +162,13 @@ function manHtml(s,live){var k=hero(),i=poseOf(s);if(k==='m'&&i>=8)i=7;var h=HM[
 function heroPre(){var k=hero();for(var i=0;i<10;i++){var im=new Image();im.src='proto/hero/'+k+i+'.webp?v=67'}}
 window._man=function(s){return manSvg(s)};function manUpd(){var m=document.getElementById('man');if(!m)return;var s=Object.assign({},stNow());document.querySelectorAll('#eqs .vt[data-vk]').forEach(function(t){if(+t.dataset.cv)s[t.dataset.vk]=+t.dataset.cv});m.innerHTML=manHtml(s,1)}
 function foodC(d){return Object.keys(d.h).filter(function(h){return d.h[h]==='food'}).length}
-function wfBox(){var d=day(cur),w=d.wa||0,c=foodC(d),f=c+(d.fx||0),o='<div class="wfb"><div class="wttl">Вода <small>'+w+' '+pl(w,'стакан','стакана','стаканов')+'</small></div><div class="gls">';
+var SNK='<svg viewBox="0 0 30 30" width="26" height="26"><circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="snq" d="M15 3A12 12 0 0 0 15 27Z"/><circle cx="15" cy="15" r="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/></svg>';
+function wfBox(){var d=day(cur),w=d.wa||0,c=foodC(d),f=c+(d.fx||0),sn=d.sn||0,o='<div class="wfb"><div class="wttl">Вода <small>'+w+' '+pl(w,'стакан','стакана','стаканов')+'</small></div><div class="gls">';
  for(var i=1;i<=Math.min(24,w+1);i++)o+='<button class="gl'+(i<=w?' on':'')+'" data-wa="'+i+'">'+GLS+'</button>';
- o+='</div><div class="wttl" style="margin-top:14px">Еда <small>'+f+' '+pl(f,'раз','раза','раз')+' за день'+(c?' · '+c+' с круга':'')+'</small></div><div class="gls">';
+ o+='</div><div class="wttl" style="margin-top:14px">Еда <small>'+f+' '+pl(f,'прием пищи','приема пищи','приемов пищи')+'</small></div><div class="gls">';
  for(var j=1;j<=Math.min(24,f+1);j++)o+='<button class="gl pt'+(j<=f?' on':'')+'" data-fd="'+j+'">'+PLT+'</button>';
+ o+='</div><div class="wttl" style="margin-top:14px">Перекус <small>'+sn+' '+pl(sn,'перекус','перекуса','перекусов')+'</small></div><div class="gls">';
+ for(var k=1;k<=Math.min(24,sn+1);k++)o+='<button class="gl pt snk'+(k<=sn?' on':'')+'" data-sn="'+k+'">'+SNK+'</button>';
  return o+'</div></div>'}
 function pl(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
 function eq(){var D=day(cur),hs=Object.keys(D.st).map(Number).sort(function(a,b){return a-b}),logs=statePoints(cur),h=cur===TODAY?nowH():(hs.length?hs[hs.length-1]:12),s=D.st[h]||(logs.length?logs[logs.length-1]:null)||{e:5,m:5,f:5,z:5},has=!!D.st[h]||logs.length>0;
@@ -354,7 +358,7 @@ function baseCard(){var B=S.base,o='<div class="card"><h2>Мой распоря�
 function tplMini(t){var o='<svg viewBox="0 0 60 60" width="110">';for(var h=0;h<24;h++)o+='<path d="'+arc(22,h,h+1,1.5,30)+'" fill="none" stroke="'+(t[h]?COL[icon(t[h]).k]:'#33271a')+'" stroke-width="10"/>';return o+'</svg>'}
 function heroChoose(){heroPre();return '<section class="card hero-choice"><h2>Выбери своего спутника</h2><p class="mute">Он будет рядом с тобой все 28 дней. Выбери того, с кем хочется пройти этот путь.</p><div class="hero-choice-list">'+HEROES.map(function(k){return '<button class="hero-choice-item'+(k===hero()?' on':'')+'" data-hero-start="'+k+'"><img src="proto/hero/'+k+'3.webp?v=68" alt="Персонаж"><span>'+(k===hero()?'Выбран':'Выбрать')+'</span></button>'}).join('')+'</div><div class="hero-choice-preview">'+manHtml({e:5,m:7},1)+'</div><button class="capsule" data-hero-confirm="1">Продолжить с ним</button></section>'}
 function plannerSheet(){
- var selected=TODAY,mode='day',pendingWish=null,editing=null,view='active',addRole='task',addText=false;
+ var selected=TODAY,mode='day',pendingWish=null,editing=null,view='active',addRole='task',addText=false,relFilter='';
  function baseRows(k){
   var B=S.base||{},b=B[wkend(k)?'we':'wd']||B.wd||{},D=S.days[k]||{},out=[];
   function add(type,title,h,i){var id='base:'+type+':'+i;if((D.plannerHide||{})[id]||Object.prototype.hasOwnProperty.call(D.h||{},h))return;out.push({uid:id,kind:'base',type:type,title:title,h:+h,cat:'ordinary',done:!!((D.plannerDone||{})[id]),index:i})}
@@ -386,7 +390,8 @@ function plannerSheet(){
    o+='<div class="planner-date"><button data-pdate="-1">‹</button><b>'+esc(dayLabel(selected))+'</b><button data-pdate="1" '+(selected>=TODAY?'disabled':'')+'>›</button><button class="planner-today" data-ptoday="1">Сегодня</button></div>';
    if(pendingWish!=null)o+='<div class="planner-pending">Выбери день, куда поставить шаг к желанию. <button data-pcancel="1">Отмена</button></div>';
    o+='<button class="planner-done-toggle'+(view==='done'?' open':'')+'" type="button" data-pview="'+(view==='done'?'active':'done')+'"><span>Сделано</span><b>'+doneItems.length+'</b><i>'+(view==='done'?'Закрыть ▲':'Посмотреть ▼')+'</i></button>';
-   o+='<div class="planner-summary"><span>'+(view==='done'?'Выполнено: '+doneItems.length:'Осталось: '+shownItems.length)+'</span></div><div class="planner-motivation"><div><span>Нравится и хочу</span><b>'+wantCount+'</b></div><div><span>Потому что надо</span><b>'+needCount+'</b></div><i><em style="width:'+(relTotal?Math.round(wantCount/relTotal*100):0)+'%"></em></i></div><div class="planner-list">';
+   var baseActive=items.filter(function(x){return !x.done});if(relFilter)shownItems=shownItems.filter(function(x){return Drel.plannerRelation[x.uid]===relFilter});
+   o+='<div class="planner-summary"><span>Выполнено: '+doneItems.length+' · Осталось: '+baseActive.length+'</span></div><div class="planner-rel-filters"><button type="button" class="planner-rel-btn want'+(relFilter==='want'?' on':'')+'" data-prelf="want">Нравится и хочу <b>'+wantCount+'</b></button><button type="button" class="planner-rel-btn need'+(relFilter==='need'?' on':'')+'" data-prelf="need">Потому что надо <b>'+needCount+'</b></button></div><div class="planner-list">';
    if(!shownItems.length)o+='<div class="planner-empty">'+(view==='done'?'Пока ничего не отмечено как сделанное.':'План на этот день свободен. Все дела выполнены или пока не добавлены.')+'</div>';
    var ordinaryLabelShown=false,mainLabelShown=false;
    shownItems.forEach(function(x,i){
@@ -433,6 +438,7 @@ function plannerSheet(){
  bg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.prel){var RD=S.days[selected]||(S.days[selected]={h:{},own:{},auto:[],like:[],st:{}});RD.plannerRelation=RD.plannerRelation||{};RD.plannerRelation[d.prelId]=d.prel;save();draw();return}
   if(d.pmode){mode=d.pmode;pendingWish=null;view='active';draw();return}
+  if(d.prelf){relFilter=relFilter===d.prelf?'':d.prelf;draw();return}
   if(d.pview){view=d.pview;draw();return}
   if(d.ppraise){praiseSheet(selected,draw);return}
   if(d.pdate){selected=shift(selected,+d.pdate);view='active';draw();return}

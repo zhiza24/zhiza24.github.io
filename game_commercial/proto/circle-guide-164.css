@@ -1287,3 +1287,13 @@ body:has(.tpanel) .toast{bottom:auto;top:18px}
 .gall .gadd{margin:10px 0 2px;min-height:44px;border-color:#c9a65a;color:#f6c768;font-size:16px}
 .gall .gmore{display:block;margin:6px auto 2px;padding:6px 10px;border:0;background:none;color:#bda779;font:700 14px Manrope,sans-serif;text-decoration:underline;cursor:pointer}
 .tw-btn{margin:0 0 12px;border-color:#4ade80;color:#7ee8a4}
+
+/* Half-lit snack plate & planner filter buttons */
+.gl.snk .snq{fill:transparent;transition:fill .15s}.gl.snk.on .snq{fill:#f6c768}
+.planner-rel-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.planner-rel-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid #5d4a2d;background:#1b150d;color:#d9c6a3;font:700 13px/1.2 Manrope,sans-serif;cursor:pointer;text-align:left}
+.planner-rel-btn b{font:800 15px/1 Manrope,sans-serif;color:#f6c768}
+.planner-rel-btn.want.on{border-color:#5cd68d;background:rgba(92,214,141,.16);color:#e9fff1}
+.planner-rel-btn.want.on b{color:#5cd68d}
+.planner-rel-btn.need.on{border-color:#f6c768;background:rgba(246,199,104,.18);color:#fff6dc}
+
