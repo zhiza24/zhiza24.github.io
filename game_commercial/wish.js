@@ -280,7 +280,7 @@ function drawStars(opts){
   if(born)setTimeout(function(){P=ensure(); if(String(P.wishMod.lastBorn)===String(born)){P.wishMod.lastBorn=null;save(P)}},1200);
 }
 
-function drawConstHits(P, onTap){ return;
+function drawConstHits(P, onTap){
   CONS.forEach(function(c,i){
     var p=constPos(i);
     var n=liveWishes(P).filter(function(w){return w.cid===c.id&&!w.done}).length;
@@ -305,21 +305,18 @@ function drawConstHits(P, onTap){ return;
 }
 
 function drawSky(){
-  if(!sky)return;
-  var c=sky.getContext('2d');
-  var w=sky.width=innerWidth,h=sky.height=innerHeight;
-  c.fillStyle='#0c0804';c.fillRect(0,0,w,h);
-  var g=c.createRadialGradient(w*.5,h*.32,8,w*.5,h*.5,h*.85);
-  g.addColorStop(0,'rgba(80,50,16,.4)');g.addColorStop(1,'rgba(12,8,4,0)');
-  c.fillStyle=g;c.fillRect(0,0,w,h);
-  var seed=17;
-  function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
-  for(var i=0;i<90;i++){
-    c.globalAlpha=.15+rnd()*.4;
-    c.fillStyle='#f0c870';
-    c.beginPath();c.arc(rnd()*w,rnd()*h,rnd()*1.2+.2,0,Math.PI*2);c.fill();
-  }
-  c.globalAlpha=1;
+ if(!sky)return;
+ var c=sky.getContext('2d'),w=sky.width=innerWidth,h=sky.height=innerHeight;
+ c.clearRect(0,0,w,h);c.fillStyle='#050b1b';c.fillRect(0,0,w,h);
+ function neb(x,y,r,stops){var g=c.createRadialGradient(x,y,0,x,y,r);stops.forEach(function(s){g.addColorStop(s[0],s[1])});c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+ neb(w*.23,h*.28,Math.max(w,h)*.62,[[0,'rgba(39,70,133,.25)'],[.45,'rgba(37,44,105,.12)'],[1,'rgba(5,11,27,0)']]);
+ neb(w*.82,h*.62,Math.max(w,h)*.52,[[0,'rgba(116,65,123,.17)'],[.5,'rgba(45,53,112,.09)'],[1,'rgba(5,11,27,0)']]);
+ var seed=1701;function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
+ for(var i=0;i<420;i++){var x=rnd()*w,y=rnd()*h,r=.25+rnd()*1.25,a=.22+rnd()*.65;c.globalAlpha=a;c.fillStyle=i%9===0?'#b8d7ff':(i%5===0?'#ffe7b0':'#e9efff');c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();if(i%37===0){c.globalAlpha=a*.55;c.strokeStyle='#c9dcff';c.lineWidth=.6;c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.moveTo(x,y-4);c.lineTo(x,y+4);c.stroke()}}
+ var constellations=[[ [.12,.22],[.2,.17],[.27,.23],[.34,.14],[.41,.2] ],[[.61,.19],[.68,.26],[.76,.2],[.84,.29],[.91,.24]],[[.14,.65],[.23,.58],[.3,.67],[.39,.61]],[[.57,.72],[.66,.65],[.73,.74],[.82,.67],[.9,.76]]];
+ c.globalAlpha=.5;c.strokeStyle='rgba(151,187,235,.58)';c.lineWidth=1;
+ constellations.forEach(function(line){c.beginPath();line.forEach(function(p,i){var x=p[0]*w,y=p[1]*h;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();line.forEach(function(p){c.fillStyle='#dceaff';c.beginPath();c.arc(p[0]*w,p[1]*h,1.8,0,Math.PI*2);c.fill()})});
+ c.globalAlpha=1;
 }
 function consPosAngle(i){return i*Math.PI/4-Math.PI/2+Math.PI/8}
 
