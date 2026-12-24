@@ -267,7 +267,7 @@
     <button class="node" data-id="6" aria-label="Открыть Небо желаний"><span class="num">VI</span><span class="name">Небо желаний</span><span class="state">Закрыта</span></button>
     <button class="node" data-id="7" aria-label="Открыть Реактор преображения"><span class="num">VII</span><span class="name">Реактор преображения</span><span class="state">Закрыта</span><span class="reactor-meter" hidden aria-label="0 из 21 дней"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
     <button class="node" data-id="8" aria-label="Открыть Земля мастерства"><span class="num">VIII</span><span class="name">Земля мастерства</span><span class="state">Закрыта</span></button>
-    <a class="start sun-btn" id="start" aria-label="Старт: начать игру сначала" href="form.html?reset=1"><span class="sun-btn__halo" aria-hidden="true"></span><span class="sun-btn__rays" aria-hidden="true"></span><span class="sun-btn__rays sun-btn__rays--fine" aria-hidden="true"></span><span class="sun-btn__corona" aria-hidden="true"></span><span class="sun-btn__core" aria-hidden="true"><span class="sun-btn__tex"></span><span class="sun-btn__plasma"></span><span class="sun-btn__hot"></span></span><span class="sun-btn__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="sun-btn__burst" aria-hidden="true"></span><span class="sun-btn__label start-lbl" aria-hidden="true">СТАРТ</span></a>
+    <a class="start sun-btn" id="start" aria-label="Старт" href="form.html"><span class="sun-btn__halo" aria-hidden="true"></span><span class="sun-btn__rays" aria-hidden="true"></span><span class="sun-btn__rays sun-btn__rays--fine" aria-hidden="true"></span><span class="sun-btn__corona" aria-hidden="true"></span><span class="sun-btn__core" aria-hidden="true"><span class="sun-btn__tex"></span><span class="sun-btn__plasma"></span><span class="sun-btn__hot"></span></span><span class="sun-btn__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="sun-btn__burst" aria-hidden="true"></span><span class="sun-btn__label start-lbl" aria-hidden="true">СТАРТ</span></a>
   </div>
   <a class="cont" id="resume" href="form.html" hidden>Продолжить игру</a>
 </div>
@@ -446,8 +446,8 @@
   layoutAxis();
   window.addEventListener('resize',layoutAxis);
   const start=document.getElementById('start');
-  start.href='form.html?reset=1';
-  start.setAttribute('aria-label','Старт: начать игру сначала');
+  start.href='form.html';
+  start.setAttribute('aria-label','Старт');
   const lbl=start.querySelector('.start-lbl'); if(lbl) lbl.textContent='СТАРТ';
   const statusNames={current:"Текущая",done:"Пройдена",available:"Посещена",locked:"Закрыта"};
   const overlay=document.getElementById("overlay");
