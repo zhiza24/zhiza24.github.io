@@ -2,18 +2,12 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0804"><title>Желание — двигатель</title>
-<link rel="stylesheet" href="nav.css?v=map1"><link rel="stylesheet" href="desire-engine.css?v=6">
+<link rel="stylesheet" href="nav.css?v=map1"><link rel="stylesheet" href="desire-engine.css?v=7">
 </head><body data-page="desire-engine">
 <main class="de-wrap" id="deApp">
   <a class="de-back" href="tasks.html">← К заданиям</a>
   <header class="de-head"><div class="de-kicker">ИССЛЕДОВАНИЕ · ДОСТУПНО В ЛЮБОЙ МОМЕНТ</div><h1>Желание — двигатель</h1><p>Разберись, какое внутреннее состояние стоит за твоими желаниями, какие действия наполняют тебя и через что тебе естественнее всего проявляться.</p></header>
-  <nav class="de-tabs" aria-label="Разделы исследования">
-    <button type="button" class="active" data-tab="goal">Мое желание</button>
-    <button type="button" data-tab="energy">Энергия</button>
-    <button type="button" data-tab="peaks">Пиковый опыт</button>
-    <button type="button" data-tab="attraction">Что меня притягивает</button>
-    <button type="button" data-tab="result">Моя карта</button>
-  </nav>
+  <div class="de-progress" id="deProgress">Этап 1 из 5 · Желание и смысл</div>
   <section class="de-panel" id="panel-goal">
     <div class="de-step">01 · ОТ ЖЕЛАНИЯ К МОТИВУ</div><h2>Чего ты хочешь?</h2>
     <p>Запиши конкретное желание. Это может быть покупка, переезд, новая работа, отношения или перемена в образе жизни.</p>
@@ -51,6 +45,7 @@
     <div class="de-actions"><button type="button" class="de-primary" id="saveActivity">Сохранить наблюдение</button></div>
     <div class="de-list-head"><h3>Мои наблюдения</h3><span id="activityCount">0 записей</span></div><div id="activityList" class="de-records"></div>
     <p class="de-hint">Не делай вывод по одному случаю. Важны повторяющиеся закономерности: одно и то же действие может по-разному влиять на тебя в разных обстоятельствах.</p>
+    <div class="de-stage-actions"><button type="button" class="de-secondary" id="backToGoal">Назад</button><button type="button" class="de-primary" id="toPeaks">Продолжить к пиковому опыту</button></div>
   </section>
   <section class="de-panel" id="panel-peaks" hidden>
     <div class="de-step">03 · ПИКОВЫЙ ОПЫТ</div><h2>Когда ты чувствовал себя особенно живым?</h2>
@@ -71,6 +66,7 @@
     <div class="de-actions"><button type="button" class="de-primary" id="savePeak">Добавить эпизод</button></div>
     <div class="de-list-head"><h3>Мои эпизоды</h3><span id="peakCount">0 из 7</span></div><div id="peakList" class="de-records"></div>
     <p class="de-hint">Повторяющийся глагол — не готовый диагноз и не тип личности. Это подсказка о том, через какие действия тебе часто удается чувствовать себя живым.</p>
+    <div class="de-stage-actions"><button type="button" class="de-secondary" id="backToEnergy">Назад</button><button type="button" class="de-primary" id="toAttraction">Продолжить к тому, что притягивает</button></div>
   </section>
   <section class="de-panel" id="panel-attraction" hidden>
     <div class="de-step">04 · ЗАВИСТЬ И ВОСХИЩЕНИЕ</div><h2>Что меня притягивает?</h2>
@@ -117,6 +113,7 @@
     <div class="de-list-head"><h3>Что меня притягивает</h3><span id="attractionCount">0 из 5</span></div>
     <div id="attractionList" class="de-records"></div>
     <p class="de-hint">Зависть и восхищение — не доказательство скрытого желания. Мы проверяем, повторяется ли один и тот же внутренний запрос в разных ситуациях и совпадает ли он с другими твоими ответами.</p>
+    <div class="de-stage-actions"><button type="button" class="de-secondary" id="backToPeaks">Назад</button><button type="button" class="de-primary" id="toResult">Собрать карту желания</button></div>
   </section>
   <section class="de-panel" id="panel-result" hidden>
     <div class="de-step">05 · СОПОСТАВЛЕНИЕ</div><h2>Твоя карта внутреннего двигателя</h2>
@@ -127,5 +124,5 @@
   </section>
 </main>
 <script src="flow.js?v=m13"></script><script src="route.js?v=m9"></script><script src="profile-layer.js?v=art1"></script>
-<script src="desire-engine.js?v=9"></script><script src="nav.js?v=map1"></script>
+<script src="desire-engine.js?v=10"></script><script src="nav.js?v=map1"></script>
 </body></html>
