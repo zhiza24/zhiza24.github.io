@@ -5,7 +5,7 @@ var body=document.body;if(!body)return;
 var file=(location.pathname.split('/').pop()||'index.html');
 if(file==='tasks.html')return;
 var page=body.dataset.page||'';
-if(['task','samost','desire-engine','tasks'].indexOf(page)<0)return;
+/* This script is included only by task/practice pages: every such page gets an always-visible close control. */
 function sameOriginPrevious(){
  var current=location.pathname+location.search+location.hash;
  try{
