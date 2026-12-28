@@ -2,12 +2,12 @@
   'use strict';
 
   var MEDIA = {
-    intro:  { src: 'media/intro.mp4',        poster: 'media/intro_poster.jpg' },
-    carrot: { src: 'media/feed_carrot.mp4',  poster: 'media/carrot_poster.jpg' },
-    apple:  { src: 'media/feed_apple.mp4',   poster: 'media/apple_poster.jpg' },
-    oats:   { src: 'media/feed_oats.mp4',    poster: 'media/oats_poster.jpg' },
-    cookie: { src: 'media/cookie_reveal.mp4', poster: 'media/cookie_poster.jpg' },
-    outro:  { src: 'media/outro.mp4',        poster: 'media/outro_poster.jpg' }
+    intro:  { src: 'media/intro.mp4?v=13',        poster: 'media/intro_poster.jpg' },
+    carrot: { src: 'media/feed_carrot.mp4?v=13',  poster: 'media/carrot_poster.jpg' },
+    apple:  { src: 'media/feed_apple.mp4?v=13',   poster: 'media/apple_poster.jpg' },
+    oats:   { src: 'media/feed_oats.mp4?v=13',    poster: 'media/oats_poster.jpg' },
+    cookie: { src: 'media/cookie_reveal.mp4?v=13', poster: 'media/cookie_poster.jpg' },
+    outro:  { src: 'media/outro.mp4?v=13',        poster: 'media/outro_poster.jpg' }
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -194,6 +194,11 @@
       s.classList.toggle('active', on);
       if (on) { s.classList.remove('fade-in'); void s.offsetWidth; s.classList.add('fade-in'); }
     });
+    if (name === 'treats') {
+      screens.treats.style.opacity = '';
+      screens.treats.style.pointerEvents = '';
+      screens.treats.style.animation = '';
+    }
   }
   function hideAllScreens() {
     Object.keys(screens).forEach(function (k) { screens[k].classList.remove('active'); });
@@ -245,8 +250,16 @@
     var startX = r.left - stage.left + r.width / 2;
     var startY = r.top - stage.top + r.height / 2;
     var endX = stage.width / 2;
-    var endY = -140;
-    var size = 96;
+    var endY = -150;
+    var size = 112;
+
+    // Treats panel fades away so only the flying treat is watched against the video
+    var ts = $('screenTreats');
+    ts.classList.remove('fade-in'); // the fade-in animation would otherwise hold opacity at 1
+    ts.style.animation = 'none';
+    ts.style.pointerEvents = 'none';
+    void ts.offsetWidth;
+    ts.style.opacity = '0';
 
     fly.hidden = false;
     fly.style.transition = 'none';
@@ -264,18 +277,19 @@
         var o = actx.createOscillator(), g = actx.createGain();
         o.type = 'sine';
         o.frequency.setValueAtTime(250, t0);
-        o.frequency.exponentialRampToValueAtTime(860, t0 + 1.35);
+        o.frequency.exponentialRampToValueAtTime(860, t0 + 1.9);
         g.gain.setValueAtTime(0.001, t0);
-        g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.18);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.45);
+        g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.25);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 2.1);
         o.connect(g); g.connect(actx.destination);
-        o.start(t0); o.stop(t0 + 1.5);
+        o.start(t0); o.stop(t0 + 2.15);
       } catch (e) {}
     }
 
-    var dur = 1750;
+    var dur = 2400;
     var tStart = performance.now();
     var lastSpark = 0;
+    var popY = 26; // slight pop upward during the first phase
 
     function spawnSpark(px, py) {
       var sp = document.createElement('div');
@@ -291,19 +305,33 @@
       setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 780);
     }
 
+    function smooth(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+
     function step(now) {
       var p = Math.min(1, (now - tStart) / dur);
-      // Smooth ease-in-out so the treat rises visibly across the whole screen
-      var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      var curX = (endX - startX) * ease + Math.sin(p * Math.PI) * (startX < endX ? -22 : 22);
-      var curY = (endY - startY) * ease;
-      var sc = p < 0.25 ? (1 + (p / 0.25) * 0.55) : (1.55 - ((p - 0.25) / 0.75) * 0.25);
-      var rot = 340 * ease;
-      fly.style.transform = 'translate3d(' + curX.toFixed(1) + 'px,' + curY.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') rotate(' + rot.toFixed(1) + 'deg)';
+      var dx, dy, sc, rot;
+      if (p < 0.18) {
+        // Phase 1 (~0.43s): pop up slightly and grow so the chosen treat is clearly seen
+        var k1 = smooth(p / 0.18);
+        dx = 0;
+        dy = -popY * k1;
+        sc = 1 + 0.55 * k1;
+        rot = 0;
+      } else {
+        // Phase 2 (~1.97s): steady smooth glide upward across the whole screen until fully above the top
+        var q = (p - 0.18) / 0.82;
+        var k2 = smooth(q);
+        var y0 = -popY;
+        dy = y0 + ((endY - startY) - y0) * k2;
+        dx = (endX - startX) * k2 + Math.sin(q * Math.PI) * (startX <= endX ? -24 : 24);
+        sc = 1.55;
+        rot = Math.sin(q * Math.PI * 2) * 14;
+      }
+      fly.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') rotate(' + rot.toFixed(1) + 'deg)';
 
-      if (now - lastSpark > 95 && p < 0.92) {
+      if (now - lastSpark > 80 && p < 0.97) {
         lastSpark = now;
-        spawnSpark(startX + curX, startY + curY);
+        spawnSpark(startX + dx, startY + dy);
       }
 
       if (p < 1) {
@@ -320,11 +348,12 @@
     var treat = btn.getAttribute('data-treat');
     var sx = 0, sy = 0, moved = false, pid = null;
     btn.addEventListener('pointerdown', function (e) {
+      if (treatBusy) return;
       pid = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
       try { btn.setPointerCapture(pid); } catch (err) {}
     });
     btn.addEventListener('pointermove', function (e) {
-      if (pid === null) return;
+      if (pid === null || treatBusy) return;
       var dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) + Math.abs(dy) > 12) { moved = true; btn.classList.add('dragging'); }
       if (moved) {
@@ -345,17 +374,11 @@
       if (pid === null) return;
       pid = null;
       btn.classList.remove('dragging');
-      var fly = $('fly');
-      if (moved) {
-        fly.hidden = true;
-        var stage = $('stage').getBoundingClientRect();
-        var thrownUp = e.clientY < sy - 40 || e.clientY < stage.top + stage.height * 0.7;
-        if (thrownUp) { chooseTreat(treat, btn); return; }
-      }
+      // Tap or drag: launch the same slow toss; flyTreat takes over #fly itself
       chooseTreat(treat, btn);
     }
     btn.addEventListener('pointerup', end);
-    btn.addEventListener('pointercancel', function () { pid = null; btn.classList.remove('dragging'); $('fly').hidden = true; });
+    btn.addEventListener('pointercancel', function () { pid = null; btn.classList.remove('dragging'); if (!treatBusy) $('fly').hidden = true; });
   });
 
   function goSphere() {
