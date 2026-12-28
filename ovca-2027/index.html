@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Овца-2027: предсказание от золотой овцы</title>
+<meta name="description" content="Покорми золотую новогоднюю овцу или почеши ей пузо и получи предсказание на 2027 год.">
+<meta name="theme-color" content="#06231c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Овца-2027">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preload" as="image" href="img/sheep_sad.webp">
+<link rel="preload" as="image" href="img/sheep_chew.webp">
+<link rel="preload" as="image" href="img/sheep_happy.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<button id="soundBtn" class="sound-btn" type="button" aria-label="Звук">🔊</button>
+
+<main id="app">
+
+  <!-- STEP 1: sphere -->
+  <section class="screen active" id="screenSphere">
+    <h1 class="title">Овца-2027</h1>
+    <div class="hero-frame small">
+      <img src="img/sheep_sad.webp" alt="Грустная золотая овца" draggable="false">
+    </div>
+    <div class="bubble">Я — Овца 2027. На голодный желудок будущее не вижу! Выбери сферу — и покорми меня или почеши пузо.</div>
+    <input id="nameInput" class="name-input" type="text" maxlength="24" placeholder="Твое имя (по желанию)" autocomplete="given-name" enterkeyhint="done">
+    <div class="spheres" id="spheres"></div>
+  </section>
+
+  <!-- STEP 2: interact -->
+  <section class="screen" id="screenPlay">
+    <div class="play-top">
+      <button class="back-btn" id="backBtn" type="button" aria-label="Назад к выбору сферы">‹</button>
+      <div class="sphere-chip" id="sphereChip"></div>
+    </div>
+    <div class="play-bubble" id="playBubble">Покорми меня или почеши пушистое пузо — и я расскажу, что тебя ждет.</div>
+    <div class="stage" id="stage">
+      <img class="sheep-img" id="sheepImg" src="img/sheep_sad.webp" alt="Золотая овца" draggable="false">
+      <div class="belly-zone" id="bellyZone" aria-hidden="true"></div>
+      <div class="fx" id="fx"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div class="controls" id="controls">
+      <div class="treats" id="treats">
+        <button class="treat" type="button" data-treat="carrot"><span class="treat-emoji">🥕</span><span>Морковка</span></button>
+        <button class="treat" type="button" data-treat="mandarin"><span class="treat-emoji">🍊</span><span>Мандаринка</span></button>
+        <button class="treat" type="button" data-treat="hay"><span class="treat-emoji">🌾</span><span>Пучок сена</span></button>
+      </div>
+      <div class="pet-hint">Нажми на угощение или перетяни его овце,<br>или погладь пушистое пузо пальцем</div>
+      <button class="pet-btn" id="petBtn" type="button">✋ Почесать пузо</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: cookie + note -->
+  <section class="screen" id="screenResult">
+    <div class="result-hero" id="resultHero">
+      <img src="img/sheep_happy.webp" alt="Улыбающаяся золотая овца" draggable="false">
+    </div>
+    <div class="fortune" id="fortune">
+      <button class="cookie" id="cookie" type="button" aria-label="Разломить печеньку">
+        <svg viewBox="0 0 200 150" class="cookie-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="cg" cx="40%" cy="30%" r="80%">
+              <stop offset="0" stop-color="#fff1b8"/>
+              <stop offset="0.35" stop-color="#f6cf6a"/>
+              <stop offset="0.75" stop-color="#d99a2b"/>
+              <stop offset="1" stop-color="#9c6412"/>
+            </radialGradient>
+            <linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe9a3"/>
+              <stop offset="1" stop-color="#c98a22"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="100" cy="128" rx="70" ry="10" fill="rgba(0,0,0,.28)"/>
+          <path d="M100 22 C70 18 30 40 22 78 C16 106 40 124 70 118 C86 114 94 100 100 92 C106 100 114 114 130 118 C160 124 184 106 178 78 C170 40 130 18 100 22 Z" fill="url(#cg)" stroke="#8a560e" stroke-width="3"/>
+          <path d="M100 26 C100 50 98 70 100 92" stroke="#a86c14" stroke-width="3" fill="none" opacity=".7"/>
+          <path d="M40 70 C60 52 80 46 96 48" stroke="#fff4c8" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+          <path d="M104 48 C124 46 146 54 160 72" stroke="#fff4c8" stroke-width="4" fill="none" opacity=".4" stroke-linecap="round"/>
+          <circle cx="62" cy="92" r="3" fill="#a86c14" opacity=".5"/>
+          <circle cx="140" cy="94" r="3" fill="#a86c14" opacity=".5"/>
+          <circle cx="80" cy="104" r="2.2" fill="#a86c14" opacity=".45"/>
+        </svg>
+        <span class="cookie-hint" id="cookieHint">Нажми, чтобы разломить!</span>
+      </button>
+
+      <div class="broken" id="broken" hidden>
+        <svg viewBox="0 0 90 150" class="half half-left" aria-hidden="true">
+          <path d="M84 14 C56 12 22 36 14 74 C8 104 30 124 60 118 C74 114 80 100 84 90 L78 76 L86 64 L77 50 L86 36 Z" fill="#e8b043" stroke="#8a560e" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M80 22 C58 24 32 44 26 72" stroke="#fff1b8" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+          <path d="M84 14 L77 30 L86 44 L76 58 L85 72 L77 84 L84 90" stroke="#b8791a" stroke-width="2" fill="none" opacity=".6"/>
+        </svg>
+        <div class="note" id="note">
+          <div class="note-sphere" id="noteSphere"></div>
+          <div class="note-text" id="noteText"></div>
+          <div class="note-main" id="noteMain"></div>
+        </div>
+        <svg viewBox="0 0 90 150" class="half half-right" aria-hidden="true">
+          <path d="M6 14 C34 12 68 36 76 74 C82 104 60 124 30 118 C16 114 10 100 6 90 L12 76 L4 64 L13 50 L4 36 Z" fill="#e0a63a" stroke="#8a560e" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M12 24 C34 26 58 46 64 74" stroke="#fff1b8" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>
+          <path d="M6 14 L13 30 L4 44 L14 58 L5 72 L13 84 L6 90" stroke="#b8791a" stroke-width="2" fill="none" opacity=".6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="result-actions" id="resultActions" hidden>
+      <button class="gold-btn" id="saveBtn" type="button">📸 Сохранить фото</button>
+      <button class="ghost-btn" id="againBtn" type="button">✨ Еще предсказание</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal" id="photoModal" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">✕</button>
+    <img id="photoPreview" alt="Карточка предсказания">
+    <p class="modal-tip">Зажми картинку и выбери «Сохранить в Фото»</p>
+  </div>
+</div>
+
+<script src="predictions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
