@@ -128,6 +128,11 @@
     });
   });
   var veilTimer = null;
+  function pulseVeil() {
+    if (veilTimer) { clearTimeout(veilTimer); veilTimer = null; }
+    veil.classList.add('on');
+    veilTimer = setTimeout(function () { veil.classList.remove('on'); veilTimer = null; }, 380);
+  }
   function showVideo(key, opts) {
     opts = opts || {};
     var m = MEDIA[key];
