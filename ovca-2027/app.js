@@ -80,6 +80,39 @@
   });
 
   // ---------- video ----------
+  var veil = document.createElement('div');
+  veil.className = 'fade-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  $('stage').appendChild(veil);
+  var volAnims = [];
+  function fadeVolume(v, to, ms) {
+    var from = 1;
+    try { from = v.volume; } catch (e) { return; }
+    var start = performance.now();
+    var token = {};
+    v._fadeToken = token;
+    function step(now) {
+      if (v._fadeToken !== token) return;
+      var k = Math.min(1, (now - start) / ms);
+      try { v.volume = from + (to - from) * k; } catch (e) {}
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  vids.forEach(function (v) {
+    v.addEventListener('timeupdate', function () {
+      if (v.loop || !v.duration || v.paused) return;
+      var left = v.duration - v.currentTime;
+      if (left <= 0.85 && left > 0.02) {
+        try { v.volume = Math.max(0, left / 0.85); } catch (e) {}
+      }
+    });
+  });
+  function pulseVeil() {
+    veil.classList.add('on');
+    setTimeout(function () { veil.classList.remove('on'); }, 420);
+  }
+
   function showVideo(key, opts) {
     opts = opts || {};
     var m = MEDIA[key];
@@ -90,6 +123,10 @@
     nxt.poster = m.poster;
     if (nxt.getAttribute('src') !== m.src) nxt.setAttribute('src', m.src);
     nxt.muted = !(soundOn && unlocked);
+    try { nxt.volume = 0; } catch (e) {}
+    fadeVolume(nxt, 1, 400);
+    if (cur && cur !== nxt) fadeVolume(cur, 0, 500);
+    pulseVeil();
     try { nxt.currentTime = 0; } catch (e) {}
     var started = false;
     function reveal() {
@@ -250,7 +287,9 @@
     clearTimeout(feedTimer);
     $('nextBtn').hidden = true;
     var v = vids[active];
-    try { v.pause(); } catch (e) {}
+    fadeVolume(v, 0, 450);
+    pulseVeil();
+    setTimeout(function () { try { v.pause(); } catch (e) {} }, 280);
     shade('on');
     showScreen('sphere');
   }
@@ -332,7 +371,8 @@
     state = 'reveal';
     clearTimeout(cookieTimer);
     var v = vids[active];
-    try { v.pause(); } catch (e) {}
+    fadeVolume(v, 0, 700);
+    setTimeout(function () { try { v.pause(); } catch (e) {} }, 650);
     shade('dark');
     showScreen('result');
     var whole = $('cookieWhole');
@@ -485,16 +525,16 @@
     ctx.fillRect(0, 0, W, H);
 
     var cracked = await loadImg('img/cookie_cracked.png');
-    var cw = 1060, ch = 1060;
-    var cx = (W - cw) / 2, cy = 960;
+    var cw = 900, ch = 900;
+    var cx = (W - cw) / 2, cy = 70;
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 18;
     ctx.drawImage(cracked, cx, cy, cw, ch);
     ctx.restore();
 
     // note
-    var nw = 640, nh = 560;
-    var nx = (W - nw) / 2, ny = cy + ch * 0.47 - nh / 2;
+    var nw = 1000, nh = 860;
+    var nx = (W - nw) / 2, ny = 760;
     ctx.save();
     ctx.translate(nx + nw / 2, ny + nh / 2);
     ctx.rotate(-1.2 * Math.PI / 180);
@@ -517,17 +557,17 @@
     var p = currentPrediction || { text: '', main: '' };
     var nm = ($('nameInput').value || '').trim();
     var blocks = [];
-    blocks.push({ t: chosenSphere ? chosenSphere.label.toUpperCase() : '', f: "400 40px 'Yeseva One', Georgia, serif", c: '#8a560e', lh: 52 });
+    blocks.push({ t: chosenSphere ? chosenSphere.label.toUpperCase() : '', f: "400 52px 'Yeseva One', Georgia, serif", c: '#6a3e08', lh: 66 });
     if (nm) blocks.push({ t: nm + ',', f: "400 58px 'Marck Script', cursive", c: '#6e420b', lh: 66 });
     var long = ((p.text || '').length + (p.main || '').length) > 135;
-    var fs = long ? 40 : 44;
-    blocks.push({ t: p.text || '', f: "800 " + fs + "px 'Nunito', sans-serif", c: '#3b2608', lh: fs * 1.25, wrap: true });
-    blocks.push({ t: p.main || '', f: "400 50px 'Marck Script', cursive", c: '#6e420b', lh: 58, wrap: true });
+    var fs = long ? 54 : 60;
+    blocks.push({ t: p.text || '', f: "800 " + fs + "px 'Nunito', sans-serif", c: '#2a1604', lh: fs * 1.32, wrap: true });
+    blocks.push({ t: p.main || '', f: "800 50px 'Nunito', sans-serif", c: '#3a2208', lh: 66, wrap: true });
 
     var linesAll = [];
     blocks.forEach(function (b) {
       ctx.font = b.f;
-      var ls = b.wrap ? wrapText(ctx, b.t, nw - 80) : [b.t];
+      var ls = b.wrap ? wrapText(ctx, b.t, nw - 110) : [b.t];
       ls.forEach(function (l) { linesAll.push({ l: l, f: b.f, c: b.c, lh: b.lh }); });
       linesAll.push({ gap: 18 });
     });

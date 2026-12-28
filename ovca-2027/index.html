@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="media/intro_poster.jpg">
 <link rel="preload" as="image" href="img/cookie_whole.png">
 <link rel="preload" as="image" href="img/cookie_cracked.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="page-bg" aria-hidden="true"></div>
@@ -37,7 +37,7 @@
   <!-- 1. Первый экран -->
   <section class="screen active" id="screenIntro">
     <div class="bottom-panel intro-panel">
-      <p class="lead">Я — Овца 2027.<br>Накорми меня, и я смогу сделать предсказание</p>
+      <p class="lead">Я — Овца<br><span class="year-line">2027</span><br>Накорми меня, и я смогу сделать предсказание</p>
       <button class="gold-btn big" id="feedStartBtn" type="button">Накормить овцу</button>
     </div>
   </section>
@@ -94,18 +94,19 @@
       <div class="crumbs" id="crumbsFx" aria-hidden="true"></div>
     </div>
     <div class="result-actions" id="resultActions" hidden>
-      <button class="gold-btn" id="saveBtn" type="button">Сохранить фото</button>
-      <button class="link-btn" id="toFinaleBtn" type="button">К финалу ›</button>
+      <button class="gold-btn pair-btn" id="saveBtn" type="button">Сохранить фото</button>
+      <button class="emerald-btn pair-btn" id="toFinaleBtn" type="button">Далее</button>
     </div>
   </section>
 
   <!-- 5. Чистая концовка -->
   <section class="screen" id="screenFinale">
     <div class="result-actions finale-actions">
-      <button class="gold-btn" id="againBtn" type="button">Узнать еще предсказание</button>
-      <button class="link-btn" id="refeedBtn" type="button">Покормить снова</button>
+      <button class="gold-btn pair-btn" id="againBtn" type="button">Выбрать печеньку</button>
+      <button class="emerald-btn pair-btn" id="refeedBtn" type="button">Покормить овцу</button>
     </div>
   </section>
+  <div class="ny-frame" aria-hidden="true"></div>
 </main>
 
 <div class="modal" id="photoModal" hidden>
@@ -117,6 +118,6 @@
 </div>
 
 <script src="predictions.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

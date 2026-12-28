@@ -47,7 +47,7 @@ button { font-family: inherit; cursor: pointer; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: contain; object-position: center center;
   z-index: 1;
-  opacity: 0; transition: opacity .55s ease;
+  opacity: 0; transition: opacity .8s ease;
   background: transparent;
 }
 .vid.show { opacity: 1; }
@@ -256,26 +256,26 @@ button { font-family: inherit; cursor: pointer; }
 .name-input:focus { border-color: #ffe6a3; box-shadow: 0 0 0 3px rgba(246, 207, 106, .25); }
 
 /* ---------- result ---------- */
-#screenResult { justify-content: center; padding-left: 6px; padding-right: 6px; }
+#screenResult { justify-content: flex-start; padding-left: 8px; padding-right: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
 #screenFinale { justify-content: flex-end; }
 .fortune {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1.02;
-  max-height: 62dvh;
-  margin-bottom: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 8px;
 }
 .cookie-whole {
-  position: absolute; left: 50%; top: 50%;
-  width: 72%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 16%;
+  width: 58%; transform: translate(-50%, -50%);
   filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55));
   opacity: 0;
 }
 .cookie-whole.fly-in { animation: cookieFly 1s cubic-bezier(.2, .9, .3, 1.2) both; }
 .cookie-whole.shake { animation: cookieShake .55s ease both; opacity: 1; transform: translate(-50%, -50%); }
 @keyframes cookieFly {
-  0% { opacity: 0; transform: translate(60%, -160%) rotate(140deg) scale(.4); }
-  70% { opacity: 1; transform: translate(-54%, -44%) rotate(-8deg) scale(1.06); }
+  0% { opacity: 0; transform: translate(40%, -180%) rotate(140deg) scale(.4); }
+  70% { opacity: 1; transform: translate(-54%, -56%) rotate(-8deg) scale(1.06); }
   100% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1); }
 }
 @keyframes cookieShake {
@@ -287,21 +287,22 @@ button { font-family: inherit; cursor: pointer; }
 }
 .crack { position: absolute; inset: 0; }
 .cracked {
-  position: absolute; left: 50%; top: 50%;
-  width: 112%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 0;
+  width: 96%; transform: translate(-50%, 0);
   filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .5));
   animation: crackPop .5s cubic-bezier(.2, .9, .3, 1.3) both;
 }
-@keyframes crackPop { from { transform: translate(-50%, -50%) scale(.82); opacity: .2; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes crackPop { from { transform: translate(-50%, 0) scale(.82); opacity: .2; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
 
 .note {
-  position: absolute; left: 50%; top: 47%;
-  width: 54%;
-  min-height: 70%;
-  transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 54%;
+  bottom: 0;
+  width: 96%;
+  min-height: 0;
+  transform: translate(-50%, 0);
   padding: 12px 12px 12px;
   border-radius: 4px 10px 5px 9px;
-  color: #3b2608;
+  color: #2a1604;
   text-align: center;
   display: flex; flex-direction: column; justify-content: center; gap: 5px;
   background:
@@ -319,20 +320,20 @@ button { font-family: inherit; cursor: pointer; }
     linear-gradient(0deg, transparent 49.4%, rgba(120, 85, 30, .16) 50%, transparent 50.6%);
 }
 @keyframes noteUnfold {
-  0% { opacity: 0; transform: translate(-50%, -50%) scaleX(.05) scaleY(.3) rotate(-6deg); }
-  55% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.04) scaleY(.7) rotate(1.5deg); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scaleX(1) scaleY(1) rotate(-1.2deg); }
+  0% { opacity: 0; transform: translate(-50%, -28%) scaleX(.08) scaleY(.25) rotate(-6deg); }
+  55% { opacity: 1; transform: translate(-50%, 2%) scaleX(1.03) scaleY(.85) rotate(1.2deg); }
+  100% { opacity: 1; transform: translate(-50%, 0) scaleX(1) scaleY(1) rotate(-1deg); }
 }
 .note-sphere {
   font-family: 'Yeseva One', Georgia, serif;
-  font-size: 15px; letter-spacing: .6px; text-transform: uppercase;
-  color: #8a560e;
+  font-size: clamp(18px, 5vw, 22px); letter-spacing: .6px; text-transform: uppercase;
+  color: #6a3e08;
 }
 .note-name { font-family: 'Marck Script', cursive; font-size: 22px; line-height: 1; color: #6e420b; }
-.note-text { font-weight: 800; font-size: 15px; line-height: 1.24; }
-.note-main { font-family: 'Marck Script', cursive; font-size: 19px; line-height: 1.15; color: #6e420b; }
-.note.long .note-text { font-size: 14px; }
-.note.long .note-main { font-size: 17.5px; }
+.note-text { font-weight: 800; font-size: clamp(19px, 5.2vw, 24px); line-height: 1.32; color: #2a1604; }
+.note-main { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: clamp(18px, 4.8vw, 22px); line-height: 1.3; color: #3a2208; }
+.note.long .note-text { font-size: clamp(18px, 4.9vw, 22px); }
+.note.long .note-main { font-size: clamp(17px, 4.6vw, 21px); }
 
 .crumbs { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .crumb {
@@ -347,13 +348,28 @@ button { font-family: inherit; cursor: pointer; }
 
 .result-actions {
   width: 100%;
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px;
+  display: flex; flex-wrap: nowrap; justify-content: center; align-items: stretch; gap: 10px;
   animation: fadeIn .6s ease both;
 }
-.result-actions .gold-btn { font-size: 19px; min-height: 48px; padding: 9px 22px; }
-.result-actions .ghost-btn { min-height: 44px; }
-.result-actions .link-btn { flex-basis: 100%; text-align: center; padding: 2px 8px; }
-.finale-actions .gold-btn { font-size: 20px; min-height: 52px; }
+.pair-btn {
+  flex: 1 1 0;
+  width: auto;
+  min-height: 56px;
+  padding: 10px 8px;
+  font-size: clamp(16px, 4.4vw, 19px);
+  line-height: 1.15;
+  border-radius: 999px;
+  font-weight: 900;
+}
+.emerald-btn {
+  display: inline-block;
+  border: 1.5px solid #f6cf6a;
+  color: #fff1c4;
+  background: linear-gradient(180deg, #1f6a52 0%, #0e4334 55%, #0a2e24 100%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 236, 179, .28);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+}
+.emerald-btn:active { transform: scale(.97); }
 #screenResult { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
 
 /* ---------- modal ---------- */
@@ -385,7 +401,96 @@ button { font-family: inherit; cursor: pointer; }
 @media (max-height: 700px) {
   .sphere img { max-width: 100px; }
   .lead { font-size: 21px; }
-  .fortune { aspect-ratio: 1.7 / 1; }
 }
 
-.intro-panel { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+.intro-panel {
+  background: linear-gradient(180deg, rgba(4, 28, 22, 0) 0%, rgba(4, 32, 25, .62) 26%, rgba(3, 20, 16, .86) 100%);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding: 34px 12px 10px;
+  border-radius: 28px 28px 18px 18px;
+}
+.intro-panel .lead {
+  color: #fff6d8;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .85), 0 0 16px rgba(0, 0, 0, .55);
+  margin-bottom: 14px;
+}
+.year-line {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 1.55em;
+  line-height: 1.05;
+  letter-spacing: .06em;
+  color: #ffe08a;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .8), 0 0 18px rgba(246, 207, 106, .4);
+}
+
+.ny-frame {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px rgba(246, 207, 106, .78),
+    inset 0 0 0 8px rgba(7, 46, 35, .42),
+    inset 0 0 54px 16px rgba(3, 24, 18, .78),
+    inset 0 0 110px 28px rgba(4, 28, 22, .38);
+}
+.ny-frame::before, .ny-frame::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.ny-frame::before {
+  background:
+    radial-gradient(circle at 6% 3.2%, #ffe7a0 0 3px, rgba(255, 196, 80, .0) 7px),
+    radial-gradient(circle at 16% 2.4%, #fff3c4 0 2.5px, transparent 6px),
+    radial-gradient(circle at 27% 3.4%, #ffd36a 0 3px, transparent 7px),
+    radial-gradient(circle at 38% 2.2%, #ffe9b0 0 2.5px, transparent 6px),
+    radial-gradient(circle at 50% 3.1%, #fff1c0 0 3.2px, transparent 7px),
+    radial-gradient(circle at 62% 2.3%, #ffd36a 0 2.5px, transparent 6px),
+    radial-gradient(circle at 73% 3.3%, #ffe7a0 0 3px, transparent 7px),
+    radial-gradient(circle at 84% 2.4%, #fff3c4 0 2.5px, transparent 6px),
+    radial-gradient(circle at 94% 3.2%, #ffd36a 0 3px, transparent 7px),
+    radial-gradient(circle at 2.4% 14%, #ffe7a0 0 2.6px, transparent 6px),
+    radial-gradient(circle at 2.2% 28%, #ffd36a 0 3px, transparent 7px),
+    radial-gradient(circle at 2.6% 43%, #fff3c4 0 2.4px, transparent 6px),
+    radial-gradient(circle at 2.3% 58%, #ffe7a0 0 3px, transparent 7px),
+    radial-gradient(circle at 2.5% 73%, #ffd36a 0 2.5px, transparent 6px),
+    radial-gradient(circle at 2.3% 88%, #fff1c0 0 3px, transparent 7px),
+    radial-gradient(circle at 97.6% 16%, #ffd36a 0 2.6px, transparent 6px),
+    radial-gradient(circle at 97.8% 31%, #ffe7a0 0 3px, transparent 7px),
+    radial-gradient(circle at 97.4% 46%, #fff3c4 0 2.4px, transparent 6px),
+    radial-gradient(circle at 97.7% 61%, #ffd36a 0 3px, transparent 7px),
+    radial-gradient(circle at 97.5% 76%, #ffe7a0 0 2.5px, transparent 6px),
+    radial-gradient(circle at 97.6% 90%, #fff1c0 0 3px, transparent 7px),
+    radial-gradient(circle at 10% 97.4%, #ffe7a0 0 2.6px, transparent 6px),
+    radial-gradient(circle at 28% 97.6%, #ffd36a 0 3px, transparent 7px),
+    radial-gradient(circle at 50% 97.3%, #fff3c4 0 2.6px, transparent 6px),
+    radial-gradient(circle at 72% 97.6%, #ffe7a0 0 3px, transparent 7px),
+    radial-gradient(circle at 90% 97.4%, #ffd36a 0 2.6px, transparent 6px);
+  filter: drop-shadow(0 0 6px rgba(255, 206, 96, .85));
+  animation: lightsA 2.8s ease-in-out infinite;
+}
+.ny-frame::after {
+  background:
+    radial-gradient(circle at 11% 2.8%, #fff6d0 0 2px, transparent 5px),
+    radial-gradient(circle at 33% 2.6%, #ffcf62 0 2.2px, transparent 5px),
+    radial-gradient(circle at 56% 2.7%, #ffe7a0 0 2px, transparent 5px),
+    radial-gradient(circle at 78% 2.5%, #fff1c0 0 2.2px, transparent 5px),
+    radial-gradient(circle at 2.4% 21%, #fff6d0 0 2px, transparent 5px),
+    radial-gradient(circle at 2.3% 66%, #ffcf62 0 2.2px, transparent 5px),
+    radial-gradient(circle at 97.6% 24%, #fff6d0 0 2px, transparent 5px),
+    radial-gradient(circle at 97.5% 68%, #ffcf62 0 2.2px, transparent 5px);
+  animation: lightsB 3.4s ease-in-out infinite;
+}
+@keyframes lightsA { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes lightsB { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+.fade-veil {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: #03140f;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.fade-veil.on { opacity: .72; }
+
