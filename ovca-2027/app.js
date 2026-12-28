@@ -125,6 +125,12 @@
       if (left <= 0.85 && left > 0.02) {
         try { v.volume = Math.max(0, left / 0.85); } catch (e) {}
       }
+      if (left <= 0.12 && v._onendCb && !v._onendFired) {
+        v._onendFired = true;
+        var cb = v._onendCb;
+        v._onendCb = null;
+        cb();
+      }
     });
   });
   var veilTimer = null;
@@ -133,25 +139,69 @@
     veil.classList.add('on');
     veilTimer = setTimeout(function () { veil.classList.remove('on'); veilTimer = null; }, 380);
   }
+  function primeNextVideo(key) {
+    var m = MEDIA[key];
+    if (!m) return;
+    var nxt = vids[1 - active];
+    nxt.onended = null;
+    nxt.loop = false;
+    nxt.poster = m.poster;
+    if (nxt.getAttribute('src') !== m.src) {
+      nxt.setAttribute('src', m.src);
+      try { nxt.load(); } catch (e) {}
+    }
+    nxt.muted = !(soundOn && unlocked);
+    // Unlock playback synchronously inside the user tap gesture (critical for iOS Safari)
+    var p = nxt.play();
+    if (p && p.then) {
+      p.then(function () {
+        try { nxt.pause(); nxt.currentTime = 0; } catch (e) {}
+      }).catch(function () {
+        nxt.muted = true;
+        var p2 = nxt.play();
+        if (p2 && p2.then) {
+          p2.then(function () {
+            try { nxt.pause(); nxt.currentTime = 0; } catch (e) {}
+          }).catch(function () {});
+        }
+      });
+    }
+  }
+
   function showVideo(key, opts) {
     opts = opts || {};
     var m = MEDIA[key];
     var cur = vids[active];
     var nxt = vids[1 - active];
     nxt.onended = null;
+    nxt._onendFired = false;
+    nxt._onendCb = opts.onend || null;
     nxt.loop = !!opts.loop;
     nxt.poster = m.poster;
-    if (nxt.getAttribute('src') !== m.src) nxt.setAttribute('src', m.src);
+    var changed = nxt.getAttribute('src') !== m.src;
+    if (changed) {
+      nxt.setAttribute('src', m.src);
+      try { nxt.load(); } catch (e) {}
+    } else if (nxt.readyState >= 1) {
+      try { nxt.currentTime = 0; } catch (e) {}
+    }
     nxt.muted = !(soundOn && unlocked);
     try { nxt.volume = 0; } catch (e) {}
     if (cur && cur !== nxt) fadeVolume(cur, 0, 380);
     if (veilTimer) { clearTimeout(veilTimer); veilTimer = null; }
     veil.classList.add('on');
-    try { nxt.currentTime = 0; } catch (e) {}
 
     var ready = false;
     var darkDone = false;
     var swapped = false;
+
+    function fireOnEnd() {
+      if (nxt._onendFired || !nxt._onendCb) return;
+      nxt._onendFired = true;
+      var cb = nxt._onendCb;
+      nxt._onendCb = null;
+      cb();
+    }
 
     function tryReveal() {
       if (swapped || !ready || !darkDone) return;
@@ -183,14 +233,26 @@
     nxt.addEventListener('loadeddata', function () { setTimeout(markReady, 60); }, { once: true });
     setTimeout(markReady, 1100);
 
-    var p = nxt.play();
-    if (p && p.catch) p.catch(function () {
-      nxt.muted = true;
-      var p2 = nxt.play();
-      if (p2 && p2.catch) p2.catch(function () { markReady(); });
-    });
+    function startPlay() {
+      var p = nxt.play();
+      if (p && p.catch) p.catch(function () {
+        nxt.muted = true;
+        var p2 = nxt.play();
+        if (p2 && p2.catch) p2.catch(function () { markReady(); });
+      });
+    }
+    startPlay();
+    // Safety watchdog: if iOS stalled on first play attempt, retry muted so it never freezes
+    setTimeout(function () {
+      if (vids[active] === nxt && nxt.paused && !nxt.ended && !nxt._onendFired) {
+        nxt.muted = true;
+        var pr = nxt.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    }, 1200);
+
     if (opts.onend) {
-      nxt.onended = function () { nxt.onended = null; opts.onend(); };
+      nxt.onended = function () { nxt.onended = null; fireOnEnd(); };
     }
     return nxt;
   }
@@ -257,6 +319,7 @@
     if (treatBusy || state !== 'treats') return;
     treatBusy = true;
     unlockAudio();
+    primeNextVideo(treat);
     flyTreat(treat, fromEl, function () {
       hideAllScreens();
       state = 'feeding';
