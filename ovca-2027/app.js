@@ -1,587 +1,609 @@
 (function () {
   'use strict';
 
-  var IMG = {
-    sad: 'img/sheep_sad.webp',
-    chew: 'img/sheep_chew.webp',
-    happy: 'img/sheep_happy.webp'
-  };
-  // Preload all frames so switching is instant.
-  Object.keys(IMG).forEach(function (k) { var i = new Image(); i.src = IMG[k]; });
-
-  var state = {
-    sphere: null,
-    name: '',
-    prediction: null,
-    busy: false,
-    opened: false
+  var MEDIA = {
+    intro:  { src: 'media/intro.mp4',        poster: 'media/intro_poster.jpg' },
+    carrot: { src: 'media/feed_carrot.mp4',  poster: 'media/carrot_poster.jpg' },
+    apple:  { src: 'media/feed_apple.mp4',   poster: 'media/apple_poster.jpg' },
+    oats:   { src: 'media/feed_oats.mp4',    poster: 'media/oats_poster.jpg' },
+    cookie: { src: 'media/cookie_reveal.mp4', poster: 'media/cookie_poster.jpg' },
+    outro:  { src: 'media/outro.mp4',        poster: 'media/outro_poster.jpg' }
   };
 
   var $ = function (id) { return document.getElementById(id); };
-  var screens = { sphere: $('screenSphere'), play: $('screenPlay'), result: $('screenResult') };
-
-  function show(name) {
-    Object.keys(screens).forEach(function (k) { screens[k].classList.toggle('active', k === name); });
-  }
-
-  /* ---------- sound ---------- */
+  var vids = [$('vidA'), $('vidB')];
+  var active = 0;
   var soundOn = true;
-  try { soundOn = localStorage.getItem('ovca_sound') !== '0'; } catch (e) {}
+  var unlocked = false;
+  var state = 'intro';
+  var chosenSphere = null;
+  var feedTimer = null;
+  var cookieTimer = null;
+
+  // ---------- sound ----------
   var actx = null;
-  function audio() {
-    if (!actx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) actx = new AC();
-    }
-    if (actx && actx.state === 'suspended') actx.resume();
-    return actx;
+  function unlockAudio() {
+    unlocked = true;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+    applySound();
   }
-  function noiseBuffer(ctx, dur) {
-    var len = Math.floor(ctx.sampleRate * dur);
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    return buf;
+  function applySound() {
+    vids.forEach(function (v) { v.muted = !(soundOn && unlocked); });
   }
-  function crunch(t0, freq, dur, gain) {
-    var ctx = audio(); if (!ctx) return;
-    var src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, dur);
-    var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
-    var g = ctx.createGain(); g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    src.connect(f); f.connect(g); g.connect(ctx.destination);
-    src.start(t0); src.stop(t0 + dur);
+  function tone(freq, dur, type, gain, delay) {
+    if (!soundOn || !actx) return;
+    try {
+      var t = actx.currentTime + (delay || 0);
+      var o = actx.createOscillator();
+      var g = actx.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain || 0.2, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
   }
-  function tone(t0, freq, dur, gain, type) {
-    var ctx = audio(); if (!ctx) return;
-    var o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
-    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  function noise(dur, gain, delay) {
+    if (!soundOn || !actx) return;
+    try {
+      var t = actx.currentTime + (delay || 0);
+      var len = Math.floor(actx.sampleRate * dur);
+      var buf = actx.createBuffer(1, len, actx.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var s = actx.createBufferSource(); s.buffer = buf;
+      var f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400;
+      var g = actx.createGain(); g.gain.value = gain || 0.35;
+      s.connect(f); f.connect(g); g.connect(actx.destination);
+      s.start(t);
+    } catch (e) {}
   }
-  var sfx = {
-    chew: function () {
-      if (!soundOn) return; var ctx = audio(); if (!ctx) return;
-      var t = ctx.currentTime;
-      for (var i = 0; i < 5; i++) crunch(t + i * 0.24, 1400 + Math.random() * 900, 0.11, 0.35);
-    },
-    purr: function () {
-      if (!soundOn) return; var ctx = audio(); if (!ctx) return;
-      var t = ctx.currentTime;
-      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(150, t);
-      var lfo = ctx.createOscillator(); lfo.frequency.value = 24;
-      var lg = ctx.createGain(); lg.gain.value = 18;
-      lfo.connect(lg); lg.connect(o.frequency);
-      var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t); lfo.start(t); o.stop(t + 1.25); lfo.stop(t + 1.25);
-    },
-    sparkle: function () {
-      if (!soundOn) return; var ctx = audio(); if (!ctx) return;
-      var t = ctx.currentTime;
-      [880, 1175, 1568, 2093].forEach(function (f, i) { tone(t + i * 0.08, f, 0.35, 0.12, 'triangle'); });
-    },
-    crack: function () {
-      if (!soundOn) return; var ctx = audio(); if (!ctx) return;
-      var t = ctx.currentTime;
-      crunch(t, 2600, 0.08, 0.6); crunch(t + 0.07, 1800, 0.12, 0.5); crunch(t + 0.16, 3200, 0.06, 0.35);
-    },
-    tap: function () {
-      if (!soundOn) return; var ctx = audio(); if (!ctx) return;
-      tone(ctx.currentTime, 660, 0.12, 0.08, 'triangle');
-    }
-  };
-  function renderSound() { $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; $('soundBtn').classList.toggle('off', !soundOn); }
+  function crackSound() {
+    noise(0.08, 0.5, 0); noise(0.12, 0.4, 0.09);
+    tone(180, 0.12, 'square', 0.12, 0.02);
+  }
+  function chime() {
+    [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.5, 'sine', 0.12, i * 0.09); });
+  }
+
   $('soundBtn').addEventListener('click', function () {
     soundOn = !soundOn;
-    try { localStorage.setItem('ovca_sound', soundOn ? '1' : '0'); } catch (e) {}
-    renderSound();
-    if (soundOn) sfx.tap();
+    if (soundOn && !unlocked) unlockAudio();
+    applySound();
+    this.classList.toggle('off', !soundOn);
+    this.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
   });
-  renderSound();
 
-  /* ---------- snow ---------- */
-  (function snow() {
-    var c = $('snow'), ctx = c.getContext('2d');
-    var flakes = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    function resize() {
-      W = window.innerWidth; H = window.innerHeight;
-      c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // ---------- video ----------
+  function showVideo(key, opts) {
+    opts = opts || {};
+    var m = MEDIA[key];
+    var cur = vids[active];
+    var nxt = vids[1 - active];
+    nxt.onended = null;
+    nxt.loop = !!opts.loop;
+    nxt.poster = m.poster;
+    if (nxt.getAttribute('src') !== m.src) nxt.setAttribute('src', m.src);
+    nxt.muted = !(soundOn && unlocked);
+    try { nxt.currentTime = 0; } catch (e) {}
+    var started = false;
+    function reveal() {
+      if (started) return;
+      started = true;
+      nxt.classList.add('show');
+      cur.classList.remove('show');
+      active = 1 - active;
+      setTimeout(function () { if (cur !== vids[active]) { try { cur.pause(); } catch (e) {} } }, 650);
     }
-    function make() {
-      flakes = [];
-      var n = Math.round(Math.min(70, W / 6));
-      for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, s: 0.3 + Math.random() * 0.8, d: Math.random() * Math.PI * 2, o: 0.35 + Math.random() * 0.5 });
-    }
-    function tick() {
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
-        f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.35;
-        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; ctx.fill();
-      }
-      requestAnimationFrame(tick);
-    }
-    resize(); make(); tick();
-    window.addEventListener('resize', function () { resize(); make(); });
-  })();
-
-  /* ---------- step 1: spheres ---------- */
-  var spheresEl = $('spheres');
-  SPHERES.forEach(function (s, idx) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'sphere-btn' + (idx === SPHERES.length - 1 ? ' wide' : '');
-    b.dataset.id = s.id;
-    b.innerHTML = '<span class="e">' + s.emoji + '</span><span>' + s.label + '</span>';
-    b.addEventListener('click', function () {
-      if (state.busy) return;
-      audio();
-      sfx.tap();
-      Array.prototype.forEach.call(spheresEl.children, function (x) { x.classList.remove('selected'); });
-      b.classList.add('selected');
-      state.sphere = s;
-      state.name = ($('nameInput').value || '').trim().slice(0, 24);
-      setTimeout(function () { startPlay(); }, 260);
+    nxt.addEventListener('playing', reveal, { once: true });
+    nxt.addEventListener('loadeddata', function () { setTimeout(reveal, 80); }, { once: true });
+    var p = nxt.play();
+    if (p && p.catch) p.catch(function () {
+      nxt.muted = true;
+      var p2 = nxt.play();
+      if (p2 && p2.catch) p2.catch(function () { reveal(); });
     });
-    spheresEl.appendChild(b);
+    if (opts.onend) {
+      nxt.onended = function () { nxt.onended = null; opts.onend(); };
+    }
+    return nxt;
+  }
+
+  // preload other clips quietly
+  function preloadAll() {
+    ['carrot', 'apple', 'oats', 'cookie', 'outro'].forEach(function (k) {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'video'; l.href = MEDIA[k].src;
+      document.head.appendChild(l);
+    });
+  }
+
+  // ---------- screens ----------
+  var screens = {
+    intro: $('screenIntro'),
+    treats: $('screenTreats'),
+    sphere: $('screenSphere'),
+    result: $('screenResult')
+  };
+  function showScreen(name) {
+    Object.keys(screens).forEach(function (k) {
+      var s = screens[k];
+      var on = k === name;
+      s.classList.toggle('active', on);
+      if (on) { s.classList.remove('fade-in'); void s.offsetWidth; s.classList.add('fade-in'); }
+    });
+  }
+  function hideAllScreens() {
+    Object.keys(screens).forEach(function (k) { screens[k].classList.remove('active'); });
+  }
+  function shade(mode) {
+    var sh = $('shade');
+    sh.classList.toggle('on', !!mode);
+    sh.classList.toggle('soft', mode === 'soft');
+  }
+
+  // ---------- step 1 ----------
+  vids[0].setAttribute('src', MEDIA.intro.src);
+  vids[0].loop = true;
+  vids[0].muted = true;
+  vids[0].classList.add('show');
+  var ip = vids[0].play();
+  if (ip && ip.catch) ip.catch(function () {});
+  setTimeout(preloadAll, 1500);
+
+  $('feedStartBtn').addEventListener('click', function () {
+    unlockAudio();
+    state = 'treats';
+    showScreen('treats');
+    tone(660, 0.15, 'sine', 0.12);
   });
-  $('nameInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.blur(); });
 
-  function sphereInfo(id) { for (var i = 0; i < SPHERES.length; i++) if (SPHERES[i].id === id) return SPHERES[i]; return SPHERES[0]; }
-
-  /* ---------- step 2: play ---------- */
-  var stage = $('stage'), sheepImg = $('sheepImg'), fx = $('fx');
-
-  function setSheep(which) {
-    if (sheepImg.getAttribute('src') === IMG[which]) return;
-    sheepImg.src = IMG[which];
+  // ---------- step 2: treats ----------
+  var treatBusy = false;
+  function chooseTreat(treat, fromEl) {
+    if (treatBusy || state !== 'treats') return;
+    treatBusy = true;
+    unlockAudio();
+    flyTreat(treat, fromEl, function () {
+      hideAllScreens();
+      state = 'feeding';
+      showVideo(treat, { loop: false, onend: goSphere });
+      setTimeout(function () { $('nextBtn').hidden = false; }, 900);
+      feedTimer = setTimeout(goSphere, 34000);
+    });
   }
-
-  function startPlay() {
-    state.busy = false; state.opened = false;
-    setSheep('sad');
-    stage.classList.remove('chewing', 'happy', 'purring', 'busy');
-    $('controls').classList.remove('hide');
-    var s = state.sphere;
-    $('sphereChip').textContent = s.emoji + ' ' + s.label;
-    $('playBubble').textContent = (state.name ? state.name + ', п' : 'П') + 'окорми меня или почеши пушистое пузо — и я расскажу, что тебя ждет.';
-    show('play');
-  }
-
-  $('backBtn').addEventListener('click', function () {
-    if (state.busy) return;
-    show('sphere');
-  });
-
-  function mouthPoint() {
-    var r = sheepImg.getBoundingClientRect();
-    // Mouth is about the middle horizontally and ~44% down the picture.
-    return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.44 };
-  }
-
-  function flyTreat(emoji, fromX, fromY, done) {
-    var m = mouthPoint();
-    var el = document.createElement('div');
-    el.className = 'flying-treat';
-    el.textContent = emoji;
-    el.style.left = fromX + 'px'; el.style.top = fromY + 'px';
-    document.body.appendChild(el);
+  function flyTreat(treat, fromEl, done) {
+    var fly = $('fly');
+    var pic = fromEl ? fromEl.querySelector('.treat-pic') : null;
+    fly.innerHTML = pic ? pic.innerHTML : '';
+    var stage = $('stage').getBoundingClientRect();
+    var r = pic ? pic.getBoundingClientRect() : { left: stage.left + stage.width / 2 - 42, top: stage.bottom - 140, width: 58, height: 58 };
+    fly.hidden = false;
+    fly.style.transition = 'none';
+    fly.style.left = (r.left - stage.left + r.width / 2 - 42) + 'px';
+    fly.style.top = (r.top - stage.top + r.height / 2 - 42) + 'px';
+    fly.style.opacity = '1';
+    fly.style.transform = 'translate(0,0) scale(1) rotate(0deg)';
+    var dx = (stage.width / 2) - (r.left - stage.left + r.width / 2);
+    var dy = (stage.height * 0.36) - (r.top - stage.top + r.height / 2);
     requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        el.style.left = m.x + 'px'; el.style.top = m.y + 'px';
-        el.style.transform = 'translate(-50%, -50%) scale(.45)';
-      });
+      fly.style.transition = '';
+      fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.55) rotate(320deg)';
+      fly.style.opacity = '0';
     });
-    setTimeout(function () { el.remove(); done(); }, 580);
+    tone(520, 0.25, 'sine', 0.1);
+    setTimeout(function () { fly.hidden = true; done(); }, 560);
   }
 
-  function burst(kind, cx, cy, count) {
-    var sr = stage.getBoundingClientRect();
-    for (var i = 0; i < count; i++) {
-      var p = document.createElement('span');
-      var ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 110;
-      var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 30;
-      if (kind === 'crumb') {
-        p.className = 'crumb';
-        dx = (Math.random() - 0.5) * 120; dy = 60 + Math.random() * 120;
-      } else {
-        p.className = 'particle';
-        p.textContent = kind === 'heart' ? (Math.random() < 0.6 ? '💛' : '✨') : (Math.random() < 0.5 ? '✨' : '⭐');
-        p.style.fontSize = (14 + Math.random() * 16) + 'px';
-      }
-      p.style.left = (cx - sr.left) + 'px'; p.style.top = (cy - sr.top) + 'px';
-      fx.appendChild(p);
-      (function (p, dx, dy) {
-        var a = p.animate([
-          { transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 },
-          { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(1.1)', opacity: 0 }
-        ], { duration: 800 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' });
-        a.onfinish = function () { p.remove(); };
-      })(p, dx, dy);
-    }
-  }
-
-  function feed(kind, fromX, fromY) {
-    if (state.busy) return;
-    state.busy = true;
-    var emoji = kind === 'carrot' ? '🥕' : kind === 'mandarin' ? '🍊' : '🌾';
-    flyTreat(emoji, fromX, fromY, function () {
-      stage.classList.add('busy');
-      $('controls').classList.add('hide');
-      setSheep('chew');
-      stage.classList.remove('chewing'); void stage.offsetWidth; stage.classList.add('chewing');
-      $('playBubble').textContent = 'Хрум-хрум... М-м-м, вкусно!';
-      sfx.chew();
-      var m = mouthPoint();
-      burst('crumb', m.x, m.y + 10, 14);
-      setTimeout(function () { burst('spark', m.x, m.y, 8); }, 600);
-      setTimeout(revealHappy, 1450);
-    });
-  }
-
-  function pet(cx, cy) {
-    if (state.busy) return;
-    state.busy = true;
-    stage.classList.add('busy', 'purring');
-    $('controls').classList.add('hide');
-    $('playBubble').textContent = 'М-м-м, как приятно... Мур-мур!';
-    sfx.purr();
-    var r = stage.getBoundingClientRect();
-    var x = cx || (r.left + r.width / 2), y = cy || (r.top + r.height * 0.7);
-    burst('heart', x, y, 12);
-    setTimeout(function () { burst('heart', x, y - 20, 8); }, 450);
-    setTimeout(function () {
-      stage.classList.remove('purring');
-      setSheep('chew');
-      stage.classList.remove('chewing'); void stage.offsetWidth; stage.classList.add('chewing');
-      setTimeout(revealHappy, 900);
-    }, 1100);
-  }
-
-  function revealHappy() {
-    var f = $('flash');
-    f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    sfx.sparkle();
-    setTimeout(function () {
-      setSheep('happy');
-      stage.classList.remove('chewing'); stage.classList.add('happy');
-      var r = stage.getBoundingClientRect();
-      burst('spark', r.left + r.width / 2, r.top + r.height * 0.4, 18);
-      $('playBubble').textContent = 'Спасибо! Держи печеньку с предсказанием!';
-    }, 180);
-    setTimeout(showResult, 1500);
-  }
-
-  // Treats: tap or drag onto the sheep.
   Array.prototype.forEach.call(document.querySelectorAll('.treat'), function (btn) {
-    var startX = 0, startY = 0, moved = false, ghost = null, pid = null;
-    var emoji = btn.querySelector('.treat-emoji').textContent;
+    var treat = btn.getAttribute('data-treat');
+    var sx = 0, sy = 0, moved = false, pid = null;
     btn.addEventListener('pointerdown', function (e) {
-      if (state.busy) return;
-      audio();
-      pid = e.pointerId; startX = e.clientX; startY = e.clientY; moved = false;
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
       try { btn.setPointerCapture(pid); } catch (err) {}
     });
     btn.addEventListener('pointermove', function (e) {
-      if (pid === null || e.pointerId !== pid) return;
-      var dx = e.clientX - startX, dy = e.clientY - startY;
-      if (!moved && Math.hypot(dx, dy) > 10) {
-        moved = true;
-        ghost = document.createElement('div');
-        ghost.className = 'flying-treat';
-        ghost.textContent = emoji;
-        document.body.appendChild(ghost);
-        btn.classList.add('dragging');
+      if (pid === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 12) { moved = true; btn.classList.add('dragging'); }
+      if (moved) {
+        var fly = $('fly');
+        if (fly.hidden) {
+          fly.innerHTML = btn.querySelector('.treat-pic').innerHTML;
+          fly.hidden = false;
+          fly.style.transition = 'none';
+          fly.style.opacity = '1';
+        }
+        var stage = $('stage').getBoundingClientRect();
+        fly.style.left = (e.clientX - stage.left - 42) + 'px';
+        fly.style.top = (e.clientY - stage.top - 42) + 'px';
+        fly.style.transform = 'translate(0,0) scale(1)';
       }
-      if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; }
     });
     function end(e) {
-      if (pid === null || e.pointerId !== pid) return;
+      if (pid === null) return;
       pid = null;
       btn.classList.remove('dragging');
-      if (state.busy) { if (ghost) ghost.remove(); ghost = null; return; }
-      if (!moved) {
-        var r = btn.getBoundingClientRect();
-        flyTreatStart(btn.dataset.treat, r.left + r.width / 2, r.top + r.height / 2);
-        return;
+      var fly = $('fly');
+      if (moved) {
+        fly.hidden = true;
+        var stage = $('stage').getBoundingClientRect();
+        var thrownUp = e.clientY < sy - 40 || e.clientY < stage.top + stage.height * 0.7;
+        if (thrownUp) { chooseTreat(treat, btn); return; }
       }
-      var sr = stage.getBoundingClientRect();
-      var inside = e.clientX >= sr.left && e.clientX <= sr.right && e.clientY >= sr.top && e.clientY <= sr.bottom;
-      if (ghost) {
-        if (inside) {
-          var gx = e.clientX, gy = e.clientY; ghost.remove(); ghost = null;
-          flyTreatStart(btn.dataset.treat, gx, gy);
-        } else {
-          var g = ghost; ghost = null;
-          g.style.left = startX + 'px'; g.style.top = startY + 'px';
-          setTimeout(function () { g.remove(); }, 560);
-        }
-      }
+      chooseTreat(treat, btn);
     }
     btn.addEventListener('pointerup', end);
-    btn.addEventListener('pointercancel', function (e) { if (ghost) ghost.remove(); ghost = null; pid = null; btn.classList.remove('dragging'); });
+    btn.addEventListener('pointercancel', function () { pid = null; btn.classList.remove('dragging'); $('fly').hidden = true; });
   });
-  function flyTreatStart(kind, x, y) { feed(kind, x, y); }
 
-  // Belly: stroke with a finger.
-  (function belly() {
-    var zone = $('bellyZone');
-    var pid = null, lastX = 0, lastY = 0, dist = 0, lastBurst = 0;
-    zone.addEventListener('pointerdown', function (e) {
-      if (state.busy) return;
-      audio();
-      pid = e.pointerId; lastX = e.clientX; lastY = e.clientY; dist = 0;
-      try { zone.setPointerCapture(pid); } catch (err) {}
-    });
-    zone.addEventListener('pointermove', function (e) {
-      if (pid === null || e.pointerId !== pid || state.busy) return;
-      dist += Math.hypot(e.clientX - lastX, e.clientY - lastY);
-      lastX = e.clientX; lastY = e.clientY;
-      var now = Date.now();
-      if (now - lastBurst > 120) { lastBurst = now; burst('heart', e.clientX, e.clientY, 2); }
-      if (dist > 90) { pid = null; pet(e.clientX, e.clientY); }
-    });
-    function up(e) { if (e.pointerId === pid) pid = null; }
-    zone.addEventListener('pointerup', up);
-    zone.addEventListener('pointercancel', up);
-  })();
+  function goSphere() {
+    if (state !== 'feeding') return;
+    state = 'sphere';
+    clearTimeout(feedTimer);
+    $('nextBtn').hidden = true;
+    var v = vids[active];
+    try { v.pause(); } catch (e) {}
+    shade('on');
+    showScreen('sphere');
+  }
+  $('nextBtn').addEventListener('click', function () { unlockAudio(); goSphere(); });
 
-  $('petBtn').addEventListener('click', function () { audio(); pet(); });
+  // ---------- step 3: spheres as cookies ----------
+  var spheresBox = $('spheres');
+  SPHERES.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sphere';
+    b.setAttribute('data-sphere', s.id);
+    b.setAttribute('aria-label', s.label);
+    var img = document.createElement('img');
+    img.src = 'img/cookie_whole.png';
+    img.alt = '';
+    img.draggable = false;
+    var lab = document.createElement('span');
+    lab.className = 'sphere-label';
+    lab.textContent = s.label;
+    b.appendChild(img);
+    b.appendChild(lab);
+    b.addEventListener('click', function () { chooseSphere(s); });
+    spheresBox.appendChild(b);
+  });
 
-  /* ---------- predictions without repeats in this session ---------- */
-  function pickPrediction(sphereId) {
-    var list = PREDICTIONS[sphereId] || [];
-    var key = 'ovca_seen_' + sphereId;
-    var seen = [];
-    try { seen = JSON.parse(sessionStorage.getItem(key) || '[]'); } catch (e) { seen = []; }
-    var avail = [];
-    for (var i = 0; i < list.length; i++) if (seen.indexOf(i) === -1) avail.push(i);
-    if (!avail.length) { seen = []; for (var j = 0; j < list.length; j++) avail.push(j); }
-    var idx = avail[Math.floor(Math.random() * avail.length)];
+  var used = {};
+  try { used = JSON.parse(localStorage.getItem('ovca2027_used') || '{}') || {}; } catch (e) { used = {}; }
+  function pickPrediction(id) {
+    var list = PREDICTIONS[id] || [];
+    var seen = used[id] || [];
+    var pool = [];
+    for (var i = 0; i < list.length; i++) if (seen.indexOf(i) < 0) pool.push(i);
+    if (!pool.length) { seen = []; pool = list.map(function (_, i) { return i; }); }
+    var idx = pool[Math.floor(Math.random() * pool.length)];
     seen.push(idx);
-    try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
+    used[id] = seen;
+    try { localStorage.setItem('ovca2027_used', JSON.stringify(used)); } catch (e) {}
     return list[idx];
   }
 
-  function withName(text) {
-    if (!state.name) return text;
-    var n = state.name.charAt(0).toUpperCase() + state.name.slice(1);
-    return n + ', ' + text.charAt(0).toLowerCase() + text.slice(1);
+  var currentPrediction = null;
+  function chooseSphere(s) {
+    if (state !== 'sphere') return;
+    unlockAudio();
+    $('nameInput').blur();
+    chosenSphere = s;
+    currentPrediction = pickPrediction(s.id);
+    state = 'cookie';
+    hideAllScreens();
+    shade(false);
+    showVideo('cookie', { loop: false, onend: startReveal });
+    cookieTimer = setTimeout(startReveal, 27000);
   }
 
-  /* ---------- step 3: cookie and note ---------- */
-  function showResult() {
-    state.prediction = pickPrediction(state.sphere.id);
-    state.opened = false;
-    $('cookie').hidden = false;
-    $('cookie').classList.remove('crack');
-    // restart fly-in animation
-    var c = $('cookie'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-    $('broken').hidden = true;
+  // ---------- step 4: reveal ----------
+  function fillNote() {
+    var p = currentPrediction || { text: '', main: '' };
+    $('noteSphere').textContent = chosenSphere ? chosenSphere.label : '';
+    var nm = ($('nameInput').value || '').trim();
+    var nn = $('noteName');
+    nn.hidden = !nm;
+    nn.textContent = nm ? nm + ',' : '';
+    $('noteText').textContent = p.text || '';
+    $('noteMain').textContent = p.main || '';
+    var note = $('note');
+    var len = (p.text || '').length + (p.main || '').length;
+    note.classList.toggle('long', len > 135);
+  }
+
+  function startReveal() {
+    if (state !== 'cookie') return;
+    state = 'reveal';
+    clearTimeout(cookieTimer);
+    var v = vids[active];
+    try { v.pause(); } catch (e) {}
+    showVideo('outro', { loop: true });
+    shade('soft');
+    showScreen('result');
+    var whole = $('cookieWhole');
+    var crack = $('crack');
+    whole.hidden = false;
+    crack.hidden = true;
     $('resultActions').hidden = true;
-    show('result');
-  }
-
-  function openCookie() {
-    if (state.opened) return;
-    state.opened = true;
-    audio();
-    var c = $('cookie');
-    c.classList.add('crack');
-    sfx.crack();
-    var r = c.getBoundingClientRect();
+    whole.classList.remove('fly-in', 'shake');
+    void whole.offsetWidth;
+    whole.classList.add('fly-in');
     setTimeout(function () {
-      c.hidden = true;
-      var s = state.sphere;
-      $('noteSphere').textContent = s.emoji + ' ' + s.label;
-      $('noteText').textContent = withName(state.prediction.text);
-      $('noteMain').textContent = state.prediction.main;
-      var b = $('broken');
-      b.hidden = false;
-      // restart animations
-      Array.prototype.forEach.call(b.querySelectorAll('.half, .note'), function (el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
-      setTimeout(function () { $('resultActions').hidden = false; }, 900);
-    }, 230);
+      if (state !== 'reveal') return;
+      whole.classList.remove('fly-in');
+      whole.classList.add('shake');
+    }, 1050);
+    setTimeout(function () {
+      if (state !== 'reveal') return;
+      doCrack();
+    }, 1650);
   }
-  $('cookie').addEventListener('click', openCookie);
 
-  $('againBtn').addEventListener('click', function () {
-    state.sphere = null; state.prediction = null; state.busy = false;
-    Array.prototype.forEach.call(spheresEl.children, function (x) { x.classList.remove('selected'); });
-    show('sphere');
+  function burstCrumbs() {
+    var box = $('crumbsFx');
+    box.innerHTML = '';
+    for (var i = 0; i < 14; i++) {
+      var c = document.createElement('span');
+      c.className = 'crumb';
+      var a = Math.random() * Math.PI * 2;
+      var d = 60 + Math.random() * 90;
+      c.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      c.style.setProperty('--dy', (Math.sin(a) * d * 0.6 + 30) + 'px');
+      c.style.setProperty('--r', (Math.random() * 360) + 'deg');
+      box.appendChild(c);
+    }
+    setTimeout(function () { box.innerHTML = ''; }, 1000);
+  }
+
+  function doCrack() {
+    var whole = $('cookieWhole');
+    var crack = $('crack');
+    whole.classList.remove('shake');
+    whole.hidden = true;
+    fillNote();
+    crack.hidden = false;
+    // restart animations
+    var img = $('crackedImg');
+    img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+    var note = $('note');
+    note.style.animation = 'none'; void note.offsetWidth; note.style.animation = '';
+    crackSound();
+    burstCrumbs();
+    setTimeout(chime, 450);
+    state = 'result';
+    setTimeout(function () { $('resultActions').hidden = false; }, 1100);
+  }
+
+  $('fortune').addEventListener('click', function () {
+    if (state === 'reveal') doCrack();
   });
 
-  /* ---------- save photo 1080x1920 ---------- */
-  function loadImg(src) {
-    return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; });
+  function resetResultVisual() {
+    $('crack').hidden = true;
+    $('cookieWhole').hidden = false;
+    $('cookieWhole').classList.remove('fly-in', 'shake');
+    $('resultActions').hidden = true;
   }
-  function wrapLines(ctx, text, maxW) {
-    var words = text.split(/\s+/), lines = [], cur = '';
-    words.forEach(function (w) {
-      var t = cur ? cur + ' ' + w : w;
-      if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+
+  $('againBtn').addEventListener('click', function () {
+    unlockAudio();
+    resetResultVisual();
+    state = 'sphere';
+    var v = vids[active];
+    try { v.pause(); } catch (e) {}
+    shade('on');
+    showScreen('sphere');
+  });
+
+  $('refeedBtn').addEventListener('click', function () {
+    unlockAudio();
+    resetResultVisual();
+    treatBusy = false;
+    state = 'intro';
+    shade(false);
+    showVideo('intro', { loop: true });
+    showScreen('intro');
+  });
+
+  // ---------- save photo ----------
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = rej;
+      im.src = src;
     });
-    if (cur) lines.push(cur);
+  }
+  function wrapText(ctx, text, maxW) {
+    var words = String(text).split(/\s+/);
+    var lines = [], line = '';
+    words.forEach(function (w) {
+      var t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; }
+      else line = t;
+    });
+    if (line) lines.push(line);
     return lines;
+  }
+  function drawCover(ctx, src, W, H) {
+    var sw = src.videoWidth || src.naturalWidth || src.width;
+    var sh = src.videoHeight || src.naturalHeight || src.height;
+    if (!sw || !sh) return false;
+    var s = Math.max(W / sw, H / sh);
+    var dw = sw * s, dh = sh * s;
+    ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    return true;
+  }
+
+  async function makePhoto() {
+    var W = 1080, H = 1920;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#0a2a22';
+    ctx.fillRect(0, 0, W, H);
+    var v = vids[active];
+    var drawn = false;
+    try { drawn = drawCover(ctx, v, W, H); } catch (e) { drawn = false; }
+    if (!drawn) {
+      try { var po = await loadImg(MEDIA.outro.poster); drawCover(ctx, po, W, H); } catch (e) {}
+    }
+    var g = ctx.createLinearGradient(0, H * 0.45, 0, H);
+    g.addColorStop(0, 'rgba(3,16,12,0)');
+    g.addColorStop(1, 'rgba(3,16,12,.55)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    var cracked = await loadImg('img/cookie_cracked.png');
+    var cw = 1060, ch = 1060;
+    var cx = (W - cw) / 2, cy = 960;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 18;
+    ctx.drawImage(cracked, cx, cy, cw, ch);
+    ctx.restore();
+
+    // note
+    var nw = 640, nh = 560;
+    var nx = (W - nw) / 2, ny = cy + ch * 0.47 - nh / 2;
+    ctx.save();
+    ctx.translate(nx + nw / 2, ny + nh / 2);
+    ctx.rotate(-1.2 * Math.PI / 180);
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
+    var pg = ctx.createLinearGradient(-nw / 2, -nh / 2, nw / 2, nh / 2);
+    pg.addColorStop(0, '#fbf1d6'); pg.addColorStop(0.55, '#f1e0b6'); pg.addColorStop(1, '#e3cc9a');
+    ctx.fillStyle = pg;
+    roundRect(ctx, -nw / 2, -nh / 2, nw, nh, 14);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(140,100,40,.4)'; ctx.lineWidth = 3;
+    roundRect(ctx, -nw / 2, -nh / 2, nw, nh, 14);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,85,30,.2)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -nh / 2 + 10); ctx.lineTo(0, nh / 2 - 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-nw / 2 + 10, 0); ctx.lineTo(nw / 2 - 10, 0); ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var p = currentPrediction || { text: '', main: '' };
+    var nm = ($('nameInput').value || '').trim();
+    var blocks = [];
+    blocks.push({ t: chosenSphere ? chosenSphere.label.toUpperCase() : '', f: "400 40px 'Yeseva One', Georgia, serif", c: '#8a560e', lh: 52 });
+    if (nm) blocks.push({ t: nm + ',', f: "400 58px 'Marck Script', cursive", c: '#6e420b', lh: 66 });
+    var long = ((p.text || '').length + (p.main || '').length) > 135;
+    var fs = long ? 40 : 44;
+    blocks.push({ t: p.text || '', f: "800 " + fs + "px 'Nunito', sans-serif", c: '#3b2608', lh: fs * 1.25, wrap: true });
+    blocks.push({ t: p.main || '', f: "400 50px 'Marck Script', cursive", c: '#6e420b', lh: 58, wrap: true });
+
+    var linesAll = [];
+    blocks.forEach(function (b) {
+      ctx.font = b.f;
+      var ls = b.wrap ? wrapText(ctx, b.t, nw - 80) : [b.t];
+      ls.forEach(function (l) { linesAll.push({ l: l, f: b.f, c: b.c, lh: b.lh }); });
+      linesAll.push({ gap: 18 });
+    });
+    var total = linesAll.reduce(function (a, x) { return a + (x.gap || x.lh); }, 0);
+    var y = -total / 2;
+    linesAll.forEach(function (x) {
+      if (x.gap) { y += x.gap; return; }
+      ctx.font = x.f; ctx.fillStyle = x.c;
+      ctx.fillText(x.l, 0, y + x.lh / 2);
+      y += x.lh;
+    });
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.font = "800 40px 'Nunito', sans-serif";
+    ctx.fillStyle = '#ffe6a3';
+    ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 10;
+    ctx.fillText('@mayayav_avtor', W / 2, H - 70);
+    ctx.shadowColor = 'transparent';
+
+    return c;
   }
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  }
-
-  function drawHalf(ctx, cx, cy, w, left) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate((left ? -14 : 14) * Math.PI / 180);
-    if (!left) ctx.scale(-1, 1);
-    var s = w / 90;
-    ctx.scale(s, s);
-    ctx.translate(-45, -75);
-    var p = new Path2D('M84 14 C56 12 22 36 14 74 C8 104 30 124 60 118 C74 114 80 100 84 90 L78 76 L86 64 L77 50 L86 36 Z');
-    var g = ctx.createLinearGradient(0, 10, 0, 125);
-    g.addColorStop(0, '#ffe9a3'); g.addColorStop(0.5, '#e8b043'); g.addColorStop(1, '#b8791a');
-    ctx.shadowColor = 'rgba(255, 210, 110, .55)'; ctx.shadowBlur = 30 / s * 0.6;
-    ctx.fillStyle = g; ctx.fill(p);
-    ctx.shadowBlur = 0;
-    ctx.lineWidth = 3; ctx.strokeStyle = '#8a560e'; ctx.lineJoin = 'round'; ctx.stroke(p);
-    ctx.strokeStyle = 'rgba(255, 241, 184, .6)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.stroke(new Path2D('M80 22 C58 24 32 44 26 72'));
-    ctx.restore();
-  }
-
-  async function renderCard() {
-    try { await document.fonts.load('40px "Marck Script"'); await document.fonts.load('700 40px "Nunito"'); await document.fonts.load('40px "Yeseva One"'); } catch (e) {}
-    var sheep = await loadImg(IMG.happy);
-    var W = 1080, H = 1920;
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var ctx = cv.getContext('2d');
-
-    var bg = ctx.createRadialGradient(W / 2, 0, 100, W / 2, H * 0.4, H);
-    bg.addColorStop(0, '#0f4436'); bg.addColorStop(0.45, '#082a22'); bg.addColorStop(1, '#041410');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    // snow dots
-    for (var i = 0; i < 140; i++) {
-      ctx.beginPath();
-      ctx.arc(Math.random() * W, Math.random() * H, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.random() * 0.5) + ')'; ctx.fill();
-    }
-
-    // title
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '76px "Yeseva One", Georgia, serif';
-    var tg = ctx.createLinearGradient(0, 50, 0, 140);
-    tg.addColorStop(0, '#fff4c4'); tg.addColorStop(0.5, '#f6cf6a'); tg.addColorStop(1, '#c8902a');
-    ctx.fillStyle = tg;
-    ctx.fillText('Овца-2027', W / 2, 125);
-
-    // sheep on top, fully visible
-    var sh = 1000, sw = sh * sheep.width / sheep.height;
-    var sx = (W - sw) / 2, sy = 160;
-    ctx.save();
-    ctx.shadowColor = 'rgba(246, 200, 90, .45)'; ctx.shadowBlur = 50;
-    roundRect(ctx, sx, sy, sw, sh, 36); ctx.fillStyle = '#0a2a22'; ctx.fill();
-    ctx.restore();
-    ctx.save();
-    roundRect(ctx, sx, sy, sw, sh, 36); ctx.clip();
-    ctx.drawImage(sheep, sx, sy, sw, sh);
-    ctx.restore();
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(246, 207, 106, .85)';
-    roundRect(ctx, sx, sy, sw, sh, 36); ctx.stroke();
-
-    // note text layout
-    var noteX = 150, noteW = W - 300;
-    var text = withName(state.prediction.text);
-    var main = state.prediction.main;
-    var tSize = 58;
-    ctx.font = tSize + 'px "Marck Script", cursive';
-    var lines = wrapLines(ctx, text, noteW - 70);
-    while (lines.length > 5 && tSize > 42) { tSize -= 3; ctx.font = tSize + 'px "Marck Script", cursive'; lines = wrapLines(ctx, text, noteW - 70); }
-    ctx.font = '800 40px "Nunito", sans-serif';
-    var mLines = wrapLines(ctx, main, noteW - 70);
-    var lineH = tSize * 1.22;
-    var noteH = 60 + 44 + lines.length * lineH + 30 + mLines.length * 50 + 30;
-    var areaTop = sy + sh + 30, areaBottom = H - 110;
-    var noteY = areaTop + Math.max(0, (areaBottom - areaTop - noteH) / 2);
-
-    // halves on both sides
-    var halfW = 130;
-    drawHalf(ctx, 78, noteY + noteH / 2, halfW, true);
-    drawHalf(ctx, W - 78, noteY + noteH / 2, halfW, false);
-
-    // paper note
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
-    var pg = ctx.createLinearGradient(noteX, noteY, noteX + noteW, noteY + noteH);
-    pg.addColorStop(0, '#fbf1d8'); pg.addColorStop(0.55, '#f3e3bd'); pg.addColorStop(1, '#ead5a6');
-    ctx.fillStyle = pg;
-    roundRect(ctx, noteX, noteY, noteW, noteH, 12); ctx.fill();
-    ctx.restore();
-    ctx.save();
-    roundRect(ctx, noteX, noteY, noteW, noteH, 12); ctx.clip();
-    ctx.strokeStyle = 'rgba(120, 85, 30, .18)'; ctx.lineWidth = 3;
-    [0.33, 0.66].forEach(function (k) {
-      ctx.beginPath(); ctx.moveTo(noteX + noteW * k, noteY); ctx.lineTo(noteX + noteW * k + 6, noteY + noteH); ctx.stroke();
-    });
-    ctx.beginPath(); ctx.moveTo(noteX, noteY + noteH * 0.5); ctx.lineTo(noteX + noteW, noteY + noteH * 0.5 + 4); ctx.stroke();
-    ctx.restore();
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(150, 110, 50, .4)';
-    roundRect(ctx, noteX, noteY, noteW, noteH, 12); ctx.stroke();
-
-    var y = noteY + 60;
-    ctx.fillStyle = '#8a5a12'; ctx.font = '800 36px "Nunito", sans-serif';
-    ctx.fillText((state.sphere.label === 'Год 2027' ? 'ГОД 2027' : state.sphere.label.toUpperCase()), W / 2, y);
-    y += 30 + tSize * 0.9;
-    ctx.fillStyle = '#2e2110'; ctx.font = tSize + 'px "Marck Script", cursive';
-    lines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += lineH; });
-    y += 4;
-    ctx.strokeStyle = 'rgba(138, 90, 18, .55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-    ctx.beginPath(); ctx.moveTo(noteX + 60, y); ctx.lineTo(noteX + noteW - 60, y); ctx.stroke();
-    ctx.setLineDash([]);
-    y += 48;
-    ctx.fillStyle = '#7a4a0a'; ctx.font = '800 40px "Nunito", sans-serif';
-    mLines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += 50; });
-
-    // signature
-    ctx.fillStyle = '#f6cf6a'; ctx.font = '700 40px "Nunito", sans-serif';
-    ctx.fillText('@mayayav_avtor', W / 2, H - 50);
-
-    return cv;
-  }
-
-  function canvasBlob(cv) {
-    return new Promise(function (res) { cv.toBlob(function (b) { res(b); }, 'image/png'); });
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
   }
 
   $('saveBtn').addEventListener('click', async function () {
-    var btn = $('saveBtn');
+    var btn = this;
     btn.disabled = true;
     try {
-      var cv = await renderCard();
-      var blob = await canvasBlob(cv);
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+      var c = await makePhoto();
+      var blob = await new Promise(function (res) { c.toBlob(res, 'image/png'); });
       var file = null;
       try { file = new File([blob], 'ovca-2027.png', { type: 'image/png' }); } catch (e) {}
-      var shared = false;
-      if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Овца-2027' }); shared = true; } catch (e) { shared = false; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); btn.disabled = false; return; } catch (e) { if (e && e.name === 'AbortError') { btn.disabled = false; return; } }
       }
-      if (!shared) {
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!iOS) {
         a.href = url; a.download = 'ovca-2027.png';
         document.body.appendChild(a); a.click(); a.remove();
-        $('photoPreview').src = url;
-        $('photoModal').hidden = false;
       }
+      $('photoPreview').src = url;
+      $('photoModal').hidden = false;
     } catch (e) {
       console.error(e);
     }
     btn.disabled = false;
   });
   $('modalClose').addEventListener('click', function () { $('photoModal').hidden = true; });
-  $('photoModal').addEventListener('click', function (e) { if (e.target === $('photoModal')) $('photoModal').hidden = true; });
+  $('photoModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
 
-  // expose for testing
-  window.__ovca = { state: state, renderCard: renderCard, openCookie: openCookie };
+  // ---------- snow ----------
+  (function snow() {
+    var cv = $('snow');
+    var ctx = cv.getContext('2d');
+    var flakes = [];
+    var W = 0, H = 0;
+    function resize() {
+      var r = cv.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    for (var i = 0; i < 46; i++) {
+      flakes.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.6, s: 0.25 + Math.random() * 0.7, d: Math.random() * Math.PI * 2, o: 0.35 + Math.random() * 0.55 });
+    }
+    var last = performance.now();
+    function frame(now) {
+      var dt = Math.min(50, now - last) / 16.7; last = now;
+      ctx.clearRect(0, 0, W, H);
+      flakes.forEach(function (f) {
+        f.y += f.s * 0.0022 * dt;
+        f.d += 0.01 * dt;
+        if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        var x = (f.x + Math.sin(f.d) * 0.015) * W;
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255,255,255,' + f.o + ')';
+        ctx.arc(x, f.y * H, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  // debug hook for checks
+  window.__ovca = { get state() { return state; }, goSphere: goSphere, startReveal: startReveal };
 })();
