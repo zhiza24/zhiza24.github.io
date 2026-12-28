@@ -129,12 +129,12 @@ button { font-family: inherit; cursor: pointer; }
   letter-spacing: .3px;
   color: #4a2c05;
   background: linear-gradient(180deg, #fff3c4 0%, #f6cf6a 38%, #d99a2b 78%, #b8781a 100%);
-  box-shadow: 0 6px 0 #8a560e, 0 12px 26px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .7);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .65);
   text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
   transition: transform .12s ease, box-shadow .12s ease;
 }
 .gold-btn.big { width: 100%; max-width: 340px; font-size: 23px; min-height: 60px; }
-.gold-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a560e, 0 6px 14px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .7); }
+.gold-btn:active { transform: scale(.97); box-shadow: 0 4px 12px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .6); }
 
 .ghost-btn {
   min-height: 48px; padding: 10px 22px; border-radius: 999px;
@@ -236,7 +236,7 @@ button { font-family: inherit; cursor: pointer; }
   white-space: nowrap;
   color: #4a2c05;
   background: linear-gradient(180deg, #fff3c4 0%, #f6cf6a 40%, #d99a2b 80%, #b8781a 100%);
-  box-shadow: 0 4px 0 #8a560e, 0 8px 18px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .7);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .65);
   text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
   position: relative; z-index: 1;
 }
