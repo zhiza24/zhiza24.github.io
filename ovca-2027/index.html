@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="media/intro_poster.jpg">
 <link rel="preload" as="image" href="img/cookie_whole.png">
 <link rel="preload" as="image" href="img/cookie_cracked.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="page-bg" aria-hidden="true"></div>
@@ -29,10 +29,14 @@
   <canvas id="snow" aria-hidden="true"></canvas>
   <div class="shade" id="shade"></div>
 
-  <button id="soundBtn" class="sound-btn" type="button" aria-label="Звук" aria-pressed="true">
-    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
-    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
-  </button>
+  <div class="sound-wrap" id="soundWrap">
+    <button id="soundBtn" class="sound-btn off" type="button" aria-label="Звук" aria-pressed="false">
+      <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <div class="sound-hint" id="soundHint" aria-hidden="true">👆 Включи звук</div>
+  </div>
+  <button id="closeGameBtn" class="close-game-btn" type="button" aria-label="Закрыть игру">✕</button>
 
   <!-- 1. Первый экран -->
   <section class="screen active" id="screenIntro">
@@ -74,8 +78,7 @@
     <div class="sphere-panel">
       <h2 class="sphere-title">Выбери сферу, в которой ты хочешь получить предсказание от Овцы</h2>
       <div class="spheres" id="spheres"></div>
-      <input id="nameInput" class="name-input" type="text" maxlength="24" placeholder="Твое имя (необязательно)" autocomplete="given-name" enterkeyhint="done">
-    </div>
+</div>
   </section>
 
   <!-- 4. Результат -->
@@ -106,6 +109,13 @@
       <button class="emerald-btn pair-btn" id="refeedBtn" type="button">Покормить овцу</button>
     </div>
   </section>
+  <div class="closed-overlay" id="closedOverlay" hidden>
+    <div class="closed-card">
+      <p class="lead small">Игра закрыта</p>
+      <p class="hint">Можешь закрыть эту вкладку или вернуться к Овце</p>
+      <button class="gold-btn" id="reopenBtn" type="button">Вернуться в игру</button>
+    </div>
+  </div>
   <div class="ny-frame" aria-hidden="true"></div>
 </main>
 
@@ -118,6 +128,6 @@
 </div>
 
 <script src="predictions.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

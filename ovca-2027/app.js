@@ -30,8 +30,19 @@
     } catch (e) {}
     applySound();
   }
+  function syncSoundUi() {
+    var on = !!(soundOn && unlocked);
+    var sb = $('soundBtn');
+    if (sb) {
+      sb.classList.toggle('off', !on);
+      sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var sh = $('soundHint');
+    if (sh && unlocked) sh.hidden = true;
+  }
   function applySound() {
     vids.forEach(function (v) { v.muted = !(soundOn && unlocked); });
+    syncSoundUi();
   }
   function tone(freq, dur, type, gain, delay) {
     if (!soundOn || !actx) return;
@@ -71,13 +82,21 @@
     [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.5, 'sine', 0.12, i * 0.09); });
   }
 
-  $('soundBtn').addEventListener('click', function () {
+  function onSoundTap() {
+    if (!unlocked) {
+      soundOn = true;
+      unlockAudio();
+      var v = vids[active];
+      if (v) {
+        try { v.muted = false; v.volume = 1; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      }
+      return;
+    }
     soundOn = !soundOn;
-    if (soundOn && !unlocked) unlockAudio();
     applySound();
-    this.classList.toggle('off', !soundOn);
-    this.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-  });
+  }
+  $('soundBtn').addEventListener('click', onSoundTap);
+  if ($('soundHint')) $('soundHint').addEventListener('click', onSoundTap);
 
   // ---------- video ----------
   var veil = document.createElement('div');
@@ -355,7 +374,7 @@
   function fillNote() {
     var p = currentPrediction || { text: '', main: '' };
     $('noteSphere').textContent = chosenSphere ? chosenSphere.label : '';
-    var nm = ($('nameInput').value || '').trim();
+    var nm = (($('nameInput') ? $('nameInput').value : '') || '').trim();
     var nn = $('noteName');
     nn.hidden = !nm;
     nn.textContent = nm ? nm + ',' : '';
@@ -469,11 +488,34 @@
     unlockAudio();
     resetResultVisual();
     treatBusy = false;
-    state = 'intro';
-    shade(false);
+    state = 'treats';
+    shade('soft');
     showVideo('intro', { loop: true });
-    showScreen('intro');
+    showScreen('treats');
   });
+
+  // Close game button on all screens
+  if ($('closeGameBtn')) {
+    $('closeGameBtn').addEventListener('click', function () {
+      clearTimeout(feedTimer);
+      clearTimeout(cookieTimer);
+      vids.forEach(function (v) { try { v.pause(); v.muted = true; } catch (e) {} });
+      try { window.close(); } catch (e) {}
+      if ($('closedOverlay')) $('closedOverlay').hidden = false;
+    });
+  }
+  if ($('reopenBtn')) {
+    $('reopenBtn').addEventListener('click', function () {
+      if ($('closedOverlay')) $('closedOverlay').hidden = true;
+      unlockAudio();
+      resetResultVisual();
+      treatBusy = false;
+      state = 'intro';
+      shade(false);
+      showVideo('intro', { loop: true });
+      showScreen('intro');
+    });
+  }
 
   // ---------- save photo ----------
   function loadImg(src) {
@@ -555,7 +597,7 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     var p = currentPrediction || { text: '', main: '' };
-    var nm = ($('nameInput').value || '').trim();
+    var nm = (($('nameInput') ? $('nameInput').value : '') || '').trim();
     var blocks = [];
     blocks.push({ t: chosenSphere ? chosenSphere.label.toUpperCase() : '', f: "400 52px 'Yeseva One', Georgia, serif", c: '#6a3e08', lh: 66 });
     if (nm) blocks.push({ t: nm + ',', f: "400 58px 'Marck Script', cursive", c: '#6e420b', lh: 66 });
