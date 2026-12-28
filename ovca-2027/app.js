@@ -239,61 +239,81 @@
     var fly = $('fly');
     var pic = fromEl ? fromEl.querySelector('.treat-pic') : null;
     fly.innerHTML = pic ? pic.innerHTML : '';
-    var stage = $('stage').getBoundingClientRect();
-    var r = pic ? pic.getBoundingClientRect() : { left: stage.left + stage.width / 2 - 42, top: stage.bottom - 140, width: 58, height: 58 };
-    fly.hidden = false;
-    fly.style.transition = 'none';
-    fly.style.left = (r.left - stage.left + r.width / 2 - 42) + 'px';
-    fly.style.top = (r.top - stage.top + r.height / 2 - 42) + 'px';
-    fly.style.opacity = '1';
-    fly.style.transform = 'translate(0,0) scale(1) rotate(0deg)';
+    var stageEl = $('stage');
+    var stage = stageEl.getBoundingClientRect();
+    var r = pic ? pic.getBoundingClientRect() : { left: stage.left + stage.width / 2 - 48, top: stage.bottom - 140, width: 58, height: 58 };
     var startX = r.left - stage.left + r.width / 2;
     var startY = r.top - stage.top + r.height / 2;
-    var dx = (stage.width / 2) - startX;
-    var dy = -130 - startY;
+    var endX = stage.width / 2;
+    var endY = -140;
+    var size = 96;
+
+    fly.hidden = false;
+    fly.style.transition = 'none';
+    fly.style.width = size + 'px';
+    fly.style.height = size + 'px';
+    fly.style.left = (startX - size / 2) + 'px';
+    fly.style.top = (startY - size / 2) + 'px';
+    fly.style.opacity = '1';
+    fly.style.transform = 'translate3d(0,0,0) scale(1) rotate(0deg)';
+    void fly.offsetWidth;
+
     if (soundOn && actx) {
       try {
         var t0 = actx.currentTime;
         var o = actx.createOscillator(), g = actx.createGain();
         o.type = 'sine';
-        o.frequency.setValueAtTime(280, t0);
-        o.frequency.exponentialRampToValueAtTime(880, t0 + 0.55);
+        o.frequency.setValueAtTime(250, t0);
+        o.frequency.exponentialRampToValueAtTime(860, t0 + 1.35);
         g.gain.setValueAtTime(0.001, t0);
-        g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.65);
+        g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.18);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.45);
         o.connect(g); g.connect(actx.destination);
-        o.start(t0); o.stop(t0 + 0.68);
+        o.start(t0); o.stop(t0 + 1.5);
       } catch (e) {}
     }
-    var stageEl = $('stage');
-    for (var si = 0; si < 12; si++) {
-      (function (idx) {
-        setTimeout(function () {
-          var k = idx / 11;
-          var sp = document.createElement('div');
-          sp.className = 'toss-spark';
-          var px = startX + dx * k + (Math.random() - 0.5) * 34;
-          var py = startY + dy * k + (Math.random() - 0.5) * 24;
-          sp.style.left = px + 'px';
-          sp.style.top = py + 'px';
-          sp.style.opacity = '1';
-          stageEl.appendChild(sp);
-          requestAnimationFrame(function () {
-            sp.style.transform = 'translate(' + ((Math.random() - 0.5) * 44) + 'px,' + (24 + Math.random() * 30) + 'px) scale(0.2)';
-            sp.style.opacity = '0';
-          });
-          setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 780);
-        }, idx * 75);
-      })(si);
-    }
-    requestAnimationFrame(function () {
+
+    var dur = 1750;
+    var tStart = performance.now();
+    var lastSpark = 0;
+
+    function spawnSpark(px, py) {
+      var sp = document.createElement('div');
+      sp.className = 'toss-spark';
+      sp.style.left = (px + (Math.random() - 0.5) * 28) + 'px';
+      sp.style.top = (py + (Math.random() - 0.5) * 20) + 'px';
+      sp.style.opacity = '1';
+      stageEl.appendChild(sp);
       requestAnimationFrame(function () {
-        fly.style.transition = '';
-        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.3) rotate(420deg)';
-        fly.style.opacity = '1';
+        sp.style.transform = 'translate(' + ((Math.random() - 0.5) * 44) + 'px,' + (26 + Math.random() * 34) + 'px) scale(0.2)';
+        sp.style.opacity = '0';
       });
-    });
-    setTimeout(function () { fly.hidden = true; done(); }, 1150);
+      setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 780);
+    }
+
+    function step(now) {
+      var p = Math.min(1, (now - tStart) / dur);
+      // Smooth ease-in-out so the treat rises visibly across the whole screen
+      var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      var curX = (endX - startX) * ease + Math.sin(p * Math.PI) * (startX < endX ? -22 : 22);
+      var curY = (endY - startY) * ease;
+      var sc = p < 0.25 ? (1 + (p / 0.25) * 0.55) : (1.55 - ((p - 0.25) / 0.75) * 0.25);
+      var rot = 340 * ease;
+      fly.style.transform = 'translate3d(' + curX.toFixed(1) + 'px,' + curY.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') rotate(' + rot.toFixed(1) + 'deg)';
+
+      if (now - lastSpark > 95 && p < 0.92) {
+        lastSpark = now;
+        spawnSpark(startX + curX, startY + curY);
+      }
+
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        fly.hidden = true;
+        done();
+      }
+    }
+    requestAnimationFrame(step);
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.treat'), function (btn) {
