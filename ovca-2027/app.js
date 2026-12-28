@@ -128,7 +128,8 @@
     intro: $('screenIntro'),
     treats: $('screenTreats'),
     sphere: $('screenSphere'),
-    result: $('screenResult')
+    result: $('screenResult'),
+    finale: $('screenFinale')
   };
   function showScreen(name) {
     Object.keys(screens).forEach(function (k) {
@@ -143,8 +144,9 @@
   }
   function shade(mode) {
     var sh = $('shade');
-    sh.classList.toggle('on', !!mode);
+    sh.classList.toggle('on', !!mode && mode !== 'dark');
     sh.classList.toggle('soft', mode === 'soft');
+    sh.classList.toggle('dark', mode === 'dark');
   }
 
   // ---------- step 1 ----------
@@ -300,7 +302,13 @@
     state = 'cookie';
     hideAllScreens();
     shade(false);
-    showVideo('cookie', { loop: false, onend: startReveal });
+    var cv = showVideo('cookie', { loop: false, onend: startReveal });
+    cv.addEventListener('timeupdate', function onCue() {
+      if (cv.currentTime >= 24.25) {
+        cv.removeEventListener('timeupdate', onCue);
+        startReveal();
+      }
+    });
     cookieTimer = setTimeout(startReveal, 27000);
   }
 
@@ -325,8 +333,7 @@
     clearTimeout(cookieTimer);
     var v = vids[active];
     try { v.pause(); } catch (e) {}
-    showVideo('outro', { loop: true });
-    shade('soft');
+    shade('dark');
     showScreen('result');
     var whole = $('cookieWhole');
     var crack = $('crack');
@@ -393,6 +400,21 @@
     $('resultActions').hidden = true;
   }
 
+  function goFinale() {
+    if (state !== 'result' && state !== 'reveal') return;
+    state = 'finale';
+    resetResultVisual();
+    $('photoModal').hidden = true;
+    shade(false);
+    showVideo('outro', { loop: false });
+    showScreen('finale');
+  }
+
+  $('toFinaleBtn').addEventListener('click', function () {
+    unlockAudio();
+    goFinale();
+  });
+
   $('againBtn').addEventListener('click', function () {
     unlockAudio();
     resetResultVisual();
@@ -454,7 +476,7 @@
     var drawn = false;
     try { drawn = drawCover(ctx, v, W, H); } catch (e) { drawn = false; }
     if (!drawn) {
-      try { var po = await loadImg(MEDIA.outro.poster); drawCover(ctx, po, W, H); } catch (e) {}
+      try { var po = await loadImg(MEDIA.cookie.poster); drawCover(ctx, po, W, H); } catch (e) {}
     }
     var g = ctx.createLinearGradient(0, H * 0.45, 0, H);
     g.addColorStop(0, 'rgba(3,16,12,0)');
@@ -548,7 +570,7 @@
       var file = null;
       try { file = new File([blob], 'ovca-2027.png', { type: 'image/png' }); } catch (e) {}
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file] }); btn.disabled = false; return; } catch (e) { if (e && e.name === 'AbortError') { btn.disabled = false; return; } }
+        try { await navigator.share({ files: [file] }); btn.disabled = false; goFinale(); return; } catch (e) { if (e && e.name === 'AbortError') { btn.disabled = false; return; } }
       }
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -564,8 +586,8 @@
     }
     btn.disabled = false;
   });
-  $('modalClose').addEventListener('click', function () { $('photoModal').hidden = true; });
-  $('photoModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  $('modalClose').addEventListener('click', function () { $('photoModal').hidden = true; goFinale(); });
+  $('photoModal').addEventListener('click', function (e) { if (e.target === this) { this.hidden = true; goFinale(); } });
 
   // ---------- snow ----------
   (function snow() {

@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="media/intro_poster.jpg">
 <link rel="preload" as="image" href="img/cookie_whole.png">
 <link rel="preload" as="image" href="img/cookie_cracked.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="page-bg" aria-hidden="true"></div>
@@ -95,7 +95,14 @@
     </div>
     <div class="result-actions" id="resultActions" hidden>
       <button class="gold-btn" id="saveBtn" type="button">Сохранить фото</button>
-      <button class="ghost-btn" id="againBtn" type="button">Еще предсказание</button>
+      <button class="link-btn" id="toFinaleBtn" type="button">К финалу ›</button>
+    </div>
+  </section>
+
+  <!-- 5. Чистая концовка -->
+  <section class="screen" id="screenFinale">
+    <div class="result-actions finale-actions">
+      <button class="gold-btn" id="againBtn" type="button">Узнать еще предсказание</button>
       <button class="link-btn" id="refeedBtn" type="button">Покормить снова</button>
     </div>
   </section>
@@ -110,6 +117,6 @@
 </div>
 
 <script src="predictions.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
