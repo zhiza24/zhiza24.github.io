@@ -248,14 +248,16 @@
     fly.style.opacity = '1';
     fly.style.transform = 'translate(0,0) scale(1) rotate(0deg)';
     var dx = (stage.width / 2) - (r.left - stage.left + r.width / 2);
-    var dy = (stage.height * 0.36) - (r.top - stage.top + r.height / 2);
+    var dy = -120 - (r.top - stage.top + r.height / 2);
     requestAnimationFrame(function () {
-      fly.style.transition = '';
-      fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.55) rotate(320deg)';
-      fly.style.opacity = '0';
+      requestAnimationFrame(function () {
+        fly.style.transition = '';
+        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.15) rotate(360deg)';
+        fly.style.opacity = '1';
+      });
     });
-    tone(520, 0.25, 'sine', 0.1);
-    setTimeout(function () { fly.hidden = true; done(); }, 560);
+    tone(520, 0.35, 'sine', 0.1);
+    setTimeout(function () { fly.hidden = true; done(); }, 1080);
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.treat'), function (btn) {
