@@ -247,17 +247,53 @@
     fly.style.top = (r.top - stage.top + r.height / 2 - 42) + 'px';
     fly.style.opacity = '1';
     fly.style.transform = 'translate(0,0) scale(1) rotate(0deg)';
-    var dx = (stage.width / 2) - (r.left - stage.left + r.width / 2);
-    var dy = -120 - (r.top - stage.top + r.height / 2);
+    var startX = r.left - stage.left + r.width / 2;
+    var startY = r.top - stage.top + r.height / 2;
+    var dx = (stage.width / 2) - startX;
+    var dy = -130 - startY;
+    if (soundOn && actx) {
+      try {
+        var t0 = actx.currentTime;
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(280, t0);
+        o.frequency.exponentialRampToValueAtTime(880, t0 + 0.55);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.65);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0); o.stop(t0 + 0.68);
+      } catch (e) {}
+    }
+    var stageEl = $('stage');
+    for (var si = 0; si < 12; si++) {
+      (function (idx) {
+        setTimeout(function () {
+          var k = idx / 11;
+          var sp = document.createElement('div');
+          sp.className = 'toss-spark';
+          var px = startX + dx * k + (Math.random() - 0.5) * 34;
+          var py = startY + dy * k + (Math.random() - 0.5) * 24;
+          sp.style.left = px + 'px';
+          sp.style.top = py + 'px';
+          sp.style.opacity = '1';
+          stageEl.appendChild(sp);
+          requestAnimationFrame(function () {
+            sp.style.transform = 'translate(' + ((Math.random() - 0.5) * 44) + 'px,' + (24 + Math.random() * 30) + 'px) scale(0.2)';
+            sp.style.opacity = '0';
+          });
+          setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 780);
+        }, idx * 75);
+      })(si);
+    }
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         fly.style.transition = '';
-        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.15) rotate(360deg)';
+        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.3) rotate(420deg)';
         fly.style.opacity = '1';
       });
     });
-    tone(520, 0.35, 'sine', 0.1);
-    setTimeout(function () { fly.hidden = true; done(); }, 1080);
+    setTimeout(function () { fly.hidden = true; done(); }, 1150);
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.treat'), function (btn) {
@@ -337,18 +373,48 @@
     spheresBox.appendChild(b);
   });
 
-  var used = {};
-  try { used = JSON.parse(localStorage.getItem('ovca2027_used') || '{}') || {}; } catch (e) { used = {}; }
+  var DECK_KEY = 'ovca2027_deck_v1';
+  function loadDeckState() {
+    try {
+      var raw = localStorage.getItem(DECK_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return {};
+  }
+  function saveDeckState(st) {
+    try { localStorage.setItem(DECK_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function makeShuffled(n, avoidFirst) {
+    var arr = [];
+    for (var i = 0; i < n; i++) arr.push(i);
+    for (var j = arr.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp;
+    }
+    if (arr.length > 1 && avoidFirst !== undefined && arr[0] === avoidFirst) {
+      var swap = arr[0]; arr[0] = arr[arr.length - 1]; arr[arr.length - 1] = swap;
+    }
+    return arr;
+  }
+  var deckState = loadDeckState();
   function pickPrediction(id) {
     var list = PREDICTIONS[id] || [];
-    var seen = used[id] || [];
-    var pool = [];
-    for (var i = 0; i < list.length; i++) if (seen.indexOf(i) < 0) pool.push(i);
-    if (!pool.length) { seen = []; pool = list.map(function (_, i) { return i; }); }
-    var idx = pool[Math.floor(Math.random() * pool.length)];
-    seen.push(idx);
-    used[id] = seen;
-    try { localStorage.setItem('ovca2027_used', JSON.stringify(used)); } catch (e) {}
+    if (!list.length) return { text: '', main: '' };
+    var entry = deckState[id];
+    if (!entry || !Array.isArray(entry.queue)) {
+      entry = { queue: makeShuffled(list.length), last: -1 };
+    }
+    entry.queue = entry.queue.filter(function (idx) { return typeof idx === 'number' && idx >= 0 && idx < list.length; });
+    if (!entry.queue.length) {
+      entry.queue = makeShuffled(list.length, entry.last);
+    }
+    var idx = entry.queue.shift();
+    entry.last = idx;
+    deckState[id] = entry;
+    saveDeckState(deckState);
     return list[idx];
   }
 
@@ -356,7 +422,7 @@
   function chooseSphere(s) {
     if (state !== 'sphere') return;
     unlockAudio();
-    $('nameInput').blur();
+    if ($('nameInput')) $('nameInput').blur();
     chosenSphere = s;
     currentPrediction = pickPrediction(s.id);
     state = 'cookie';
