@@ -422,7 +422,7 @@
   function chooseSphere(s) {
     if (state !== 'sphere') return;
     unlockAudio();
-    if ($('nameInput')) $('nameInput').blur();
+    if ($('nameInput')) if ($('nameInput')) $('nameInput').blur();
     chosenSphere = s;
     currentPrediction = pickPrediction(s.id);
     state = 'cookie';
