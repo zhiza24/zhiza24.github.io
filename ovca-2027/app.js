@@ -494,20 +494,21 @@
     showScreen('treats');
   });
 
-  // Close game button on all screens
+  // Close game button on all screens: go back where user came from
   if ($('closeGameBtn')) {
     $('closeGameBtn').addEventListener('click', function () {
       clearTimeout(feedTimer);
       clearTimeout(cookieTimer);
       vids.forEach(function (v) { try { v.pause(); v.muted = true; } catch (e) {} });
+      if (window.history.length > 1) {
+        window.history.back();
+        return;
+      }
       try { window.close(); } catch (e) {}
-      if ($('closedOverlay')) $('closedOverlay').hidden = false;
-    });
-  }
-  if ($('reopenBtn')) {
-    $('reopenBtn').addEventListener('click', function () {
-      if ($('closedOverlay')) $('closedOverlay').hidden = true;
-      unlockAudio();
+      if (document.referrer) {
+        window.location.href = document.referrer;
+        return;
+      }
       resetResultVisual();
       treatBusy = false;
       state = 'intro';
