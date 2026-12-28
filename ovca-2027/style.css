@@ -622,3 +622,9 @@ button { font-family: inherit; cursor: pointer; }
 
 /* v13: treats panel fades out while the treat flies up */
 #screenTreats { transition: opacity 0.35s ease; }
+.video-veil {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: #020e0a; opacity: 0;
+  transition: opacity .36s ease;
+}
+.video-veil.on { opacity: .98; }

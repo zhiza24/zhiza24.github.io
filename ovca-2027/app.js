@@ -127,11 +127,7 @@
       }
     });
   });
-  function pulseVeil() {
-    veil.classList.add('on');
-    setTimeout(function () { veil.classList.remove('on'); }, 420);
-  }
-
+  var veilTimer = null;
   function showVideo(key, opts) {
     opts = opts || {};
     var m = MEDIA[key];
@@ -143,26 +139,50 @@
     if (nxt.getAttribute('src') !== m.src) nxt.setAttribute('src', m.src);
     nxt.muted = !(soundOn && unlocked);
     try { nxt.volume = 0; } catch (e) {}
-    fadeVolume(nxt, 1, 400);
-    if (cur && cur !== nxt) fadeVolume(cur, 0, 500);
-    pulseVeil();
+    if (cur && cur !== nxt) fadeVolume(cur, 0, 380);
+    if (veilTimer) { clearTimeout(veilTimer); veilTimer = null; }
+    veil.classList.add('on');
     try { nxt.currentTime = 0; } catch (e) {}
-    var started = false;
-    function reveal() {
-      if (started) return;
-      started = true;
+
+    var ready = false;
+    var darkDone = false;
+    var swapped = false;
+
+    function tryReveal() {
+      if (swapped || !ready || !darkDone) return;
+      swapped = true;
       nxt.classList.add('show');
       cur.classList.remove('show');
       active = 1 - active;
-      setTimeout(function () { if (cur !== vids[active]) { try { cur.pause(); } catch (e) {} } }, 650);
+      fadeVolume(nxt, 1, 420);
+      requestAnimationFrame(function () {
+        veil.classList.remove('on');
+      });
+      setTimeout(function () {
+        if (cur !== vids[active]) { try { cur.pause(); } catch (e) {} }
+      }, 650);
     }
-    nxt.addEventListener('playing', reveal, { once: true });
-    nxt.addEventListener('loadeddata', function () { setTimeout(reveal, 80); }, { once: true });
+
+    function markReady() {
+      if (ready) return;
+      ready = true;
+      tryReveal();
+    }
+
+    veilTimer = setTimeout(function () {
+      darkDone = true;
+      tryReveal();
+    }, 360);
+
+    nxt.addEventListener('playing', markReady, { once: true });
+    nxt.addEventListener('loadeddata', function () { setTimeout(markReady, 60); }, { once: true });
+    setTimeout(markReady, 1100);
+
     var p = nxt.play();
     if (p && p.catch) p.catch(function () {
       nxt.muted = true;
       var p2 = nxt.play();
-      if (p2 && p2.catch) p2.catch(function () { reveal(); });
+      if (p2 && p2.catch) p2.catch(function () { markReady(); });
     });
     if (opts.onend) {
       nxt.onended = function () { nxt.onended = null; opts.onend(); };
